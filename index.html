@@ -1794,14 +1794,14 @@ const PATTERN_WINDUP = { dash: 0.9, fan: 0.85, zones: 0.95, spiral: 0.8, summon:
 /* 스테이지 보스 8종(~95~120px) + 최종 대보스 4대장(~150~240px) — 7차 대격변 확정 타임라인
    ※ 거대 보스 히트박스 r 은 날개 끝 스침 사망 방지를 위해 몸통 중심으로 합리적으로 축소 */
 const BOSSES = {
-  butcher:     { id: 'butcher',     name: '도살자',       title: 'STAGE 1 · 피의 도살자',     sprite: 'assets/boss_butcher.png',     hp: 900,   atk: 22, speed: 76, r: 26, size: 95,  xp: 150,  gold: 150,  aura: '#ff5a3c', aura2: '#ffb199', patterns: ['dash', 'fan'],              tier: 1 },
-  baphomet:    { id: 'baphomet',    name: '바포메트',     title: 'STAGE 2 · 염소 머리 마신',  sprite: 'assets/boss_baphomet.png',    hp: 3000,  atk: 28, speed: 72, r: 27, size: 104, xp: 320,  gold: 420,  aura: '#c07bff', aura2: '#ff7ad9', patterns: ['zones', 'spiral', 'zones'],  tier: 2 },
-  andariel:    { id: 'andariel',    name: '안다리엘',     title: 'STAGE 3 · 고통의 여왕',     sprite: 'assets/boss_andariel.png',    hp: 5200,  atk: 34, speed: 80, r: 28, size: 108, xp: 480,  gold: 600,  aura: '#7dff7a', aura2: '#d0ffb0', patterns: ['zones', 'spiral', 'summon'], tier: 3, summon: 'fallen' },
-  duriel:      { id: 'duriel',      name: '듀리엘',       title: 'STAGE 4 · 고통의 군주',     sprite: 'assets/boss_duriel.png',      hp: 7600,  atk: 38, speed: 84, r: 30, size: 115, xp: 600,  gold: 760,  aura: '#ffb347', aura2: '#ff6a2a', patterns: ['dash', 'zones', 'fan'],      tier: 4 },
-  kurtz:       { id: 'kurtz',       name: '커츠',         title: 'STAGE 5 · 반란의 기사단장', sprite: 'assets/boss_kurtz.png',       hp: 10000, atk: 42, speed: 88, r: 28, size: 108, xp: 720,  gold: 900,  aura: '#ffd257', aura2: '#6c8cff', patterns: ['fan', 'summon', 'dash'],     tier: 5, summon: 'skeleton' },
-  lichking:    { id: 'lichking',    name: '고대 리치 킹', title: 'STAGE 6 · 망자의 왕좌',    sprite: 'assets/boss_lichking.png',    hp: 13500, atk: 46, speed: 74, r: 29, size: 112, xp: 860,  gold: 1050, aura: '#6fe8ff', aura2: '#b8f0ff', patterns: ['zones', 'spiral', 'summon'], tier: 6, summon: 'skeleton' },
-  izual:       { id: 'izual',       name: '타락 천사',    title: 'STAGE 7 · 이즈알',          sprite: 'assets/boss_izual.png',       hp: 17500, atk: 50, speed: 86, r: 30, size: 118, xp: 1000, gold: 1200, aura: '#ff5a5a', aura2: '#ffe0c0', patterns: ['dash', 'fan', 'spiral'],     tier: 7 },
-  deathknight: { id: 'deathknight', name: '데스나이트',   title: 'STAGE 8 · 죽음의 기수',     sprite: 'assets/boss_deathknight.png', hp: 22000, atk: 54, speed: 88, r: 30, size: 115, xp: 1200, gold: 1400, aura: '#ff6a2a', aura2: '#ffd08a', patterns: ['dash', 'fan', 'zones'],      tier: 8 },
+  baphomet:    { id: 'baphomet',    name: '바포메트',     title: 'STAGE 1 · 염소 머리 마신',  sprite: 'assets/boss_baphomet.png',    hp: 900,   atk: 22, speed: 72, r: 27, size: 104, xp: 150,  gold: 150,  aura: '#c07bff', aura2: '#ff7ad9', patterns: ['zones', 'spiral', 'zones'],  tier: 1 },
+  butcher:     { id: 'butcher',     name: '도살자',       title: 'STAGE 2 · 피의 도살자',     sprite: 'assets/boss_butcher.png',     hp: 3000,  atk: 28, speed: 76, r: 26, size: 95,  xp: 320,  gold: 420,  aura: '#ff5a3c', aura2: '#ffb199', patterns: ['dash', 'fan'],              tier: 2 },
+  kurtz:       { id: 'kurtz',       name: '커츠',         title: 'STAGE 3 · 반란의 기사단장', sprite: 'assets/boss_kurtz.png',       hp: 5200,  atk: 34, speed: 88, r: 28, size: 108, xp: 480,  gold: 600,  aura: '#ffd257', aura2: '#6c8cff', patterns: ['fan', 'summon', 'dash'],     tier: 3, summon: 'skeleton' },
+  andariel:    { id: 'andariel',    name: '안다리엘',     title: 'STAGE 4 · 고통의 여왕',     sprite: 'assets/boss_andariel.png',    hp: 7600,  atk: 38, speed: 80, r: 28, size: 108, xp: 600,  gold: 760,  aura: '#7dff7a', aura2: '#d0ffb0', patterns: ['zones', 'spiral', 'summon'], tier: 4, summon: 'fallen' },
+  lichking:    { id: 'lichking',    name: '고대 리치 킹', title: 'STAGE 5 · 망자의 왕좌',    sprite: 'assets/boss_lichking.png',    hp: 10000, atk: 42, speed: 74, r: 29, size: 112, xp: 720,  gold: 900,  aura: '#6fe8ff', aura2: '#b8f0ff', patterns: ['zones', 'spiral', 'summon'], tier: 5, summon: 'skeleton' },
+  duriel:      { id: 'duriel',      name: '듀리엘',       title: 'STAGE 6 · 고통의 군주',     sprite: 'assets/boss_duriel.png',      hp: 13500, atk: 46, speed: 84, r: 30, size: 115, xp: 860,  gold: 1050, aura: '#ffb347', aura2: '#ff6a2a', patterns: ['dash', 'zones', 'fan'],      tier: 6 },
+  deathknight: { id: 'deathknight', name: '데스나이트',   title: 'STAGE 7 · 죽음의 기수',     sprite: 'assets/boss_deathknight.png', hp: 17500, atk: 50, speed: 88, r: 30, size: 115, xp: 1000, gold: 1200, aura: '#ff6a2a', aura2: '#ffd08a', patterns: ['dash', 'fan', 'zones'],      tier: 7 },
+  izual:       { id: 'izual',       name: '이즈알',       title: 'STAGE 8 · 타락한 천사',     sprite: 'assets/boss_izual.png',       hp: 22000, atk: 54, speed: 86, r: 30, size: 118, xp: 1200, gold: 1400, aura: '#ff5a5a', aura2: '#ffe0c0', patterns: ['dash', 'fan', 'spiral'],     tier: 8 },
   fafurion:    { id: 'fafurion',    name: '수룡 파푸리온', title: 'FINAL 1/4 · 심연의 수룡',  sprite: 'assets/boss_fafurion.png',    hp: 32000, atk: 56, speed: 74, r: 44, size: 150, xp: 1600, gold: 1800, aura: '#5fd8ff', aura2: '#d8f6ff', patterns: ['fan', 'zones', 'spiral'],    tier: 9,  final: true },
   antaras:     { id: 'antaras',     name: '안타라스',     title: 'FINAL 2/4 · 대지의 지룡',   sprite: 'assets/boss_antaras.png',     hp: 42000, atk: 60, speed: 72, r: 50, size: 175, xp: 2000, gold: 2300, aura: '#ffcc33', aura2: '#7dffb0', patterns: ['dash', 'fan', 'spiral'],     tier: 10, final: true },
   diablo:      { id: 'diablo',      name: '디아블로',     title: 'FINAL 3/4 · 공포의 군주',   sprite: 'assets/boss_diablo.png',      hp: 54000, atk: 66, speed: 78, r: 56, size: 195, xp: 2400, gold: 2800, aura: '#ff5a1f', aura2: '#ffce6a', patterns: ['fan', 'zones', 'dash'],      tier: 11, final: true },
@@ -1810,8 +1810,8 @@ const BOSSES = {
 
 /* 사용자 확정 타임라인: 스테이지 보스 8종은 1:00~9:45(75초 간격), 최종 대보스 4대장은 11:00부터 2분 간격 */
 const BOSS_SCHEDULE = [
-  { t: 60, id: 'butcher' }, { t: 135, id: 'baphomet' }, { t: 210, id: 'andariel' }, { t: 285, id: 'duriel' },
-  { t: 360, id: 'kurtz' }, { t: 435, id: 'lichking' }, { t: 510, id: 'izual' }, { t: 585, id: 'deathknight' },
+  { t: 60, id: 'baphomet' }, { t: 135, id: 'butcher' }, { t: 210, id: 'kurtz' }, { t: 285, id: 'andariel' },
+  { t: 360, id: 'lichking' }, { t: 435, id: 'duriel' }, { t: 510, id: 'deathknight' }, { t: 585, id: 'izual' },
   { t: 660, id: 'fafurion' }, { t: 780, id: 'antaras' }, { t: 900, id: 'diablo' }, { t: 1020, id: 'halpas' },
 ];
 const INFINITE_CYCLE = ['fafurion', 'antaras', 'diablo', 'halpas'];
