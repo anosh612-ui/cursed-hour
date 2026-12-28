@@ -921,6 +921,14 @@ const CFG = {
   BOSS_EGG_CHANCE: 0.20,  // 16차: 보스 처치 시 펫 알 드랍 확률 (0.35 → 0.20)
   // 16차 매운맛 확률(소환·보스 펫 알 공통, 합 100%): 희귀 78.23 · 영웅 17.5 · 전설 4 · 신화 0.25 · 유일 0.02 (유일 25배 희귀)
   PET_GRADE_RATES: [0.7823, 0.175, 0.04, 0.0025, 0.0002],
+  /* 17차 대격변: 레이드 15대 기믹 — 안 피하면 아픈 정직한 피격(최대 체력 22~42%) · 50% 광폭화 · 절전 경감 */
+  RAID_ENRAGE_HP: 0.50,          // HP 50% 이하 광폭화
+  RAID_ENRAGE_CD_MUL: 0.72,      // 광폭화 패턴 쿨타임 ×0.72
+  RAID_STAGGER_SEC: 2.5,         // 토템 파괴 보상 그로기 2.5초
+  RAID_STAGGER_MUL: 2.0,         // 그로기 중 받는 피해 2배
+  RAID_SLEEP_DMG_MUL: 0.55,      // 절전 자동사냥(화면 꺼짐) 레이드 피해 경감 45%
+  RAID_POOL_TICK: 0.35,          // 지속 장판 도트 간격 0.35초
+  SAR_TOTEM_HP: 0.55,            // 살게라스 무적 방벽(토템 2개) 발동 HP 구간 55%
 };
 
 const TAU = Math.PI * 2;
@@ -1825,42 +1833,44 @@ const MOB_POOLS = [
 
 /* 중간 보스 6종 (리니지 2 : 디아 2 : 와우 2) — 일반 몹의 ~1.8배(64~70px) · 듬성듬성 1~2마리씩 깜짝 출현 */
 const MIDBOSSES = {
-  ogre:      { id: 'ogre',      name: '오우거',      title: '거대 근접 브루저', sprite: 'assets/mob_ogre.png',      hp: 820, atk: 30, speed: 62, r: 24, size: 66, xp: 90, gold: 60, color: '#a9b080', aura: '#b6c07a', aura2: '#e6f0a0', patterns: ['smash', 'dash'] },
-  bloodraven:{ id: 'bloodraven', name: '피의 까마귀', title: '지옥불 궁수',      sprite: 'assets/mob_bloodraven.png', hp: 780, atk: 28, speed: 80, r: 22, size: 64, xp: 90, gold: 60, color: '#ff8a6a', aura: '#ff5a3c', aura2: '#ffd08a', patterns: ['fan', 'dash'] },
-  patchwerk: { id: 'patchwerk',  name: '누더기골렘',  title: '기워 붙인 살덩이', sprite: 'assets/mob_patchwerk.png',  hp: 920, atk: 29, speed: 58, r: 26, size: 70, xp: 98, gold: 68, color: '#b0d68a', aura: '#9fd67a', aura2: '#e8ffb0', patterns: ['smash', 'dash'] },
-  drake:     { id: 'drake',      name: '드레이크',    title: '화염 브레스',      sprite: 'assets/mob_drake.png',      hp: 760, atk: 28, speed: 70, r: 24, size: 68, xp: 95, gold: 65, color: '#8fe08a', aura: '#ff8a3c', aura2: '#ffe08a', patterns: ['breath', 'fan'] },
-  venomlord: { id: 'venomlord',  name: '베놈 로드',   title: '지옥불 브루저',    sprite: 'assets/mob_venomlord.png',  hp: 860, atk: 31, speed: 66, r: 25, size: 70, xp: 96, gold: 66, color: '#ff9a5a', aura: '#ff6a2a', aura2: '#ffd07a', patterns: ['breath', 'smash'] },
-  pitlord:   { id: 'pitlord',    name: '심연의 군주', title: '쌍날 글레이브',    sprite: 'assets/mob_pitlord.png',    hp: 840, atk: 32, speed: 68, r: 24, size: 68, xp: 95, gold: 64, color: '#ff7a3c', aura: '#ff7a2a', aura2: '#ffe0a0', patterns: ['fan', 'smash'] },
+  ogre:      { id: 'ogre',      name: '오우거',      title: '거대 근접 브루저', sprite: 'assets/mob_ogre.png',      hp: 820, atk: 30, speed: 62, r: 24, size: 66, xp: 90, gold: 60, color: '#a9b080', aura: '#b6c07a', aura2: '#e6f0a0', patterns: ['donut_ring', 'dash'] },
+  bloodraven:{ id: 'bloodraven', name: '피의 까마귀', title: '지옥불 궁수',      sprite: 'assets/mob_bloodraven.png', hp: 780, atk: 28, speed: 80, r: 22, size: 64, xp: 90, gold: 60, color: '#ff8a6a', aura: '#ff5a3c', aura2: '#ffd08a', patterns: ['grid_bomb', 'fan'] },
+  patchwerk: { id: 'patchwerk',  name: '누더기골렘',  title: '기워 붙인 살덩이', sprite: 'assets/mob_patchwerk.png',  hp: 920, atk: 29, speed: 58, r: 26, size: 70, xp: 98, gold: 68, color: '#b0d68a', aura: '#9fd67a', aura2: '#e8ffb0', patterns: ['pull_hook', 'persist_pool'] },
+  drake:     { id: 'drake',      name: '드레이크',    title: '화염 브레스',      sprite: 'assets/mob_drake.png',      hp: 760, atk: 28, speed: 70, r: 24, size: 68, xp: 95, gold: 65, color: '#8fe08a', aura: '#ff8a3c', aura2: '#ffe08a', patterns: ['beam_sweep'] },
+  venomlord: { id: 'venomlord',  name: '베놈 로드',   title: '지옥불 브루저',    sprite: 'assets/mob_venomlord.png',  hp: 860, atk: 31, speed: 66, r: 25, size: 70, xp: 96, gold: 66, color: '#ff9a5a', aura: '#ff6a2a', aura2: '#ffd07a', patterns: ['persist_pool', 'time_bomb'] },
+  pitlord:   { id: 'pitlord',    name: '심연의 군주', title: '쌍날 글레이브',    sprite: 'assets/mob_pitlord.png',    hp: 840, atk: 32, speed: 68, r: 24, size: 68, xp: 95, gold: 64, color: '#ff7a3c', aura: '#ff7a2a', aura2: '#ffe0a0', patterns: ['x_slash', 'donut_ring'] },
 };
 /* 중간 보스 순환 순서 — 리니지 → 디아 → 와우 교차 (ogre · bloodraven · patchwerk → drake · venomlord · pitlord) */
 const MIDBOSS_ORDER = ['ogre', 'bloodraven', 'patchwerk', 'drake', 'venomlord', 'pitlord'];
 
-/* 보스 공격 예고 시간 — 전부 0.7초 이상 */
-const PATTERN_WINDUP = { dash: 0.9, fan: 0.85, zones: 0.95, spiral: 0.8, summon: 0.8, smash: 0.75, breath: 0.8, halpas: 0.75 };
+/* 보스 공격 예고 시간 — 전부 0.7초 이상 (17차: 레이드 15대 기믹 0.75~1.3초) */
+const PATTERN_WINDUP = { dash: 0.9, fan: 0.85, zones: 0.95, spiral: 0.8, summon: 0.8, smash: 0.75, breath: 0.8, halpas: 0.75,
+  pull_hook: 0.9, beam_sweep: 1.1, donut_ring: 1.0, persist_pool: 0.9, pizza: 1.2, prison_ring: 1.0, grid_bomb: 1.1, time_bomb: 1.2,
+  x_slash: 0.95, blackhole: 1.3, clones: 0.9, blood_orbs: 0.9, gaze_freeze: 1.0, shield_totems: 0.9, spin360: 0.9, radial: 0.9, meteor: 1.0, slam: 0.75 };
 
 /* 15차 확정 보스 18종 (리니지 6 : 디아 6 : 와우 6)
    스테이지 1~12 (1:1:1 교차) → 최종 6대장 (FINAL 1/6 ~ 5/6) → 최종 끝판왕 `살게라스` (4막 탄막 슈팅)
    ※ 거대 보스 히트박스 r 은 날개 끝 스침 사망 방지를 위해 몸통 중심으로 합리적으로 축소 (r/size ≤ 0.30) */
 const BOSSES = {
   /* ── 스테이지 1~12 (리니지 → 디아 → 와우 교차) ── */
-  baphomet:    { id: 'baphomet',    name: '바포메트',       title: 'STAGE 1 · 염소 머리 마신',   sprite: 'assets/boss_baphomet.png',    hp: 900,   atk: 22, speed: 72, r: 27, size: 104, xp: 150,  gold: 150,  aura: '#c07bff', aura2: '#ff7ad9', patterns: ['zones', 'spiral', 'zones'],  tier: 1 },
-  butcher:     { id: 'butcher',     name: '도살자',         title: 'STAGE 2 · 피의 도살자',     sprite: 'assets/boss_butcher.png',     hp: 2400,  atk: 26, speed: 76, r: 26, size: 95,  xp: 240,  gold: 260,  aura: '#ff5a3c', aura2: '#ffb199', patterns: ['dash', 'fan'],              tier: 2 },
-  lichking:    { id: 'lichking',    name: '고대 리치 킹',   title: 'STAGE 3 · 망자의 왕좌',     sprite: 'assets/boss_lichking.png',    hp: 4200,  atk: 30, speed: 74, r: 29, size: 112, xp: 320,  gold: 380,  aura: '#6fe8ff', aura2: '#b8f0ff', patterns: ['zones', 'spiral', 'summon'], tier: 3, summon: 'skeleton' },
-  kurtz:       { id: 'kurtz',       name: '커츠',           title: 'STAGE 4 · 반란의 기사단장', sprite: 'assets/boss_kurtz.png',       hp: 6000,  atk: 34, speed: 88, r: 28, size: 108, xp: 400,  gold: 480,  aura: '#ffd257', aura2: '#6c8cff', patterns: ['fan', 'summon', 'dash'],     tier: 4, summon: 'skeleton' },
-  andariel:    { id: 'andariel',    name: '안다리엘',       title: 'STAGE 5 · 고통의 여왕',     sprite: 'assets/boss_andariel.png',    hp: 8000,  atk: 38, speed: 80, r: 28, size: 108, xp: 470,  gold: 560,  aura: '#7dff7a', aura2: '#d0ffb0', patterns: ['zones', 'spiral', 'summon'], tier: 5, summon: 'fallen' },
-  illidan:     { id: 'illidan',     name: '일리단',         title: 'STAGE 6 · 배신자 악마사냥꾼', sprite: 'assets/boss_illidan.png',   hp: 10500, atk: 42, speed: 94, r: 29, size: 112, xp: 540,  gold: 620,  aura: '#4dff8a', aura2: '#c8ffdc', patterns: ['dash', 'fan', 'dash'],       tier: 6 },
-  deathknight: { id: 'deathknight', name: '데스나이트',     title: 'STAGE 7 · 죽음의 기수',     sprite: 'assets/boss_deathknight.png', hp: 13000, atk: 46, speed: 88, r: 30, size: 115, xp: 600,  gold: 680,  aura: '#ff6a2a', aura2: '#ffd08a', patterns: ['dash', 'fan', 'zones'],     tier: 7 },
-  duriel:      { id: 'duriel',      name: '듀리엘',         title: 'STAGE 8 · 고통의 군주',     sprite: 'assets/boss_duriel.png',      hp: 16000, atk: 50, speed: 84, r: 30, size: 115, xp: 660,  gold: 740,  aura: '#ffb347', aura2: '#ff6a2a', patterns: ['dash', 'zones', 'fan'],     tier: 8 },
-  ragnaros:    { id: 'ragnaros',    name: '라그나로스',     title: 'STAGE 9 · 불의 군주',       sprite: 'assets/boss_ragnaros.png',    hp: 19500, atk: 54, speed: 72, r: 40, size: 135, xp: 720,  gold: 800,  aura: '#ff7a2a', aura2: '#ffe08a', patterns: ['fan', 'zones', 'spiral'],    tier: 9 },
-  grimreaper:  { id: 'grimreaper',  name: '그림 리퍼',      title: 'STAGE 10 · 오만의 탑 사신', sprite: 'assets/boss_grimreaper.png',  hp: 23500, atk: 58, speed: 82, r: 34, size: 122, xp: 780,  gold: 860,  aura: '#8fd8ff', aura2: '#e0f4ff', patterns: ['dash', 'spiral', 'zones'],   tier: 10 },
-  izual:       { id: 'izual',       name: '이즈알',         title: 'STAGE 11 · 타락한 천사',    sprite: 'assets/boss_izual.png',       hp: 28000, atk: 62, speed: 86, r: 30, size: 118, xp: 840,  gold: 920,  aura: '#ff5a5a', aura2: '#ffe0c0', patterns: ['dash', 'fan', 'spiral'],    tier: 11 },
-  oldgod:      { id: 'oldgod',      name: '고대 신',        title: 'STAGE 12 · 심연의 부름',    sprite: 'assets/boss_oldgod.png',      hp: 33000, atk: 66, speed: 70, r: 44, size: 150, xp: 900,  gold: 980,  aura: '#b05aff', aura2: '#ffb84a', patterns: ['zones', 'spiral', 'summon'], tier: 12, summon: 'ghoul' },
+  baphomet:    { id: 'baphomet',    name: '바포메트',       title: 'STAGE 1 · 염소 머리 마신',   sprite: 'assets/boss_baphomet.png',    hp: 900,   atk: 22, speed: 72, r: 27, size: 104, xp: 150,  gold: 150,  aura: '#c07bff', aura2: '#ff7ad9', patterns: ['pizza', 'donut_ring'],  tier: 1 },
+  butcher:     { id: 'butcher',     name: '도살자',         title: 'STAGE 2 · 피의 도살자',     sprite: 'assets/boss_butcher.png',     hp: 2400,  atk: 26, speed: 76, r: 26, size: 95,  xp: 240,  gold: 260,  aura: '#ff5a3c', aura2: '#ffb199', patterns: ['pull_hook', 'blood_orbs', 'spin360'],              tier: 2 },
+  lichking:    { id: 'lichking',    name: '고대 리치 킹',   title: 'STAGE 3 · 망자의 왕좌',     sprite: 'assets/boss_lichking.png',    hp: 4200,  atk: 30, speed: 74, r: 29, size: 112, xp: 320,  gold: 380,  aura: '#6fe8ff', aura2: '#b8f0ff', patterns: ['prison_ring', 'gaze_freeze', 'summon'], tier: 3, summon: 'skeleton' },
+  kurtz:       { id: 'kurtz',       name: '커츠',           title: 'STAGE 4 · 반란의 기사단장', sprite: 'assets/boss_kurtz.png',       hp: 6000,  atk: 34, speed: 88, r: 28, size: 108, xp: 400,  gold: 480,  aura: '#ffd257', aura2: '#6c8cff', patterns: ['x_slash', 'summon', 'dash'],     tier: 4, summon: 'skeleton' },
+  andariel:    { id: 'andariel',    name: '안다리엘',       title: 'STAGE 5 · 고통의 여왕',     sprite: 'assets/boss_andariel.png',    hp: 8000,  atk: 38, speed: 80, r: 28, size: 108, xp: 470,  gold: 560,  aura: '#7dff7a', aura2: '#d0ffb0', patterns: ['persist_pool', 'blood_orbs', 'radial'], tier: 5, summon: 'fallen' },
+  illidan:     { id: 'illidan',     name: '일리단',         title: 'STAGE 6 · 배신자 악마사냥꾼', sprite: 'assets/boss_illidan.png',   hp: 10500, atk: 42, speed: 94, r: 29, size: 112, xp: 540,  gold: 620,  aura: '#4dff8a', aura2: '#c8ffdc', patterns: ['x_slash', 'clones'],       tier: 6 },
+  deathknight: { id: 'deathknight', name: '데스나이트',     title: 'STAGE 7 · 죽음의 기수',     sprite: 'assets/boss_deathknight.png', hp: 13000, atk: 46, speed: 88, r: 30, size: 115, xp: 600,  gold: 680,  aura: '#ff6a2a', aura2: '#ffd08a', patterns: ['prison_ring', 'beam_sweep'],     tier: 7 },
+  duriel:      { id: 'duriel',      name: '듀리엘',         title: 'STAGE 8 · 고통의 군주',     sprite: 'assets/boss_duriel.png',      hp: 16000, atk: 50, speed: 84, r: 30, size: 115, xp: 660,  gold: 740,  aura: '#ffb347', aura2: '#ff6a2a', patterns: ['gaze_freeze', 'dash', 'blood_orbs'],     tier: 8 },
+  ragnaros:    { id: 'ragnaros',    name: '라그나로스',     title: 'STAGE 9 · 불의 군주',       sprite: 'assets/boss_ragnaros.png',    hp: 19500, atk: 54, speed: 72, r: 40, size: 135, xp: 720,  gold: 800,  aura: '#ff7a2a', aura2: '#ffe08a', patterns: ['donut_ring', 'time_bomb', 'meteor'],    tier: 9 },
+  grimreaper:  { id: 'grimreaper',  name: '그림 리퍼',      title: 'STAGE 10 · 오만의 탑 사신', sprite: 'assets/boss_grimreaper.png',  hp: 23500, atk: 58, speed: 82, r: 34, size: 122, xp: 780,  gold: 860,  aura: '#8fd8ff', aura2: '#e0f4ff', patterns: ['grid_bomb', 'x_slash'],   tier: 10 },
+  izual:       { id: 'izual',       name: '이즈알',         title: 'STAGE 11 · 타락한 천사',    sprite: 'assets/boss_izual.png',       hp: 28000, atk: 62, speed: 86, r: 30, size: 118, xp: 840,  gold: 920,  aura: '#ff5a5a', aura2: '#ffe0c0', patterns: ['grid_bomb', 'beam_sweep'],    tier: 11 },
+  oldgod:      { id: 'oldgod',      name: '고대 신',        title: 'STAGE 12 · 심연의 부름',    sprite: 'assets/boss_oldgod.png',      hp: 33000, atk: 66, speed: 70, r: 44, size: 150, xp: 900,  gold: 980,  aura: '#b05aff', aura2: '#ffb84a', patterns: ['blackhole', 'beam_sweep'], tier: 12, summon: 'ghoul' },
   /* ── 최종 6대장 (FINAL 1/6 ~ 5/6) → 최종 끝판왕 살게라스 ── */
-  radahn:      { id: 'radahn',      name: '별의 재앙 장군', title: 'FINAL 1/6 · 황금 사자 장군', sprite: 'assets/boss_radahn.png',    hp: 39000, atk: 68, speed: 86, r: 40, size: 150, xp: 1050, gold: 1300, aura: '#ffcf4a', aura2: '#b07aff', patterns: ['dash', 'fan', 'zones'],     tier: 13, final: true },
-  diablo:      { id: 'diablo',      name: '디아블로',       title: 'FINAL 2/6 · 공포의 군주',   sprite: 'assets/boss_diablo.png',      hp: 46000, atk: 70, speed: 78, r: 56, size: 195, xp: 1250, gold: 1500, aura: '#ff5a1f', aura2: '#ffce6a', patterns: ['fan', 'zones', 'dash'],     tier: 14, final: true },
-  deathwing:   { id: 'deathwing',   name: '데스윙',         title: 'FINAL 3/6 · 세계의 파괴자', sprite: 'assets/boss_deathwing.png',   hp: 54000, atk: 72, speed: 74, r: 58, size: 210, xp: 1450, gold: 1700, aura: '#ff5a1f', aura2: '#ffd08a', patterns: ['fan', 'zones', 'spiral'],   tier: 15, final: true },
-  halpas:      { id: 'halpas',      name: '암흑룡 할파스',  title: 'FINAL 4/6 · 암흑의 지배자', sprite: 'assets/boss_halpas.png',      hp: 64000, atk: 74, speed: 70, r: 62, size: 232, xp: 1650, gold: 1900, aura: '#ff2a4a', aura2: '#b04aff', patterns: ['dash', 'fan', 'zones', 'spiral'], tier: 16, final: true },
-  baal:        { id: 'baal',        name: '바알',           title: 'FINAL 5/6 · 파괴의 군주',   sprite: 'assets/boss_baal.png',        hp: 76000, atk: 76, speed: 72, r: 58, size: 220, xp: 1900, gold: 2300, aura: '#7dff7a', aura2: '#d0ffb0', patterns: ['zones', 'spiral', 'fan', 'summon'], tier: 17, final: true, summon: 'skeleton' },
+  radahn:      { id: 'radahn',      name: '별의 재앙 장군', title: 'FINAL 1/6 · 황금 사자 장군', sprite: 'assets/boss_radahn.png',    hp: 39000, atk: 68, speed: 86, r: 40, size: 150, xp: 1050, gold: 1300, aura: '#ffcf4a', aura2: '#b07aff', patterns: ['blackhole', 'time_bomb', 'x_slash'],     tier: 13, final: true },
+  diablo:      { id: 'diablo',      name: '디아블로',       title: 'FINAL 2/6 · 공포의 군주',   sprite: 'assets/boss_diablo.png',      hp: 46000, atk: 70, speed: 78, r: 56, size: 195, xp: 1250, gold: 1500, aura: '#ff5a1f', aura2: '#ffce6a', patterns: ['beam_sweep', 'donut_ring', 'time_bomb'],     tier: 14, final: true },
+  deathwing:   { id: 'deathwing',   name: '데스윙',         title: 'FINAL 3/6 · 세계의 파괴자', sprite: 'assets/boss_deathwing.png',   hp: 54000, atk: 72, speed: 74, r: 58, size: 210, xp: 1450, gold: 1700, aura: '#ff5a1f', aura2: '#ffd08a', patterns: ['beam_sweep', 'persist_pool', 'time_bomb'],   tier: 15, final: true },
+  halpas:      { id: 'halpas',      name: '암흑룡 할파스',  title: 'FINAL 4/6 · 암흑의 지배자', sprite: 'assets/boss_halpas.png',      hp: 64000, atk: 74, speed: 70, r: 62, size: 232, xp: 1650, gold: 1900, aura: '#ff2a4a', aura2: '#b04aff', patterns: ['shield_totems', 'pizza', 'x_slash'], tier: 16, final: true },
+  baal:        { id: 'baal',        name: '바알',           title: 'FINAL 5/6 · 파괴의 군주',   sprite: 'assets/boss_baal.png',        hp: 76000, atk: 76, speed: 72, r: 58, size: 220, xp: 1900, gold: 2300, aura: '#7dff7a', aura2: '#d0ffb0', patterns: ['clones', 'persist_pool', 'grid_bomb', 'summon'], tier: 17, final: true, summon: 'skeleton' },
   sargeras:    { id: 'sargeras',    name: '살게라스',       title: 'FINAL · 최종 보스',         sprite: 'assets/boss_sargeras.png',    hp: 90000, atk: 80, speed: 72, r: 64, size: 240, xp: 3200, gold: 3500, aura: '#ff3a1f', aura2: '#ffb04a', patterns: ['halpas'],                  tier: 18, final: true },
 };
 
@@ -2534,6 +2544,8 @@ function createRun(heroId, opts) {
       counterCd: 0, resonanceCd: 0, elfMoveT: 0, elfStacks: 0, soulHealCd: 0, speedBase: hero.speed, atkSpeedBase: hero.atkSpeed,
       /* 7차 대격변: 직업 전용 버프 타이머 */
       blessingT: 0, immuneT: 0, immuneDr: 0, natureT: 0, counterBarrierT: 0, cbCd: 0, whirlT: 0, whirlTick: 0, blessPulseCd: 0,
+      /* 17차: 레이드 상태이상 — 시선 빙결(이동 정지) · 지속 장판 둔화 */
+      freezeT: 0, raidSlowT: 0, raidSlowF: 0,
     },
     enemies: [], pProj: [], eProj: [], orbs: [], coins: [], hazards: [], zones: [], particles: [], texts: [], fx: [],
     burnZones: [], minions: [], minionSpawnCd: 0, bonusMaxHp: 0, necroKills: 0, necroExtraSpawned: 0,
@@ -2550,6 +2562,7 @@ function createRun(heroId, opts) {
     nextMidAt: CFG.MIDBOSS_FIRST, midIdx: 0,
     cutin: null, halFlash: 0, halpasKilled: false,
     beams: [], corpseMarks: [], golem: null,
+    raid: [],   // 17차: 레이드 15대 기믹 활성 오브젝트 (장판·빔·감옥·폭탄·분신·구슬·블랙홀·피자)
     spawnTimer: 0.5,
     swarmIdx: 0, swarmAt: SWARM_SCHEDULE[0], swarmSpawned: 0,
     input: { x: 0, y: 0 },
@@ -2684,6 +2697,7 @@ function stepRun(run, dt) {
   if (run.player.regen > 0 && run.player.hp > 0 && run.player.hp < run.player.maxHp) run.player.hp = Math.min(run.player.maxHp, run.player.hp + run.player.regen * dt);
   updateHazards(run, dt);
   updateZones(run, dt);
+  updateRaid(run, dt);   // 17차: 레이드 15대 기믹 활성 효과 (빔·감옥·폭탄·피자·블랙홀·분신·구슬·장판)
   updateOrbs(run, dt);
   updateCoins(run, dt);
   updateGround(run, dt);
@@ -2744,6 +2758,8 @@ function updatePlayer(run, dt) {
   const hcCap = p.maxHp * CFG.HEAL_ON_HIT_CAP_PCT;
   run.healCapPool = Math.min(hcCap, (run.healCapPool || 0) + hcCap * dt);
   let ix = run.input.x, iy = run.input.y;
+  if (p.freezeT > 0) { p.freezeT = Math.max(0, p.freezeT - dt); ix = 0; iy = 0; }   // 17차: 시선 빙결 — 짧은 이동 정지(최대 1.4초)
+  if (p.raidSlowT > 0) { p.raidSlowT = Math.max(0, p.raidSlowT - dt); if (p.raidSlowT <= 0) p.raidSlowF = 0; }   // 17차: 지속 장판 둔화
   const mag = Math.hypot(ix, iy);
   if (mag > 1) { ix /= mag; iy /= mag; }
   // 직업 버프 타이머 (7차: 블레싱 · 이뮨 투 함 · 네이처스 블레싱 · 휠윈드)
@@ -2767,7 +2783,7 @@ function updatePlayer(run, dt) {
   } else if (p.elfStacks) { p.elfStacks = 0; }
   const blessMul = p.blessingT > 0 ? (1 + blessingBuffPct(p.blessLv || 1)) : 1;
   const natureMul = p.natureT > 0 ? (1 + naturesBlessingMove(p.natureLv || 1)) : 1;
-  if (p.speedBase != null) p.speed = p.speedBase * elfMul * blessMul * natureMul;
+  if (p.speedBase != null) p.speed = p.speedBase * elfMul * blessMul * natureMul * (1 - (p.raidSlowF || 0));
   if (p.atkSpeedBase != null) p.atkSpeed = p.atkSpeedBase * elfMul * blessMul;
   p.x += ix * p.speed * dt; p.y += iy * p.speed * dt;
   if (Math.abs(ix) > 0.08) p.facing = ix < 0 ? -1 : 1;
@@ -2792,7 +2808,7 @@ function spendHealPool(run, amt) {
   return h;
 }
 
-function damagePlayer(run, raw) {
+function damagePlayer(run, raw, hurtOverride) {
   if (!run.alive || run.god) return 0;
   const p = run.player;
   if (p.hurtCd > 0) return 0;
@@ -2800,7 +2816,7 @@ function damagePlayer(run, raw) {
   if (p.blessingT > 0) dmg *= (1 - blessingBuffPct(p.blessLv || 1));   // 블레싱: 공속·이속·방어 +12~28% 성장형
   if (p.immuneT > 0) dmg *= (1 - (p.immuneDr || 0));  // 이뮨 투 함: 받는 피해 감소
   if (dmg < 1) dmg = 1;
-  p.hp -= dmg; p.hurtCd = CFG.PLAYER_HURT_CD; run.hitFlash = 0.2;
+  p.hp -= dmg; p.hurtCd = hurtOverride != null ? hurtOverride : CFG.PLAYER_HURT_CD; run.hitFlash = 0.2;
   sfx('hurt');
   if (p.hp <= 0) { p.hp = 0; run.alive = false; run.phase = 'dead'; sfx('dead'); }
   else {
@@ -3112,6 +3128,8 @@ function updateBossSpawns(run) {
 function updateMidBoss(run, m, dt) {
   const p = run.player, def = MIDBOSSES[m.id];
   if (m.contactCd > 0) m.contactCd -= dt;
+  if (!m.enraged && m.hp <= m.maxHp * CFG.RAID_ENRAGE_HP) raidEnrage(run, m);   // 17차: HP 50% 이하 광폭화
+  if (m.staggerT > 0) { m.staggerT -= dt; if (m.staggerT <= 0) m.staggerT = 0; return; }
   if (m.cast && m.cast.type === 'dash') {
     const c = m.cast; c.t += dt;
     const k = 1 - 0.35 * (c.t / c.dur);
@@ -3128,22 +3146,7 @@ function updateMidBoss(run, m, dt) {
   if (d > m.r + 36) { const ps = 1 - ((p.petSlowPct || 0) / 100); m.x += dx / d * m.speed * ps * dt; m.y += dy / d * m.speed * ps * dt; }
   m.attackCd -= dt;
   if (m.attackCd > 0) return;
-  const pat = def.patterns[m.patternIdx % def.patterns.length]; m.patternIdx++;
-  if (pat === 'smash') {
-    const pts = [{ x: p.x, y: p.y }, { x: m.x + Math.cos(m.aim) * 70, y: m.y + Math.sin(m.aim) * 70 }];
-    m.winding = true;
-    run.hazards.push({ type: 'zones', owner: m, t: 0, windup: 0.85, resolved: false, x: m.x, y: m.y, angle: m.aim, color: '#c9d17a', color2: '#f0f6b0', dmg: m.atk * 1.05, radius: 74, dur: 1.0, tick: 0.5, points: pts, tier: 1 });
-    m.attackCd = 0.85 + 1.9; sfx('warn');
-  } else if (pat === 'dash') {
-    m.winding = true;
-    run.hazards.push({ type: 'dash', owner: m, t: 0, windup: 0.9, resolved: false, x: m.x, y: m.y, angle: m.aim, color: '#c9d17a', color2: '#f0f6b0', dmg: m.atk * 1.1, len: 330, width: 56, dur: 0.36, speed: 600, tier: 1 });
-    m.attackCd = 0.9 + 1.8; sfx('warn');
-  } else if (pat === 'breath' || pat === 'fan') {
-    m.winding = true;
-    const big = pat === 'breath';
-    run.hazards.push({ type: 'fan', owner: m, t: 0, windup: 0.85, resolved: false, x: m.x, y: m.y, angle: m.aim, color: '#ff8a3c', color2: '#ffe08a', dmg: m.atk * (big ? 0.85 : 0.72), half: big ? 0.5 : 0.36, radius: big ? 290 : 250, count: big ? 7 : 5, spread: big ? 0.16 : 0.15, projSpeed: big ? 300 : 330, tier: 1 });
-    m.attackCd = 0.85 + (big ? 2.1 : 1.7); sfx('warn');
-  }
+  startBossAttack(run, m);   // 17차: 중간 보스도 보스와 같은 레이드 기믹 엔진 사용
 }
 
 /* ---------- 7차 대격변: FINAL 최종 보스 `암흑룡 할파스` 4막 탄막 슈팅 ----------
@@ -3235,13 +3238,30 @@ function updateHalpas(run, b, dt) {
   if (b.flash > 0) b.flash -= dt;
   h.phaseT += dt;
   const act = halActOf(b);
+  let actChanged = false;
   if (act !== h.act) {
+    actChanged = true;
     h.act = act; run.halFlash = 0.7; run.camShake = Math.max(run.camShake || 0, 12);
     if (act === 2) { run.banner = { text: '⚠ 살게라스 광폭화!', sub: '타락한 티탄의 분노 — 이중 나선 탄막', kind: 'boss', dur: 1.9 }; h.cd = Math.min(h.cd, 0.8); }
     else if (act === 3) { run.banner = { text: '⚠ 살게라스가 쓰러진 군주들을 소환합니다!', sub: '군주의 부름 — 데스나이트 · 바포메트 · 안다리엘', kind: 'boss', dur: 2.3 }; h.callDone = false; h.cd = Math.min(h.cd, 1.0); }
     else if (act === 4) { run.banner = { text: '🌑 암흑 일식 — 최후의 발악!', sub: '어둠을 뚫고 직접 딜로 HP 0을 만들어야 격파', kind: 'boss', dur: 2.3 }; h.cd = Math.min(h.cd, 0.7); }
     sfx('bossWarn');
   }
+  const actBanner = actChanged ? run.banner : null;
+  // 17차: HP 55% 구간 — 무적의 방벽(토템 2개) + 파괴 시 2.5초 그로기(받는 피해 2배)
+  if (!h.totemDone && b.hp <= b.maxHp * CFG.SAR_TOTEM_HP && !b.shielded) {
+    h.totemDone = true;
+    startShieldTotems(run, b, 0.085, 14, null);
+  }
+  if (b.shielded) {
+    b.shieldT -= dt;
+    let anyT = false;
+    if (b.totems) for (let ti2 = 0; ti2 < b.totems.length; ti2++) if (b.totems[ti2] && !b.totems[ti2].dead) anyT = true;
+    if (!anyT) breakShield(run, b);
+    else if (b.shieldT <= 0) { b.shielded = false; for (let ti2 = 0; ti2 < b.totems.length; ti2++) if (b.totems[ti2]) b.totems[ti2].dead = true; b.totems = null; }
+  }
+  if (b.staggerT > 0) { b.staggerT -= dt; if (b.staggerT <= 0) b.staggerT = 0; b.contactCd = 0.4; return; }   // 그로기 — 이동·공격 정지
+  if (actChanged) run.banner = actBanner;
   const dx = p.x - b.x, dy = p.y - b.y, d = Math.hypot(dx, dy) || 1;
   b.aim = Math.atan2(dy, dx); b.face = Math.cos(b.aim) < 0 ? -1 : 1;
   const want = 255;
@@ -3281,10 +3301,11 @@ function updateHalpas(run, b, dt) {
     else { halQueenFan(run, b, 9, 0.62, 0, b.atk * 0.62); h.cd = 1.05; }
     return;
   }
-  const pick = h.patIdx++ % (act >= 2 ? 4 : 3);
+  const pick = h.patIdx++ % (act >= 2 ? 5 : 4);
   if (pick === 0) halSpiralStart(run, b, { arms: act >= 2 ? 6 : 4, dur: 2.5, step: 0.2, speed: act >= 2 ? 176 : 158, interval: 0.11, tempo: 1, dmg: b.atk * 0.5, double: act >= 2 });
   else if (pick === 1) { halQueenFan(run, b, act >= 2 ? 9 : 7, 0.5, 0, b.atk * 0.62); h.cd = 0.95; }
   else if (pick === 2) { halPillars(run, b); h.cd = 1.35; }
+  else if (pick === 3) sargerasRaidCast(run, b, h);   // 17차: 8조각 피자 / 행성 절단 회전 대검 빔
   else halSpiralStart(run, b, { arms: 6, dur: 2.1, step: 0.23, speed: 176, interval: 0.1, tempo: 1, dmg: b.atk * 0.5, double: true });
 }
 
@@ -3330,6 +3351,8 @@ function updateEnemies(run, dt) {
       if (Math.abs(e.kbx) < 4 && Math.abs(e.kby) < 4) { e.kbx = 0; e.kby = 0; }
     }
     if (e.stunT > 0) { e.stunT -= dt; continue; }   // 기절/동결: 이동·공격 정지
+    if (e.isClone) { updateClone(run, e, dt); continue; }   // 17차: 분신술 분신
+    if (e.isTotem) continue;                                // 17차: 수호 토템 (고정)
     if (e.isBoss) { updateBoss(run, e, dt); continue; }
     if (e.isMidBoss) { updateMidBoss(run, e, dt); continue; }
     if (e.rootT > 0) continue;                      // 속박 중 — 이동·공격 정지
@@ -3376,12 +3399,12 @@ function updateEnemies(run, dt) {
 function separateEnemies(run, dt) {
   const m = run.hash, enemies = run.enemies;
   for (let i = 0; i < enemies.length; i++) {
-    const e = enemies[i]; if (e.dead || e.isBoss || e.isMidBoss) continue;
+    const e = enemies[i]; if (e.dead || e.isBoss || e.isMidBoss || e.isTotem || e.isClone) continue;
     const cx = Math.floor(e.x / CELL), cy = Math.floor(e.y / CELL);
     for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) {
       const a = m.get(cellKey(cx + ox, cy + oy)); if (!a) continue;
       for (let j = 0; j < a.length; j++) {
-        const o = a[j]; if (o === e || o.dead || o.isBoss || o.isMidBoss) continue;
+        const o = a[j]; if (o === e || o.dead || o.isBoss || o.isMidBoss || o.isTotem || o.isClone) continue;
         const dx = e.x - o.x, dy = e.y - o.y; const min = (e.r + o.r) * 0.82; const d2 = dx * dx + dy * dy;
         if (d2 < min * min && d2 > 0.0001) {
           const d = Math.sqrt(d2); const push = (min - d) * 0.5 * Math.min(1, dt * 12);
@@ -3393,11 +3416,385 @@ function separateEnemies(run, dt) {
 }
 
 /* ---------- 보스 AI · 고유 패턴 ---------- */
+/* =========================================================================
+   17차 대격변: 레이드 15대 기믹 엔진 (중간 보스 6종 + 보스 18종 전원 고유 패턴)
+   pull_hook · beam_sweep · donut_ring · persist_pool · enrage_50 · pizza · prison_ring ·
+   grid_bomb · time_bomb · x_slash · blackhole · clones · blood_orbs · gaze_freeze · shield_totems
+   — 피하면 0 피해, 못 피하면 최대 체력 22~42%의 묵직한 직격(방어 적용 후 기준)
+   ========================================================================= */
+
+/* 레이드 기믹 피해 비율 — 중간 보스 22% / 스테이지 24~33% / 최종 34~39% / 살게라스 38% (×기믹 배율 → 22~42%) */
+function raidPctOf(owner) {
+  if (!owner) return 0.24;
+  if (owner.isMidBoss) return 0.22;
+  const tier = owner.tier || 1;
+  if (owner.id === CFG.CLEAR_BOSS) return 0.38;
+  if (tier >= 13) return 0.34 + Math.min(0.04, (tier - 13) * 0.012);
+  return 0.24 + Math.min(0.085, (tier - 1) * 0.008);
+}
+/* 레이드 필살기 피해 — 최대 체력 %(방어 적용 후)로 정직하게 꽂힌다. 그로기·광폭화·절전(경감) 반영 */
+function raidDamage(run, owner, mul, opts) {
+  if (!run || !run.alive || run.god) return 0;
+  const p = run.player;
+  if (p.hurtCd > 0) { if (opts && opts.force) p.hurtCd = 0; else return 0; }   // force: 블랙홀 대폭발처럼 접촉 피해(hurtCd)에 묻히면 안 되는 필살기
+  let pct = raidPctOf(owner) * (mul || 1);
+  if (owner && owner.rageStacks) pct *= 1 + 0.06 * Math.min(3, owner.rageStacks);
+  pct = Math.max(0.20, Math.min(0.42, pct));
+  if (sleepState.active) pct *= CFG.RAID_SLEEP_DMG_MUL;   // 절전 자동사냥: 화면 꺼짐 → 레이드 피해 45% 경감
+  const raw = p.maxHp * pct / defenseMul(p.def);
+  const dealt = damagePlayer(run, raw);
+  if (dealt > 0) {
+    run.camShake = Math.max(run.camShake || 0, (opts && opts.shake) || 8);
+    if (!sleepState.active) addText(run, p.x, p.y - 54, '⚠ ' + Math.round(dealt), '#ff5448', 17, true);
+    run.hitFlash = 0.2;
+  }
+  return dealt;
+}
+/* 지속 장판 등 절대 비율 피해 (최대 체력 % 그대로 · hurtOverride 로 도트 틱 간격 확보) */
+function raidDamagePct(run, pct, opts) {
+  if (!run || !run.alive || run.god) return 0;
+  const p = run.player;
+  if (p.hurtCd > 0) return 0;
+  let pc = pct || 0.06;
+  if (sleepState.active) pc *= CFG.RAID_SLEEP_DMG_MUL;
+  const raw = p.maxHp * pc / defenseMul(p.def);
+  const dealt = damagePlayer(run, raw, (opts && opts.hurt) || null);
+  if (dealt > 0) {
+    run.camShake = Math.max(run.camShake || 0, (opts && opts.shake) || 4);
+    run.hitFlash = Math.max(run.hitFlash || 0, 0.14);
+  }
+  return dealt;
+}
+/* 🔥 HP 50% 이하 광폭화 — 경고 배너 + 붉은 오라 + 패턴 쿨타임 ×0.72 + 2연속 연타 준비 */
+function raidEnrage(run, e) {
+  if (!e || e.enraged) return;
+  e.enraged = true; e.chainLeft = 2; e.atkCount = 0; e.enrageT = 1.0;
+  const def = e.isMidBoss ? MIDBOSSES[e.id] : BOSSES[e.id];
+  if (!sleepState.active) run.banner = { text: '🔥 ' + def.name + ' 광폭화!', sub: 'HP 50% 이하 — 패턴 쿨 ×0.72 · 연속 공격', kind: 'boss', dur: 1.7 };
+  run.fx.push({ type: 'bossroar', x: e.x, y: e.y, r: e.isMidBoss ? 230 : 390, t: 0, dur: 0.5, color: '#ff4a3a' });
+  run.camShake = Math.max(run.camShake || 0, e.isMidBoss ? 7 : 11);
+  sfx('bossWarn');
+}
+
+/* ---------- 지속 장판 (persist_pool) ---------- */
+function spawnRaidPools(run, owner, pts, radius, dur, pct, slow, color, color2, tick) {
+  if (!run.raid) run.raid = [];
+  for (let i = 0; i < pts.length; i++) {
+    run.raid.push({ type: 'pool', owner: owner, x: pts[i].x, y: pts[i].y, r: radius, t: 0, dur: dur || 5.0, tick: tick || CFG.RAID_POOL_TICK,
+      tickCd: 0.12, pct: pct || 0.062, slow: slow || 0.25, color: color || '#6dff5a', color2: color2 || '#d6ffb0', seed: (i + 1) * 1.7 + (pts[i].x || 0) * 0.001 });
+  }
+}
+
+/* ---------- 🔴 피의 구슬 (blood_orbs) ---------- */
+function spawnBloodOrbs(run, owner, pos, speed, healPct, orbR, color, color2) {
+  if (!run.raid) run.raid = [];
+  for (let i = 0; i < pos.length; i++) {
+    run.raid.push({ type: 'orb', owner: owner, x: pos[i].x, y: pos[i].y, tx: owner.x, ty: owner.y, r: orbR || 17, speed: speed || 92,
+      healPct: healPct || 0.04, t: 0, dur: 14, ang: 0, color: color || '#ff4a5a', color2: color2 || '#ffc0c8', seed: i * 1.3 });
+  }
+}
+
+/* ---------- 👯 분신술 (clones) ---------- */
+function cloneVolley(run, e, count, spread, speed, pct) {
+  const p = run.player;
+  const raw = p.maxHp * pct / defenseMul(p.def);
+  const ang = Math.atan2(p.y - e.y, p.x - e.x);
+  for (let i = 0; i < count; i++) {
+    const a = ang + (i - (count - 1) / 2) * spread;
+    run.eProj.push({ kind: 'wave', x: e.x + Math.cos(a) * (e.r + 2), y: e.y + Math.sin(a) * (e.r + 2), vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, r: 15, dmg: raw, life: 1.5, color: e.isClone ? '#a66bff' : '#ffd166', color2: '#f0e0ff', ang: a });
+  }
+  sfx('wave');
+}
+function startClones(run, b, clonePos, dur) {
+  if (!b || b.dead || b.cloning > 0) return 0;
+  const def = BOSSES[b.id]; if (!def) return 0;
+  b.cloning = dur || 5.0; b.cloneT = 0; b.cloneShotT = 0.55;
+  b.clones = [];
+  for (let k = 0; k < clonePos.length; k++) {
+    const cp = clonePos[k];
+    const hp = Math.max(60, Math.round(b.maxHp * 0.045));
+    const e = {
+      uid: run.uid++, kind: 'clone', isClone: true, cloneBoss: b, id: b.id, name: def.name, x: cp.x, y: cp.y, r: def.r * 0.9,
+      hp: hp, maxHp: hp, atk: b.atk, speed: def.speed * 0.85, xp: 0, gold: 0, color: '#a66bff', aura: '#8a4dff', aura2: '#e0c8ff',
+      kbx: 0, kby: 0, slowT: 0, slowF: 0, shieldCd: 0, flash: 0, dead: false, face: 1, aim: 0, stunT: 0, rootT: 0, rootDps: 0, curseT: 0, curseAmp: 0,
+      contactCd: 999, patternIdx: 0, attackCd: 999, winding: false, cast: null, spiral: null, atkCd: 0, cloneT: (dur || 5.0) - k * 0.05, cloneVolleyT: 0.65 + k * 0.38,
+    };
+    run.enemies.push(e); b.clones.push(e);
+  }
+  if (!sleepState.active) run.banner = { text: '👯 분신술 — 진짜를 찾아라!', sub: '눈·오라가 황금빛인 쪽이 진짜 · 진짜를 타격하면 분신 전체 소멸', kind: 'boss', dur: 1.8 };
+  run.camShake = Math.max(run.camShake || 0, 7);
+  sfx('summon');
+  return b.clones.length;
+}
+function endClones(run, b) {
+  if (!b) return;
+  b.cloning = 0;
+  if (b.clones) {
+    for (let i = 0; i < b.clones.length; i++) {
+      const cl = b.clones[i];
+      if (cl && !cl.dead) { cl.dead = true; if (!sleepState.active) addParticlesBurst(run, cl.x, cl.y, 10, '#b48cff', 160); }
+    }
+    b.clones = null;
+  }
+  if (b.attackCd < 1.1) b.attackCd = 1.1;
+  b.winding = false; b.cast = null; b.spiral = null;
+}
+function checkClones(run, b) {
+  if (!b || !(b.cloning > 0)) return;
+  let any = false;
+  if (b.clones) for (let i = 0; i < b.clones.length; i++) if (b.clones[i] && !b.clones[i].dead) any = true;
+  if (!any) endClones(run, b);
+}
+function collapseClones(run, b) {
+  if (!b || !(b.cloning > 0)) return;
+  endClones(run, b);
+  if (!sleepState.active) run.banner = { text: '👯 진짜를 찾았다! 분신 소멸', sub: BOSSES[b.id].name + '의 분신술 파훼', kind: 'bossdown', dur: 1.25 };
+  addParticlesBurst(run, b.x, b.y, 16, '#ffd166', 220);
+  sfx('bossDown');
+}
+function updateClone(run, e, dt) {
+  const b = e.cloneBoss;
+  if (!b || b.dead || !(b.cloning > 0)) { e.dead = true; return; }
+  e.cloneT -= dt;
+  if (e.cloneT <= 0) { e.dead = true; if (!sleepState.active) addParticlesBurst(run, e.x, e.y, 8, '#b48cff', 140); checkClones(run, b); return; }
+  const p = run.player;
+  const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
+  e.aim = Math.atan2(dy, dx); e.face = Math.cos(e.aim) < 0 ? -1 : 1;
+  const bx = b.x - e.x, by = b.y - e.y, bd = Math.hypot(bx, by) || 1;
+  const want = 235;
+  if (bd > want + 30) { e.x += bx / bd * e.speed * dt; e.y += by / bd * e.speed * dt; }
+  else if (bd < want - 40) { e.x -= bx / bd * e.speed * dt; e.y -= by / bd * e.speed * dt; }
+  e.cloneVolleyT -= dt;
+  if (e.cloneVolleyT <= 0) { e.cloneVolleyT = 1.35; cloneVolley(run, e, 3, 0.24, 200, 0.075); }
+}
+
+/* ---------- 🛡️ 무적 쉴드 + 토템 2개 (shield_totems) ---------- */
+function startShieldTotems(run, b, hpPct, dur, totemPos) {
+  if (!b || b.dead || b.shielded) return 0;
+  const def = BOSSES[b.id]; if (!def) return 0;
+  const p = run.player;
+  b.shielded = true; b.shieldT = dur || 12; b.shieldMax = b.shieldT;
+  let pos = totemPos;
+  if (!pos) {
+    const ang = Math.atan2(p.y - b.y, p.x - b.x);
+    const perp = { x: -Math.sin(ang), y: Math.cos(ang) };
+    pos = [{ x: b.x + perp.x * (b.r + 130) + Math.cos(ang) * 20, y: b.y + perp.y * (b.r + 130) + Math.sin(ang) * 20 },
+      { x: b.x - perp.x * (b.r + 130) + Math.cos(ang) * 20, y: b.y - perp.y * (b.r + 130) + Math.sin(ang) * 20 }];
+  }
+  b.totems = [];
+  for (let k = 0; k < pos.length; k++) {
+    const hp = Math.max(120, Math.round(b.maxHp * (hpPct || 0.11)));
+    const e = {
+      uid: run.uid++, kind: 'totem', isTotem: true, totemOf: b, id: 'totem', name: '수호 토템', x: pos[k].x, y: pos[k].y, r: 20,
+      hp: hp, maxHp: hp, atk: 0, speed: 0, xp: 0, gold: 0, color: '#ffb347', aura: '#ffb347', aura2: '#fff0b0',
+      kbx: 0, kby: 0, slowT: 0, slowF: 0, shieldCd: 0, flash: 0, dead: false, face: 1, aim: 0, stunT: 0, rootT: 0, rootDps: 0, curseT: 0, curseAmp: 0,
+      contactCd: 999, patternIdx: 0, attackCd: 999, winding: false, cast: null, spiral: null, atkCd: 0, totemT: 0,
+    };
+    run.enemies.push(e); b.totems.push(e);
+  }
+  if (!sleepState.active) run.banner = { text: '🛡️ ' + def.name + ' — 무적의 방벽!', sub: '토템 2개를 부숴라 · 파괴 시 2.5초 그로기(받는 피해 2배)', kind: 'boss', dur: 1.9 };
+  run.camShake = Math.max(run.camShake || 0, 8);
+  sfx('summon');
+  return b.totems.length;
+}
+function breakShield(run, b) {
+  if (!b) return;
+  b.shielded = false; b.staggerT = CFG.RAID_STAGGER_SEC; b.staggerMul = CFG.RAID_STAGGER_MUL;
+  if (b.totems) { for (let i = 0; i < b.totems.length; i++) { const t = b.totems[i]; if (t && !t.dead) t.dead = true; } b.totems = null; }
+  if (!sleepState.active) run.banner = { text: '💥 쉴드 파괴! 그로기!', sub: '2.5초간 받는 피해 2배 — 지금이 기회다', kind: 'bossdown', dur: 1.6 };
+  run.fx.push({ type: 'bossroar', x: b.x, y: b.y, r: 270, t: 0, dur: 0.5, color: '#ffd166' });
+  run.camShake = Math.max(run.camShake || 0, 10);
+  sfx('bossDown');
+}
+function onTotemDestroyed(run, e) {
+  const b = e.totemOf;
+  if (!b || b.dead || !b.shielded) return;
+  let left = 0;
+  if (b.totems) for (let i = 0; i < b.totems.length; i++) { const t = b.totems[i]; if (t && t !== e && !t.dead) left++; }
+  if (left <= 0) breakShield(run, b);
+  else { addText(run, e.x, e.y - 28, '토템 파괴! ' + left + '개 남음', '#ffd166', 13, true); sfx('kill'); }
+}
+
+/* ---------- 👁️ 시선 정지 (gaze_freeze) — 예고 중 보스 쪽으로 이동/바라보면 빙결 ---------- */
+function updateGazeHazard(run, h, dt) {
+  const p = run.player, o = h.owner;
+  if (!o || o.dead) return;
+  const dx = o.x - p.x, dy = o.y - p.y, d = Math.hypot(dx, dy) || 1;
+  const ix = run.input.x, iy = run.input.y, m = Math.hypot(ix, iy);
+  let looking;
+  if (m > 0.12) looking = ((ix * dx + iy * dy) / (m * d)) > 0.25;
+  else looking = ((dx >= 0 ? 1 : -1) === p.facing);
+  if (looking) h.lookT = (h.lookT || 0) + dt;
+}
+
+/* ---------- 15대 기믹 예고(hazard) 생성 — 패턴 이름 → 예고 오브젝트 ---------- */
+function makeRaidHazard(run, b, pat) {
+  run.rng();   // 17차: 예고 패턴마다 난수 1회 소비 — 패턴 시퀀스 다양화
+  const isMid = !!b.isMidBoss;
+  const def = isMid ? MIDBOSSES[b.id] : BOSSES[b.id];
+  const windup = PATTERN_WINDUP[pat] || 0.9;
+  const p = run.player;
+  const ang = Math.atan2(p.y - b.y, p.x - b.x);
+  const tier = isMid ? 0 : (b.tier || 1);
+  const id = b.id;
+  const hz = { type: pat, owner: b, t: 0, windup: windup, resolved: false, x: b.x, y: b.y, angle: ang, color: b.aura || '#ff7a3a', color2: b.aura2 || '#ffe0a0', dmg: 0, tier: tier, pctMul: 1 };
+  if (pat === 'dash') {
+    if (isMid) { hz.dmg = b.atk * 1.1; hz.len = 330; hz.width = 56; hz.dur = 0.36; hz.speed = 600; }
+    else { hz.dmg = b.atk * 1.25; hz.len = 430 + tier * 12; hz.width = 46 + tier * 3; hz.dur = 0.34 + tier * 0.012; hz.speed = 760 + tier * 18; }
+  } else if (pat === 'fan') {
+    hz.dmg = b.atk * 0.9; hz.half = 0.44; hz.radius = 265; hz.count = isMid ? 5 : (5 + (tier >= 4 ? 2 : 0)); hz.spread = 0.2; hz.projSpeed = 320 + tier * 10;
+  } else if (pat === 'summon') {
+    hz.mob = def.summon || 'skeleton'; hz.count = 2;
+  } else if (pat === 'pull_hook') {
+    hz.fixed = true; hz.x = b.x; hz.y = b.y;   // 직선 예고 레인은 시전 위치에 고정 (보스가 넉백돼도 레인은 그대로)
+    hz.len = isMid ? 470 : 580; hz.width = isMid ? 42 : 48; hz.pctMul = 1.0;
+    hz.slamRadius = 112;
+    hz.pool = (id === 'patchwerk');
+    hz.poolColor = '#7dff5a'; hz.poolColor2 = '#d6ffb0';
+    hz.color = '#ff7a3a'; hz.color2 = '#ffe0a0';
+  } else if (pat === 'beam_sweep') {
+    hz.len = 640; hz.width = 56; hz.sweep = 0.95; hz.dir = run.rng() < 0.5 ? 1 : -1; hz.dur = 1.4; hz.arms = 1; hz.pctMul = 1.0;
+    if (id === 'drake') { hz.width = 58; hz.len = 560; hz.dur = 1.3; hz.sweep = 0.85; }
+    else if (id === 'deathknight') { hz.width = 60; hz.len = 620; hz.dur = 1.5; hz.sweep = 1.0; }
+    else if (id === 'izual') { hz.width = 54; hz.len = 680; hz.dur = 1.6; hz.sweep = 1.05; hz.color = '#ffe6a0'; hz.color2 = '#fff8e0'; }
+    else if (id === 'oldgod') { hz.arms = 4; hz.width = 44; hz.len = 650; hz.dur = 2.0; hz.sweep = 0.7; hz.color = '#b05aff'; hz.color2 = '#ffd0ff'; }
+    else if (id === 'diablo') { hz.width = 66; hz.len = 680; hz.dur = 1.9; hz.sweep = 1.0; hz.color = '#ff3a2a'; hz.color2 = '#ffd0a0'; }
+    else if (id === 'deathwing') { hz.width = 104; hz.len = 760; hz.dur = 2.2; hz.sweep = 0.7; hz.color = '#ff5a1f'; hz.color2 = '#ffe08a'; }
+    else if (id === 'sargeras') { hz.width = 86; hz.len = 720; hz.dur = 2.0; hz.sweep = 0.9; hz.color = '#ff3a1f'; hz.color2 = '#ffb04a'; }
+    hz.sweep *= hz.dir;
+  } else if (pat === 'donut_ring') {
+    hz.inner = 104; hz.outer = 250; hz.pctMul = 1.0;
+    if (id === 'ogre') { hz.inner = 78; hz.outer = 230; hz.color = '#c9d17a'; hz.color2 = '#f0f6b0'; }
+    else if (id === 'pitlord') { hz.inner = 70; hz.outer = 235; }
+    else if (id === 'baphomet') { hz.inner = 112; hz.outer = 262; }
+    else if (id === 'ragnaros') { hz.inner = 118; hz.outer = 300; hz.color = '#ff7a2a'; hz.color2 = '#ffe08a'; }
+    else if (id === 'diablo') { hz.inner = 132; hz.outer = 322; hz.color = '#ff4a1f'; hz.color2 = '#ffd06a'; }
+  } else if (pat === 'spin360') {
+    hz.inner = 0; hz.outer = 138; hz.pctMul = 0.92; hz.spin = true;
+    hz.color = '#ff5a3c'; hz.color2 = '#ffd0b0';
+  } else if (pat === 'persist_pool') {
+    hz.fixed = true; hz.x = p.x; hz.y = p.y; hz.radius = 78; hz.dur = 5.0; hz.tick = CFG.RAID_POOL_TICK; hz.pct = 0.062; hz.slow = 0.25;
+    const pts = [];
+    const n = id === 'deathwing' ? 5 : ((id === 'venomlord' || id === 'andariel') ? 4 : 3);
+    if (id === 'deathwing') {
+      const dx = Math.cos(ang), dy = Math.sin(ang);
+      const baseD = Math.hypot(p.x - b.x, p.y - b.y);
+      for (let k = 0; k < n; k++) { const dist = Math.max(100, baseD + 60 - k * 85); pts.push({ x: b.x + dx * dist, y: b.y + dy * dist }); }
+    } else {
+      for (let k = 0; k < n; k++) {
+        const a = ang + k * TAU / n + (run.rng() - 0.5) * 0.4;
+        const rr = k === 0 ? 0 : 70 + run.rng() * 30;   // 첫 장판은 플레이어 발밑 — 가만히 있으면 맞는다
+        pts.push({ x: p.x + Math.cos(a) * rr, y: p.y + Math.sin(a) * rr });
+      }
+    }
+    hz.points = pts;
+    if (id === 'andariel' || id === 'venomlord' || id === 'patchwerk') { hz.color = '#6dff5a'; hz.color2 = '#d6ffb0'; }
+    else { hz.color = '#ff6a2a'; hz.color2 = '#ffe08a'; }
+  } else if (pat === 'pizza') {
+    hz.fixed = true; hz.x = b.x; hz.y = b.y; hz.r = id === 'sargeras' ? 330 : (id === 'halpas' ? 315 : 296);
+    hz.slices = 8; hz.safe0 = Math.floor(run.rng() * 8); hz.rot = run.rng() * TAU;
+    hz.waves = id === 'halpas' ? 3 : 2; hz.waveGap = 0.6; hz.pctMul = 1.0;
+    hz.color = '#ff4a2a'; hz.color2 = '#ffe08a';
+  } else if (pat === 'prison_ring') {
+    hz.fixed = true; hz.x = p.x; hz.y = p.y; hz.r = 136; hz.gapAng = run.rng() * TAU; hz.gapHalf = 0.42; hz.explodeT = 2.3; hz.pctMul = 1.12;
+    if (id === 'lichking') { hz.color = '#7fe4ff'; hz.color2 = '#e0f8ff'; }
+    else { hz.color = '#ff7a3c'; hz.color2 = '#ffe08a'; }
+  } else if (pat === 'grid_bomb') {
+    hz.fixed = true; hz.x = p.x; hz.y = p.y; hz.n = 5; hz.cell = 74; hz.rowPar = run.rng() < 0.5 ? 0 : 1; hz.colPar = run.rng() < 0.5 ? 0 : 1;
+    hz.waves = 2; hz.waveGap = 0.55; hz.pctMul = 0.95;
+    if (id === 'izual') { hz.color = '#ffe6a0'; hz.color2 = '#fff8e0'; }
+    else if (id === 'baal') { hz.color = '#9dff7a'; hz.color2 = '#e6ffd0'; }
+    else if (id === 'grimreaper') { hz.color = '#8fd8ff'; hz.color2 = '#e0f4ff'; }
+    else { hz.color = '#ff7a3a'; hz.color2 = '#ffe08a'; }
+  } else if (pat === 'time_bomb') {
+    hz.fixed = true; hz.x = p.x; hz.y = p.y; hz.radius = 152; hz.pctMul = 1.1;
+    if (id === 'radahn') { hz.color = '#ffcf4a'; hz.color2 = '#b07aff'; }
+    else if (id === 'venomlord') { hz.color = '#ff6a2a'; hz.color2 = '#ffe08a'; }
+  } else if (pat === 'x_slash') {
+    hz.fixed = true; hz.x = p.x; hz.y = p.y; hz.n = 4; hz.len = 720; hz.width = 46; hz.waves = 1; hz.waveGap = 0.42; hz.pctMul = 1.0;
+    hz.base = run.rng() * Math.PI; hz.step = Math.PI / 8;
+    if (id === 'pitlord') { hz.n = 3; hz.width = 48; hz.waves = 1; }
+    else if (id === 'kurtz') { hz.n = 4; hz.waves = 1; }
+    else if (id === 'illidan') { hz.n = 3; hz.waves = 3; hz.step = 0.52; hz.width = 50; }
+    else if (id === 'grimreaper') { hz.n = 5; hz.waves = 1; hz.width = 42; }
+    else if (id === 'radahn') { hz.n = 5; hz.waves = 2; hz.step = 0.39; }
+    else if (id === 'halpas') { hz.n = 4; hz.waves = 2; hz.step = 0.39; hz.color = '#ff2a4a'; hz.color2 = '#ffd0a0'; }
+  } else if (pat === 'blackhole') {
+    hz.r = 164; hz.pullR = 520; hz.pullDur = 1.1; hz.pull = 138; hz.pctMul = 1.1;
+    if (id === 'oldgod') { hz.color = '#7a2aff'; hz.color2 = '#e0b0ff'; }
+    else if (id === 'radahn') { hz.color = '#b07aff'; hz.color2 = '#ffcf4a'; }
+  } else if (pat === 'clones') {
+    hz.count = 2; hz.dur = 5.0;
+    const cp = [];
+    for (let k = 0; k < 2; k++) { const a = ang + (k === 0 ? 0.95 : -0.95); cp.push({ x: b.x + Math.cos(a) * 225, y: b.y + Math.sin(a) * 225 }); }
+    hz.clonePos = cp;
+    hz.color = '#8a4dff'; hz.color2 = '#e0c8ff';
+  } else if (pat === 'blood_orbs') {
+    hz.count = id === 'duriel' ? 4 : 5; hz.orbSpeed = 92; hz.healPct = 0.04; hz.orbR = 17;
+    const op = []; const baseA = run.rng() * TAU;
+    for (let k = 0; k < hz.count; k++) { const a = baseA + k * TAU / hz.count + (run.rng() - 0.5) * 0.4; const rr = 360 + run.rng() * 80; op.push({ x: b.x + Math.cos(a) * rr, y: b.y + Math.sin(a) * rr }); }
+    hz.orbPos = op;
+    if (id === 'andariel') { hz.color = '#7dff6a'; hz.color2 = '#d6ffb0'; } else { hz.color = '#ff4a5a'; hz.color2 = '#ffc0c8'; }
+  } else if (pat === 'gaze_freeze') {
+    hz.lookT = 0; hz.freezeDur = 1.15 + run.rng() * 0.25; hz.windup = PATTERN_WINDUP.gaze_freeze;
+    if (id === 'duriel') { hz.color = '#9fe8ff'; hz.color2 = '#e0f8ff'; } else { hz.color = '#b8f0ff'; hz.color2 = '#eaf8ff'; }
+  } else if (pat === 'shield_totems') {
+    hz.count = 2; hz.totemHpPct = 0.11; hz.totemDur = 12;
+    const perp = { x: -Math.sin(ang), y: Math.cos(ang) };
+    hz.totemPos = [
+      { x: b.x + perp.x * (b.r + 130) + Math.cos(ang) * 20, y: b.y + perp.y * (b.r + 130) + Math.sin(ang) * 20 },
+      { x: b.x - perp.x * (b.r + 130) + Math.cos(ang) * 20, y: b.y - perp.y * (b.r + 130) + Math.sin(ang) * 20 },
+    ];
+  } else if (pat === 'meteor') {
+    hz.fixed = true; hz.x = p.x; hz.y = p.y; hz.r = 86; hz.pctMul = 0.95;
+    const pts = [{ x: p.x, y: p.y }];
+    for (let k = 1; k < 5; k++) { const a = run.rng() * TAU, rr = 70 + run.rng() * 110; pts.push({ x: p.x + Math.cos(a) * rr, y: p.y + Math.sin(a) * rr }); }
+    hz.points = pts;
+    hz.color = '#ff7a2a'; hz.color2 = '#ffe08a';
+  } else if (pat === 'radial') {
+    hz.count = 8; hz.dmgMul = 1.15; hz.projSpeed = 250;
+    hz.color = '#7dff6a'; hz.color2 = '#e0ffd0';
+  } else if (pat === 'slam') {
+    hz.radius = 112; hz.pctMul = 1.0;
+  }
+  return hz;
+}
+
+/* 보스·중간 보스 공통 공격 개시 — 예고(hazard)를 만들고 쿨타임 설정 (광폭화: ×0.72 · 2연속 연타) */
+function startBossAttack(run, b) {
+  const def = b.isMidBoss ? MIDBOSSES[b.id] : BOSSES[b.id];
+  const pat = def.patterns[b.patternIdx % def.patterns.length]; b.patternIdx++;
+  const hz = makeRaidHazard(run, b, pat);
+  const windup = hz.windup;
+  const baseGap = b.isMidBoss ? 2.15 : 2.55;
+  b.attackCd = (windup + baseGap) * (b.enraged ? CFG.RAID_ENRAGE_CD_MUL : 1);
+  b.winding = true; b.aim = hz.angle; b.face = Math.cos(hz.angle) < 0 ? -1 : 1;
+  if (b.enraged) { b.atkCount = (b.atkCount || 0) + 1; if (b.atkCount % 4 === 0) b.chainLeft = 2; }
+  run.hazards.push(hz);
+  sfx('warn');
+  return hz;
+}
+
+/* ---------- 보스 AI ---------- */
 function updateBoss(run, b, dt) {
   const p = run.player;
   if (b.contactCd > 0) b.contactCd -= dt;
   if (b.flash > 0) b.flash -= dt;
   if (b.id === CFG.CLEAR_BOSS) return updateHalpas(run, b, dt);   // 15차: 최종 끝판왕 살게라스 4막 탄막 슈팅 보스전
+  if (!b.enraged && b.hp <= b.maxHp * CFG.RAID_ENRAGE_HP) raidEnrage(run, b);   // 17차: HP 50% 이하 광폭화
+  if (b.staggerT > 0) {   // 17차: 그로기 — 2.5초 이동·공격 정지 · 받는 피해 2배
+    b.staggerT -= dt; if (b.staggerT <= 0) b.staggerT = 0;
+    b.cast = null; b.spiral = null; b.winding = false;
+    return;
+  }
+  if (b.shielded) {       // 17차: 무적 쉴드 — 토템 전멸 또는 지속시간 종료까지 유지
+    b.shieldT -= dt;
+    let anyT = false;
+    if (b.totems) for (let i = 0; i < b.totems.length; i++) if (b.totems[i] && !b.totems[i].dead) anyT = true;
+    if (!anyT) breakShield(run, b);
+    else if (b.shieldT <= 0) { b.shielded = false; for (let i = 0; i < b.totems.length; i++) if (b.totems[i]) b.totems[i].dead = true; b.totems = null; }
+  }
+  if (b.cloning > 0) { updateBossCloning(run, b, dt); return; }   // 17차: 분신술 — 진짜 찾기
   // 직선 돌진
   if (b.cast && b.cast.type === 'dash') {
     const c = b.cast; c.t += dt;
@@ -3426,38 +3823,448 @@ function updateBoss(run, b, dt) {
   b.aim = Math.atan2(dy, dx); b.face = Math.cos(b.aim) < 0 ? -1 : 1;
   if (d < b.r + p.r + 2 && b.contactCd <= 0) { damagePlayer(run, b.atk * 0.75); b.contactCd = 0.9; }
   if (b.winding) return; // 예고 중 — 정지
-  if (d > b.r + 34) { const ps = 1 - ((p.petSlowPct || 0) / 100); b.x += dx / d * b.speed * ps * dt; b.y += dy / d * b.speed * ps * dt; }
-  b.attackCd -= dt;
+  if (d > b.r + 34) { const ps = 1 - ((p.petSlowPct || 0) / 100); const spd = b.speed * ps * (b.shielded ? 0.55 : 1); b.x += dx / d * spd * dt; b.y += dy / d * spd * dt; }
+  b.attackCd -= dt * (b.shielded ? 0.6 : 1);
   if (b.attackCd <= 0) startBossAttack(run, b);
 }
 
-function startBossAttack(run, b) {
-  const def = BOSSES[b.id];
-  const pat = def.patterns[b.patternIdx % def.patterns.length]; b.patternIdx++;
-  const windup = PATTERN_WINDUP[pat];
+/* 분신술 진행 중 — 본체는 분신과 함께 부채꼴 사격, 5초 뒤 자동 해제 */
+function updateBossCloning(run, b, dt) {
+  b.cloning -= dt; b.cloneT = (b.cloneT || 0) + dt;
+  let anyAlive = false;
+  if (b.clones) for (let i = 0; i < b.clones.length; i++) if (b.clones[i] && !b.clones[i].dead) anyAlive = true;
+  if (b.cloning <= 0 || !anyAlive) { endClones(run, b); return; }
   const p = run.player;
-  const ang = Math.atan2(p.y - b.y, p.x - b.x);
-  const hz = { type: pat, owner: b, t: 0, windup: windup, resolved: false, x: b.x, y: b.y, angle: ang, color: b.aura, color2: b.aura2, dmg: 0, tier: def.tier };
-  if (pat === 'dash') {
-    hz.dmg = b.atk * 1.25; hz.len = 430 + def.tier * 12; hz.width = 46 + def.tier * 3; hz.dur = 0.34 + def.tier * 0.012; hz.speed = 760 + def.tier * 18;
-  } else if (pat === 'fan') {
-    hz.dmg = b.atk * 0.9; hz.half = 0.44; hz.radius = 265; hz.count = 5 + (def.tier >= 4 ? 2 : 0); hz.spread = 0.2; hz.projSpeed = 320 + def.tier * 10;
-  } else if (pat === 'zones') {
-    hz.dmg = b.atk * 0.52; hz.radius = 62 + def.tier * 2; hz.dur = 1.35; hz.tick = 0.45;
-    const pts = [{ x: p.x, y: p.y }];
-    for (let i = 1; i < 3; i++) { const a = run.rng() * TAU, r = 78 + run.rng() * 62; pts.push({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r }); }
-    hz.points = pts;
-  } else if (pat === 'spiral') {
-    hz.dmg = b.atk * 0.55; hz.dur = 1.8; hz.count = 12 + def.tier * 2; hz.orbSpeed = 200 + def.tier * 8;
-  } else if (pat === 'summon') {
-    hz.mob = def.summon || 'skeleton'; hz.count = 2;
-  }
-  b.attackCd = windup + 2.55;
-  b.winding = true; b.aim = ang; b.face = Math.cos(ang) < 0 ? -1 : 1;
+  const dx = p.x - b.x, dy = p.y - b.y, d = Math.hypot(dx, dy) || 1;
+  b.aim = Math.atan2(dy, dx); b.face = Math.cos(b.aim) < 0 ? -1 : 1;
+  const want = 215;
+  if (d > want + 40) { b.x += dx / d * b.speed * 0.55 * dt; b.y += dy / d * b.speed * 0.55 * dt; }
+  else if (d < want - 50) { b.x -= dx / d * b.speed * 0.5 * dt; b.y -= dy / d * b.speed * 0.5 * dt; }
+  b.cloneShotT = (b.cloneShotT == null ? 0.6 : b.cloneShotT) - dt;
+  if (b.cloneShotT <= 0) { b.cloneShotT = 1.35; cloneVolley(run, b, 3, 0.24, 215, 0.075); }
+}
+
+/* ---------- 살게라스 추가 레이드 기믹 (pizza · shield_totems[55%] · beam_sweep) ---------- */
+function sargerasRaidCast(run, b, h) {
+  const which = (h.raidIdx = (h.raidIdx || 0) + 1);
+  const pat = (which % 2 === 1) ? 'pizza' : 'beam_sweep';
+  const hz = makeRaidHazard(run, b, pat);
+  hz.tier = 18;
   run.hazards.push(hz);
+  h.cd = pat === 'pizza' ? 1.7 : 1.45;
   sfx('warn');
   return hz;
 }
+
+/* ---------- 레이드 활성 오브젝트 업데이트 (run.raid) ---------- */
+function updateRaid(run, dt) {
+  const rd = run.raid || (run.raid = []);
+  const p = run.player;
+  for (let i = rd.length - 1; i >= 0; i--) {
+    const r = rd[i]; r.t += dt;
+    let done = false;
+    if (r.type === 'pull') {
+      if (r.owner && !r.owner.dead) { r.tx = r.owner.x + Math.cos(r.ang) * (r.owner.r + 26); r.ty = r.owner.y + Math.sin(r.ang) * (r.owner.r + 26); }
+      const dx = r.tx - p.x, dy = r.ty - p.y, d = Math.hypot(dx, dy) || 1;
+      if (d > 4) { const step = Math.min(d, r.speed * dt); p.x += dx / d * step; p.y += dy / d * step; }
+      if (r.t >= r.dur || d <= 6) {
+        done = true;
+        if (r.owner && !r.owner.dead) {
+          run.hazards.push({ type: 'slam', owner: r.owner, t: 0, windup: PATTERN_WINDUP.slam, resolved: false, x: r.owner.x, y: r.owner.y,
+            angle: r.ang, color: '#ff7a3a', color2: '#ffe0a0', radius: r.slamR || 112, pctMul: r.pctMul || 1.0,
+            pool: r.pool, poolColor: r.poolColor, poolColor2: r.poolColor2, tier: r.owner.tier || 1 });
+          sfx('warn');
+        }
+      }
+    } else if (r.type === 'beam') {
+      if (r.owner && !r.owner.dead) { r.x = r.owner.x; r.y = r.owner.y; }
+      const k = clamp(r.t / r.dur, 0, 1);
+      r.curAng = r.ang0 + (r.ang1 - r.ang0) * k;
+      if (!r.hit) {
+        const arms = r.arms || 1;
+        for (let a = 0; a < arms; a++) {
+          const ang = r.curAng + a * TAU / arms;
+          const ux = Math.cos(ang), uy = Math.sin(ang);
+          const rx = p.x - r.x, ry = p.y - r.y;
+          const proj = rx * ux + ry * uy;
+          const perp = Math.abs(-rx * uy + ry * ux);
+          if (proj > -6 && proj < r.len && perp < r.width * 0.5 + p.r * 0.55) { r.hit = true; raidDamage(run, r.owner, r.pctMul || 1, { shake: 10 }); break; }
+        }
+      }
+      if (r.t >= r.dur) done = true;
+    } else if (r.type === 'pool') {
+      r.tickCd -= dt;
+      const d = Math.hypot(p.x - r.x, p.y - r.y);
+      if (d < r.r + p.r * 0.4 && r.tickCd <= 0) {
+        r.tickCd = r.tick;
+        raidDamagePct(run, r.pct, { hurt: 0.28, shake: 5 });
+        p.raidSlowT = Math.max(p.raidSlowT || 0, 0.65); p.raidSlowF = Math.max(p.raidSlowF || 0, r.slow || 0.25);
+        if (!sleepState.active) addParticlesBurst(run, p.x, p.y, 4, r.color, 90);
+      }
+      if (r.t >= r.dur) done = true;
+    } else if (r.type === 'pizza') {
+      if (r.t >= r.nextAt && r.wave < r.waves) {
+        const step = TAU / r.slices;
+        const safeA = r.rot + (r.safe0 + r.wave) * step;
+        const dx = p.x - r.x, dy = p.y - r.y, d = Math.hypot(dx, dy) || 1;
+        if (d < r.r + p.r * 0.35) {
+          const pa = Math.atan2(dy, dx);
+          let da = pa - safeA; da = Math.atan2(Math.sin(da), Math.cos(da));
+          if (Math.abs(da) > step * 0.5 + 0.045) raidDamage(run, r.owner, r.pctMul || 1, { shake: 10 });
+        }
+        r.flashT = 0.22; r.wave++; r.nextAt += r.waveGap;
+        sfx('fire');
+      }
+      if (r.t >= r.dur) done = true;
+    } else if (r.type === 'prison') {
+      const d = Math.hypot(p.x - r.x, p.y - r.y);
+      const pa = Math.atan2(p.y - r.y, p.x - r.x);
+      let da = pa - r.gapAng; da = Math.atan2(Math.sin(da), Math.cos(da));
+      const inGap = Math.abs(da) <= r.gapHalf + 0.05;
+      if (r.lastDist < r.r && d >= r.r) {
+        if (!inGap) { const k2 = (r.r - 2) / (d || 1); p.x = r.x + (p.x - r.x) * k2; p.y = r.y + (p.y - r.y) * k2; }
+      } else if (r.lastDist >= r.r && d < r.r) {
+        if (!inGap) { const k2 = (r.r + 2) / (d || 1); p.x = r.x + (p.x - r.x) * k2; p.y = r.y + (p.y - r.y) * k2; }
+      }
+      r.lastDist = Math.hypot(p.x - r.x, p.y - r.y);
+      if (!r.exploded && r.t >= r.explodeAt) {
+        r.exploded = true;
+        if (r.lastDist < r.r + p.r * 0.4) raidDamage(run, r.owner, r.pctMul || 1.12, { shake: 12 });
+        rd.push({ type: 'boom', x: r.x, y: r.y, r: r.r, t: 0, dur: 0.4, color: r.color, color2: r.color2 });
+        sfx('boom');
+      }
+      if (r.t >= r.dur) done = true;
+    } else if (r.type === 'grid') {
+      if (r.wave < r.waves && r.t >= r.nextAt) {
+        const half = r.n * r.cell / 2;
+        const cx = Math.floor((p.x - (r.x - half)) / r.cell), cy = Math.floor((p.y - (r.y - half)) / r.cell);
+        if (cx >= 0 && cx < r.n && cy >= 0 && cy < r.n) {
+          const danger = r.wave === 0 ? ((cy % 2) === r.rowPar) : ((cx % 2) === r.colPar);
+          if (danger) raidDamage(run, r.owner, r.pctMul || 0.95, { shake: 9 });
+        }
+        r.flashT = 0.24; r.wave++; r.nextAt += r.waveGap;
+        sfx('warn');
+      }
+      if (r.t >= r.dur) done = true;
+    } else if (r.type === 'xslash') {
+      if (r.wave < r.waves && r.t >= r.nextAt) {
+        const base = r.base + r.wave * r.step;
+        let hit = false;
+        const rx = p.x - r.x, ry = p.y - r.y;
+        for (let k = 0; k < r.n && !hit; k++) {
+          const a = base + k * Math.PI / r.n;
+          const ux = Math.cos(a), uy = Math.sin(a);
+          const proj = rx * ux + ry * uy;
+          const perp = Math.abs(-rx * uy + ry * ux);
+          if (perp < r.width * 0.5 + p.r * 0.5 && Math.abs(proj) < r.len) hit = true;
+        }
+        if (hit) raidDamage(run, r.owner, r.pctMul || 1, { shake: 11 });
+        r.flashT = 0.2; r.wave++; r.nextAt += r.waveGap;
+        sfx('dash');
+      }
+      if (r.t >= r.dur) done = true;
+    } else if (r.type === 'blackhole') {
+      const d = Math.hypot(p.x - r.x, p.y - r.y) || 1;
+      if (r.t < r.pullDur && d < r.pullR) {
+        const pull = r.pull * (0.45 + 0.55 * (1 - d / r.pullR));
+        p.x += (r.x - p.x) / d * pull * dt; p.y += (r.y - p.y) / d * pull * dt;
+      }
+      if (!r.exploded && r.t >= r.pullDur) {
+        r.exploded = true;
+        const d2 = Math.hypot(p.x - r.x, p.y - r.y);
+        if (d2 < r.r + p.r * 0.4) raidDamage(run, r.owner, r.pctMul || 1.1, { shake: 13, force: true });
+        rd.push({ type: 'boom', x: r.x, y: r.y, r: r.r, t: 0, dur: 0.42, color: r.color, color2: r.color2 });
+        sfx('boom');
+      }
+      if (r.t >= r.dur) done = true;
+    } else if (r.type === 'orb') {
+      if (r.owner && !r.owner.dead) { r.tx = r.owner.x; r.ty = r.owner.y; }
+      const bdx = r.tx - r.x, bdy = r.ty - r.y, bd = Math.hypot(bdx, bdy) || 1;
+      r.x += bdx / bd * r.speed * dt; r.y += bdy / bd * r.speed * dt;
+      r.ang = Math.atan2(bdy, bdx);
+      const hitD = Math.hypot(r.x - p.x, r.y - p.y);
+      if (hitD < r.r + p.r + 8) {
+        done = true;
+        if (!sleepState.active) { addParticlesBurst(run, r.x, r.y, 8, r.color, 160); addText(run, r.x, r.y - 18, '구슬 차단!', '#ffd0d0', 12, true); }
+        sfx('kill');
+      } else if (bd < (r.owner ? r.owner.r : 20) + 14) {
+        if (r.owner && !r.owner.dead) {
+          const heal = r.owner.maxHp * r.healPct;
+          r.owner.hp = Math.min(r.owner.maxHp, r.owner.hp + heal);
+          r.owner.rageStacks = Math.min(3, (r.owner.rageStacks || 0) + 1);
+          if (!sleepState.active) { addText(run, r.owner.x, r.owner.y - r.owner.r - 22, '+' + Math.round(heal) + ' 회복', '#ff5a6a', 14, true); addParticlesBurst(run, r.x, r.y, 8, r.color, 140); }
+        }
+        done = true;
+      }
+      if (r.t >= r.dur) done = true;
+    } else if (r.type === 'gaze' || r.type === 'boom') {
+      if (r.t >= r.dur) done = true;
+    } else {
+      if (r.t >= (r.dur || 0.5)) done = true;
+    }
+    if (done) rd.splice(i, 1);
+  }
+}
+
+/* ---------- 회피 평가/유도 (자동사냥 AI · 테스트 봇 공용) ---------- */
+function raidDangerAt(run, x, y, margin) {
+  const m = margin || 12;
+  let danger = 0;
+  const hz = run.hazards || [];
+  for (let i = 0; i < hz.length; i++) {
+    const h = hz[i]; if (h.resolved) continue;
+    const dx = x - h.x, dy = y - h.y, d = Math.hypot(dx, dy) || 1;
+    if (h.type === 'slam') {
+      if (d < h.radius + m) danger += 1 + (h.radius + m - d) / h.radius;
+    } else if (h.type === 'donut_ring' || h.type === 'spin360') {
+      if (d >= Math.max(0, h.inner - m * 0.5) && d <= h.outer + m) danger += 1.2 + (h.outer + m - d) / Math.max(60, h.outer);
+    } else if (h.type === 'persist_pool') {
+      for (let j = 0; j < h.points.length; j++) { const pt = h.points[j]; const d2 = Math.hypot(x - pt.x, y - pt.y); if (d2 < h.radius + m) danger += 1 + (h.radius + m - d2) / h.radius; }
+    } else if (h.type === 'pull_hook') {
+      const ux = Math.cos(h.angle), uy = Math.sin(h.angle);
+      const rx = x - h.x, ry = y - h.y;
+      const proj = rx * ux + ry * uy, perp = Math.abs(-rx * uy + ry * ux);
+      if (proj > -12 && proj < h.len && perp < h.width * 0.5 + m) danger += 1.0;
+    } else if (h.type === 'beam_sweep') {
+      if (d < h.len + m) {
+        const pa = Math.atan2(dy, dx);
+        const arms = h.arms || 1;
+        const lo = Math.min(0, h.sweep) - 0.07, hi = Math.max(0, h.sweep) + 0.07;
+        for (let k = 0; k < arms; k++) {
+          let rel = pa - h.angle - k * TAU / arms; rel = Math.atan2(Math.sin(rel), Math.cos(rel));
+          if (rel >= lo && rel <= hi) { danger += 1.2; break; }   // 4줄기(올드갓) 등 다중 빔 전부 반영
+        }
+      }
+    } else if (h.type === 'pizza') {
+      if (d < h.r + m) {
+        const step = TAU / h.slices;
+        const safeA = h.rot + h.safe0 * step;
+        const pa = Math.atan2(dy, dx);
+        let da = pa - safeA; da = Math.atan2(Math.sin(da), Math.cos(da));
+        if (Math.abs(da) > step * 0.5 + 0.045) danger += 1.1;
+      }
+    } else if (h.type === 'prison_ring') {
+      if (d < h.r + m) {
+        const pa = Math.atan2(dy, dx);
+        let da = pa - h.gapAng; da = Math.atan2(Math.sin(da), Math.cos(da));
+        if (Math.abs(da) > h.gapHalf + 0.05) danger += 1.1;
+      }
+    } else if (h.type === 'grid_bomb') {
+      const half = h.n * h.cell / 2;
+      const cx = Math.floor((x - (h.x - half)) / h.cell), cy = Math.floor((y - (h.y - half)) / h.cell);
+      if (cx >= 0 && cx < h.n && cy >= 0 && cy < h.n) {
+        const d0 = (cy % 2) === h.rowPar, d1 = (cx % 2) === h.colPar;
+        if (d0) danger += 1.0; if (d1) danger += 1.0;
+      }
+    } else if (h.type === 'time_bomb') {
+      if (d < h.radius + m) danger += 1.4 + (h.radius + m - d) / h.radius;
+    } else if (h.type === 'x_slash') {
+      const rx = x - h.x, ry = y - h.y;
+      for (let k = 0; k < h.n; k++) {
+        const a = h.base + k * Math.PI / h.n;
+        const ux = Math.cos(a), uy = Math.sin(a);
+        const proj = rx * ux + ry * uy, perp = Math.abs(-rx * uy + ry * ux);
+        if (perp < h.width * 0.5 + m && Math.abs(proj) < h.len) { danger += 1.2; break; }
+      }
+    } else if (h.type === 'blackhole') {
+      if (d < h.pullR) danger += 0.25 + 1.1 * (1 - d / h.pullR);
+      if (d < h.r + m) danger += 1.2 + (h.r + m - d) / h.r;
+    } else if (h.type === 'meteor') {
+      for (let j = 0; j < h.points.length; j++) { const pt = h.points[j]; const d2 = Math.hypot(x - pt.x, y - pt.y); if (d2 < h.r + m) danger += 1.1; }
+    }
+  }
+  const rd = run.raid || [];
+  for (let i = 0; i < rd.length; i++) {
+    const r = rd[i];
+    if (r.type === 'beam') {
+      const arms = r.arms || 1; const rx = x - r.x, ry = y - r.y;
+      for (let a = 0; a < arms; a++) {
+        const ang = (r.curAng || r.ang0) + a * TAU / arms;
+        const ux = Math.cos(ang), uy = Math.sin(ang);
+        const proj = rx * ux + ry * uy, perp = Math.abs(-rx * uy + ry * ux);
+        if (proj > -6 && proj < r.len && perp < r.width * 0.5 + m) { danger += 1.4; break; }
+      }
+    } else if (r.type === 'pool') {
+      const d = Math.hypot(x - r.x, y - r.y);
+      if (d < r.r + m) danger += 1.1 + (r.r + m - d) / r.r;
+    } else if (r.type === 'pizza') {
+      const dx = x - r.x, dy = y - r.y, d = Math.hypot(dx, dy) || 1;
+      if (d < r.r + m && r.wave < r.waves) {
+        const step = TAU / r.slices;
+        const safeA = r.rot + (r.safe0 + r.wave) * step;
+        const pa = Math.atan2(dy, dx);
+        let da = pa - safeA; da = Math.atan2(Math.sin(da), Math.cos(da));
+        if (Math.abs(da) > step * 0.5 + 0.045) danger += 1.2;
+      }
+    } else if (r.type === 'prison') {
+      if (!r.exploded) {
+        const dx = x - r.x, dy = y - r.y, d = Math.hypot(dx, dy) || 1;
+        if (d < r.r + m) {
+          const pa = Math.atan2(dy, dx);
+          let da = pa - r.gapAng; da = Math.atan2(Math.sin(da), Math.cos(da));
+          if (Math.abs(da) > r.gapHalf + 0.05) danger += 1.2;
+        }
+      }
+    } else if (r.type === 'grid') {
+      if (r.wave < r.waves) {
+        const half = r.n * r.cell / 2;
+        const cx = Math.floor((x - (r.x - half)) / r.cell), cy = Math.floor((y - (r.y - half)) / r.cell);
+        if (cx >= 0 && cx < r.n && cy >= 0 && cy < r.n) {
+          for (let w = r.wave; w < r.waves; w++) {
+            const dg = w === 0 ? ((cy % 2) === r.rowPar) : ((cx % 2) === r.colPar);
+            if (dg) danger += 1.0;
+          }
+        }
+      }
+    } else if (r.type === 'xslash') {
+      const rx = x - r.x, ry = y - r.y;
+      for (let w = r.wave; w < r.waves; w++) {
+        const base = r.base + w * r.step;
+        for (let k = 0; k < r.n; k++) {
+          const a = base + k * Math.PI / r.n;
+          const ux = Math.cos(a), uy = Math.sin(a);
+          const proj = rx * ux + ry * uy, perp = Math.abs(-rx * uy + ry * ux);
+          if (perp < r.width * 0.5 + m && Math.abs(proj) < r.len) { danger += 1.3; break; }
+        }
+      }
+    } else if (r.type === 'blackhole') {
+      if (!r.exploded) {
+        const d = Math.hypot(x - r.x, y - r.y);
+        if (d < r.pullR) danger += 0.25 + 1.1 * (1 - d / r.pullR);
+        if (d < r.r + m) danger += 1.2 + (r.r + m - d) / r.r;
+      }
+    }
+  }
+  return danger;
+}
+
+/* 봇·절전 자동사냥이 쓰는 17차 신규 기믹 회피 벡터 (기존 fx/fy에 누적) */
+function raidAvoidInput(run, acc, opts) {
+  const p = run.player;
+  let fx = acc.fx || 0, fy = acc.fy || 0;
+  const rd = run.raid || [];
+  const hz = run.hazards || [];
+  const add = function (vx, vy, w) { const mm = Math.hypot(vx, vy); if (mm < 1e-6) return; fx += vx / mm * w; fy += vy / mm * w; };
+  const baseD = raidDangerAt(run, p.x, p.y, 12);
+  let urgent = false, ux = 0, uy = 0;
+  // 넓은 고정 영역(참격선·빔 부채꼴·피자·격자·감옥·블랙홀·폭탄·고리)은 예고가 끝날 때까지 "깊은 안전" 방향으로 유지
+  let areaActive = false;
+  if (!(opts && opts.noArea)) for (let i = 0; i < hz.length && !areaActive; i++) {
+    const h = hz[i]; if (h.resolved) continue;
+    if (h.type === 'x_slash' || h.type === 'beam_sweep' || h.type === 'pizza' || h.type === 'grid_bomb' || h.type === 'prison_ring' || h.type === 'blackhole' || h.type === 'time_bomb' || h.type === 'donut_ring' || h.type === 'spin360' || h.type === 'slam' || h.type === 'persist_pool' || h.type === 'meteor') areaActive = true;
+  }
+  if (!(opts && opts.noArea)) for (let i = 0; i < rd.length && !areaActive; i++) {
+    const r = rd[i];
+    if (r.type === 'beam' || r.type === 'grid' || r.type === 'xslash' || r.type === 'blackhole' || r.type === 'pool' || (r.type === 'pizza' && r.wave < r.waves) || (r.type === 'prison' && !r.exploded)) areaActive = true;
+  }
+  if (baseD > 0.03 || areaActive) {
+    const inDanger = baseD > 0.03;
+    const pm = inDanger ? 12 : 42;   // 안전할 때는 더 깊은 안전지대를 고른다
+    let bestA = 0, bestS = -1e9, bestDanger = 99;
+    const curA = Math.atan2(fy, fx);
+    const probes = inDanger ? [90, 165] : [120, 190];
+    for (let k = 0; k < 16; k++) {
+      const a = k * TAU / 16;
+      let sc = -1e9, dSafe = 99;
+      for (let q = 0; q < probes.length; q++) {
+        const d0 = probes[q];
+        const dd = raidDangerAt(run, p.x + Math.cos(a) * d0, p.y + Math.sin(a) * d0, pm);
+        const s2 = -dd - (dd > 0.05 && q === 0 ? 0.7 : 0);
+        if (s2 > sc) { sc = s2; dSafe = dd; }
+      }
+      sc += 0.12 * Math.cos(a - curA);
+      if (sc > bestS) { bestS = sc; bestA = a; bestDanger = dSafe; }
+    }
+    add(Math.cos(bestA), Math.sin(bestA), inDanger ? 4.0 : 2.2);
+    if (inDanger && baseD > 0.4 && bestDanger <= 0.05) { urgent = true; ux = Math.cos(bestA); uy = Math.sin(bestA); }   // 지금 위험 → 탈출 방향으로 전력 이동
+  }
+  // pizza(안전 조각) · grid_bomb(안전 칸) — 안전지대에 있을 때도 그 안에 머무르도록 직접 유도
+  const pizzaSteer = function (cx, cy, r, slices, safeA) {
+    const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy) || 1;
+    if (d < r + 30) { const rr = Math.min(d, r * 0.72); const tx = cx + Math.cos(safeA) * rr, ty = cy + Math.sin(safeA) * rr; add(tx - p.x, ty - p.y, 4.2); }
+  };
+  const gridSteer = function (cx, cy, n, cell, rowPar, colPar, fromWave) {
+    const half = n * cell / 2;
+    if (Math.abs(p.x - cx) > half + 46 || Math.abs(p.y - cy) > half + 46) return;
+    let bestX = 0, bestY = 0, bestD = 1e9;
+    for (let gy = 0; gy < n; gy++) {
+      if (fromWave <= 0 && (gy % 2) === rowPar) continue;
+      for (let gx = 0; gx < n; gx++) {
+        if (fromWave <= 1 && (gx % 2) === colPar) continue;
+        const tx = cx - half + (gx + 0.5) * cell, ty = cy - half + (gy + 0.5) * cell;
+        const dd = Math.hypot(tx - p.x, ty - p.y);
+        if (dd < bestD) { bestD = dd; bestX = tx; bestY = ty; }
+      }
+    }
+    if (bestD < 1e8) add(bestX - p.x, bestY - p.y, 4.2);
+  };
+  const donutSteer = function (cx, cy, inner, outer) {
+    const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy) || 1;
+    if (d < 1 || d < inner - 10 || d > outer + 14) return;
+    let tr;
+    if (inner > 40 && d <= (inner + outer) * 0.5 && (d - inner) < (outer - d)) tr = Math.max(0, inner - 28);
+    else tr = outer + 30;
+    const tx = cx + dx / d * tr, ty = cy + dy / d * tr;
+    add(tx - p.x, ty - p.y, 5.4);
+    if (!urgent && d < outer + 2 && d > inner - 2) { urgent = true; const ml = Math.hypot(tx - p.x, ty - p.y) || 1; ux = (tx - p.x) / ml; uy = (ty - p.y) / ml; }
+  };
+  for (let i = 0; i < hz.length; i++) {
+    const h = hz[i]; if (h.resolved) continue;
+    if (h.type === 'pizza') pizzaSteer(h.x, h.y, h.r, h.slices, h.rot + h.safe0 * (TAU / h.slices));
+    else if (h.type === 'grid_bomb') gridSteer(h.x, h.y, h.n, h.cell, h.rowPar, h.colPar, 0);
+    else if (h.type === 'donut_ring' || h.type === 'spin360') donutSteer(h.x, h.y, h.inner, h.outer);
+  }
+  for (let i = 0; i < rd.length; i++) {
+    const r = rd[i];
+    if (r.type === 'pizza' && r.wave < r.waves) pizzaSteer(r.x, r.y, r.r, r.slices, r.rot + (r.safe0 + r.wave) * (TAU / r.slices));
+    else if (r.type === 'grid' && r.wave < r.waves) gridSteer(r.x, r.y, r.n, r.cell, r.rowPar, r.colPar, r.wave);
+  }
+  for (let i = 0; i < rd.length; i++) {
+    const r = rd[i];
+    if (r.type === 'prison' && !r.exploded) {
+      const dx = p.x - r.x, dy = p.y - r.y, d = Math.hypot(dx, dy) || 1;
+      if (d < r.r + 4) {
+        const ex = r.x + Math.cos(r.gapAng) * (r.r + 54), ey = r.y + Math.sin(r.gapAng) * (r.r + 54); add(ex - p.x, ey - p.y, 5.0);
+        if (!urgent) { urgent = true; const ml = Math.hypot(ex - p.x, ey - p.y) || 1; ux = (ex - p.x) / ml; uy = (ey - p.y) / ml; }
+      }
+    } else if (r.type === 'blackhole' && !r.exploded) {
+      const dx = p.x - r.x, dy = p.y - r.y, d = Math.hypot(dx, dy) || 1;
+      if (d < r.pullR) add(dx, dy, d < r.r + 40 ? 6.0 : 3.6);
+      if (!urgent && d < r.r + 30) { urgent = true; ux = dx / d; uy = dy / d; }
+    } else if (r.type === 'pool') {
+      const dx = p.x - r.x, dy = p.y - r.y, d = Math.hypot(dx, dy) || 1;
+      if (d < r.r + 30) add(dx, dy, 3.6 * (1 - d / (r.r + 30)) + 1.4);
+    }
+  }
+  for (let i = 0; i < hz.length; i++) {
+    const h = hz[i]; if (h.resolved) continue;
+    if (h.type === 'gaze_freeze' && h.owner && !h.owner.dead) add(p.x - h.owner.x, p.y - h.owner.y, 3.4);
+    else if (h.type === 'blackhole') {
+      const dx = p.x - h.x, dy = p.y - h.y, d = Math.hypot(dx, dy) || 1;
+      if (d < h.pullR) add(dx, dy, 4.6);
+      if (!urgent && d < h.r + 40) { urgent = true; ux = dx / d; uy = dy / d; }
+    } else if (h.type === 'time_bomb') {
+      const dx = p.x - h.x, dy = p.y - h.y, d = Math.hypot(dx, dy) || 1;
+      if (d < h.radius + 40) add(dx, dy, d < h.radius + 14 ? 5.6 : 2.0);
+      if (!urgent && d < h.radius + 14) { urgent = true; ux = dx / d; uy = dy / d; }
+    }
+    else if (h.type === 'prison_ring') { const dx = p.x - h.x, dy = p.y - h.y, d = Math.hypot(dx, dy) || 1; if (d < h.r + 4) { const ex = h.x + Math.cos(h.gapAng) * (h.r + 54), ey = h.y + Math.sin(h.gapAng) * (h.r + 54); add(ex - p.x, ey - p.y, 4.8); } }
+  }
+  const boss = run.boss;
+  if (boss && !boss.dead && boss.shielded && boss.totems) {
+    let best = null, bd = 1e9;
+    for (let i = 0; i < boss.totems.length; i++) { const t = boss.totems[i]; if (!t || t.dead) continue; const d = Math.hypot(t.x - p.x, t.y - p.y); if (d < bd) { bd = d; best = t; } }
+    if (best && baseD < 0.2) add(best.x - p.x, best.y - p.y, 1.8);
+  }
+  if (baseD < 0.2) {
+    let bestO = null, bd = 1e9;
+    for (let i = 0; i < rd.length; i++) { const r = rd[i]; if (r.type !== 'orb') continue; const d = Math.hypot(r.x - p.x, r.y - p.y); if (d < bd) { bd = d; bestO = r; } }
+    if (bestO && bd < 420) add(bestO.x - p.x, bestO.y - p.y, 1.5);
+  }
+  acc.fx = fx; acc.fy = fy; acc.urgent = urgent; acc.ux = ux; acc.uy = uy;
+  return acc;
+}
+
 
 function resolveHazard(run, hz) {
   const b = hz.owner;
@@ -3506,14 +4313,118 @@ function resolveHazard(run, hz) {
     }
     run.camShake = Math.max(run.camShake || 0, 6);
     sfx('quake');
+  } else if (hz.type === 'pull_hook') {
+    if (!b || b.dead) return;
+    const p = run.player;
+    const ux = Math.cos(hz.angle), uy = Math.sin(hz.angle);
+    const rx = p.x - hz.x, ry = p.y - hz.y;
+    const proj = rx * ux + ry * uy;
+    const perp = Math.abs(-rx * uy + ry * ux);
+    if (proj > -12 && proj < hz.len && perp < hz.width * 0.5 + p.r * 0.7) {
+      if (!run.raid) run.raid = [];
+      run.raid.push({ type: 'pull', owner: b, ang: hz.angle, t: 0, dur: 0.32, speed: 1100, tx: b.x, ty: b.y, slamR: hz.slamRadius || 112, pool: hz.pool, poolColor: hz.poolColor, poolColor2: hz.poolColor2, pctMul: hz.pctMul || 1.0 });
+      run.camShake = Math.max(run.camShake || 0, 5);
+      sfx('dash');
+    } else if (!sleepState.active) {
+      addText(run, p.x, p.y - 40, '갈고리 회피!', '#ffe0a0', 13, false);
+    }
+  } else if (hz.type === 'slam') {
+    const p = run.player;
+    const d = Math.hypot(p.x - hz.x, p.y - hz.y);
+    if (d < hz.radius + p.r * 0.4) raidDamage(run, b, hz.pctMul || 1.0, { shake: 11 });
+    if (!run.raid) run.raid = [];
+    run.raid.push({ type: 'boom', x: hz.x, y: hz.y, r: hz.radius, t: 0, dur: 0.34, color: hz.color, color2: hz.color2 });
+    run.camShake = Math.max(run.camShake || 0, 7);
+    sfx('quake');
+    if (hz.pool) spawnRaidPools(run, b, [{ x: hz.x, y: hz.y }], 86, 5.0, 0.062, 0.25, hz.poolColor || '#7dff5a', hz.poolColor2 || '#d6ffb0');
+  } else if (hz.type === 'beam_sweep') {
+    if (!b) return;
+    if (!run.raid) run.raid = [];
+    run.raid.push({ type: 'beam', owner: b, x: hz.x, y: hz.y, ang0: hz.angle, ang1: hz.angle + hz.sweep, curAng: hz.angle, t: 0, dur: hz.dur, len: hz.len, width: hz.width, arms: hz.arms || 1, hit: false, pctMul: hz.pctMul || 1, color: hz.color, color2: hz.color2 });
+    sfx('wave');
+  } else if (hz.type === 'donut_ring' || hz.type === 'spin360') {
+    const p = run.player;
+    const d = Math.hypot(p.x - hz.x, p.y - hz.y);
+    if (d >= Math.max(0, hz.inner - p.r * 0.25) && d <= hz.outer + p.r * 0.35) raidDamage(run, b, hz.pctMul || 1.0, { shake: 10 });
+    if (!run.raid) run.raid = [];
+    run.raid.push({ type: 'boom', x: hz.x, y: hz.y, r: hz.outer, inner: hz.inner, spin: !!hz.spin, t: 0, dur: 0.42, color: hz.color, color2: hz.color2 });
+    run.camShake = Math.max(run.camShake || 0, 7);
+    sfx('quake');
+  } else if (hz.type === 'persist_pool') {
+    spawnRaidPools(run, b, hz.points, hz.radius, hz.dur, hz.pct, hz.slow, hz.color, hz.color2, hz.tick);
+    sfx('zone');
+  } else if (hz.type === 'pizza') {
+    if (!run.raid) run.raid = [];
+    run.raid.push({ type: 'pizza', owner: b, x: hz.x, y: hz.y, r: hz.r, slices: hz.slices, safe0: hz.safe0, rot: hz.rot, waves: hz.waves, waveGap: hz.waveGap, wave: 0, nextAt: 0.02, t: 0, dur: 0.5 + hz.waves * hz.waveGap + 0.55, flashT: 0, pctMul: hz.pctMul || 1, color: hz.color, color2: hz.color2 });
+    sfx('fire');
+  } else if (hz.type === 'prison_ring') {
+    if (!run.raid) run.raid = [];
+    run.raid.push({ type: 'prison', owner: b, x: hz.x, y: hz.y, r: hz.r, gapAng: hz.gapAng, gapHalf: hz.gapHalf, t: 0, explodeAt: hz.explodeT, dur: hz.explodeT + 0.8, exploded: false, lastDist: Math.hypot(run.player.x - hz.x, run.player.y - hz.y), pctMul: hz.pctMul || 1.12, color: hz.color, color2: hz.color2 });
+    sfx(hz.color === '#7fe4ff' ? 'ice' : 'warn');
+  } else if (hz.type === 'grid_bomb') {
+    if (!run.raid) run.raid = [];
+    run.raid.push({ type: 'grid', owner: b, x: hz.x, y: hz.y, n: hz.n, cell: hz.cell, rowPar: hz.rowPar, colPar: hz.colPar, waves: hz.waves, waveGap: hz.waveGap, wave: 0, nextAt: 0.02, t: 0, dur: 0.5 + hz.waves * hz.waveGap + 0.45, flashT: 0, pctMul: hz.pctMul || 0.95, color: hz.color, color2: hz.color2 });
+    sfx('warn');
+  } else if (hz.type === 'time_bomb') {
+    const p = run.player;
+    const d = Math.hypot(p.x - hz.x, p.y - hz.y);
+    if (d < hz.radius + p.r * 0.4) raidDamage(run, b, hz.pctMul || 1.1, { shake: 12 });
+    if (!run.raid) run.raid = [];
+    run.raid.push({ type: 'boom', x: hz.x, y: hz.y, r: hz.radius, t: 0, dur: 0.45, color: hz.color, color2: hz.color2 });
+    run.camShake = Math.max(run.camShake || 0, 10);
+    sfx('boom');
+  } else if (hz.type === 'x_slash') {
+    if (!run.raid) run.raid = [];
+    run.raid.push({ type: 'xslash', owner: b, x: hz.x, y: hz.y, base: hz.base, step: hz.step, n: hz.n, len: hz.len, width: hz.width, waves: hz.waves, waveGap: hz.waveGap, wave: 0, nextAt: 0.02, t: 0, dur: 0.42 + hz.waves * hz.waveGap, flashT: 0, pctMul: hz.pctMul || 1, color: hz.color, color2: hz.color2 });
+    sfx('dash');
+  } else if (hz.type === 'blackhole') {
+    if (!run.raid) run.raid = [];
+    run.raid.push({ type: 'blackhole', owner: b, x: hz.x, y: hz.y, r: hz.r, pullR: hz.pullR, pull: hz.pull, pullDur: hz.pullDur, t: 0, dur: hz.pullDur + 0.6, exploded: false, pctMul: hz.pctMul || 1.1, color: hz.color, color2: hz.color2 });
+    sfx('spiral');
+  } else if (hz.type === 'clones') {
+    startClones(run, b, hz.clonePos, hz.dur);
+  } else if (hz.type === 'blood_orbs') {
+    spawnBloodOrbs(run, b, hz.orbPos, hz.orbSpeed, hz.healPct, hz.orbR, hz.color, hz.color2);
+    sfx('warn');
+  } else if (hz.type === 'gaze_freeze') {
+    const p = run.player;
+    if ((hz.lookT || 0) >= hz.windup * 0.45) {
+      p.freezeT = Math.max(p.freezeT || 0, hz.freezeDur || 1.2);
+      if (!sleepState.active) addText(run, p.x, p.y - 46, '❄ 빙결!', hz.color || '#b8f0ff', 16, true);
+      if (!run.raid) run.raid = [];
+      run.raid.push({ type: 'gaze', x: hz.owner ? hz.owner.x : hz.x, y: hz.owner ? hz.owner.y : hz.y, tx: p.x, ty: p.y, t: 0, dur: 0.4, color: hz.color });
+      sfx('ice');
+    } else if (!sleepState.active) addText(run, p.x, p.y - 46, '시선 회피!', '#cfe8ff', 13, false);
+  } else if (hz.type === 'shield_totems') {
+    startShieldTotems(run, b, hz.totemHpPct, hz.totemDur, hz.totemPos);
+  } else if (hz.type === 'meteor') {
+    const p = run.player; let hit = false;
+    if (!run.raid) run.raid = [];
+    for (let j = 0; j < hz.points.length; j++) {
+      const pt = hz.points[j];
+      if (!hit && Math.hypot(p.x - pt.x, p.y - pt.y) < hz.r + p.r * 0.4) { hit = true; raidDamage(run, b, hz.pctMul || 0.95, { shake: 9 }); }
+      run.raid.push({ type: 'boom', x: pt.x, y: pt.y, r: hz.r, t: 0, dur: 0.36, color: '#ff7a2a', color2: '#ffe08a' });
+    }
+    run.camShake = Math.max(run.camShake || 0, 8);
+    sfx('meteor');
+  } else if (hz.type === 'radial') {
+    if (!b) return;
+    const n = hz.count || 8;
+    for (let k = 0; k < n; k++) {
+      const a = hz.angle + k * TAU / n;
+      run.eProj.push({ kind: 'orb', x: b.x + Math.cos(a) * (b.r + 6), y: b.y + Math.sin(a) * (b.r + 6), vx: Math.cos(a) * hz.projSpeed, vy: Math.sin(a) * hz.projSpeed, r: 12, dmg: b.atk * (hz.dmgMul || 1.15), life: 2.6, color: hz.color || '#7dff6a', color2: hz.color2 || '#e0ffd0', ang: a });
+    }
+    sfx('wave');
   }
+  if (b && !b.dead && b.enraged && (b.chainLeft || 0) > 0 && hz.type !== 'slam' && hz.type !== 'pull_hook' && hz.type !== 'dash') { b.chainLeft--; b.attackCd = 0.3; }
 }
 
 function updateHazards(run, dt) {
   const hs = run.hazards;
   for (let i = 0; i < hs.length; i++) {
     const h = hs[i]; h.t += dt;
-    if (h.owner && !h.owner.dead && !h.resolved) { h.x = h.owner.x; h.y = h.owner.y; }
+    if (h.owner && !h.owner.dead && !h.resolved && !h.fixed) { h.x = h.owner.x; h.y = h.owner.y; }
+    if (!h.resolved && h.type === 'gaze_freeze') updateGazeHazard(run, h, dt);
     if (!h.resolved && h.t >= h.windup) {
       h.resolved = true; h.resolveT = h.t;
       resolveHazard(run, h);
@@ -3567,6 +4478,12 @@ function addText(run, x, y, text, color, size, crit) {
 function hurtEnemy(run, e, dmg, ang, kb, tag) {
   if (!e || e.dead) return 0;
   const pl = run.player;
+  // 17차: 무적 쉴드 — 토템을 부수기 전엔 보스가 피해를 받지 않는다
+  if (e.isBoss && e.shielded) {
+    e.flash = 0.05;
+    if (run.time - (e.shieldFlashT || -9) > 0.55) { e.shieldFlashT = run.time; addText(run, e.x, e.y - e.r - 18, '무적!', '#9fe8ff', 14, true); }
+    return 0;
+  }
   let crit = false;
   // 네이처스 블레싱: 치명타 +10%
   const ccNow = (pl.critChance != null ? pl.critChance : CFG.CRIT_CHANCE) + (pl.natureT > 0 ? naturesBlessingCrit(pl.natureLv || 1) : 0);
@@ -3575,9 +4492,11 @@ function hurtEnemy(run, e, dmg, ang, kb, tag) {
   if (e.curseT > 0) dmg *= (1 + (e.curseAmp || 0));   // 디크레피파이: 받는 피해 증가
   if (e.vulnT > 0) dmg *= (1 + (e.vulnAmp || 0));     // 10차: 함성·증폭 저주 — 받는 피해 증가
   if (pl.enemyVulnPct) dmg *= (1 + pl.enemyVulnPct / 100);   // 16차 아이스 퀸: 취약 — 적이 받는 피해 증폭
+  if (e.staggerT > 0) dmg *= (e.staggerMul || CFG.RAID_STAGGER_MUL);   // 17차: 그로기 — 받는 피해 2배
   if (pl.dmgMul && pl.dmgMul !== 1) dmg *= pl.dmgMul;  // 모든 피해 +
   const d = Math.max(1, Math.round(dmg));
   e.hp -= d; e.flash = 0.14; run.damageDealt += d;
+  if (e.isBoss && e.cloning > 0) collapseClones(run, e);   // 17차: 분신술 — 진짜(본체)를 타격하면 분신 전체 소멸
   if (kb) { const k = e.isBoss ? kb * 0.12 : kb; e.kbx += Math.cos(ang) * k; e.kby += Math.sin(ang) * k; }
   addText(run, e.x, e.y - e.r - 14, d, crit ? '#ffd94a' : '#fff6e0', crit ? 19 : 12, crit);
   // 마법사 원소 공명 — 원소 스킬 적중/치명 시(내부 쿨타임 1.4초) 주변 적에게 연쇄 비전 폭발
@@ -3707,6 +4626,8 @@ function grantPotionDrop(run, e) {
 
 function killEnemy(run, e) {
   if (e.dead) return;
+  if (e.isClone) { e.dead = true; addParticlesBurst(run, e.x, e.y, 14, '#b48cff', 200); if (e.cloneBoss) checkClones(run, e.cloneBoss); return; }   // 17차: 분신 (보상 없음)
+  if (e.isTotem) { e.dead = true; addParticlesBurst(run, e.x, e.y, 16, '#ffb347', 210); if (e.totemOf) onTotemDestroyed(run, e); return; }        // 17차: 수호 토템
   e.dead = true; run.kills++;
   addParticlesBurst(run, e.x, e.y, e.isBoss ? 46 : (e.isMidBoss ? 26 : 5), e.aura || e.color || '#a8d8b0', e.isBoss ? 300 : (e.isMidBoss ? 220 : 120));
   if (e.isBoss && e.isAdd) {
@@ -3728,6 +4649,8 @@ function killEnemy(run, e) {
     const def = BOSSES[e.id];
     if (run.boss === e) run.boss = null;
     run.bossKills++;
+    if (e.cloning > 0) collapseClones(run, e);   // 17차: 분신술 분신 정리
+    if (e.totems) { for (let ti = 0; ti < e.totems.length; ti++) { const tt = e.totems[ti]; if (tt && !tt.dead) tt.dead = true; } e.totems = null; e.shielded = false; }   // 17차: 수호 토템 정리
     run.camShake = Math.max(run.camShake || 0, def.final ? 16 : 10);
     if (!sleepState.active) {
       run.banner = { text: (def.final ? '👑 ' : '') + def.name + ' 격파!', sub: '+' + e.xp + ' XP · +' + e.gold + ' 골드 · 체력 20% 회복 · 전리품', kind: 'bossdown', dur: def.final ? 2.4 : 1.8 };
@@ -8997,6 +9920,236 @@ function drawGroundFx(c, run, q) {
         c.strokeStyle = hexA(h.color, 0.9); c.lineWidth = 2; c.setLineDash([14, 9]); c.strokeRect(-h.len, -h.width / 2, h.len * 2, h.width); c.setLineDash([]);
         c.restore();
       }
+    } else if (h.type === 'slam') {
+      c.save(); c.translate(h.x, h.y);
+      c.fillStyle = hexA('#ff5a2a', 0.1 + 0.16 * prog); c.beginPath(); c.arc(0, 0, h.radius, 0, TAU); c.fill();
+      c.fillStyle = hexA('#ff7a3a', 0.24 + 0.16 * pulse); c.beginPath(); c.arc(0, 0, h.radius * prog, 0, TAU); c.fill();
+      c.strokeStyle = hexA('#ffd08a', 0.92); c.lineWidth = 3; c.beginPath(); c.arc(0, 0, h.radius, 0, TAU); c.stroke();
+      c.restore();
+    } else if (h.type === 'pull_hook') {
+      c.save(); c.translate(h.x, h.y); c.rotate(h.angle);
+      c.fillStyle = hexA('#ff7a3a', 0.12 + 0.1 * prog); c.fillRect(0, -h.width / 2, h.len, h.width);
+      c.fillStyle = hexA('#ffb347', 0.22 + 0.2 * pulse); c.fillRect(0, -h.width * 0.28, h.len * prog, h.width * 0.56);
+      c.strokeStyle = hexA('#ffd08a', 0.9); c.lineWidth = 2; c.setLineDash([14, 8]); c.strokeRect(0, -h.width / 2, h.len, h.width); c.setLineDash([]);
+      c.fillStyle = hexA('#ffe6b0', 0.95);
+      c.beginPath(); c.moveTo(h.len + 20, 0); c.lineTo(h.len - 6, -22); c.lineTo(h.len + 2, 0); c.lineTo(h.len - 6, 22); c.closePath(); c.fill();
+      c.restore();
+    } else if (h.type === 'beam_sweep') {
+      c.save(); c.translate(h.x, h.y);
+      const ba0 = h.angle, ba1 = h.angle + h.sweep;
+      c.fillStyle = hexA(h.color, 0.1 + 0.1 * prog);
+      c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, h.len, Math.min(ba0, ba1), Math.max(ba0, ba1)); c.closePath(); c.fill();
+      c.strokeStyle = hexA(h.color, 0.55); c.lineWidth = 1.6; c.setLineDash([16, 12]);
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(ba0) * h.len, Math.sin(ba0) * h.len); c.stroke();
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(ba1) * h.len, Math.sin(ba1) * h.len); c.stroke();
+      c.setLineDash([]);
+      const arms = h.arms || 1;
+      for (let k = 0; k < arms; k++) {
+        c.save(); c.rotate(ba0 + k * TAU / arms);
+        c.fillStyle = hexA(h.color, 0.2 + 0.14 * pulse); c.fillRect(0, -h.width / 2, h.len, h.width);
+        c.fillStyle = hexA(h.color2, 0.32 + 0.2 * pulse); c.fillRect(0, -h.width * 0.2, h.len * prog, h.width * 0.4);
+        c.strokeStyle = hexA(h.color2, 0.95); c.lineWidth = 2.5; c.strokeRect(0, -h.width / 2, h.len, h.width);
+        c.restore();
+      }
+      // 회전 방향 화살표
+      const midA = ba0 + h.sweep * 0.5, ma = h.len * 0.8;
+      c.save(); c.translate(Math.cos(midA) * ma, Math.sin(midA) * ma); c.rotate(midA + (h.sweep >= 0 ? Math.PI / 2 : -Math.PI / 2));
+      c.fillStyle = hexA(h.color2, 0.9);
+      for (let k = 0; k < 2; k++) { c.beginPath(); c.moveTo(k * 26 + 12, 0); c.lineTo(k * 26, -8); c.lineTo(k * 26 + 4, 0); c.lineTo(k * 26, 8); c.closePath(); c.fill(); }
+      c.restore();
+      c.restore();
+    } else if (h.type === 'donut_ring' || h.type === 'spin360') {
+      c.save(); c.translate(h.x, h.y);
+      c.fillStyle = hexA(h.color, 0.12 + 0.14 * prog);
+      c.beginPath(); c.arc(0, 0, h.outer, 0, TAU); if (h.inner > 0) c.arc(0, 0, h.inner, 0, TAU, true); c.fill();
+      c.fillStyle = hexA(h.color2, 0.16 + 0.16 * pulse);
+      if (h.inner > 0) { const oR = Math.max(h.inner, h.outer - (h.outer - h.inner) * prog); c.beginPath(); c.arc(0, 0, h.outer, 0, TAU); c.arc(0, 0, oR, 0, TAU, true); c.fill(); }
+      else { c.beginPath(); c.arc(0, 0, h.outer * prog, 0, TAU); c.fill(); }
+      c.strokeStyle = hexA(h.color2, 0.95); c.lineWidth = 3; c.beginPath(); c.arc(0, 0, h.outer, 0, TAU); c.stroke();
+      if (h.inner > 0) {
+        c.fillStyle = 'rgba(8,24,20,0.62)'; c.beginPath(); c.arc(0, 0, h.inner, 0, TAU); c.fill();
+        c.strokeStyle = hexA('#4fe8c8', 0.9); c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, h.inner, 0, TAU); c.stroke();
+        c.fillStyle = 'rgba(180,255,240,0.92)'; c.font = '700 12px "Pretendard", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText('안쪽 안전', 0, h.inner * 0.52);
+      }
+      if (h.spin) {
+        // 식칼 360도 회전 예고 — 회전하는 칼날 호
+        c.save(); c.rotate(h.t * 5.2);
+        for (let k = 0; k < 3; k++) { c.strokeStyle = hexA('#ffe0c0', 0.85); c.lineWidth = 4 - k; c.beginPath(); c.arc(0, 0, h.outer * 0.86, k * 2.09, k * 2.09 + 1.1); c.stroke(); }
+        c.restore();
+      }
+      c.restore();
+    } else if (h.type === 'persist_pool') {
+      for (let j = 0; j < h.points.length; j++) {
+        const pt = h.points[j]; const rr = h.radius;
+        c.save(); c.translate(pt.x, pt.y);
+        c.fillStyle = hexA(h.color, 0.1 + 0.08 * prog); c.beginPath(); c.arc(0, 0, rr, 0, TAU); c.fill();
+        c.fillStyle = hexA(h.color, 0.22 + 0.12 * pulse); c.beginPath(); c.arc(0, 0, rr * prog, 0, TAU); c.fill();
+        c.strokeStyle = hexA(h.color2 || '#d6ffb0', 0.9); c.lineWidth = 2.5; c.setLineDash([9, 7]);
+        c.beginPath(); c.arc(0, 0, rr, 0, TAU); c.stroke(); c.setLineDash([]);
+        c.restore();
+      }
+    } else if (h.type === 'pizza') {
+      const step = TAU / h.slices;
+      const safeA = h.rot + h.safe0 * step;
+      c.save(); c.translate(h.x, h.y);
+      for (let s = 0; s < h.slices; s++) {
+        const a0 = h.rot + s * step, a1 = a0 + step;
+        c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, h.r, a0, a1); c.closePath();
+        if (s === h.safe0) { c.fillStyle = hexA('#2fe0c0', 0.2 + 0.12 * (1 - prog) * pulse); c.fill(); c.strokeStyle = hexA('#7dffe8', 0.95); c.lineWidth = 3; c.stroke(); }
+        else { c.fillStyle = hexA('#ff3a1a', 0.14 + 0.2 * prog + 0.05 * pulse); c.fill(); c.strokeStyle = hexA('#ffb347', 0.7); c.lineWidth = 1.5; c.stroke(); }
+      }
+      const ca = safeA + step * 0.5, cr = h.r * 0.6;
+      c.save(); c.translate(Math.cos(ca) * cr, Math.sin(ca) * cr); c.rotate(ca + Math.PI / 2);
+      c.strokeStyle = '#e8fff8'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-10, 0); c.lineTo(-2, 9); c.lineTo(11, -9); c.stroke();
+      c.restore(); c.lineCap = 'butt';
+      c.restore();
+    } else if (h.type === 'prison_ring') {
+      c.save(); c.translate(h.x, h.y);
+      const pg = c.createRadialGradient(0, 0, h.r * 0.15, 0, 0, h.r);
+      pg.addColorStop(0, hexA(h.color, 0.05 + 0.16 * prog)); pg.addColorStop(0.8, hexA(h.color, 0.08 + 0.18 * prog)); pg.addColorStop(1, hexA(h.color, 0.3 + 0.3 * prog));
+      c.fillStyle = pg; c.beginPath(); c.arc(0, 0, h.r, 0, TAU); c.fill();
+      const wallA = h.gapAng + h.gapHalf, wallB = h.gapAng + TAU - h.gapHalf;
+      c.strokeStyle = hexA(h.color, 0.78); c.lineWidth = 14; c.lineCap = 'round'; c.setLineDash([18, 10]);
+      c.beginPath(); c.arc(0, 0, h.r, wallA, wallB); c.stroke(); c.setLineDash([]); c.lineCap = 'butt';
+      c.save(); c.rotate(h.gapAng);
+      c.fillStyle = hexA('#7dffe8', 0.24 + 0.14 * pulse); c.fillRect(h.r - 9, -h.gapHalf * h.r, 18, h.gapHalf * h.r * 2);
+      for (let k = 0; k < 2; k++) { const ox = h.r + 12 + k * 22; c.fillStyle = hexA('#d8fff6', 0.9 - k * 0.25); c.beginPath(); c.moveTo(ox + 14, 0); c.lineTo(ox, -9); c.lineTo(ox + 4, 0); c.lineTo(ox, 9); c.closePath(); c.fill(); }
+      c.restore();
+      c.restore();
+    } else if (h.type === 'grid_bomb') {
+      const half = h.n * h.cell / 2;
+      c.save(); c.translate(h.x - half, h.y - half);
+      for (let cy = 0; cy < h.n; cy++) {
+        for (let cx = 0; cx < h.n; cx++) {
+          const x0 = cx * h.cell, y0 = cy * h.cell;
+          const d0 = (cy % 2) === h.rowPar, d1 = (cx % 2) === h.colPar;
+          if (d0) { c.fillStyle = hexA(h.color, 0.12 + 0.18 * prog + 0.06 * pulse); c.fillRect(x0 + 2, y0 + 2, h.cell - 4, h.cell - 4); }
+          if (d1) { c.strokeStyle = hexA(h.color2 || '#ffe08a', 0.4 + 0.3 * prog); c.lineWidth = 1.6; c.setLineDash([6, 5]); c.strokeRect(x0 + 5, y0 + 5, h.cell - 10, h.cell - 10); c.setLineDash([]); }
+          if (!d0 && !d1) { c.fillStyle = 'rgba(8,24,20,0.5)'; c.fillRect(x0 + 3, y0 + 3, h.cell - 6, h.cell - 6); c.strokeStyle = hexA('#4fe8c8', 0.55); c.lineWidth = 1.4; c.strokeRect(x0 + 4, y0 + 4, h.cell - 8, h.cell - 8); }
+        }
+      }
+      c.strokeStyle = hexA(h.color, 0.4); c.lineWidth = 1;
+      for (let g = 0; g <= h.n; g++) { c.beginPath(); c.moveTo(g * h.cell, 0); c.lineTo(g * h.cell, h.n * h.cell); c.moveTo(0, g * h.cell); c.lineTo(h.n * h.cell, g * h.cell); c.stroke(); }
+      c.fillStyle = 'rgba(210,255,246,0.85)'; c.font = '700 11px "Pretendard", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      for (let cy = 0; cy < h.n; cy++) for (let cx = 0; cx < h.n; cx++) { if ((cy % 2) !== h.rowPar && (cx % 2) !== h.colPar) c.fillText('안전', cx * h.cell + h.cell * 0.5, cy * h.cell + h.cell * 0.5); }
+      c.restore();
+    } else if (h.type === 'time_bomb') {
+      c.save(); c.translate(h.x, h.y);
+      c.fillStyle = hexA(h.color || '#ff7a2a', 0.1 + 0.14 * prog); c.beginPath(); c.arc(0, 0, h.radius, 0, TAU); c.fill();
+      c.fillStyle = hexA(h.color || '#ff7a2a', 0.2 + 0.18 * pulse); c.beginPath(); c.arc(0, 0, h.radius * prog, 0, TAU); c.fill();
+      c.strokeStyle = hexA(h.color2 || '#ffe08a', 0.95); c.lineWidth = 3; c.setLineDash([12, 8]); c.beginPath(); c.arc(0, 0, h.radius, 0, TAU); c.stroke(); c.setLineDash([]);
+      // 시한폭탄 두더지 — 검은 구체 + 심지 불꽃
+      const bob = Math.sin(h.t * 16) * 2;
+      c.fillStyle = 'rgba(10,8,8,0.94)'; c.beginPath(); c.arc(0, -4 + bob, 15, 0, TAU); c.fill();
+      c.strokeStyle = hexA(h.color2 || '#ffe08a', 0.9); c.lineWidth = 2; c.beginPath(); c.arc(0, -4 + bob, 15, 0, TAU); c.stroke();
+      c.strokeStyle = '#c9a27a'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(4, -18 + bob); c.quadraticCurveTo(12, -28 + bob, 16, -24 + bob); c.stroke();
+      c.fillStyle = (0.5 + 0.5 * Math.sin(h.t * 30)) > 0.4 ? '#fff0a0' : '#ff7a2a'; c.beginPath(); c.arc(17, -24 + bob, 4.2, 0, TAU); c.fill();
+      // 3 · 2 · 1 카운트
+      const rem = Math.max(0, h.windup - h.t);
+      const digit = Math.max(1, Math.min(3, Math.ceil(rem / (h.windup / 3))));
+      c.font = '900 26px "Black Han Sans", "Pretendard", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.lineWidth = 5; c.strokeStyle = 'rgba(12,4,4,0.9)'; c.strokeText(String(digit), 0, 24);
+      c.fillStyle = '#ffe6a0'; c.fillText(String(digit), 0, 24);
+      c.restore();
+    } else if (h.type === 'x_slash') {
+      c.save(); c.translate(h.x, h.y);
+      for (let k = 0; k < h.n; k++) {
+        const a = h.base + k * Math.PI / h.n;
+        c.save(); c.rotate(a);
+        c.fillStyle = hexA(h.color, 0.14 + 0.18 * prog + 0.06 * pulse); c.fillRect(-h.len, -h.width / 2, h.len * 2, h.width);
+        c.fillStyle = hexA(h.color2 || '#ffe08a', 0.2 + 0.22 * prog); c.fillRect(-h.len * prog, -h.width * 0.2, h.len * 2 * prog, h.width * 0.4);
+        c.strokeStyle = hexA('#ffe0d0', 0.9); c.lineWidth = 2.2; c.strokeRect(-h.len, -h.width / 2, h.len * 2, h.width);
+        c.restore();
+      }
+      c.restore();
+    } else if (h.type === 'blackhole') {
+      c.save(); c.translate(h.x, h.y);
+      const bh = h.r * (0.9 + 0.12 * Math.sin(h.t * 7));
+      const bg = c.createRadialGradient(0, 0, 2, 0, 0, bh * 1.3);
+      bg.addColorStop(0, 'rgba(5,0,12,0.9)'); bg.addColorStop(0.55, hexA(h.color, 0.45)); bg.addColorStop(1, hexA(h.color, 0));
+      c.fillStyle = bg; c.beginPath(); c.arc(0, 0, bh * 1.3, 0, TAU); c.fill();
+      c.save(); c.rotate(h.t * 3.4);
+      for (let k = 0; k < 3; k++) { c.strokeStyle = hexA(h.color2, 0.85 - k * 0.18); c.lineWidth = 3.4 - k * 0.7; c.lineCap = 'round'; c.beginPath(); c.arc(0, 0, bh * (0.92 - k * 0.2), k * 2.1, k * 2.1 + 2.3); c.stroke(); }
+      c.restore(); c.lineCap = 'butt';
+      // 바깥으로 도망 화살표
+      for (let k = 0; k < 8; k++) {
+        const a = k * TAU / 8 + h.t * 0.6;
+        c.save(); c.rotate(a); c.fillStyle = hexA('#d8c0ff', 0.55 + 0.25 * pulse);
+        c.beginPath(); c.moveTo(bh + 36, 0); c.lineTo(bh + 20, -8); c.lineTo(bh + 25, 0); c.lineTo(bh + 20, 8); c.closePath(); c.fill(); c.restore();
+      }
+      c.strokeStyle = hexA(h.color2, 0.85 + 0.15 * pulse); c.lineWidth = 4; c.beginPath(); c.arc(0, 0, h.r, 0, TAU); c.stroke();
+      c.restore();
+    } else if (h.type === 'clones') {
+      const spots = [{ x: h.x, y: h.y }].concat(h.clonePos || []);
+      for (let k = 0; k < spots.length; k++) {
+        const sp = spots[k];
+        c.save(); c.translate(sp.x, sp.y);
+        const rr = 30 + 6 * Math.sin(h.t * 10 + k);
+        c.fillStyle = hexA(k === 0 ? '#ffd166' : '#a66bff', 0.2 + 0.14 * pulse); c.beginPath(); c.arc(0, 0, rr, 0, TAU); c.fill();
+        c.strokeStyle = hexA(k === 0 ? '#ffe6a0' : '#c9a0ff', 0.9); c.lineWidth = 3; c.setLineDash([8, 6]); c.beginPath(); c.arc(0, 0, rr, 0, TAU); c.stroke(); c.setLineDash([]);
+        c.restore();
+      }
+    } else if (h.type === 'blood_orbs') {
+      const ops = h.orbPos || [];
+      c.save(); c.translate(h.x, h.y);
+      c.strokeStyle = hexA(h.color, 0.35); c.lineWidth = 1.6; c.setLineDash([10, 10]);
+      c.beginPath(); c.arc(0, 0, 380, 0, TAU); c.stroke(); c.setLineDash([]);
+      c.restore();
+      for (let k = 0; k < ops.length; k++) {
+        const op = ops[k];
+        c.save(); c.translate(op.x, op.y);
+        const rr = 14 + 3 * Math.sin(h.t * 9 + k);
+        c.fillStyle = hexA(h.color, 0.22); c.beginPath(); c.arc(0, 0, rr * 1.8, 0, TAU); c.fill();
+        c.fillStyle = hexA(h.color, 0.85); c.beginPath(); c.arc(0, 0, rr * 0.7, 0, TAU); c.fill();
+        c.strokeStyle = hexA(h.color2, 0.9); c.lineWidth = 2; c.beginPath(); c.arc(0, 0, rr, 0, TAU); c.stroke();
+        c.restore();
+      }
+    } else if (h.type === 'gaze_freeze') {
+      const ox = h.owner && !h.owner.dead ? h.owner.x : h.x, oy = h.owner && !h.owner.dead ? h.owner.y : h.y;
+      const p2 = run.player;
+      c.save();
+      // 보스의 눈 — 번쩍이는 시선
+      const eg = c.createRadialGradient(ox, oy - (h.owner ? h.owner.r * 0.3 : 0), 2, ox, oy - (h.owner ? h.owner.r * 0.3 : 0), 70);
+      eg.addColorStop(0, hexA('#ffffff', 0.8)); eg.addColorStop(0.35, hexA(h.color || '#b8f0ff', 0.55)); eg.addColorStop(1, hexA(h.color || '#b8f0ff', 0));
+      c.fillStyle = eg; c.beginPath(); c.arc(ox, oy - (h.owner ? h.owner.r * 0.3 : 0), 70, 0, TAU); c.fill();
+      c.strokeStyle = hexA(h.color || '#b8f0ff', 0.4 + 0.4 * prog); c.lineWidth = 3 + 2 * prog; c.setLineDash([14, 10]);
+      c.beginPath(); c.moveTo(ox, oy); c.lineTo(p2.x, p2.y); c.stroke(); c.setLineDash([]);
+      c.save(); c.translate(p2.x, p2.y);
+      c.fillStyle = hexA(h.color || '#b8f0ff', 0.16 + 0.16 * prog); c.beginPath(); c.ellipse(0, -6, 26, 14, 0, 0, TAU); c.fill();
+      c.strokeStyle = hexA('#eaf8ff', 0.9); c.lineWidth = 2.4; c.beginPath(); c.ellipse(0, -6, 26, 14, 0, 0, TAU); c.stroke();
+      c.fillStyle = hexA('#1a2a3a', 0.9); c.beginPath(); c.arc(0, -6, 5, 0, TAU); c.fill();
+      c.restore();
+      c.restore();
+    } else if (h.type === 'shield_totems') {
+      const bx = h.owner && !h.owner.dead ? h.owner.x : h.x, by = h.owner && !h.owner.dead ? h.owner.y : h.y;
+      const br = h.owner ? h.owner.r : 40;
+      c.save(); c.translate(bx, by);
+      const sg = c.createRadialGradient(0, 0, br * 0.5, 0, 0, br * 2.3);
+      sg.addColorStop(0, 'rgba(120,220,255,0.05)'); sg.addColorStop(0.75, hexA('#7fd8ff', 0.16 + 0.12 * pulse)); sg.addColorStop(1, hexA('#7fd8ff', 0.42 + 0.2 * prog));
+      c.fillStyle = sg; c.beginPath(); c.arc(0, 0, br * 2.3, 0, TAU); c.fill();
+      c.strokeStyle = hexA('#bfeaff', 0.85); c.lineWidth = 3; c.setLineDash([16, 10]); c.beginPath(); c.arc(0, 0, br * 2.3, 0, TAU); c.stroke(); c.setLineDash([]);
+      c.restore();
+      const tp = h.totemPos || [];
+      for (let k = 0; k < tp.length; k++) {
+        c.save(); c.translate(tp[k].x, tp[k].y);
+        c.fillStyle = hexA('#ffb347', 0.18 + 0.14 * pulse); c.beginPath(); c.arc(0, 0, 34, 0, TAU); c.fill();
+        c.strokeStyle = hexA('#ffe0a0', 0.9); c.lineWidth = 3; c.setLineDash([7, 6]); c.beginPath(); c.arc(0, 0, 34, 0, TAU); c.stroke(); c.setLineDash([]);
+        c.restore();
+      }
+    } else if (h.type === 'meteor') {
+      for (let j = 0; j < h.points.length; j++) {
+        const pt = h.points[j];
+        c.save(); c.translate(pt.x, pt.y);
+        c.fillStyle = hexA(h.color || '#ff7a2a', 0.1 + 0.14 * prog); c.beginPath(); c.arc(0, 0, h.r, 0, TAU); c.fill();
+        c.fillStyle = hexA(h.color || '#ff7a2a', 0.24 + 0.16 * pulse); c.beginPath(); c.arc(0, 0, h.r * prog, 0, TAU); c.fill();
+        c.strokeStyle = hexA(h.color2 || '#ffe08a', 0.95); c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, h.r, 0, TAU); c.stroke();
+        // 낙하 궤적 (위에서 떨어지는 불덩이)
+        const fallY = -h.r * 3.2 * (1 - prog), fx2 = -fallY * 0.35;
+        c.strokeStyle = hexA('#ff9a3c', 0.65); c.lineWidth = 5; c.beginPath(); c.moveTo(fx2 * 1.4, fallY * 1.3); c.lineTo(0, 0); c.stroke();
+        c.fillStyle = hexA('#ffd27a', 0.9); c.beginPath(); c.arc(fx2, fallY, 7 + 5 * prog, 0, TAU); c.fill();
+        c.restore();
+      }
     }
   }
   // 지속 저주 장판
@@ -9422,11 +10575,46 @@ function drawCurseSigil(c, e, t) {
 }
 
 function drawEnemy(c, run, e, q) {
+  if (e.isClone) { drawCloneEnemy(c, run, e, q); return; }
+  if (e.isTotem) { drawTotem(c, run, e, q); return; }
   const isBoss = e.isBoss, isMid = !!e.isMidBoss;
   const def = isBoss ? BOSSES[e.id] : (isMid ? MIDBOSSES[e.id] : MOBS[e.id]);
   if (!def) return;
   if (q.shadows) { c.fillStyle = 'rgba(0,0,0,.36)'; c.beginPath(); c.ellipse(e.x, e.y + e.r * 0.72, e.r * 1.05, e.r * 0.42, 0, 0, TAU); c.fill(); }
   if (isBoss || isMid) drawAura(c, e.x, e.y + e.r * 0.6, e.r * 1.45, e.aura, e.aura2, run.time + e.uid);
+  // 17차: 50% 광폭화 붉은 오라 · 무적 쉴드 · 그로기 · 분신술 '진짜' 표시
+  if (e.enraged) {
+    const ep = 0.7 + 0.3 * Math.sin(run.time * 7 + e.uid);
+    const eg = c.createRadialGradient(e.x, e.y, e.r * 0.3, e.x, e.y, e.r * 2.1);
+    eg.addColorStop(0, 'rgba(255,74,58,' + (0.34 * ep).toFixed(3) + ')'); eg.addColorStop(0.6, 'rgba(200,40,24,0.14)'); eg.addColorStop(1, 'rgba(200,40,24,0)');
+    c.fillStyle = eg; c.beginPath(); c.arc(e.x, e.y, e.r * 2.1, 0, TAU); c.fill();
+    for (let k = 0; k < 6; k++) {
+      const cyc = ((run.time * 0.8 + k * 0.17) % 1), an = k * TAU / 6 + run.time * 0.5;
+      c.fillStyle = 'rgba(255,110,80,' + ((1 - cyc) * 0.8).toFixed(3) + ')';
+      c.beginPath(); c.arc(e.x + Math.cos(an) * e.r * (0.6 + 0.5 * cyc), e.y - e.r * 0.2 - cyc * e.r * 1.4, 3 - cyc * 1.6, 0, TAU); c.fill();
+    }
+  }
+  if (e.shielded) {
+    const sp = 0.75 + 0.25 * Math.sin(run.time * 6);
+    const sg = c.createRadialGradient(e.x, e.y, e.r * 0.6, e.x, e.y, e.r * 1.9);
+    sg.addColorStop(0, 'rgba(120,220,255,0.04)'); sg.addColorStop(0.72, 'rgba(127,216,255,' + (0.2 * sp).toFixed(3) + ')'); sg.addColorStop(1, 'rgba(127,216,255,' + (0.52 * sp).toFixed(3) + ')');
+    c.fillStyle = sg; c.beginPath(); c.arc(e.x, e.y, e.r * 1.9, 0, TAU); c.fill();
+    c.save(); c.translate(e.x, e.y); c.rotate(run.time * 0.9);
+    for (let k = 0; k < 6; k++) { c.strokeStyle = 'rgba(190,236,255,' + (0.6 * sp).toFixed(3) + ')'; c.lineWidth = 2.4; c.beginPath(); c.arc(0, 0, e.r * 1.8, k * TAU / 6, k * TAU / 6 + 0.62); c.stroke(); }
+    c.restore();
+  }
+  if (e.staggerT > 0) {
+    c.fillStyle = 'rgba(255,225,120,0.95)'; c.font = '800 13px "Pretendard", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    c.fillText('그로기! ×2', e.x, e.y - e.r - 22);
+  }
+  if (isBoss && e.cloning > 0) {
+    const ex = e.x + (e.face < 0 ? -1 : 1) * e.r * 0.34, ey = e.y - e.r * 0.3;
+    c.fillStyle = 'rgba(255,230,150,' + (0.75 + 0.25 * Math.sin(run.time * 9 + e.uid)).toFixed(3) + ')';
+    c.beginPath(); c.arc(ex - 5, ey, 4, 0, TAU); c.fill(); c.beginPath(); c.arc(ex + 5, ey, 4, 0, TAU); c.fill();
+    const hg = c.createRadialGradient(e.x, e.y, e.r * 0.2, e.x, e.y, e.r * 2.0);
+    hg.addColorStop(0, 'rgba(255,214,102,0.26)'); hg.addColorStop(1, 'rgba(255,214,102,0)');
+    c.fillStyle = hg; c.beginPath(); c.arc(e.x, e.y, e.r * 2.0, 0, TAU); c.fill();
+  }
   // 7차: 암흑룡 할파스 2막 광폭화 — 붉은 암흑 오라 폭주 (원형 테두리 없이 번지는 붉은 기운)
   if (isBoss && e.id === CFG.CLEAR_BOSS && e.hal) {
     const act = e.hal.act || 1;
@@ -10256,6 +11444,276 @@ function drawProjectiles(c, run, q) {
       c.fillStyle = '#ffffff'; c.beginPath(); c.arc(qq.x - 1.5, qq.y - 1.5, qq.r * 0.35, 0, TAU); c.fill();
     }
   }
+}
+
+/* =========================================================================
+   17차 대격변: 레이드 15대 기믹 렌더 (지면 레이어 · 상단 레이어 · 분신/토템)
+   — 예고(hazard)는 drawGroundFx, 활성 효과(run.raid)는 drawRaidGround/drawRaidTop 이 그린다.
+   ========================================================================= */
+function drawRaidGround(c, run, q) {
+  const rd = run.raid || [];
+  if (!rd.length) return;
+  const t = run.time || 0;
+  for (let i = 0; i < rd.length; i++) {
+    const r = rd[i];
+    if (r.type === 'pool') {
+      const life = clamp(r.t / 0.18, 0, 1) * clamp((r.dur - r.t) / 0.5, 0, 1);
+      if (life <= 0) continue;
+      c.save(); c.translate(r.x, r.y);
+      const g = c.createRadialGradient(0, 0, 2, 0, 0, r.r * 1.05);
+      g.addColorStop(0, hexA(r.color2 || '#ffe08a', 0.36 * life)); g.addColorStop(0.55, hexA(r.color, 0.3 * life)); g.addColorStop(0.9, hexA(r.color, 0.14 * life)); g.addColorStop(1, hexA(r.color, 0));
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, r.r * 1.05, 0, TAU); c.fill();
+      for (let b = 0; b < 5; b++) {
+        const ph = r.t * 1.9 + b * 1.3 + (r.seed || 0);
+        const br = (0.24 + 0.2 * hash01(b * 3.1 + (r.seed || 0))) * r.r * (0.75 + 0.25 * Math.sin(ph));
+        const bx = Math.cos(b * 2.4 + (r.seed || 0)) * r.r * 0.52, by = Math.sin(b * 2.4 + (r.seed || 0)) * r.r * 0.52;
+        c.fillStyle = hexA(r.color2 || '#ffe08a', 0.42 * life); c.beginPath(); c.arc(bx, by + Math.sin(ph * 1.7) * 5, br, 0, TAU); c.fill();
+      }
+      c.strokeStyle = hexA(r.color, 0.85 * life); c.lineWidth = 2; c.setLineDash([7, 6]);
+      c.beginPath(); c.arc(0, 0, r.r, 0, TAU); c.stroke(); c.setLineDash([]);
+      c.restore();
+    } else if (r.type === 'pizza') {
+      const step = TAU / r.slices;
+      const cw = Math.min(r.wave, r.waves - 1);
+      const safeS = ((r.safe0 + cw) % r.slices + r.slices) % r.slices;
+      const fl = clamp((r.flashT || 0) / 0.22, 0, 1);
+      const fade = clamp((r.dur - r.t) / 0.4, 0, 1);
+      c.save(); c.translate(r.x, r.y);
+      for (let s = 0; s < r.slices; s++) {
+        const a0 = r.rot + s * step, a1 = a0 + step;
+        c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r.r, a0, a1); c.closePath();
+        if (s === safeS) {
+          c.fillStyle = hexA('#2fe0c0', (0.24 + 0.22 * fl + 0.08 * Math.sin(t * 9)) * fade); c.fill();
+          c.strokeStyle = hexA('#7dffe8', 0.95 * fade); c.lineWidth = 3; c.stroke();
+        } else {
+          c.fillStyle = hexA('#ff3a2a', (0.12 + 0.28 * fl + 0.05 * Math.sin(t * 10 + s)) * fade); c.fill();
+          c.strokeStyle = hexA(r.color || '#ff4a2a', 0.55 * fade); c.lineWidth = 1.4; c.stroke();
+        }
+      }
+      // 안전 조각 표식 (체크) — 현재 웨이브의 안전 조각 가운데
+      const sa = r.rot + (safeS + 0.5) * step, sr = r.r * 0.6;
+      const sx = Math.cos(sa) * sr, sy = Math.sin(sa) * sr;
+      c.save(); c.translate(sx, sy); c.rotate(sa + Math.PI / 2);
+      c.strokeStyle = hexA('#d8fff6', 0.95 * fade); c.lineWidth = 4; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(-9, 0); c.lineTo(-2, 8); c.lineTo(10, -8); c.stroke();
+      c.restore(); c.lineCap = 'butt';
+      c.restore();
+    } else if (r.type === 'prison') {
+      if (!r.exploded) {
+        const k = clamp(r.t / r.explodeAt, 0, 1);
+        c.save(); c.translate(r.x, r.y);
+        const g = c.createRadialGradient(0, 0, r.r * 0.15, 0, 0, r.r);
+        g.addColorStop(0, hexA(r.color, 0.04 + 0.2 * k)); g.addColorStop(0.75, hexA(r.color, 0.08 + 0.24 * k)); g.addColorStop(1, hexA(r.color, 0.3 + 0.35 * k));
+        c.fillStyle = g; c.beginPath(); c.arc(0, 0, r.r, 0, TAU); c.fill();
+        c.restore();
+      }
+    } else if (r.type === 'grid') {
+      const half = r.n * r.cell / 2;
+      const fl = clamp((r.flashT || 0) / 0.24, 0, 1);
+      const fade = clamp((r.dur - r.t) / 0.35, 0, 1);
+      c.save(); c.translate(r.x - half, r.y - half);
+      for (let cy = 0; cy < r.n; cy++) {
+        for (let cx = 0; cx < r.n; cx++) {
+          const x0 = cx * r.cell, y0 = cy * r.cell;
+          if (r.wave < r.waves) {
+            const danger = r.wave === 0 ? ((cy % 2) === r.rowPar) : ((cx % 2) === r.colPar);
+            if (danger) { c.fillStyle = hexA(r.color || '#ff7a3a', (0.14 + 0.36 * fl) * fade); c.fillRect(x0 + 2, y0 + 2, r.cell - 4, r.cell - 4); }
+          }
+          const nxt = r.wave + (r.flashT > 0 ? 1 : 0);
+          if (nxt < r.waves) {
+            const dangerN = nxt === 0 ? ((cy % 2) === r.rowPar) : ((cx % 2) === r.colPar);
+            if (dangerN) { c.strokeStyle = hexA(r.color2 || '#ffe08a', 0.3 * fade); c.lineWidth = 1.2; c.setLineDash([5, 5]); c.strokeRect(x0 + 5, y0 + 5, r.cell - 10, r.cell - 10); c.setLineDash([]); }
+          }
+        }
+      }
+      c.strokeStyle = hexA(r.color || '#ff7a3a', 0.35 * fade); c.lineWidth = 1;
+      for (let g = 0; g <= r.n; g++) { c.beginPath(); c.moveTo(g * r.cell, 0); c.lineTo(g * r.cell, r.n * r.cell); c.moveTo(0, g * r.cell); c.lineTo(r.n * r.cell, g * r.cell); c.stroke(); }
+      c.restore();
+    } else if (r.type === 'blackhole') {
+      if (!r.exploded) {
+        const rad = r.r * (0.92 + 0.14 * Math.sin(t * 7));
+        c.save();
+        const g = c.createRadialGradient(r.x, r.y, 3, r.x, r.y, rad * 1.3);
+        g.addColorStop(0, 'rgba(5,0,12,0.96)'); g.addColorStop(0.5, hexA(r.color || '#7a2aff', 0.52)); g.addColorStop(1, hexA(r.color || '#7a2aff', 0));
+        c.fillStyle = g; c.beginPath(); c.arc(r.x, r.y, rad * 1.3, 0, TAU); c.fill();
+        c.translate(r.x, r.y); c.rotate(t * 3.4);
+        for (let k = 0; k < 3; k++) {
+          c.strokeStyle = hexA(r.color2 || '#e0b0ff', 0.85 - k * 0.18); c.lineWidth = 3.2 - k * 0.7; c.lineCap = 'round';
+          c.beginPath(); c.arc(0, 0, rad * (0.92 - k * 0.2), k * 2.1, k * 2.1 + 2.3); c.stroke();
+        }
+        c.restore(); c.lineCap = 'butt';
+      }
+    } else if (r.type === 'xslash') {
+      const drawLine = function (base, alpha, hot) {
+        for (let k = 0; k < r.n; k++) {
+          const a = base + k * Math.PI / r.n;
+          c.save(); c.translate(r.x, r.y); c.rotate(a);
+          if (hot) { c.fillStyle = hexA('#fff4e0', 0.85 * alpha); c.fillRect(-r.len, -r.width * 0.12, r.len * 2, r.width * 0.24); }
+          c.fillStyle = hexA(r.color || '#ff3a2a', 0.34 * alpha); c.fillRect(-r.len, -r.width * 0.5, r.len * 2, r.width);
+          c.strokeStyle = hexA(r.color2 || '#ffe08a', 0.9 * alpha); c.lineWidth = 2; c.strokeRect(-r.len, -r.width * 0.5, r.len * 2, r.width);
+          c.restore();
+        }
+      };
+      if (r.wave < r.waves) drawLine(r.base + r.wave * r.step, 0.22 + 0.12 * Math.sin(t * 20), false);
+      if (r.wave > 0) { const fl = clamp((r.flashT || 0) / 0.2, 0, 1); if (fl > 0.02) drawLine(r.base + (r.wave - 1) * r.step, fl, true); }
+    } else if (r.type === 'boom') {
+      const k = clamp(r.t / r.dur, 0, 1), e = 1 - k;
+      if (e <= 0.01) continue;
+      c.save(); c.translate(r.x, r.y);
+      if (r.inner > 0) {
+        c.globalAlpha = 0.66 * e;
+        c.fillStyle = r.color2 || '#ffe08a';
+        c.beginPath(); c.arc(0, 0, r.r * (0.82 + 0.18 * k), 0, TAU); c.arc(0, 0, Math.max(0.1, r.inner * (0.82 + 0.18 * k)), 0, TAU, true); c.fill();
+        c.globalAlpha = 1;
+        c.strokeStyle = hexA(r.color || '#ff7a3a', 0.9 * e); c.lineWidth = 4;
+        c.beginPath(); c.arc(0, 0, r.r * (0.82 + 0.18 * k), 0, TAU); c.stroke();
+        c.beginPath(); c.arc(0, 0, Math.max(0.1, r.inner * (0.82 + 0.18 * k)), 0, TAU); c.stroke();
+      } else {
+        const g = c.createRadialGradient(0, 0, 2, 0, 0, r.r * (0.7 + 0.35 * k));
+        g.addColorStop(0, hexA('#fff6dc', 0.9 * e)); g.addColorStop(0.45, hexA(r.color2 || '#ffe08a', 0.62 * e)); g.addColorStop(1, hexA(r.color || '#ff7a3a', 0));
+        c.fillStyle = g; c.beginPath(); c.arc(0, 0, r.r * (0.7 + 0.35 * k), 0, TAU); c.fill();
+        c.strokeStyle = hexA(r.color || '#ff7a3a', 0.85 * e); c.lineWidth = 4; c.beginPath(); c.arc(0, 0, r.r * (0.7 + 0.35 * k), 0, TAU); c.stroke();
+      }
+      c.restore();
+    }
+  }
+}
+
+function drawRaidTop(c, run, q) {
+  const rd = run.raid || [];
+  if (!rd.length) return;
+  const t = run.time || 0;
+  for (let i = 0; i < rd.length; i++) {
+    const r = rd[i];
+    if (r.type === 'beam') {
+      const arms = r.arms || 1;
+      const lifeA = clamp(r.t / 0.06, 0, 1) * clamp((r.dur - r.t) / 0.2, 0, 1);
+      if (lifeA <= 0) continue;
+      for (let a = 0; a < arms; a++) {
+        const ang = (r.curAng || r.ang0) + a * TAU / arms;
+        c.save(); c.translate(r.x, r.y); c.rotate(ang);
+        const w = r.width;
+        c.fillStyle = hexA(r.color || '#ff5a2a', 0.22 * lifeA); c.fillRect(0, -w * 0.5, r.len, w);
+        c.fillStyle = hexA(r.color || '#ff5a2a', 0.58 * lifeA); c.fillRect(0, -w * 0.3, r.len, w * 0.6);
+        c.fillStyle = hexA('#fff6dc', 0.92 * lifeA); c.fillRect(0, -w * 0.11, r.len, w * 0.22);
+        for (let k = 0; k < 5; k++) {
+          const u = ((t * 1.9 + k * 0.23) % 1);
+          const sx = r.len * u;
+          c.fillStyle = hexA(k % 2 ? r.color2 || '#ffe08a' : '#ffffff', (1 - u) * 0.8 * lifeA);
+          c.beginPath(); c.arc(sx, Math.sin(t * 31 + k * 2.2) * w * 0.22, 3 + 2 * hash01(k * 3.1), 0, TAU); c.fill();
+        }
+        c.restore();
+      }
+      c.save(); c.translate(r.x, r.y);
+      const eg = c.createRadialGradient(0, 0, 2, 0, 0, r.width * 1.6);
+      eg.addColorStop(0, hexA('#fff6dc', 0.8 * lifeA)); eg.addColorStop(0.5, hexA(r.color || '#ff5a2a', 0.4 * lifeA)); eg.addColorStop(1, hexA(r.color || '#ff5a2a', 0));
+      c.fillStyle = eg; c.beginPath(); c.arc(0, 0, r.width * 1.6, 0, TAU); c.fill();
+      c.restore();
+    } else if (r.type === 'prison') {
+      // 감옥 벽 — 열린 출구 1곳을 남기고 원을 감싸는 블록 벽
+      const fade = clamp((r.dur - r.t) / 0.4, 0, 1);
+      if (fade <= 0) continue;
+      c.save(); c.translate(r.x, r.y);
+      const wallA = r.gapAng + r.gapHalf, wallB = r.gapAng + TAU - r.gapHalf;
+      c.strokeStyle = hexA('#150c08', 0.85 * fade); c.lineWidth = 26; c.lineCap = 'round';
+      c.beginPath(); c.arc(0, 0, r.r, wallA, wallB); c.stroke();
+      c.strokeStyle = hexA(r.color || '#ff7a3c', 0.78 * fade); c.lineWidth = 16;
+      c.beginPath(); c.arc(0, 0, r.r, wallA, wallB); c.stroke();
+      c.strokeStyle = hexA(r.color2 || '#ffe08a', 0.6 * fade); c.lineWidth = 3;
+      c.beginPath(); c.arc(0, 0, r.r + 8, wallA, wallB); c.stroke();
+      c.beginPath(); c.arc(0, 0, r.r - 8, wallA, wallB); c.stroke();
+      c.lineCap = 'butt';
+      // 블록 이음매
+      const nBlk = 12;
+      for (let k = 0; k < nBlk; k++) {
+        const a = wallA + (wallB - wallA) * (k + 0.5) / nBlk;
+        c.save(); c.rotate(a); c.fillStyle = hexA('#1c100a', 0.7 * fade); c.fillRect(r.r - 8, -2.2, 16, 4.4); c.restore();
+      }
+      // 열린 출구 — 청록빛 화살표 (여기로 나가라)
+      const ga = r.gapAng;
+      c.save(); c.rotate(ga);
+      c.fillStyle = hexA('#7dffe8', (0.25 + 0.15 * Math.sin(t * 12)) * fade); c.fillRect(r.r - 10, -r.gapHalf * r.r, 20, r.gapHalf * r.r * 2);
+      for (let k = 0; k < 2; k++) {
+        const ox = r.r + 12 + k * 22 + Math.sin(t * 8 + k) * 3;
+        c.fillStyle = hexA('#d8fff6', (0.9 - k * 0.25) * fade);
+        c.beginPath(); c.moveTo(ox + 14, 0); c.lineTo(ox, -9); c.lineTo(ox + 4, 0); c.lineTo(ox, 9); c.closePath(); c.fill();
+      }
+      c.restore();
+      c.restore();
+    } else if (r.type === 'pull') {
+      const o = r.owner;
+      if (!o || o.dead) continue;
+      c.save();
+      c.strokeStyle = 'rgba(40,24,12,0.9)'; c.lineWidth = 7; c.beginPath(); c.moveTo(o.x, o.y); c.lineTo(run.player.x, run.player.y); c.stroke();
+      c.strokeStyle = '#ffcf6b'; c.lineWidth = 3; c.setLineDash([10, 7]); c.beginPath(); c.moveTo(o.x, o.y); c.lineTo(run.player.x, run.player.y); c.stroke(); c.setLineDash([]);
+      c.fillStyle = '#ffe6b0'; c.beginPath(); c.arc(run.player.x, run.player.y, 9, 0, TAU); c.fill();
+      c.restore();
+    } else if (r.type === 'orb') {
+      const pulse = 0.5 + 0.5 * Math.sin(t * 9 + (r.seed || 0));
+      c.save(); c.translate(r.x, r.y);
+      const g = c.createRadialGradient(0, 0, 1, 0, 0, r.r * 2.1);
+      g.addColorStop(0, hexA(r.color2 || '#ffc0c8', 0.9)); g.addColorStop(0.45, hexA(r.color || '#ff4a5a', 0.55)); g.addColorStop(1, hexA(r.color || '#ff4a5a', 0));
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, r.r * (1.8 + 0.25 * pulse), 0, TAU); c.fill();
+      c.fillStyle = r.color || '#ff4a5a'; c.beginPath(); c.arc(0, 0, r.r * 0.72, 0, TAU); c.fill();
+      c.fillStyle = '#ffe6ec'; c.beginPath(); c.arc(-r.r * 0.2, -r.r * 0.2, r.r * 0.26, 0, TAU); c.fill();
+      c.restore();
+    } else if (r.type === 'gaze') {
+      const k = clamp(r.t / r.dur, 0, 1), e = 1 - k;
+      c.save();
+      c.strokeStyle = hexA(r.color || '#b8f0ff', 0.75 * e); c.lineWidth = 2.4; c.setLineDash([8, 6]);
+      c.beginPath(); c.moveTo(r.x, r.y); c.lineTo(r.tx, r.ty); c.stroke(); c.setLineDash([]);
+      c.fillStyle = hexA('#ffffff', 0.7 * e); c.beginPath(); c.ellipse(r.x, r.y, 22 * (0.6 + k), 11 * (0.6 + k), 0, 0, TAU); c.fill();
+      c.restore();
+    }
+  }
+}
+
+/* 👯 분신 — 보스 원화를 그대로 쓰되 보랏빛 오라·보랏빛 눈, 반투명 */
+function drawCloneEnemy(c, run, e, q) {
+  const def = BOSSES[e.id]; if (!def) return;
+  const t = run.time || 0;
+  if (q.shadows) { c.fillStyle = 'rgba(0,0,0,.34)'; c.beginPath(); c.ellipse(e.x, e.y + e.r * 0.72, e.r * 1.05, e.r * 0.42, 0, 0, TAU); c.fill(); }
+  const g = c.createRadialGradient(e.x, e.y, e.r * 0.2, e.x, e.y, e.r * 1.9);
+  g.addColorStop(0, 'rgba(150,90,255,0.34)'); g.addColorStop(0.55, 'rgba(110,60,220,0.18)'); g.addColorStop(1, 'rgba(110,60,220,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(e.x, e.y, e.r * 1.9, 0, TAU); c.fill();
+  drawSprite(c, IMG[def.sprite], e.x, e.y, def.size * 0.94, e.face < 0, 0.82, 0.8);
+  if (e.flash > 0) { const wi = whiteImg(def.sprite); if (wi) drawSprite(c, wi, e.x, e.y, def.size * 0.94, e.face < 0, clamp(e.flash / 0.14, 0, 1) * 0.6, 0.8); }
+  // 보랏빛 눈
+  const ex = e.x + (e.face < 0 ? -1 : 1) * e.r * 0.34, ey = e.y - e.r * 0.3;
+  c.fillStyle = 'rgba(200,150,255,' + (0.7 + 0.3 * Math.sin(t * 8 + e.uid)) + ')';
+  c.beginPath(); c.arc(ex - 5, ey, 3.4, 0, TAU); c.fill();
+  c.beginPath(); c.arc(ex + 5, ey, 3.4, 0, TAU); c.fill();
+  if (e.hp < e.maxHp) {
+    const w = Math.max(40, e.r * 2), x = e.x - w / 2, y = e.y - e.r - 30;
+    c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(x, y, w, 4);
+    c.fillStyle = '#b48cff'; c.fillRect(x, y, w * clamp(e.hp / e.maxHp, 0, 1), 4);
+  }
+}
+
+/* 🛡️ 수호 토템 — 돌기둥 + 룬 발광 (전용 스프라이트 없이 캔버스 도형) */
+function drawTotem(c, run, e, q) {
+  const t = run.time || 0;
+  const pulse = 0.5 + 0.5 * Math.sin(t * 6 + e.uid);
+  if (q.shadows) { c.fillStyle = 'rgba(0,0,0,.36)'; c.beginPath(); c.ellipse(e.x, e.y + 16, 22, 8, 0, 0, TAU); c.fill(); }
+  const g = c.createRadialGradient(e.x, e.y - 8, 3, e.x, e.y - 8, 52);
+  g.addColorStop(0, 'rgba(255,190,90,' + (0.32 + 0.2 * pulse) + ')'); g.addColorStop(1, 'rgba(255,150,50,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(e.x, e.y - 8, 52, 0, TAU); c.fill();
+  c.save(); c.translate(e.x, e.y);
+  c.fillStyle = '#3a3028'; c.fillRect(-13, -34, 26, 46);
+  c.fillStyle = '#57483a'; c.fillRect(-13, -34, 8, 46);
+  c.fillStyle = '#241c16'; c.fillRect(-16, 8, 32, 8);
+  c.fillStyle = '#6a5a48'; c.fillRect(-16, -40, 32, 8);
+  c.fillStyle = 'rgba(255,205,110,' + (0.7 + 0.3 * pulse) + ')';
+  c.beginPath(); c.moveTo(0, -26); c.lineTo(7, -14); c.lineTo(0, -2); c.lineTo(-7, -14); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(255,245,210,' + (0.55 + 0.35 * pulse) + ')';
+  c.beginPath(); c.arc(0, -14, 3.2, 0, TAU); c.fill();
+  c.restore();
+  if (e.flash > 0) { c.fillStyle = 'rgba(255,255,255,' + clamp(e.flash / 0.14, 0, 1) * 0.55 + ')'; c.fillRect(e.x - 15, e.y - 42, 30, 56); }
+  const w = 44, x = e.x - w / 2, y = e.y - 56;
+  c.fillStyle = 'rgba(0,0,0,.65)'; c.fillRect(x, y, w, 5);
+  c.fillStyle = '#ffb347'; c.fillRect(x, y, w * clamp(e.hp / e.maxHp, 0, 1), 5);
+  c.font = '700 11px "Pretendard", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  c.fillStyle = '#ffe0a0'; c.fillText('토템', e.x, y - 4);
 }
 
 function drawFxLayer(c, run, q) {
@@ -11331,9 +12789,11 @@ function renderGame() {
   drawFloor(c, camX, camY, vw, vh, run.map);
   const vl = camX - 90, vr = camX + vw + 90, vt = camY - 110, vb = camY + vh + 110;
   drawGroundFx(c, run, q);
+  drawRaidGround(c, run, q);
   drawGround(c, run, q);
   drawPickups(c, run, q);
   drawEntities(c, run, q, vl, vr, vt, vb);
+  drawRaidTop(c, run, q);
   drawBlizzardSnow(c, run, q);   // 블리자드·빙하 종말: 몬스터 위로 쏟아지는 하얀 눈
   drawProjectiles(c, run, q);
   drawFxLayer(c, run, q);
@@ -12833,6 +14293,8 @@ function sleepAI(run) {
     const q = run.eProj[i]; const dx = p.x - q.x, dy = p.y - q.y; const d = Math.hypot(dx, dy) || 1;
     if (d < 80) { const w = (80 - d) / 40; fx += dx / d * w; fy += dy / d * w; }
   }
+  // 17차: 레이드 15대 기믹 회피 (공용 raidAvoidInput — 예고·활성 빔/감옥/폭탄/피자/그리드/블랙홀/구슬/토템)
+  { const rv = raidAvoidInput(run, { fx: fx, fy: fy }, { noArea: true }); if (rv.urgent) { fx = rv.ux * 24; fy = rv.uy * 24; } else { fx = rv.fx; fy = rv.fy; } }
   // 전리품·경험치 구슬 쪽으로 살짝 (위험이 적을 때만)
   let ox = 0, oy = 0, on = 0;
   for (let i = 0; i < run.orbs.length && i < 30; i++) { const o = run.orbs[i]; const dx = o.x - p.x, dy = o.y - p.y; const d = Math.hypot(dx, dy) || 1; if (d < 240) { ox += dx / d * (1 - d / 240); oy += dy / d * (1 - d / 240); on++; } }
@@ -13613,6 +15075,12 @@ const API = {
   halActOf: halActOf, updateHalpas: updateHalpas, halBullet: halBullet, halSpiralStart: halSpiralStart, halQueenFan: halQueenFan, halPillars: halPillars, halEclipseRing: halEclipseRing, halCallLords: halCallLords, halQueueFire: halQueueFire,
   drawCutin: drawCutin, grantPotionDrop: grantPotionDrop, drawHalpasEclipse: drawHalpasEclipse, drawBarrierGlyphs: drawBarrierGlyphs, drawStunStars: drawStunStars, drawRootVines: drawRootVines, drawCurseSigil: drawCurseSigil, drawGolem: drawGolem,
   GOLEM_SPRITE: GOLEM_SPRITE, sleepScoreChoice: sleepScoreChoice, drawGroundFx: drawGroundFx,
+  /* 17차 패치 API: 레이드 15대 기믹 엔진 */
+  raidPctOf: raidPctOf, raidDamage: raidDamage, raidDamagePct: raidDamagePct, raidEnrage: raidEnrage, makeRaidHazard: makeRaidHazard, updateRaid: updateRaid,
+  raidDangerAt: raidDangerAt, raidAvoidInput: raidAvoidInput, spawnRaidPools: spawnRaidPools, spawnBloodOrbs: spawnBloodOrbs,
+  startClones: startClones, endClones: endClones, collapseClones: collapseClones, updateClone: updateClone, updateBossCloning: updateBossCloning, cloneVolley: cloneVolley,
+  startShieldTotems: startShieldTotems, breakShield: breakShield, onTotemDestroyed: onTotemDestroyed, updateGazeHazard: updateGazeHazard,
+  drawRaidGround: drawRaidGround, drawRaidTop: drawRaidTop, drawCloneEnemy: drawCloneEnemy, drawTotem: drawTotem, sargerasRaidCast: sargerasRaidCast,
   /* 10차 패치 API: 스킬 대확장 · 6슬롯 제한 · 융합 12종 · 조합 힌트 · 52×52 미니 미리보기 */
   ACTIVE_SLOT_CAP: ACTIVE_SLOT_CAP, P10_ACTIVES: P10_ACTIVES, P10_IDS: P10_IDS,
   FUSIONS: FUSIONS, FUSION_BY_ID: FUSION_BY_ID, FUSION_OF_MAT: FUSION_OF_MAT, fusionOfId: fusionOfId, fusionActive: fusionActive, materialFused: materialFused,
