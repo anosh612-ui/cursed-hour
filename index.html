@@ -2136,7 +2136,7 @@ const BOSSES = {
   diablo:      { id: 'diablo',      name: '디아블로',       title: 'FINAL 2/6 · 공포의 군주',   sprite: 'assets/boss_diablo.png',      hp: 46000, atk: 70, speed: 78, r: 56, size: 195, xp: 1250, gold: 1500, aura: '#ff5a1f', aura2: '#ffce6a', patterns: ['beam_sweep', 'cataclysm_half', 'donut_ring', 'time_bomb'],     tier: 14, final: true },
   deathwing:   { id: 'deathwing',   name: '데스윙',         title: 'FINAL 3/6 · 세계의 파괴자', sprite: 'assets/boss_deathwing.png',   hp: 54000, atk: 72, speed: 74, r: 58, size: 210, xp: 1450, gold: 1700, aura: '#ff5a1f', aura2: '#ffd08a', patterns: ['cataclysm_half', 'deep_breath', 'beam_sweep', 'time_bomb'],   tier: 15, final: true },
   halpas:      { id: 'halpas',      name: '암흑룡 할파스',  title: 'FINAL 4/6 · 암흑의 지배자', sprite: 'assets/boss_halpas.png',      hp: 64000, atk: 74, speed: 70, r: 62, size: 232, xp: 1650, gold: 1900, aura: '#ff2a4a', aura2: '#b04aff', patterns: ['shield_totems', 'deep_breath', 'lava_wave', 'pizza', 'x_slash'], tier: 16, final: true },
-  baal:        { id: 'baal',        name: '바알',           title: 'FINAL 5/6 · 파괴의 군주',   sprite: 'assets/boss_baal.png',        hp: 76000, atk: 76, speed: 72, r: 58, size: 220, xp: 1900, gold: 2300, aura: '#7dff7a', aura2: '#d0ffb0', patterns: ['clones', 'defile', 'flame_totem', 'persist_pool', 'grid_bomb'], tier: 17, final: true },
+  baal:        { id: 'baal',        name: '바알',           title: 'FINAL 5/6 · 파괴의 군주',   sprite: 'assets/boss_baal.png',        hp: 76000, atk: 76, speed: 72, r: 58, size: 220, xp: 1900, gold: 2300, aura: '#7dff7a', aura2: '#d0ffb0', patterns: ['clones', 'defile', 'flame_totem', 'grid_bomb'], tier: 17, final: true },
   sargeras:    { id: 'sargeras',    name: '살게라스',       title: 'FINAL · 최종 보스',         sprite: 'assets/boss_sargeras.png',    hp: 90000, atk: 80, speed: 72, r: 64, size: 240, xp: 3200, gold: 3500, aura: '#ff3a1f', aura2: '#ffb04a', patterns: ['halpas'],                  tier: 18, final: true },
 };
 
@@ -4075,8 +4075,8 @@ function makeRaidHazard(run, b, pat) {
   const hz = { type: pat, owner: b, t: 0, windup: windup, resolved: false, x: b.x, y: b.y, angle: aimAng, color: b.aura || '#ff7a3a', color2: b.aura2 || '#ffe0a0', dmg: 0, tier: tier, pctMul: 1, lead: !!LEAD_PATS[pat], leadT: leadT };
   if (pat === 'dash') {
     hz.angle = aimAng;
-    if (isMid) { hz.dmg = b.atk * 1.1; hz.len = 330; hz.width = 56; hz.dur = 0.36; hz.speed = 680; }
-    else { hz.dmg = b.atk * 1.25; hz.len = 430 + tier * 12; hz.width = 46 + tier * 3; hz.dur = 0.34 + tier * 0.012; hz.speed = 940 + tier * 22; }
+    if (isMid) { hz.dmg = b.atk * 1.1; hz.len = 330; hz.width = 56; hz.dur = 0.36; hz.speed = 600; }
+    else { hz.dmg = b.atk * 1.25; hz.len = 430 + tier * 12; hz.width = 46 + tier * 3; hz.dur = 0.34 + tier * 0.012; hz.speed = 720 + tier * 14; }
   } else if (pat === 'fan') {
     hz.angle = aimAng;
     hz.dmg = b.atk * 0.9; hz.half = 0.44; hz.radius = 265; hz.count = isMid ? 5 : (5 + (tier >= 4 ? 2 : 0)); hz.spread = 0.2; hz.projSpeed = 400 + tier * 12;
@@ -4196,11 +4196,10 @@ function makeRaidHazard(run, b, pat) {
   } else if (pat === 'safety_dance') {
     // 21차 · 와우 레전드 ①: 헤이건 안전 댄스 — 4레인 순차 폭발 (보스→플레이어 축 기준 4개 평행 레인, 무작위 순서로 0.32초 간격)
     hz.fixed = true; hz.x = p.x; hz.y = p.y; hz.angle = aimAng; hz.axis = aimAng + Math.PI / 2;
-    hz.laneW = 86; hz.laneLen = 640; hz.lanes = 4; hz.laneGap = 0.7; hz.pctMul = 0.85;
-    // 플레이어가 서 있는 레인(중앙=2)은 마지막 순서로 고정 → 첫 폭발 레인에 갇히지 않고, 1번 레인이 터진 뒤 그 안으로 들어가면 안전
-    const myLane = 2, rest = [0, 1, 3];
-    for (let i = 2; i > 0; i--) { const j = Math.floor(run.rng() * (i + 1)); const tmp = rest[i]; rest[i] = rest[j]; rest[j] = tmp; }
-    hz.order = rest.concat([myLane]); hz.color = '#ff7a3a'; hz.color2 = '#ffe08a';
+    hz.laneW = 86; hz.laneLen = 640; hz.lanes = 4; hz.laneGap = 0.7; hz.pctMul = 0.8;
+    // 플레이어 레인(중앙=2)은 마지막 순서, 첫 폭발은 반드시 인접 레인(1 또는 3) → 한 칸만 옮기면 끝나고(0.7초 안에 충분) 그 레인이 영구 안전
+    const adj = run.rng() < 0.5 ? 1 : 3, other = adj === 1 ? 3 : 1;
+    hz.order = [adj, 0, other, 2]; hz.color = '#ff7a3a'; hz.color2 = '#ffe08a';
   } else if (pat === 'defile') {
     // 21차 · 와우 레전드 ②: 리치 킹 파멸(Defile) — 밟고 있으면 점점 커지는 저주 장판 (0.5초마다 +30, 최대 220)
     hz.fixed = true; hz.x = p.x; hz.y = p.y; hz.radius = 62; hz.grow = 26; hz.maxR = 196; hz.growEvery = 0.6; hz.dur = 6.0; hz.tick = 0.4; hz.pct = 0.045; hz.slow = 0.3;
@@ -4222,12 +4221,12 @@ function makeRaidHazard(run, b, pat) {
     hz.count = 2; hz.radius = 176; hz.closeR = 58; hz.closeT = 5.2; hz.spiritHpPct = 0.06; hz.pctMul = 0.95;
     hz.color = '#ff5a2a'; hz.color2 = '#ffd08a';
   } else if (pat === 'deep_breath') {
-    // 21차 · 와우 레전드 ⑦: 오닉시아 깊은 숨결 — 대각선 초대형 불길 휩쓸기 (각도 ±1.35rad 휘두름)
+    // 21차 · 와우 레전드 ⑦: 깊은 숨결 — 대각선 초대형 불길 휩쓸기 (각도 ±1.25rad 휘두름)
     hz.x = b.x; hz.y = b.y; hz.angle = aimAng; hz.len = 860; hz.width = 116; hz.sweep = (run.rng() < 0.5 ? 1 : -1) * 1.25; hz.dur = 1.5; hz.pctMul = 1.0;
     hz.color = '#ff4a1f'; hz.color2 = '#ffd66a';
   } else if (pat === 'elite_charge') {
     // 21차: 해골 2마리 소환 폐지 → 정예 폭탄/돌진 쫄 떼 4기
-    hz.count = 4; hz.pct = 0.13;
+    hz.count = 4; hz.pct = 0.10;
   } else if (pat === 'bomb_orbs') {
     // 21차: 자폭 구슬 3기 (플레이어를 추적해 가까워지면 폭발)
     hz.count = 3; hz.pct = 0.12;
@@ -4244,7 +4243,7 @@ function startBossAttack(run, b) {
   const pat = def.patterns[b.patternIdx % def.patterns.length]; b.patternIdx++;
   const hz = makeRaidHazard(run, b, pat);
   const windup = hz.windup;
-  const baseGap = b.isMidBoss ? 2.8 : 3.0;   // 21차: 예고 0.55~0.9초 단축 + 콤보 2연속을 합친 템포 (기존 2.15/2.55)
+  const baseGap = b.isMidBoss ? 2.85 : 3.15;   // 21차: 예고 0.55~0.9초 단축 + 콤보 2연속을 합친 템포 (기존 2.15/2.55)
   b.attackCd = (windup + baseGap) * (b.enraged ? CFG.RAID_ENRAGE_CD_MUL : 1);
   b.winding = true; b.aim = hz.angle; b.face = Math.cos(hz.angle) < 0 ? -1 : 1;
   if (b.enraged) b.atkCount = (b.atkCount || 0) + 1;
@@ -4829,6 +4828,24 @@ function raidAvoidInput(run, acc, opts) {
     if (fl > 1e-6) return [fx / fl, fy / fl];
     return [1, 0];
   };
+  // 21차: X자 참격 전용 회피 — 가장 가까운 이등분선(안전 섹터)으로 즉시 이동 (중심이면 반경 104px 밖까지)
+  const xsSteer = function (cx, cy, base, n, len, width) {
+    const dx = p.x - cx, dy = p.y - cy, dd = Math.hypot(dx, dy);
+    if (dd > len * 0.85) return;
+    const stepA = Math.PI / n;
+    // 이등분선(안전 섹터) 중심에서 선까지 수직 거리 = dd*sin(stepA/2) → 선 반폭+여유(≈14)를 넘으려면 필요한 반경
+    const need = ((width || 46) * 0.5 + 16) / Math.max(0.2, Math.sin(stepA / 2)) + 6;
+    const rel = dd < 6 ? base + stepA / 2 : Math.atan2(dy, dx);
+    const bis = base + stepA / 2 + Math.round((rel - base - stepA / 2) / stepA) * stepA;
+    const bx = Math.cos(bis), by = Math.sin(bis);
+    if (dd < need) {
+      add(bx, by, 6.4);
+      if (!urgent) { urgent = true; ux = bx; uy = by; }
+    } else {
+      const tx = cx + bx * dd, ty = cy + by * dd;
+      add(tx - p.x, ty - p.y, 4.4);
+    }
+  };
   const baseD = raidDangerAt(run, p.x, p.y, 12);
   let urgent = false, ux = 0, uy = 0;
   // 넓은 고정 영역(참격선·빔 부채꼴·피자·격자·감옥·블랙홀·폭탄·고리)은 예고가 끝날 때까지 "깊은 안전" 방향으로 유지
@@ -4981,6 +4998,8 @@ function raidAvoidInput(run, acc, opts) {
         add(tx - p.x, ty - p.y, 6.0);
         if (!urgent) { urgent = true; const ml = Math.hypot(tx - p.x, ty - p.y) || 1; ux = (tx - p.x) / ml; uy = (ty - p.y) / ml; }
       }
+    } else if (h.type === 'x_slash') {
+      xsSteer(h.x, h.y, h.base, h.n, h.len, h.width);
     } else if (h.type === 'flame_prison') {
       // 감옥 안 — 화염 정령 쪽으로(처치 유도) 약하게, 벽 밖으로는 못 나가게
       const dx = p.x - h.x, dy = p.y - h.y, dd = Math.hypot(dx, dy) || 1;
@@ -4988,9 +5007,14 @@ function raidAvoidInput(run, acc, opts) {
     }
   }
   // 21차: raid 오브젝트 유도 — 안전 댄스 잔여 레인 · 파멸 · 용암 파도 · 깊은 숨결 · 자폭 구슬
+  // 21차: 안전 댄스가 겹칠 때(광폭화 연속 시전) 가장 최근 예고/발동만 따른다 — 오래된 댄스의 안전 레인으로 걸어 들어가 피격되는 것 방지
+  let lastDanceHz = -1, lastDanceR = -1;
+  for (let i = 0; i < hz.length; i++) if (hz[i].type === 'safety_dance' && !hz[i].resolved) lastDanceHz = i;
+  for (let i = 0; i < rd.length; i++) if (rd[i].type === 'dance') lastDanceR = i;
   for (let i = 0; i < rd.length; i++) {
     const r = rd[i];
     if (r.type === 'dance' && r.seq < r.lanes) {
+      if (lastDanceHz >= 0 || i !== lastDanceR) continue;   // 최신 예고가 있으면 예고를, 없으면 최신 발동만 따른다
       // 안전 댄스 발동 중: 1번 레인이 이미 터졌으면 그 레인이 영구 안전, 아직이면 마지막 순서 레인에 머문다
       const nx = Math.cos(r.axis), ny = Math.sin(r.axis), perpX = -ny, perpY = nx;
       const rx = p.x - r.x, ry = p.y - r.y, across = rx * perpX + ry * perpY;
@@ -4999,6 +5023,8 @@ function raidAvoidInput(run, acc, opts) {
       const tx = r.x + perpX * lc, ty = r.y + perpY * lc;
       add(tx - p.x, ty - p.y, 6.0);
       if (!urgent && Math.abs(across - lc) > r.laneW / 2 - 5) { urgent = true; const ml = Math.hypot(tx - p.x, ty - p.y) || 1; ux = (tx - p.x) / ml; uy = (ty - p.y) / ml; }
+    } else if (r.type === 'xslash' && r.wave < r.waves) {
+      xsSteer(r.x, r.y, r.base + r.wave * r.step, r.n, r.len, r.width);
     } else if (r.type === 'bomborb' && !r.exploded) {
       const dx = p.x - r.x, dy = p.y - r.y, dd = Math.hypot(dx, dy);
       if (dd < 170) {
@@ -5037,6 +5063,7 @@ function raidAvoidInput(run, acc, opts) {
   }
   for (let i = 0; i < hz.length; i++) {
     const h = hz[i]; if (h.resolved) continue;
+    if (h.type === 'safety_dance' && i !== lastDanceHz) continue;   // 21차: 겹친 안전 댄스 중 최신 것만
     if (h.type === 'gaze_freeze' && h.owner && !h.owner.dead) add(p.x - h.owner.x, p.y - h.owner.y, 3.4);
     else if (h.type === 'blackhole') {
       const dx = p.x - h.x, dy = p.y - h.y, d = Math.hypot(dx, dy) || 1;
