@@ -380,6 +380,18 @@ button{font-family:inherit;color:inherit}
 .pdex-sp{width:42px;height:42px;object-fit:contain;display:block;margin-top:4px}
 .pdex-n{font-size:10px;font-weight:800;color:var(--gc,#dfe9d8);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .pdex-n b{color:#dfe9d8;font-weight:800;opacity:.8}
+/* 16차: 마법인형 역할 태그 뱃지 · 세계관 뱃지 · 전용 공격 줄 */
+.prole{display:inline-block;padding:0 6px;border-radius:999px;border:1px solid #4f8a72;background:rgba(20,42,32,.9);color:#c8f0d8;font-size:9.5px;font-weight:800;line-height:1.5;white-space:nowrap}
+.pworld{display:inline-block;padding:0 5px;border-radius:999px;border:1px solid var(--wc,#8ab09b);color:var(--wc,#8ab09b);font-size:9px;font-weight:800;line-height:1.5;background:rgba(8,16,12,.72);white-space:nowrap}
+.ftags{display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin:1px 0}
+.patk{font-size:9.5px;line-height:1.4;color:#bfe6ff;word-break:keep-all}
+.pdex-w{position:absolute;right:3px;top:4px;font-size:8px;font-weight:800;color:var(--wc,#8ab09b);border:1px solid var(--wc,#8ab09b);border-radius:999px;padding:0 4px;line-height:1.4;background:rgba(8,16,12,.72);white-space:nowrap}
+.pdex-r{font-size:8.5px;font-weight:800;color:#bfe6d4;background:rgba(20,42,32,.85);border:1px solid #3c6b57;border-radius:999px;padding:0 5px;line-height:1.45;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pdex-b,.pdex-a,.pdex-s{display:block;width:100%;font-size:8px;line-height:1.32;word-break:keep-all;text-align:center;padding:0 1px}
+.pdex-b{color:#d6e8d8;margin-top:1px}
+.pdex-a{color:#bfe6ff;margin-top:1px}
+.pdex-s{color:#ffd98a;margin-top:1px}
+.pdex-c .pdex-sp{width:46px;height:46px}
 
 /* 합성 결과 전용 팝업 카드 */
 #synthScreen{background:rgba(2,6,4,.86);z-index:40;align-items:center}
@@ -906,9 +918,9 @@ const CFG = {
   PET_SUMMON_COST: 800,   // 골드 소환 1회 비용
   PET_MAX_GRADE: 4,       // 펫 등급 상한(8차 5등급: 0 희귀 ~ 4 유일)
   PET_MERGE_N: 3,         // 같은 종·같은 등급 3마리 → 상급 1마리
-  BOSS_EGG_CHANCE: 0.35,  // 보스 처치 시 펫 알 드랍 확률
-  // 8차 매운맛 확률(소환·보스 펫 알 공통, 합 100%): 희귀 60 · 영웅 26 · 전설 10 · 신화 3.5 · 유일 0.5
-  PET_GRADE_RATES: [0.60, 0.26, 0.10, 0.035, 0.005],
+  BOSS_EGG_CHANCE: 0.20,  // 16차: 보스 처치 시 펫 알 드랍 확률 (0.35 → 0.20)
+  // 16차 매운맛 확률(소환·보스 펫 알 공통, 합 100%): 희귀 78.23 · 영웅 17.5 · 전설 4 · 신화 0.25 · 유일 0.02 (유일 25배 희귀)
+  PET_GRADE_RATES: [0.7823, 0.175, 0.04, 0.0025, 0.0002],
 };
 
 const TAU = Math.PI * 2;
@@ -1457,7 +1469,7 @@ function rollSkillGrade(rng, luckyLv) {
 function skillGradeOf(run, id) { return (run && run.skillGrades && run.skillGrades[id]) || 0; }
 function skillGradeMul(run, id) { return SKILL_GRADE_MULT[skillGradeOf(run, id)] || 1; }
 
-/* 8차: 마법인형 5등급 체계 — 일반 삭제 · 장비/스킬과 동일한 5등급 컬러(희귀~유일) */
+/* 16차: 마법인형 5등급 체계 — 장비/스킬과 동일한 5등급 컬러(희귀~유일) */
 const PET_GRADES = [
   { id: 'rare',   name: '희귀', color: '#38BDF8' },
   { id: 'epic',   name: '영웅', color: '#C084FC' },
@@ -1465,64 +1477,79 @@ const PET_GRADES = [
   { id: 'mythic', name: '신화', color: '#F43F5E' },
   { id: 'unique', name: '유일', color: '#FDE047' },
 ];
-/* 8차 확정 9종 배치(2-2-2-2-1 대칭):
-   희귀 머미로드·코카트리스 / 영웅 에틴·서큐버스 / 전설 바포메트·파이어 드레이크 / 신화 아이스 퀸·리치 / 유일 데스나이트 */
-const PET_ORDER = ['mummy', 'cockatrice', 'etin', 'succubus', 'baphomet', 'drake', 'icequeen', 'lich', 'deathknight'];
+/* 16차 확정 9종 3:3:3 배치(등급 2-2-2-2-1 · 리니지 3 : 디아 3 : 와우 3):
+   희귀 코카트리스(리니지)·미니 폴른(디아) / 영웅 아기 멀록(와우)·미니 서큐버스(디아) /
+   전설 미니 리치 킹(와우)·미니 라그나로스(와우) / 신화 아이스 퀸(리니지)·미니 메피스토(디아) / 유일 데스나이트(리니지) */
+const PET_ORDER = ['cockatrice', 'fallen', 'murloc', 'succubus', 'lichking', 'ragnaros', 'icequeen', 'mephisto', 'deathknight'];
 const PET_BY_GRADE = [
-  ['mummy', 'cockatrice'],
-  ['etin', 'succubus'],
-  ['baphomet', 'drake'],
-  ['icequeen', 'lich'],
+  ['cockatrice', 'fallen'],
+  ['murloc', 'succubus'],
+  ['lichking', 'ragnaros'],
+  ['icequeen', 'mephisto'],
   ['deathknight'],
 ];
+/* 16차 세이브 호환: 옛 8차 펫 id → 새 9종 id (등급·성급 그대로 유지) · 옛 CH2 코드용 8차 주문 */
+const PET_ORDER_V15 = ['mummy', 'cockatrice', 'etin', 'succubus', 'baphomet', 'drake', 'icequeen', 'lich', 'deathknight'];
+const PET_LEGACY_ID = { mummy: 'cockatrice', etin: 'murloc', baphomet: 'ragnaros', drake: 'fallen', lich: 'lichking' };
+function migratePetId(id) { return PET_LEGACY_ID[id] || id; }
+const PET_WORLD_COLOR = { '리니지': '#e8c06a', '디아': '#ff5a3c', '와우': '#7dd3fc' };
 const PETS = {
-  mummy: {
-    id: 'mummy', name: '머미로드', role: '황금의 저주', sprite: 'assets/pet_mummy.png', size: 46, color: '#e8c06a', baseGrade: 0,
-    buff(lv) { return '골드 획득 +' + (10 * lv) + '% · 저주 붕대탄'; },
-    special3: '관통 저주 붕대 2연사', special5: '황금 모래폭풍 둔화 파동',
-  },
   cockatrice: {
-    id: 'cockatrice', name: '코카트리스', role: '보물 사냥꾼', sprite: 'assets/pet_cockatrice.png', size: 44, color: '#ffd166', baseGrade: 0,
-    buff(lv) { return '줍기 반경 +' + (15 * lv) + '% · 경험치 +' + (5 * lv) + '% · 자동 줍기'; },
-    special3: '황금 자석 파동(줍기 반경↑)', special5: '주기적 보석·XP 전체 흡입 펄스',
+    id: 'cockatrice', name: '코카트리스', role: '자석·파밍', world: '리니지', sprite: 'assets/pet_cockatrice.png', size: 44, color: '#ffd166', baseGrade: 0,
+    atkName: '자동 줍기(전용 공격 없음)',
+    buff(lv) { return '줍기 반경 +' + (15 * lv) + '% · 골드 +' + (5 * lv) + '% · 경험치 +' + (5 * lv) + '% · 자동 줍기'; },
+    special3: '황금 자석 파동', special5: '전체 흡입 펄스',
   },
-  etin: {
-    id: 'etin', name: '에틴', role: '수호의 수호석', sprite: 'assets/pet_etin.png', size: 48, color: '#9dffb0', baseGrade: 1,
-    buff(lv) { return '최대 체력 +' + (4 * lv) + '% · 주기적 체력 회복'; },
-    special3: '녹색 치유 파동(회복 강화)', special5: '주기적 초록 보호·회복 링 + 반짝임',
+  fallen: {
+    id: 'fallen', name: '미니 폴른', role: '공속', world: '디아', sprite: 'assets/pet_fallen.png', size: 44, color: '#ff5a3c', baseGrade: 0,
+    atkName: '불꽃 단검 투척(기본 1발 → 3성 2연사 → 5성 3연사)',
+    buff(lv) { return '공격속도 +' + (10 + 3 * lv) + '%'; },
+    special3: '불꽃 단검 2연사', special5: '불꽃 단검 3연사 + 가속 폭발',
+  },
+  murloc: {
+    id: 'murloc', name: '아기 멀록', role: '독·슬로우', world: '와우', sprite: 'assets/pet_murloc.png', size: 46, color: '#5fd46a', baseGrade: 1,
+    atkName: '독창 투척(중독 도트 + 둔화)',
+    buff(lv) { return '적 중독 도트딜(공격력×' + (0.2 + 0.05 * lv).toFixed(2) + '/초) · 주변 독안개 둔화 ' + (10 + 2 * lv) + '%'; },
+    special3: '독안개 오라 확대', special5: '맹독 파동(중독 + 이속 -40%)',
   },
   succubus: {
-    id: 'succubus', name: '서큐버스', role: '치명의 유혹', sprite: 'assets/pet_succubus.png', size: 46, color: '#d18bff', baseGrade: 1,
-    buff(lv) { return '치명타 +' + (2 * lv) + '% · 보스/정예 피해 +' + (6 * lv) + '%'; },
-    special3: '자홍 매혹 볼트 2연사', special5: '하트 마력탄 3연사 + 보스·정예 치명 스파크',
+    id: 'succubus', name: '미니 서큐버스', role: '치명·보스킬러', world: '디아', sprite: 'assets/pet_succubus.png', size: 46, color: '#d18bff', baseGrade: 1,
+    atkName: '자홍 매혹 볼트(3성 2연사 · 5성 하트 마력탄 3연사)',
+    buff(lv) { return '치명타 확률 +' + (2 * lv) + '% · 보스/정예 추가 피해 +' + (6 * lv) + '%'; },
+    special3: '매혹 볼트 2연사', special5: '하트 마력탄 3연사 + 치명 스파크',
   },
-  baphomet: {
-    id: 'baphomet', name: '바포메트', role: '지옥 화염술사', sprite: 'assets/pet_baphomet.png', size: 48, color: '#ff5a3c', baseGrade: 2,
-    buff(lv) { return '스킬 범위 +' + (6 * lv) + '% · 붉은 구체 폭발'; },
-    special3: '2연발 붉은 화염구', special5: '연쇄 지옥화염 폭발',
+  lichking: {
+    id: 'lichking', name: '미니 리치 킹', role: '냉기·쿨감', world: '와우', sprite: 'assets/pet_lichking.png', size: 48, color: '#7dd3fc', baseGrade: 2,
+    atkName: '관통 서리 검기(3성 2연사 · 5성 관통 3)',
+    buff(lv) { return '스킬 쿨타임 -' + (4 * lv) + '% · 주변 한기 오라 둔화 ' + (8 + 2 * lv) + '%'; },
+    special3: '서리 검기 2연사', special5: '서리폭풍(광역 빙결 둔화)',
   },
-  drake: {
-    id: 'drake', name: '파이어 드레이크', role: '화염 브레스', sprite: 'assets/pet_drake.png', size: 46, color: '#ff9a3c', baseGrade: 2,
-    buff(lv) { return '화염 브레스 보조탄 + 공격력 +' + (3 + 3 * lv) + '%'; },
-    special3: '2연발 화염탄(화염 꼬리)', special5: '3갈래 화염 브레스(부채꼴 관통 + 화염)',
+  ragnaros: {
+    id: 'ragnaros', name: '미니 라그나로스', role: '화상·범위', world: '와우', sprite: 'assets/pet_ragnaros.png', size: 48, color: '#ff8a3c', baseGrade: 2,
+    atkName: '용암 불덩이 투척(착탄 폭발 + 화상)',
+    buff(lv) { return '스킬 범위 +' + (6 * lv) + '% · 화상 도트딜 +' + (8 * lv) + '%'; },
+    special3: '화상 폭발 구체', special5: '설퍼라스 용암 망치 낙하(광역 화상)',
   },
   icequeen: {
-    id: 'icequeen', name: '아이스 퀸', role: '순백의 설옥', sprite: 'assets/pet_icequeen.png', size: 50, color: '#a8e8ff', baseGrade: 3,
-    buff(lv) { return '적 이동속도 -' + (3 * lv) + '% · 모든 피해 +' + (6 * lv) + '% · 눈꽃 마력탄'; },
-    special3: '3연발 눈결정', special5: '순백 눈보라 호위 오라 + 주기적 광역 빙결 파동',
+    id: 'icequeen', name: '아이스 퀸', role: '취약·빙결', world: '리니지', sprite: 'assets/pet_icequeen.png', size: 50, color: '#a8e8ff', baseGrade: 3,
+    atkName: '눈꽃 마력탄(3성 3연발 눈결정)',
+    buff(lv) { return '적이 받는 피해 +' + (4 * lv) + '% (취약) · 적 이동속도 -' + (3 * lv) + '%'; },
+    special3: '3연발 눈결정', special5: '순백 눈보라 호위 + 광역 빙결 정지',
   },
-  lich: {
-    id: 'lich', name: '리치', role: '서리 영혼술사', sprite: 'assets/pet_lich.png', size: 48, color: '#7dd3fc', baseGrade: 3,
-    buff(lv) { return '마법·스킬 쿨타임 -' + (4 * lv) + '% · 빙결 서리탄'; },
-    special3: '관통 서리 창', special5: '서리 폭발 파동 + 빙결 둔화',
+  mephisto: {
+    id: 'mephisto', name: '미니 메피스토', role: '연쇄번개·폭딜', world: '디아', sprite: 'assets/pet_mephisto.png', size: 50, color: '#c084fc', baseGrade: 3,
+    atkName: '증오 연쇄 번개(기본 3체 → 3성 4체 → 5성 6체)',
+    buff(lv) { return '공격력 +' + (12 * lv) + '%'; },
+    special3: '연쇄 번개 4체 튕김', special5: '연쇄 번개 6체 + 감전 폭발',
   },
   deathknight: {
-    id: 'deathknight', name: '데스나이트', role: '황혼의 마왕', sprite: 'assets/pet_deathknight.png', size: 48, color: '#ffb347', baseGrade: 4,
-    buff(lv) { return '방어력 +' + (5 * lv) + '% · 황금·암흑 검기'; },
-    special3: '강화 황금·암흑 검기(관통 2)', special5: '마왕 강림 — 황금·암흑 초승달 검기 + 주기적 심판 충격파(넉백·둔화)',
+    id: 'deathknight', name: '데스나이트', role: '방어·탱딜', world: '리니지', sprite: 'assets/pet_deathknight.png', size: 48, color: '#ffb347', baseGrade: 4,
+    atkName: '황금·암흑 초승달 검기(3성 관통 2 · 5성 관통 3)',
+    buff(lv) { return '방어력 +' + (5 * lv) + '% · 최대 체력 +' + (4 * lv) + '%'; },
+    special3: '관통 2 강화 검기', special5: '심판 충격파(넉백·둔화·화상)',
   },
 };
-const PET_GLYPH = { mummy: '🩹', cockatrice: '🐤', etin: '🪨', succubus: '😈', baphomet: '🐐', drake: '🐲', icequeen: '❄️', lich: '💀', deathknight: '👑' };
+const PET_GLYPH = { cockatrice: '🐤', fallen: '👺', murloc: '🐸', succubus: '😈', lichking: '🧊', ragnaros: '🔥', icequeen: '❄️', mephisto: '💀', deathknight: '👑' };
 function petStars(pet) { return clamp(((pet && pet.grade) | 0) + 1, 1, 5); }
 /* 성급 오라 티어: 1~2성(희귀·영웅) 기본 · 3~4성(전설·신화) 룬/별빛 오라(+8%) · 5성(유일) 마왕 광배(+16%) */
 function petAuraTier(pet) { const s = petStars(pet); return s >= 5 ? 5 : (s >= 3 ? 3 : 1); }
@@ -1531,7 +1558,9 @@ function petSizeOf(pet) {
   return base * (s >= 5 ? 1.16 : (s >= 3 ? 1.08 : 1.0));
 }
 function petStarGuide(petId) { const d = PETS[petId]; return d ? ('3성: ' + d.special3 + ' / 5성: ' + d.special5) : ''; }
-function petRatePctText(g) { const r = (CFG.PET_GRADE_RATES && CFG.PET_GRADE_RATES[g]) || 0; const pct = Math.round(r * 1000) / 10; return (pct % 1 === 0 ? String(pct) : pct.toFixed(1)) + '%'; }
+function petAttackLine(petId) { const d = PETS[petId]; return d ? ('전용 공격: ' + d.atkName) : ''; }
+function petWorldOf(petId) { const d = PETS[petId]; return d ? (d.world || '') : ''; }
+function petRatePctText(g) { const r = (CFG.PET_GRADE_RATES && CFG.PET_GRADE_RATES[g]) || 0; const pct = Math.round(r * 10000) / 100; return (Math.round(pct) === pct ? String(pct) : (Math.round(pct * 10) / 10 === pct ? pct.toFixed(1) : pct.toFixed(2))) + '%'; }
 function petGradeRateLine() {
   let s = '';
   for (let i = 0; i < PET_GRADES.length; i++) s += (i ? ' · ' : '') + PET_GRADES[i].name + ' ' + petRatePctText(i);
@@ -1557,24 +1586,25 @@ function rollPetDropOne(u) {
   const pool = PET_BY_GRADE[g] || [PET_ORDER[0]];
   return { id: pool[Math.floor(rem * pool.length) % pool.length], grade: g };
 }
-function zeroPetStats() { return { atkPct: 0, defPct: 0, pickupPct: 0, xpPct: 0, maxHpPct: 0, critPct: 0, bossDmgPct: 0, goldPct: 0, rangePct: 0, cdrPct: 0, dmgPct: 0, enemySlowPct: 0 }; }
+function zeroPetStats() { return { atkPct: 0, defPct: 0, pickupPct: 0, xpPct: 0, maxHpPct: 0, critPct: 0, bossDmgPct: 0, goldPct: 0, rangePct: 0, cdrPct: 0, dmgPct: 0, enemySlowPct: 0, atkSpeedPct: 0, burnPct: 0, enemyVulnPct: 0 }; }
+/* 16차: 9종 역할 완전 차별화 — 겹치는 역할 0개 (각 종 고유 패시브) */
 function petStats(pet) {
   const out = zeroPetStats();
   if (!pet || !PETS[pet.id]) return out;
   const lv = petStars(pet);
-  if (pet.id === 'drake') out.atkPct = 3 + 3 * lv;
-  else if (pet.id === 'deathknight') out.defPct = 5 * lv;
-  else if (pet.id === 'cockatrice') { out.pickupPct = 15 * lv; out.xpPct = 5 * lv; }
-  else if (pet.id === 'etin') out.maxHpPct = 4 * lv;
-  else if (pet.id === 'succubus') { out.critPct = 2 * lv; out.bossDmgPct = 6 * lv; }
-  else if (pet.id === 'mummy') out.goldPct = 10 * lv;
-  else if (pet.id === 'baphomet') out.rangePct = 6 * lv;
-  else if (pet.id === 'lich') out.cdrPct = 4 * lv;
-  else if (pet.id === 'icequeen') { out.dmgPct = 6 * lv; out.enemySlowPct = 3 * lv; }
+  if (pet.id === 'cockatrice') { out.pickupPct = 15 * lv; out.goldPct = 5 * lv; out.xpPct = 5 * lv; }          // 자석·파밍
+  else if (pet.id === 'fallen') out.atkSpeedPct = 10 + 3 * lv;                                              // 공속
+  else if (pet.id === 'murloc') out.auraSlowPct = 10 + 2 * lv;                                              // 독·슬로우 (독안개 오라)
+  else if (pet.id === 'succubus') { out.critPct = 2 * lv; out.bossDmgPct = 6 * lv; }                        // 치명·보스킬러
+  else if (pet.id === 'lichking') { out.cdrPct = 4 * lv; out.auraSlowPct = 8 + 2 * lv; }                    // 냉기·쿨감 (한기 오라)
+  else if (pet.id === 'ragnaros') { out.rangePct = 6 * lv; out.burnPct = 8 * lv; }                          // 화상·범위
+  else if (pet.id === 'icequeen') { out.enemyVulnPct = 4 * lv; out.enemySlowPct = 3 * lv; }                 // 취약·빙결
+  else if (pet.id === 'mephisto') out.atkPct = 12 * lv;                                                     // 연쇄번개·폭딜
+  else if (pet.id === 'deathknight') { out.defPct = 5 * lv; out.maxHpPct = 4 * lv; }                        // 방어·탱딜
   return out;
 }
 function validPet(p) {
-  return !!(p && typeof p === 'object' && !Array.isArray(p) && PETS[p.id] && Number.isInteger(p.grade) && p.grade >= 0 && p.grade <= CFG.PET_MAX_GRADE && Number.isInteger(p.uid) && p.uid >= 1);
+  return !!(p && typeof p === 'object' && !Array.isArray(p) && PETS[migratePetId(p.id)] && Number.isInteger(p.grade) && p.grade >= 0 && p.grade <= CFG.PET_MAX_GRADE && Number.isInteger(p.uid) && p.uid >= 1);
 }
 function getEquippedPet(saveObj) {
   const s = saveObj || save;
@@ -1586,8 +1616,8 @@ function getEquippedPet(saveObj) {
 }
 /* 12차: 펫 표기 분리 — 종의 타고난 등급(baseGrade: 희귀~유일)과 3→1 합성 성장 단계(grade 0..4 = 1성~5성)를 섞지 않는다.
    종 등급은 '희귀/영웅/전설/신화/유일' 접두어가 아니라 종 이름 옆 대괄호 [희귀] 로만, 성장 단계는 항상 'N성' 으로만 표기. */
-function petBaseGradeOf(p) { const d = p && PETS[p.id]; const g = (d && d.baseGrade != null) ? d.baseGrade : ((p && p.grade) | 0); return PET_GRADES[clamp(g | 0, 0, PET_GRADES.length - 1)] || PET_GRADES[0]; }
-function petDisplayName(p) { const d = PETS[p.id]; const bg = petBaseGradeOf(p); return '[' + bg.name + '] ' + d.name + ' · ' + petStars(p) + '성'; }
+function petBaseGradeOf(p) { const d = p && PETS[migratePetId(p.id)]; const g = (d && d.baseGrade != null) ? d.baseGrade : ((p && p.grade) | 0); return PET_GRADES[clamp(g | 0, 0, PET_GRADES.length - 1)] || PET_GRADES[0]; }
+function petDisplayName(p) { const d = PETS[migratePetId(p.id)]; const bg = petBaseGradeOf(p); return '[' + bg.name + '] ' + d.name + ' · ' + petStars(p) + '성'; }
 
 /* ---------- 맵 4종 ---------- */
 const MAP_ORDER = ['island', 'gludio', 'dragon', 'tower'];
@@ -2112,7 +2142,7 @@ function normalizeSave(o) {
   if (o.pity) for (let g = 1; g <= 5; g++) { if (isFiniteNum(o.pity[g])) pity[g] = o.pity[g]; }
   const mc = { island: 0, gludio: 0, dragon: 0, tower: 0 };
   if (o.mapClears) for (let i = 0; i < MAP_ORDER.length; i++) { const k = MAP_ORDER[i]; if (isFiniteNum(o.mapClears[k])) mc[k] = o.mapClears[k]; }
-  const pets = o.pets.map(function (p) { return { uid: p.uid, id: p.id, grade: p.grade }; });
+  const pets = o.pets.map(function (p) { return { uid: p.uid, id: migratePetId(p.id), grade: p.grade }; });   // 16차: 옛 펫 id(mummy·etin·baphomet·drake·lich) → 새 9종 id 자동 매핑
   let petUid = Number.isInteger(o.settings.pet) ? o.settings.pet : 0;
   if (petUid && !pets.some(function (p) { return p.uid === petUid; })) petUid = 0;
   return {
@@ -2236,7 +2266,7 @@ function compactSave(saveObj) {
     n.nextUid, n.bestTime, n.runs, n.clears,
     MAP_ORDER.map(function (k) { return n.mapClears[k] || 0; }),
     [st.sound ? 1 : 0, st.bgm ? 1 : 0, CH2_QUAL.indexOf(st.quality), CH2_HERO.indexOf(st.hero), st.autoDismantle, MAP_ORDER.indexOf(st.map), st.pet || 0],
-    n.createdAt, n.updatedAt
+    n.createdAt, n.updatedAt, 16
   ];
   return JSON.stringify(c);
 }
@@ -2254,7 +2284,9 @@ function expandSave(text) {
   const ew = emptyEquippedWeapons();
   const ewArr = c[6] || [];
   WEAPON_CLASSES.forEach(function (k, i) { ew[k] = ch2DecItem(ewArr[i]) || null; });
-  const pets = (c[7] || []).map(function (p) { return { uid: p[0], id: PET_ORDER[p[1]], grade: p[2] }; });
+  // 16차: 새 코드(c[17]===16)는 새 PET_ORDER 인덱스, 구 코드(마커 없음)는 8차 PET_ORDER 로 읽어 옛 id → 새 id 매핑
+  const isV16 = c.length > 17 && c[17] === 16;
+  const pets = (c[7] || []).map(function (p) { const raw = isV16 ? PET_ORDER[p[1]] : PET_ORDER_V15[p[1]]; return { uid: p[0], id: migratePetId(raw), grade: p[2] }; });
   const pity = { 1: c[8][0], 2: c[8][1], 3: c[8][2], 4: c[8][3], 5: c[8][4] };
   const mapClears = {};
   MAP_ORDER.forEach(function (k, i) { mapClears[k] = c[13][i]; });
@@ -2555,7 +2587,7 @@ function recalc(run) {
   const luckyLv = L.luckyDie || 0;
   p.eq = eq;
   p.atk = (h.atk + eq.atkFlat) * (1 + 0.12 * (L.whetstone || 0) * pg('whetstone') + eq.atkPct / 100) * (1 + pb.atkPct / 100);
-  p.atkSpeed = h.atkSpeed * (1 + 0.08 * (L.feather || 0) * pg('feather') + eq.atkSpeedPct / 100);
+  p.atkSpeed = h.atkSpeed * (1 + 0.08 * (L.feather || 0) * pg('feather') + eq.atkSpeedPct / 100 + pb.atkSpeedPct / 100);   // 16차 미니 폴른: 공격속도 +
   p.def = Math.min(120, (h.def + 4 * (L.ironplate || 0) * pg('ironplate') + eq.defFlat) * (1 + pb.defPct / 100));
   p.pickup = CFG.PICKUP_BASE * (1 + 0.25 * (L.magnet || 0) * pg('magnet') + eq.pickupPct / 100 + pb.pickupPct / 100);
   p.speed = h.speed * (1 + eq.speedPct / 100);
@@ -2568,9 +2600,11 @@ function recalc(run) {
   p.cdrMul = 1 - Math.min(STAT_CAPS.cdrPct, eq.cdrPct + 6 * (L.spellbook || 0) * pg('spellbook') + pb.cdrPct) / 100;
   p.xpMul = 1 + eq.xpPct / 100 + pb.xpPct / 100;
   p.goldMul = (1 + eq.goldPct / 100 + 0.05 * luckyLv * pg('luckyDie') + pb.goldPct / 100) * map.goldMul;
-  p.dmgMul = 1 + pb.dmgPct / 100;           // 8차 아이스 퀸: 모든 피해 +
-  p.skillRangeMul = 1 + pb.rangePct / 100;  // 8차 바포메트: 스킬 범위 +
-  p.petSlowPct = pb.enemySlowPct;           // 8차 아이스 퀸: 적 이동속도 둔화
+  p.dmgMul = 1 + pb.dmgPct / 100;           // (공용) 모든 피해 +
+  p.skillRangeMul = 1 + pb.rangePct / 100;  // 16차 미니 라그나로스: 스킬 범위 +
+  p.petSlowPct = pb.enemySlowPct;           // 16차 아이스 퀸: 적 이동속도 둔화
+  p.enemyVulnPct = pb.enemyVulnPct;         // 16차 아이스 퀸: 취약 — 적이 받는 피해 증폭
+  p.burnDotMul = 1 + pb.burnPct / 100;      // 16차 미니 라그나로스: 화상 도트딜 +
   p.healOnHit = Math.min(STAT_CAPS.healOnHit, eq.healOnHit);
   p.minionMul = minionMul(L.hero_necro || 1, p.evo === 'evo_bonearmy') * (1 + 0.15 * (L.soulLantern || 0) * pg('soulLantern')) * pg('hero_necro');
   p.regen = 0.5 * (L.lifeAmulet || 0) * pg('lifeAmulet');
@@ -2580,7 +2614,7 @@ function recalc(run) {
   const hps = HERO_PASSIVES[h.id] || null;
   if (hps && hps.id === 'elf') {
     p.speed = h.speed * (1 + eq.speedPct / 100) * hps.speedMul;
-    p.atkSpeed = h.atkSpeed * (1 + 0.08 * (L.feather || 0) * pg('feather') + eq.atkSpeedPct / 100) * hps.atkSpeedMul;
+    p.atkSpeed = h.atkSpeed * (1 + 0.08 * (L.feather || 0) * pg('feather') + eq.atkSpeedPct / 100 + pb.atkSpeedPct / 100) * hps.atkSpeedMul;
     p.critChance += hps.critBonus;
     p.critMult += hps.critDmgBonus;
   }
@@ -3271,8 +3305,17 @@ function updateEnemies(run, dt) {
     }
     if (e.burn && e.burn.t > 0) {
       e.burn.t -= dt;
-      e.hp -= e.burn.dps * dt; run.damageDealt += e.burn.dps * dt;
+      const bdps = e.burn.dps * (p.burnDotMul || 1);   // 16차 미니 라그나로스: 화상 도트딜 +
+      e.hp -= bdps * dt; run.damageDealt += bdps * dt;
       if (run.rng() < 0.08) addParticle(run, e.x + (run.rng() - 0.5) * e.r, e.y - e.r, (run.rng() - 0.5) * 16, -26 - run.rng() * 22, 0.35, 4 + run.rng() * 4, '#ff8a3c');
+      if (e.hp <= 0) { killEnemy(run, e); continue; }
+    }
+    if (e.poisonT > 0) {
+      // 16차 아기 멀록: 중독 도트 피해 (적 체력 지속 감소 + 연둣빛 독 방울)
+      e.poisonT -= dt;
+      const pdps = e.poisonDps || 0;
+      e.hp -= pdps * dt; run.damageDealt += pdps * dt;
+      if (run.rng() < 0.07) addParticle(run, e.x + (run.rng() - 0.5) * e.r, e.y - e.r * 0.5, (run.rng() - 0.5) * 14, -18 - run.rng() * 18, 0.35, 3.8, '#7dff8a');
       if (e.hp <= 0) { killEnemy(run, e); continue; }
     }
     // 어스 바인드 — 초록 덩굴 속박: 이동·공격 정지 + 지속 피해
@@ -3531,7 +3574,8 @@ function hurtEnemy(run, e, dmg, ang, kb, tag) {
   if ((e.isBoss || e.elite) && pl.bossDmg && pl.bossDmg !== 1) dmg *= pl.bossDmg;   // 서큐버스 펫: 보스/정예 추가 피해
   if (e.curseT > 0) dmg *= (1 + (e.curseAmp || 0));   // 디크레피파이: 받는 피해 증가
   if (e.vulnT > 0) dmg *= (1 + (e.vulnAmp || 0));     // 10차: 함성·증폭 저주 — 받는 피해 증가
-  if (pl.dmgMul && pl.dmgMul !== 1) dmg *= pl.dmgMul;  // 8차 아이스 퀸: 모든 피해 +
+  if (pl.enemyVulnPct) dmg *= (1 + pl.enemyVulnPct / 100);   // 16차 아이스 퀸: 취약 — 적이 받는 피해 증폭
+  if (pl.dmgMul && pl.dmgMul !== 1) dmg *= pl.dmgMul;  // 모든 피해 +
   const d = Math.max(1, Math.round(dmg));
   e.hp -= d; e.flash = 0.14; run.damageDealt += d;
   if (kb) { const k = e.isBoss ? kb * 0.12 : kb; e.kbx += Math.cos(ang) * k; e.kby += Math.sin(ang) * k; }
@@ -4756,12 +4800,68 @@ function updateScheduled(run, dt) {
       arr.splice(i, 1);
       if (s.kind === 'quake') quakeBlast(run, s.x, s.y, s.r, s.dmg, s.kb, s.stun, true);
       else if (s.kind === 'strafeShot') fireStrafeShot(run, s);
+      else if (s.kind === 'petlava') petLavaSlam(run, s);
       else handlePatch10Scheduled(run, s);
     }
   }
 }
 
-/* ---------- 3단계: 마법인형 펫 동행 (5종) + 성급별 특수기 ---------- */
+/* ---------- 16차: 마법인형 9종(3:3:3) 동행 + 전용 공격 + 성급별 특수기 ---------- */
+/* 아기 멀록(독안개) · 미니 리치 킹(한기) — 펫 주변 오라: 반경 안 적을 지속 둔화 (원형 테두리 없이 번지는 안개) */
+function petAuraOf(pet) {
+  if (!pet) return null;
+  const s = petStars(pet);
+  if (pet.id === 'murloc') return { id: 'murloc', r: 80 + 14 * s + (s >= 3 ? 28 : 0), slow: 10 + 2 * s, color: '#5fd46a' };
+  if (pet.id === 'lichking') return { id: 'lichking', r: 92 + 10 * s, slow: 8 + 2 * s, color: '#8fe8ff' };
+  return null;
+}
+function applyPoison(e, dps, dur) {
+  if (!e || e.dead) return;
+  if (!e.poisonT || e.poisonT <= 0) { e.poisonT = dur; e.poisonDps = dps; }
+  else { e.poisonT = Math.max(e.poisonT, dur); e.poisonDps = Math.max(e.poisonDps || 0, dps); }
+}
+/* 미니 메피스토 5성: 감전 폭발 — 연쇄 번개가 닿은 적 주변 보랏빛 스파크 폭발 + 짧은 감전 기절 */
+function petShockBurst(run, cx, cy, r, dmg) {
+  run.fx.push({ type: 'explosion', x: cx, y: cy, r: r, t: 0, dur: 0.26, color: '#c084fc' });
+  const list = queryEnemies(run, cx, cy, r, []);
+  for (let i = 0; i < list.length; i++) {
+    const e = list[i]; if (e.dead) continue;
+    if (Math.hypot(e.x - cx, e.y - cy) > r + e.r) continue;
+    hurtEnemy(run, e, dmg, Math.atan2(e.y - cy, e.x - cx), 40);
+    if (!e.dead) e.stunT = Math.max(e.stunT || 0, (e.isBoss || e.isMidBoss) ? 0.12 : 0.35);
+  }
+}
+/* 미니 메피스토: 증오 연쇄 번개 — 가장 가까운 적부터 3→4→6체 튕김 (5성은 감전 폭발) */
+function petMephistoChain(run, first, jumps, dmg, star, pos) {
+  let cur = first, px = pos.x, py = pos.y - 6, frac = 1;
+  const hit = new Set();
+  for (let j = 0; j < jumps && cur; j++) {
+    hit.add(cur);
+    run.fx.push({ type: 'bolt', x1: px, y1: py, x2: cur.x, y2: cur.y - 8, t: 0, dur: 0.16, color: j % 2 ? '#c084fc' : '#a5b4fc' });
+    hurtEnemy(run, cur, dmg * frac, Math.atan2(cur.y - py, cur.x - px), 30);
+    if (!cur.dead) cur.flash = 0.14;
+    if (star >= 5) petShockBurst(run, cur.x, cur.y, 38, dmg * frac * 0.4);
+    px = cur.x; py = cur.y - 8; frac *= 0.84;
+    cur = nearestEnemy(run, cur.x, cur.y, 190, hit);
+  }
+  sfx('zap');
+}
+/* 미니 라그나로스 5성: 설퍼라스 용암 망치 낙하 — 착탄 지점 광역 화상 (예약 이벤트) */
+function petLavaSlam(run, s) {
+  const list = queryEnemies(run, s.x, s.y, s.r, []);
+  for (let i = 0; i < list.length; i++) {
+    const e = list[i]; if (e.dead) continue;
+    if (Math.hypot(e.x - s.x, e.y - s.y) > s.r + e.r) continue;
+    hurtEnemy(run, e, s.dmg, Math.atan2(e.y - s.y, e.x - s.x), 220);
+    if (!e.dead) { applyBurn(e, s.burnDps, s.burnT); e.slowT = Math.max(e.slowT || 0, 1.2); e.slowF = Math.max(e.slowF || 0, 0.25); }
+  }
+  run.fx.push({ type: 'pethellboom', x: s.x, y: s.y, r: s.r, t: 0, dur: 0.42, color: '#ff7a2a', color2: '#ffe27a' });
+  addParticlesBurst(run, s.x, s.y, 22, '#ffb347', 260);
+  addParticlesBurst(run, s.x, s.y, 10, '#ffe27a', 170);
+  run.camShake = Math.max(run.camShake || 0, 6);
+  sfx('boom');
+}
+
 function updatePet(run, dt) {
   const pet = run.pet; if (!pet) return;
   const def = PETS[pet.id]; if (!def) return;
@@ -4795,180 +4895,138 @@ function updatePet(run, dt) {
     }
     return;
   }
-  if (pet.id === 'etin') {
-    if (run.petHealCd <= 0) {
-      run.petHealCd = Math.max(2.4, 5.2 - 0.4 * star);
-      if (p.hp > 0 && p.hp < p.maxHp - 0.5) {
-        const h = Math.min(p.maxHp - p.hp, p.maxHp * 0.015 * star + 2);
-        p.hp += h;
-        addText(run, pos.x, pos.y - 16, '+' + Math.round(h), '#9dffb0', 12, false);
-        addParticlesBurst(run, pos.x, pos.y, 6, '#9dffb0', 70);
-        if (star >= 3) run.fx.push({ type: 'petheal', x: p.x, y: p.y, r: 52 + 8 * star, t: 0, dur: 0.5, color: '#9dffb0' });   // 3~4성: 녹색 치유 파동
+
+  // 16차: 아기 멀록(독안개)·미니 리치 킹(한기) — 주변 오라 둔화 (0.25초마다 갱신)
+  const aura = petAuraOf(pet);
+  if (aura) {
+    if (run.petAuraCd == null) run.petAuraCd = 0;
+    if (run.petAuraCd > 0) run.petAuraCd -= dt;
+    if (run.petAuraCd <= 0) {
+      run.petAuraCd = 0.25;
+      const al = queryEnemies(run, pos.x, pos.y, aura.r, []);
+      for (let i = 0; i < al.length; i++) {
+        const e = al[i]; if (e.dead) continue;
+        if (Math.hypot(e.x - pos.x, e.y - pos.y) > aura.r + e.r) continue;
+        e.slowT = Math.max(e.slowT || 0, 0.45); e.slowF = Math.max(e.slowF || 0, aura.slow / 100);
       }
     }
-    if (star >= 5 && run.petRingCd <= 0) {
-      // 5성: 주기적 초록 보호/회복 링 + 반짝임
-      run.petRingCd = 3.2;
-      if (p.hp > 0) {
-        const h = Math.min(p.maxHp - p.hp, p.maxHp * 0.025 + 3);
-        if (h > 0.5) { p.hp += h; addText(run, p.x, p.y - 42, '+' + Math.round(h), '#9dffb0', 13, false); }
+  }
+
+  // 5성 궁극기 (쿨다운형)
+  if (star >= 5 && run.petRingCd <= 0) {
+    if (pet.id === 'deathknight') {
+      // 16차 데스나이트 5성: 마왕의 심판 충격파 — 황금·검붉은 섬광 + 넉백·둔화·화상 (원형 테두리 없음)
+      run.petRingCd = 4.2;
+      const R = 136;
+      run.fx.push({ type: 'petshock', x: pos.x, y: pos.y, r: R, t: 0, dur: 0.55, color: '#ffd166', color2: '#f43f5e', king: true });
+      const list = queryEnemies(run, pos.x, pos.y, R, []);
+      for (let i = 0; i < list.length; i++) {
+        const e = list[i]; if (e.dead) continue;
+        if (Math.hypot(e.x - pos.x, e.y - pos.y) > R + e.r) continue;
+        hurtEnemy(run, e, p.atk * (0.8 + 0.14 * star), Math.atan2(e.y - pos.y, e.x - pos.x), 250);
+        if (!e.dead) { e.slowT = Math.max(e.slowT || 0, 1.5); e.slowF = Math.max(e.slowF || 0, 0.35); applyBurn(e, p.atk * 0.12 + 2, 2.0); }
       }
-      run.fx.push({ type: 'petheal', x: p.x, y: p.y, r: 96, t: 0, dur: 0.75, color: '#7dffb0', big: true });
-      for (let i = 0; i < 8; i++) { const a = run.time * 1.3 + i * TAU / 8; addParticle(run, p.x + Math.cos(a) * 26, p.y - 6 - (i % 3) * 12, Math.cos(a) * 26, -34 - (i % 4) * 10, 0.6, 3.5, i % 2 ? '#b6ffd0' : '#ffffff'); }
-      sfx('holy');
+      addParticlesBurst(run, pos.x, pos.y, 18, '#ffd166', 240);
+      addParticlesBurst(run, pos.x, pos.y, 10, '#ff5a3c', 170);
+      run.camShake = Math.max(run.camShake || 0, 5);
+      sfx('zone');
+    } else if (pet.id === 'icequeen') {
+      // 16차 아이스 퀸 5성: 순백 눈보라 호위 오라 + 주기적 광역 빙결 파동
+      run.petRingCd = 5.0;
+      const R = 185;
+      run.fx.push({ type: 'petblizzardwave', x: pos.x, y: pos.y, r: R, t: 0, dur: 0.7, color: '#e6f8ff', big: true });
+      const list = queryEnemies(run, pos.x, pos.y, R, []);
+      for (let i = 0; i < list.length; i++) {
+        const e = list[i]; if (e.dead) continue;
+        if (Math.hypot(e.x - pos.x, e.y - pos.y) > R + e.r) continue;
+        hurtEnemy(run, e, p.atk * (0.7 + 0.14 * star), Math.atan2(e.y - pos.y, e.x - pos.x), 40);
+        if (!e.dead) { e.slowT = Math.max(e.slowT || 0, 2.0); e.slowF = Math.max(e.slowF || 0, 0.5); e.stunT = Math.max(e.stunT || 0, (e.isBoss || e.isMidBoss) ? 0.2 : 0.55); }
+      }
+      addText(run, pos.x, pos.y - 24, '광역 빙결 파동!', '#e6f8ff', 13, true);
+      sfx('ice');
+    } else if (pet.id === 'lichking') {
+      // 16차 미니 리치 킹 5성: 서리폭풍 — 광역 빙결 둔화 폭풍
+      run.petRingCd = 4.6;
+      const R = 160;
+      run.fx.push({ type: 'petfrostnova', x: pos.x, y: pos.y, r: R, t: 0, dur: 0.62, color: '#bfefff', big: true });
+      const list = queryEnemies(run, pos.x, pos.y, R, []);
+      for (let i = 0; i < list.length; i++) {
+        const e = list[i]; if (e.dead) continue;
+        if (Math.hypot(e.x - pos.x, e.y - pos.y) > R + e.r) continue;
+        hurtEnemy(run, e, p.atk * (0.72 + 0.14 * star), Math.atan2(e.y - pos.y, e.x - pos.x), 60);
+        if (!e.dead) { e.slowT = Math.max(e.slowT || 0, 2.2); e.slowF = Math.max(e.slowF || 0, 0.5); e.stunT = Math.max(e.stunT || 0, (e.isBoss || e.isMidBoss) ? 0.15 : 0.4); }
+      }
+      addText(run, pos.x, pos.y - 24, '서리폭풍!', '#bfefff', 13, true);
+      sfx('ice');
+    } else if (pet.id === 'ragnaros') {
+      // 16차 미니 라그나로스 5성: 설퍼라스 용암 망치 낙하 — 가장 가까운 적 위치에 광역 화상 착탄
+      const tg = nearestEnemy(run, pos.x, pos.y, 340);
+      if (tg) {
+        run.petRingCd = 4.8;
+        run.fx.push({ type: 'petlavahammer', x: tg.x, y: tg.y, r: 118, t: 0, dur: 0.72, color: '#ff7a2a', color2: '#ffe27a' });
+        run.scheduled.push({ at: run.time + 0.38, kind: 'petlava', x: tg.x, y: tg.y, r: 118, dmg: p.atk * (0.9 + 0.15 * star), burnDps: p.atk * 0.24 + 3, burnT: 3.5 });
+        addText(run, pos.x, pos.y - 24, '설퍼라스의 망치!', '#ffb347', 13, true);
+        sfx('meteor');
+      } else run.petRingCd = 0.3;
+    } else if (pet.id === 'murloc') {
+      // 16차 아기 멀록 5성: 맹독 파동 — 중독 + 이동속도 -40%
+      run.petRingCd = 4.5;
+      const R = 150;
+      run.fx.push({ type: 'petvenomwave', x: pos.x, y: pos.y, r: R, t: 0, dur: 0.6, color: '#5fd46a', big: true });
+      const list = queryEnemies(run, pos.x, pos.y, R, []);
+      for (let i = 0; i < list.length; i++) {
+        const e = list[i]; if (e.dead) continue;
+        if (Math.hypot(e.x - pos.x, e.y - pos.y) > R + e.r) continue;
+        hurtEnemy(run, e, p.atk * (0.55 + 0.12 * star), Math.atan2(e.y - pos.y, e.x - pos.x), 50);
+        if (!e.dead) { applyPoison(e, p.atk * (0.3 + 0.06 * star), 3.0); e.slowT = Math.max(e.slowT || 0, 2.0); e.slowF = Math.max(e.slowF || 0, 0.40); }
+      }
+      addText(run, pos.x, pos.y - 24, '맹독 파동!', '#8dff6a', 13, true);
+      sfx('wave');
+    } else if (pet.id === 'fallen') {
+      // 16차 미니 폴른 5성: 가속 폭발 — 불꽃 단검 5연발 부채꼴
+      const near5 = nearestEnemy(run, pos.x, pos.y, 360);
+      if (near5) {
+        run.petRingCd = 4.2;
+        const a5 = Math.atan2(near5.y - pos.y, near5.x - pos.x);
+        const dmg5 = p.atk * (0.34 + 0.08 * star);
+        const burn5 = { dps: p.atk * 0.07 + 1, t: 1.4 };
+        for (let i = -2; i <= 2; i++) {
+          const aa = a5 + i * 0.17;
+          run.pProj.push({ type: 'petknife', x: pos.x + Math.cos(aa) * 12, y: pos.y + Math.sin(aa) * 12, vx: Math.cos(aa) * 640, vy: Math.sin(aa) * 640, r: 8, dmg: dmg5, pierce: 1, life: 0.9, hit: new Set(), burn: burn5, color: '#ff9a3c', ang: aa, big: true, explode: 26 });
+        }
+        run.fx.push({ type: 'explosion', x: pos.x, y: pos.y, r: 42, t: 0, dur: 0.24, color: '#ffb347' });
+        addText(run, pos.x, pos.y - 24, '가속 폭발!', '#ffb347', 13, true);
+        sfx('fire');
+      } else run.petRingCd = 0.3;
     }
-    return;
   }
-  if (pet.id === 'deathknight' && star >= 5 && run.petRingCd <= 0) {
-    // 8차 유일 데스나이트: 마왕의 심판 충격파 — 황금·검붉은 섬광 + 넉백·둔화·화상 (원형 테두리 없음)
-    run.petRingCd = 4.2;
-    const R = 136;
-    run.fx.push({ type: 'petshock', x: pos.x, y: pos.y, r: R, t: 0, dur: 0.55, color: '#ffd166', color2: '#f43f5e', king: true });
-    const list = queryEnemies(run, pos.x, pos.y, R, []);
-    for (let i = 0; i < list.length; i++) {
-      const e = list[i]; if (e.dead) continue;
-      if (Math.hypot(e.x - pos.x, e.y - pos.y) > R + e.r) continue;
-      hurtEnemy(run, e, p.atk * (0.8 + 0.14 * star), Math.atan2(e.y - pos.y, e.x - pos.x), 250);
-      if (!e.dead) { e.slowT = Math.max(e.slowT || 0, 1.5); e.slowF = Math.max(e.slowF || 0, 0.35); applyBurn(e, p.atk * 0.12 + 2, 2.0); }
-    }
-    addParticlesBurst(run, pos.x, pos.y, 18, '#ffd166', 240);
-    addParticlesBurst(run, pos.x, pos.y, 10, '#ff5a3c', 170);
-    run.camShake = Math.max(run.camShake || 0, 5);
-    sfx('zone');
-  }
-  if (pet.id === 'mummy' && star >= 5 && run.petRingCd <= 0) {
-    // 8차 유일 머미로드 5성: 황금 모래폭풍 둔화 파동
-    run.petRingCd = 4.5;
-    const R = 150;
-    run.fx.push({ type: 'petsand', x: pos.x, y: pos.y, r: R, t: 0, dur: 0.65, color: '#ffd166', big: true });
-    const list = queryEnemies(run, pos.x, pos.y, R, []);
-    for (let i = 0; i < list.length; i++) {
-      const e = list[i]; if (e.dead) continue;
-      if (Math.hypot(e.x - pos.x, e.y - pos.y) > R + e.r) continue;
-      hurtEnemy(run, e, p.atk * (0.55 + 0.12 * star), Math.atan2(e.y - pos.y, e.x - pos.x), 60);
-      if (!e.dead) { e.slowT = Math.max(e.slowT || 0, 1.8); e.slowF = Math.max(e.slowF || 0, 0.42); }
-    }
-    addText(run, pos.x, pos.y - 24, '황금 모래폭풍!', '#ffd166', 13, true);
-    sfx('wave');
-  }
-  if (pet.id === 'lich' && star >= 5 && run.petRingCd <= 0) {
-    // 8차 유일 리치 5성: 서리 폭발 파동 + 빙결 둔화
-    run.petRingCd = 4.0;
-    const R = 140;
-    run.fx.push({ type: 'petfrostnova', x: pos.x, y: pos.y, r: R, t: 0, dur: 0.55, color: '#8fe8ff', big: true });
-    const list = queryEnemies(run, pos.x, pos.y, R, []);
-    for (let i = 0; i < list.length; i++) {
-      const e = list[i]; if (e.dead) continue;
-      if (Math.hypot(e.x - pos.x, e.y - pos.y) > R + e.r) continue;
-      hurtEnemy(run, e, p.atk * (0.65 + 0.13 * star), Math.atan2(e.y - pos.y, e.x - pos.x), 80);
-      if (!e.dead) { e.slowT = Math.max(e.slowT || 0, 1.8); e.slowF = Math.max(e.slowF || 0, 0.45); }
-    }
-    addText(run, pos.x, pos.y - 24, '서리 폭발!', '#bff2ff', 13, true);
-    sfx('ice');
-  }
-  if (pet.id === 'icequeen' && star >= 5 && run.petRingCd <= 0) {
-    // 8차 유일 아이스 퀸 5성: 순백 눈보라 호위 오라 + 주기적 광역 빙결 파동
-    run.petRingCd = 5.0;
-    const R = 185;
-    run.fx.push({ type: 'petblizzardwave', x: pos.x, y: pos.y, r: R, t: 0, dur: 0.7, color: '#e6f8ff', big: true });
-    const list = queryEnemies(run, pos.x, pos.y, R, []);
-    for (let i = 0; i < list.length; i++) {
-      const e = list[i]; if (e.dead) continue;
-      if (Math.hypot(e.x - pos.x, e.y - pos.y) > R + e.r) continue;
-      hurtEnemy(run, e, p.atk * (0.7 + 0.14 * star), Math.atan2(e.y - pos.y, e.x - pos.x), 40);
-      if (!e.dead) { e.slowT = Math.max(e.slowT || 0, 2.0); e.slowF = Math.max(e.slowF || 0, 0.5); e.stunT = Math.max(e.stunT || 0, (e.isBoss || e.isMidBoss) ? 0.2 : 0.55); }
-    }
-    addText(run, pos.x, pos.y - 24, '광역 빙결 파동!', '#e6f8ff', 13, true);
-    sfx('ice');
-  }
+
   if (run.petCd > 0) return;
   const near = nearestEnemy(run, pos.x, pos.y, 360);
   if (!near) { run.petCd = 0.2; return; }
   const a = Math.atan2(near.y - pos.y, near.x - pos.x);
-  if (pet.id === 'mummy') {
-    run.petCd = Math.max(1.0, 1.9 - 0.12 * star);
-    const dmg = p.atk * (0.42 + 0.18 * star);
-    const curse = { f: 0.25, t: 1.0 };
-    if (star >= 3) {
-      // 3성 이상: 관통 2 저주 붕대 2연사
-      for (let i = -1; i <= 1; i += 2) {
-        const aa = a + i * 0.13;
-        run.pProj.push({ type: 'petbandage', x: pos.x + Math.cos(aa) * 12, y: pos.y + Math.sin(aa) * 12, vx: Math.cos(aa) * 470, vy: Math.sin(aa) * 470, r: 8, dmg: dmg, pierce: 2, life: 1.05, hit: new Set(), slow: curse, color: '#e8c06a', ang: aa, big: star >= 5, spin: i });
-      }
-    } else {
-      run.pProj.push({ type: 'petbandage', x: pos.x + Math.cos(a) * 12, y: pos.y + Math.sin(a) * 12, vx: Math.cos(a) * 470, vy: Math.sin(a) * 470, r: 8, dmg: dmg, pierce: 1, life: 1.05, hit: new Set(), slow: curse, color: '#e8c06a', ang: a });
+
+  if (pet.id === 'fallen') {
+    // 16차 미니 폴른: 빠른 불꽃 단검 투척 — 3성 2연사 / 5성 3연사(+착탄 폭발)
+    run.petCd = Math.max(0.5, 1.05 - 0.07 * star);
+    const dmg = p.atk * (0.3 + 0.09 * star);
+    const burn = { dps: p.atk * 0.06 + 1, t: 1.2 };
+    const n = star >= 5 ? 3 : (star >= 3 ? 2 : 1);
+    for (let i = 0; i < n; i++) {
+      const off = n === 1 ? 0 : (i - (n - 1) / 2) * 0.12;
+      const aa = a + off;
+      run.pProj.push({ type: 'petknife', x: pos.x + Math.cos(aa) * 12, y: pos.y + Math.sin(aa) * 12, vx: Math.cos(aa) * 600, vy: Math.sin(aa) * 600, r: 7, dmg: dmg, pierce: 1, life: 0.9, hit: new Set(), burn: burn, color: '#ffb347', ang: aa, big: star >= 5, explode: star >= 5 ? 22 : 0 });
     }
-  } else if (pet.id === 'baphomet') {
-    run.petCd = Math.max(1.15, 2.1 - 0.14 * star);
-    const dmg = p.atk * (0.5 + 0.18 * star);
-    const burn = { dps: p.atk * 0.14 + 2, t: 1.8 };
-    const aoe = 46 + 4 * star;
-    if (star >= 3) {
-      // 3성 이상: 2연발 붉은 화염구 / 5성: 연쇄 지옥화염 폭발
-      for (let i = -1; i <= 1; i += 2) {
-        const aa = a + i * 0.15;
-        run.pProj.push({ type: 'pethell', x: pos.x + Math.cos(aa) * 12, y: pos.y + Math.sin(aa) * 12, vx: Math.cos(aa) * 420, vy: Math.sin(aa) * 420, r: 9, dmg: dmg * 0.85, pierce: 1, life: 1.1, hit: new Set(), aoe: aoe, burn: burn, color: '#ff4a2a', ang: aa, big: star >= 5, chain: star >= 5 ? 3 : 0, tail: true });
-      }
-    } else {
-      run.pProj.push({ type: 'pethell', x: pos.x + Math.cos(a) * 12, y: pos.y + Math.sin(a) * 12, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, r: 9, dmg: dmg, pierce: 1, life: 1.1, hit: new Set(), aoe: aoe, burn: burn, color: '#ff4a2a', ang: a });
-    }
-  } else if (pet.id === 'lich') {
-    run.petCd = Math.max(0.95, 1.8 - 0.12 * star);
-    const dmg = p.atk * (0.46 + 0.18 * star);
-    const slow = { f: star >= 3 ? 0.35 : 0.22, t: 1.2 };
-    if (star >= 3) {
-      // 3성 이상: 관통 3 서리 창 (큰 빙결 투사체)
-      run.pProj.push({ type: 'petfrostspear', x: pos.x + Math.cos(a) * 12, y: pos.y + Math.sin(a) * 12, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, r: 9, dmg: dmg, pierce: 3, life: 1.15, hit: new Set(), slow: slow, color: star >= 5 ? '#c8f4ff' : '#8fe8ff', ang: a, big: true });
-    } else {
-      run.pProj.push({ type: 'petfrost', x: pos.x + Math.cos(a) * 12, y: pos.y + Math.sin(a) * 12, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480, r: 8, dmg: dmg, pierce: 1, life: 1.05, hit: new Set(), slow: slow, color: '#8fe8ff', ang: a });
-    }
-  } else if (pet.id === 'icequeen') {
-    run.petCd = Math.max(0.95, 1.8 - 0.12 * star);
-    const dmg = p.atk * (0.5 + 0.18 * star);
-    const slow = { f: star >= 5 ? 0.45 : (star >= 3 ? 0.35 : 0.22), t: star >= 5 ? 1.8 : 1.2 };
-    if (star >= 3) {
-      // 3성 이상: 3연발 눈결정 / 5성: 광역 빙결 파동과 함께
-      for (let i = -1; i <= 1; i++) {
-        const aa = a + i * 0.16;
-        run.pProj.push({ type: 'petsnow', x: pos.x + Math.cos(aa) * 12, y: pos.y + Math.sin(aa) * 12, vx: Math.cos(aa) * 540, vy: Math.sin(aa) * 540, r: 9, dmg: dmg * 0.85, pierce: 1, life: 1.05, hit: new Set(), slow: slow, color: i === 0 ? '#ffffff' : '#a8e8ff', ang: aa, big: star >= 5, spin: i + 2 });
-      }
-    } else {
-      run.pProj.push({ type: 'petsnow', x: pos.x + Math.cos(a) * 12, y: pos.y + Math.sin(a) * 12, vx: Math.cos(a) * 540, vy: Math.sin(a) * 540, r: 8, dmg: dmg, pierce: 1, life: 1.05, hit: new Set(), slow: slow, color: '#a8e8ff', ang: a });
-    }
-  } else if (pet.id === 'drake') {
-    run.petCd = Math.max(1.25, 2.5 - 0.16 * star);
-    const dmg = p.atk * (0.5 + 0.18 * star);
-    const burn = { dps: p.atk * 0.12 + 1, t: 1.5 };
-    if (star >= 5) {
-      // 5성: 3갈래 화염 브레스 (부채꼴 관통 + 화염 꼬리)
-      for (let i = -1; i <= 1; i++) {
-        const aa = a + i * 0.26;
-        run.pProj.push({ type: 'petbreath', x: pos.x + Math.cos(aa) * 12, y: pos.y + Math.sin(aa) * 12, vx: Math.cos(aa) * 470, vy: Math.sin(aa) * 470, r: 11, dmg: dmg * 0.9, pierce: 3, life: 0.95, hit: new Set(), burn: burn, color: i === 0 ? '#ffb347' : '#ff8a3c', ang: aa, big: true });
-      }
-      run.fx.push({ type: 'petbreathfx', x: pos.x, y: pos.y, ang: a, r: 66, t: 0, dur: 0.28, color: '#ff9a3c' });
-      sfx('meteor');
-    } else if (star >= 3) {
-      // 3~4성: 2연발 화염탄 (화염 꼬리)
-      for (let i = -1; i <= 1; i += 2) {
-        const aa = a + i * 0.14;
-        run.pProj.push({ type: 'petfire', x: pos.x + Math.cos(aa) * 12, y: pos.y + Math.sin(aa) * 12, vx: Math.cos(aa) * 420, vy: Math.sin(aa) * 420, r: 9, dmg: dmg * 0.8, pierce: 1, life: 1.1, hit: new Set(), aoe: (42 + 3 * star) * 1.08, burn: burn, color: '#ff9a3c', ang: aa, tail: true });
-      }
-      sfx('fire');
-    } else {
-      run.pProj.push({ type: 'petfire', x: pos.x + Math.cos(a) * 12, y: pos.y + Math.sin(a) * 12, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, r: 9, dmg: dmg, pierce: 1, life: 1.1, hit: new Set(), aoe: 42 + 3 * star, burn: burn, color: '#ff9a3c', ang: a });
-    }
-  } else if (pet.id === 'deathknight') {
-    run.petCd = Math.max(1.0, 1.9 - 0.12 * star);
-    if (star >= 5) {
-      // 8차 유일 데스나이트: 황금·암흑 초승달 검기 — 붉은 불티 잔상 + 강렬한 충격 섬광 (관통 3)
-      run.pProj.push({ type: 'petblade', x: pos.x + Math.cos(a) * 12, y: pos.y + Math.sin(a) * 12, vx: Math.cos(a) * 500, vy: Math.sin(a) * 500, r: 12, dmg: p.atk * (0.42 + 0.2 * star), pierce: 3, life: 1.2, hit: new Set(), color: '#ffd166', color2: '#f43f5e', ang: a, big: true, king: true });
-      run.fx.push({ type: 'petkingedge', x: pos.x, y: pos.y, ang: a, r: 46, t: 0, dur: 0.22, color: '#ffd166', color2: '#ff5a3c' });
-      sfx('evoSlash');
-    } else if (star >= 3) {
-      // 3~4성: 강화 황금·암흑 검기 (관통 2 · 큰 회전 참격)
-      run.pProj.push({ type: 'petblade', x: pos.x + Math.cos(a) * 12, y: pos.y + Math.sin(a) * 12, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480, r: 10, dmg: p.atk * (0.42 + 0.2 * star), pierce: 2, life: 1.15, hit: new Set(), color: '#f0b44c', ang: a, big: true });
-    } else {
-      run.pProj.push({ type: 'petbolt', x: pos.x + Math.cos(a) * 12, y: pos.y + Math.sin(a) * 12, vx: Math.cos(a) * 460, vy: Math.sin(a) * 460, r: 8, dmg: p.atk * (0.35 + 0.2 * star), pierce: 1, life: 1.1, hit: new Set(), color: '#b46bff', ang: a });
+  } else if (pet.id === 'murloc') {
+    // 16차 아기 멀록: 독창 투척 — 중독 도트 + 둔화 (3성 2연사 · 5성 관통 2)
+    run.petCd = Math.max(0.95, 1.85 - 0.12 * star);
+    const dmg = p.atk * (0.42 + 0.16 * star);
+    const poison = { dps: p.atk * (0.2 + 0.05 * star), t: 3.0 };
+    const slow = { f: star >= 3 ? 0.28 : 0.2, t: 1.1 };
+    const n = star >= 3 ? 2 : 1;
+    for (let i = 0; i < n; i++) {
+      const aa = n === 1 ? a : a + (i === 0 ? -0.12 : 0.12);
+      run.pProj.push({ type: 'petvenom', x: pos.x + Math.cos(aa) * 12, y: pos.y + Math.sin(aa) * 12, vx: Math.cos(aa) * 480, vy: Math.sin(aa) * 480, r: 8, dmg: dmg * (n === 1 ? 1 : 0.8), pierce: star >= 5 ? 2 : 1, life: 1.0, hit: new Set(), poison: poison, slow: slow, color: '#7dff8a', ang: aa, big: star >= 5 });
     }
   } else if (pet.id === 'succubus') {
     run.petCd = Math.max(0.9, 1.7 - 0.1 * star);
@@ -4987,35 +5045,58 @@ function updatePet(run, dt) {
     } else {
       run.pProj.push({ type: 'petshadow', x: pos.x + Math.cos(a) * 12, y: pos.y + Math.sin(a) * 12, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, r: 8, dmg: p.atk * (0.45 + 0.16 * star), pierce: 1, life: 1.0, hit: new Set(), color: '#ff6ab0', ang: a });
     }
-  }
-}
-
-/* 8차 바포메트 5성: 연쇄 지옥화염 폭발 — 착탄 지점 주변의 가까운 적에게 불길이 옮겨붙는다 */
-function petHellChain(run, cx, cy, r, dmg, count, burn, visited, depth) {
-  if (!(count > 0)) return;
-  const list = queryEnemies(run, cx, cy, 175, []);
-  const cands = [];
-  for (let i = 0; i < list.length; i++) {
-    const e = list[i]; if (!e || e.dead || visited.has(e.uid)) continue;
-    const d = Math.hypot(e.x - cx, e.y - cy);
-    if (d > 175) continue;
-    cands.push({ e: e, d: d });
-  }
-  cands.sort(function (a, b) { return a.d - b.d; });
-  const n = Math.min(count, cands.length);
-  for (let i = 0; i < n; i++) {
-    const e = cands[i].e;
-    visited.add(e.uid);
-    run.fx.push({ type: 'pethellboom', x: e.x, y: e.y, r: r * 0.92, t: 0, dur: 0.32, color: '#ff4a2a', color2: '#ffd166' });
-    addParticlesBurst(run, e.x, e.y, 8, '#ffb347', 170);
-    const hl = queryEnemies(run, e.x, e.y, r, []);
-    for (let j = 0; j < hl.length; j++) {
-      const be = hl[j]; if (!be || be.dead) continue;
-      if (Math.hypot(be.x - e.x, be.y - e.y) > r + be.r) continue;
-      hurtEnemy(run, be, dmg, Math.atan2(be.y - e.y, be.x - e.x), 70);
-      if (burn) applyBurn(be, burn.dps, burn.t);
+  } else if (pet.id === 'lichking') {
+    // 16차 미니 리치 킹: 관통 서리 검기 — 3성 2연사 / 5성 관통 3
+    run.petCd = Math.max(0.85, 1.75 - 0.12 * star);
+    const dmg = p.atk * (0.48 + 0.18 * star);
+    const slow = { f: star >= 3 ? 0.32 : 0.24, t: 1.3 };
+    const n = star >= 3 ? 2 : 1;
+    for (let i = 0; i < n; i++) {
+      const aa = n === 1 ? a : a + (i === 0 ? -0.13 : 0.13);
+      run.pProj.push({ type: 'petfrostblade', x: pos.x + Math.cos(aa) * 12, y: pos.y + Math.sin(aa) * 12, vx: Math.cos(aa) * 500, vy: Math.sin(aa) * 500, r: 10, dmg: dmg * (n === 1 ? 1 : 0.85), pierce: star >= 5 ? 3 : 2, life: 1.1, hit: new Set(), slow: slow, color: star >= 5 ? '#dff6ff' : '#8fe8ff', ang: aa, big: star >= 3 });
     }
-    if ((depth || 0) < 1 && i === 0) petHellChain(run, e.x, e.y, r * 0.9, dmg * 0.7, 1, burn, visited, (depth || 0) + 1);
+  } else if (pet.id === 'ragnaros') {
+    // 16차 미니 라그나로스: 용암 불덩이 투척 — 착탄 폭발 + 화상 (3성 화상 폭발 구체 2연사)
+    run.petCd = Math.max(1.15, 2.1 - 0.14 * star);
+    const dmg = p.atk * (0.5 + 0.18 * star);
+    const burn = { dps: p.atk * 0.14 + 2, t: star >= 3 ? 2.4 : 1.8 };
+    const aoe = 48 + 4 * star + (star >= 3 ? 10 : 0);
+    const n = star >= 3 ? 2 : 1;
+    for (let i = 0; i < n; i++) {
+      const aa = n === 1 ? a : a + (i === 0 ? -0.16 : 0.16);
+      run.pProj.push({ type: 'petlava', x: pos.x + Math.cos(aa) * 12, y: pos.y + Math.sin(aa) * 12, vx: Math.cos(aa) * 430, vy: Math.sin(aa) * 430, r: 10, dmg: dmg * (n === 1 ? 1 : 0.85), pierce: 1, life: 1.1, hit: new Set(), aoe: aoe, burn: burn, color: '#ff7a2a', ang: aa, big: star >= 3 });
+    }
+  } else if (pet.id === 'icequeen') {
+    run.petCd = Math.max(0.95, 1.8 - 0.12 * star);
+    const dmg = p.atk * (0.5 + 0.18 * star);
+    const slow = { f: star >= 5 ? 0.45 : (star >= 3 ? 0.35 : 0.22), t: star >= 5 ? 1.8 : 1.2 };
+    if (star >= 3) {
+      // 3성 이상: 3연발 눈결정 / 5성: 광역 빙결 파동과 함께
+      for (let i = -1; i <= 1; i++) {
+        const aa = a + i * 0.16;
+        run.pProj.push({ type: 'petsnow', x: pos.x + Math.cos(aa) * 12, y: pos.y + Math.sin(aa) * 12, vx: Math.cos(aa) * 540, vy: Math.sin(aa) * 540, r: 9, dmg: dmg * 0.85, pierce: 1, life: 1.05, hit: new Set(), slow: slow, color: i === 0 ? '#ffffff' : '#a8e8ff', ang: aa, big: star >= 5, spin: i + 2 });
+      }
+    } else {
+      run.pProj.push({ type: 'petsnow', x: pos.x + Math.cos(a) * 12, y: pos.y + Math.sin(a) * 12, vx: Math.cos(a) * 540, vy: Math.sin(a) * 540, r: 8, dmg: dmg, pierce: 1, life: 1.05, hit: new Set(), slow: slow, color: '#a8e8ff', ang: a });
+    }
+  } else if (pet.id === 'mephisto') {
+    // 16차 미니 메피스토: 증오 연쇄 번개 — 3→4→6체 튕김, 5성은 감전 폭발
+    run.petCd = Math.max(0.95, 1.8 - 0.11 * star);
+    const dmg = p.atk * (0.5 + 0.15 * star);
+    petMephistoChain(run, near, star >= 5 ? 6 : (star >= 3 ? 4 : 3), dmg, star, pos);
+  } else if (pet.id === 'deathknight') {
+    run.petCd = Math.max(1.0, 1.9 - 0.12 * star);
+    if (star >= 5) {
+      // 16차 유일 데스나이트: 황금·암흑 초승달 검기 — 붉은 불티 잔상 + 강렬한 충격 섬광 (관통 3)
+      run.pProj.push({ type: 'petblade', x: pos.x + Math.cos(a) * 12, y: pos.y + Math.sin(a) * 12, vx: Math.cos(a) * 500, vy: Math.sin(a) * 500, r: 12, dmg: p.atk * (0.42 + 0.2 * star), pierce: 3, life: 1.2, hit: new Set(), color: '#ffd166', color2: '#f43f5e', ang: a, big: true, king: true });
+      run.fx.push({ type: 'petkingedge', x: pos.x, y: pos.y, ang: a, r: 46, t: 0, dur: 0.22, color: '#ffd166', color2: '#ff5a3c' });
+      sfx('evoSlash');
+    } else if (star >= 3) {
+      // 3~4성: 강화 황금·암흑 검기 (관통 2 · 큰 회전 참격)
+      run.pProj.push({ type: 'petblade', x: pos.x + Math.cos(a) * 12, y: pos.y + Math.sin(a) * 12, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480, r: 10, dmg: p.atk * (0.42 + 0.2 * star), pierce: 2, life: 1.15, hit: new Set(), color: '#f0b44c', ang: a, big: true });
+    } else {
+      run.pProj.push({ type: 'petbolt', x: pos.x + Math.cos(a) * 12, y: pos.y + Math.sin(a) * 12, vx: Math.cos(a) * 460, vy: Math.sin(a) * 460, r: 8, dmg: p.atk * (0.35 + 0.2 * star), pierce: 1, life: 1.1, hit: new Set(), color: '#b46bff', ang: a });
+    }
   }
 }
 
@@ -5064,7 +5145,7 @@ function updateProjectiles(run, dt) {
     } else {
       pr.x += pr.vx * dt; pr.y += pr.vy * dt;
     }
-    if ((pr.type === 'fireball' || pr.type === 'magebolt' || pr.type === 'petfire' || pr.type === 'petbreath' || pr.type === 'petheart' || pr.type === 'pethell' || pr.type === 'petfrost' || pr.type === 'petfrostspear' || pr.type === 'petsnow' || pr.type === 'petbandage' || pr.type === 'bonespear' || pr.type === 'storm' || pr.type === 'poisonarrow') && run.rng() < 0.8) addParticle(run, pr.x, pr.y, -pr.vx * 0.08 + (run.rng() - 0.5) * 30, -pr.vy * 0.08 + (run.rng() - 0.5) * 30, 0.28, 6 + run.rng() * 5, pr.color);
+    if ((pr.type === 'fireball' || pr.type === 'magebolt' || pr.type === 'petfire' || pr.type === 'petbreath' || pr.type === 'petheart' || pr.type === 'pethell' || pr.type === 'petfrost' || pr.type === 'petfrostspear' || pr.type === 'petsnow' || pr.type === 'petbandage' || pr.type === 'petknife' || pr.type === 'petvenom' || pr.type === 'petlava' || pr.type === 'petfrostblade' || pr.type === 'bonespear' || pr.type === 'storm' || pr.type === 'poisonarrow') && run.rng() < 0.8) addParticle(run, pr.x, pr.y, -pr.vx * 0.08 + (run.rng() - 0.5) * 30, -pr.vy * 0.08 + (run.rng() - 0.5) * 30, 0.28, 6 + run.rng() * 5, pr.color);
     if (pr.king && run.rng() < 0.9) addParticle(run, pr.x, pr.y, -pr.vx * 0.1 + (run.rng() - 0.5) * 46, -pr.vy * 0.1 + (run.rng() - 0.5) * 46, 0.32, 5 + run.rng() * 5, run.rng() < 0.55 ? '#ff5a3c' : '#ffd166');   // 8차 유일 데스나이트: 붉은 불티 잔상
     const list = queryEnemies(run, pr.x, pr.y, pr.r + 28, []);
     let removed = false;
@@ -5072,7 +5153,7 @@ function updateProjectiles(run, dt) {
       const e = list[j]; if (e.dead || pr.hit.has(e.uid)) continue;
       const rr = pr.r + e.r; const dx = e.x - pr.x, dy = e.y - pr.y;
       if (dx * dx + dy * dy > rr * rr) continue;
-      if (pr.type === 'fireball' || pr.type === 'magebolt' || pr.type === 'petfire' || pr.type === 'pethell' || pr.type === 'frozenOrb') {
+      if (pr.type === 'fireball' || pr.type === 'magebolt' || pr.type === 'petfire' || pr.type === 'pethell' || pr.type === 'petlava' || pr.type === 'frozenOrb') {
         const blast = queryEnemies(run, pr.x, pr.y, pr.aoe, []);
         const hitOnce = new Set();
         for (let k = 0; k < blast.length; k++) {
@@ -5080,8 +5161,8 @@ function updateProjectiles(run, dt) {
           const bd = Math.hypot(be.x - pr.x, be.y - pr.y);
           if (bd <= pr.aoe + be.r) { hitOnce.add(be.uid); hurtEnemy(run, be, pr.dmg, Math.atan2(be.y - pr.y, be.x - pr.x), 120, pr.elem ? 'elem' : null); if (pr.burn) applyBurn(be, pr.burn.dps, pr.burn.t); if (pr.slow && !be.dead) { be.slowT = Math.max(be.slowT, pr.slow.t); be.slowF = Math.max(be.slowF, pr.slow.f); } }
         }
-        if (pr.type === 'pethell') {
-          // 8차 바포메트: 붉은 구체 폭발 — 다층 지옥화염 버스트 (+ 5성 연쇄 지옥화염 폭발)
+        if (pr.type === 'pethell' || pr.type === 'petlava') {
+          // 16차 미니 라그나로스(petlava) · 구 pethell: 착탄 폭발 — 다층 화염 버스트 (+ 연쇄 폭발은 chain>0 일 때)
           run.fx.push({ type: 'pethellboom', x: pr.x, y: pr.y, r: pr.aoe, t: 0, dur: 0.36, color: pr.color || '#ff4a2a', color2: '#ffd166' });
           addParticlesBurst(run, pr.x, pr.y, 12, '#ffb347', 190);
           if (pr.chain > 0) petHellChain(run, pr.x, pr.y, pr.aoe, pr.dmg * 0.65, pr.chain, pr.burn, new Set(), 0);
@@ -5095,6 +5176,14 @@ function updateProjectiles(run, dt) {
         hurtEnemy(run, e, pr.dmg, Math.atan2(pr.vy, pr.vx), pr.type === 'arrow' || pr.type === 'storm' ? 70 : (pr.type === 'charge' ? 300 : 40), pr.elem ? 'elem' : null);
         if (pr.slow) { e.slowT = Math.max(e.slowT, pr.slow.t); e.slowF = Math.max(e.slowF, pr.slow.f); }
         if (pr.burn) applyBurn(e, pr.burn.dps, pr.burn.t);
+        if (pr.poison && !e.dead) applyPoison(e, pr.poison.dps, pr.poison.t);   // 16차 아기 멀록: 중독 도트
+        if (pr.explode > 0) {
+          // 16차 미니 폴른 5성: 불꽃 단검 착탄 폭발 — 주변 적에게 절반 피해 + 화상
+          const er = pr.explode;
+          run.fx.push({ type: 'explosion', x: e.x, y: e.y, r: er, t: 0, dur: 0.22, color: '#ffb347' });
+          const el = queryEnemies(run, e.x, e.y, er, []);
+          for (let k = 0; k < el.length; k++) { const be = el[k]; if (be.dead || be.uid === e.uid) continue; if (Math.hypot(be.x - e.x, be.y - e.y) <= er + be.r) { hurtEnemy(run, be, pr.dmg * 0.5, Math.atan2(be.y - e.y, be.x - e.x), 40); if (pr.burn && !be.dead) applyBurn(be, pr.burn.dps, pr.burn.t); } }
+        }
         if (pr.poisonCloud && !e.dead) { subZone(run, pr.x, pr.y, { r: pr.aoe, dur: 3.0, tick: 0.4, dps: pr.cloudDps, kind: 'poison', color: '#5fd46a' }); addParticlesBurst(run, pr.x, pr.y, 10, '#5fd46a', 140); pr.poisonCloud = false; }
         if (pr.stun && !e.dead) e.stunT = Math.max(e.stunT || 0, e.isBoss || e.isMidBoss ? pr.stun * 0.35 : pr.stun);
         if (pr.spark && !e.dead && (e.isBoss || e.elite)) {
@@ -5363,7 +5452,7 @@ function collectGround(run, g) {
     addText(run, g.x, g.y - 18, '작은 말굽 자석!', '#ff8a8a', 13, true);
     sfx('magnet');
   } else if (g.kind === 'petegg') {
-    // 8차: 보스 펫 알 — 소환과 같은 매운맛 확률(희귀 60 · 영웅 26 · 전설 10 · 신화 3.5 · 유일 0.5)로 등급을 롤 → 그 등급의 종 중 랜덤
+    // 16차: 보스 펫 알 — 소환과 같은 매운맛 확률(희귀 78.23 · 영웅 17.5 · 전설 4 · 신화 0.25 · 유일 0.02)로 등급을 롤 → 그 등급의 종 중 랜덤
     let sp, grade;
     if (g.species && PETS[g.species]) { sp = g.species; grade = (g.grade != null) ? clamp(g.grade | 0, 0, CFG.PET_MAX_GRADE) : rollPetGrade(run.lootRng); }
     else { const rolled = rollPetDropOne(run.lootRng ? run.lootRng() : Math.random()); sp = rolled.id; grade = rolled.grade; }
@@ -9559,6 +9648,21 @@ function drawPet(c, run, q) {
   c.save(); c.translate(x, y + 4); c.scale(1, 0.42);
   c.fillStyle = bg1; c.beginPath(); c.arc(0, 0, 20 + star * 3.4, 0, TAU); c.fill();
   c.restore();
+  // 16차: 아기 멀록 독안개 · 미니 리치 킹 한기 오라 — 원형 테두리 없이 바닥에 번지는 안개 (채운 그라데이션)
+  const auraInfo = petAuraOf(pet);
+  if (auraInfo) {
+    const ar = auraInfo.r;
+    const ac1 = auraInfo.id === 'murloc' ? '#5fd46a' : '#8fe8ff';
+    const ac2 = auraInfo.id === 'murloc' ? '#2f7a3a' : '#3b7fb0';
+    const ag2 = c.createRadialGradient(x, y + 2, 2, x, y + 2, ar);
+    ag2.addColorStop(0, hexA(ac1, 0.2 + 0.03 * Math.sin(t * 2.4))); ag2.addColorStop(0.55, hexA(ac1, 0.1)); ag2.addColorStop(1, hexA(ac2, 0));
+    c.save(); c.translate(x, y + 2); c.scale(1, 0.5); c.fillStyle = ag2; c.beginPath(); c.arc(0, 0, ar, 0, TAU); c.fill(); c.restore();
+    for (let k = 0; k < 5; k++) {
+      const aa = t * 0.9 + k * 1.256 + (auraInfo.id === 'murloc' ? 0 : 1.7), rr = ar * (0.35 + 0.3 * hash01(k * 3.1 + 2));
+      const px = x + Math.cos(aa) * rr, py = y + 2 + Math.sin(aa) * rr * 0.5 - 6 - ((t * 9 + k * 5) % 12);
+      c.fillStyle = hexA(ac1, 0.26); c.beginPath(); c.arc(px, py, 3.4 + (k % 2) * 1.8, 0, TAU); c.fill();
+    }
+  }
   if (uniq) {
     // ===== 8차 유일(5★): 최고급 황금+검붉은 마왕 오라 — 이중·삼중 교차 방사 광채 + 황금 불티 10 + 암흑 번개 잔가지 + 십자·마름모 성좌 빛살 =====
     const g1 = c.createRadialGradient(x, y - 4, 2, x, y - 4, 58);
@@ -9614,7 +9718,7 @@ function drawPet(c, run, q) {
     drawPetSpeciesFlair(c, pet, x, y, star, t, true);
   } else if (myth) {
     // ===== 8차 신화(4★): 화려한 이중 광배 방사 그라데이션 + 회전 별빛 십자·룬 파편 =====
-    const mcol2 = pet.id === 'icequeen' ? '#bfeaff' : (pet.id === 'lich' ? '#d8b4fe' : (pet.id === 'baphomet' ? '#ff7a3c' : (pet.id === 'mummy' ? '#ffe27a' : '#ffd166')));
+    const mcol2 = pet.id === 'icequeen' ? '#bfeaff' : (pet.id === 'lichking' ? '#bfeaff' : (pet.id === 'ragnaros' ? '#ffb347' : (pet.id === 'mephisto' ? '#d8b4fe' : (pet.id === 'murloc' ? '#8dff6a' : (pet.id === 'fallen' ? '#ff9a6a' : '#ffd166')))));
     const g1 = c.createRadialGradient(x, y - 4, 2, x, y - 4, 62);
     g1.addColorStop(0, hexA('#ffe0e8', 0.62)); g1.addColorStop(0.35, hexA(gd.color, 0.5)); g1.addColorStop(0.7, hexA(gd.color, 0.2)); g1.addColorStop(1, 'rgba(244,63,94,0)');
     c.fillStyle = g1; c.beginPath(); c.arc(x, y - 4, 62, 0, TAU); c.fill();
@@ -9697,8 +9801,8 @@ function drawPetSpeciesFlair(c, pet, x, y, star, t, uniq) {
       c.fillStyle = hexA(k % 2 ? '#dff6ff' : '#ffffff', (1 - cyc) * 0.85);
       c.beginPath(); c.arc(px, py, 2.8 - cyc * 1.6, 0, TAU); c.fill();
     }
-  } else if (id === 'lich') {
-    // 자홍·청백 영혼 불꽃 + 번개 스파크
+  } else if (id === 'lichking') {
+    // 16차 미니 리치 킹: 자홍·청백 영혼 불꽃 + 번개 스파크
     for (let i = 0; i < 8; i++) {
       const cyc = ((t * 0.5 + i * 0.125) % 1), a = i * TAU / 8 + t * 0.4;
       const rad = 22 + 6 * (i % 3), px = x + Math.cos(a) * rad + Math.sin(t * 2.3 + i) * 3, py = y + 2 - cyc * 40;
@@ -9723,8 +9827,8 @@ function drawPetSpeciesFlair(c, pet, x, y, star, t, uniq) {
       c.fillStyle = hexA(i % 2 ? '#f43f5e' : '#ffd166', al);
       c.beginPath(); c.arc(px, py, sz, 0, TAU); c.fill();
     }
-  } else if (id === 'baphomet') {
-    // 지옥 불씨 + 뿔 마름모 파편
+  } else if (id === 'ragnaros') {
+    // 16차 미니 라그나로스: 타오르는 용암 불씨 + 화염 파편
     for (let i = 0; i < (uniq ? 8 : 6); i++) {
       const cyc = ((t * 0.55 + i * 0.125) % 1), a = i * TAU / 8 + t * 0.5;
       const rad = 20 + 5 * (i % 3), px = x + Math.cos(a) * rad, py = y + 2 - cyc * 34;
@@ -9732,13 +9836,21 @@ function drawPetSpeciesFlair(c, pet, x, y, star, t, uniq) {
       c.fillStyle = hexA(i % 2 ? '#ff7a3c' : '#ffd166', al);
       c.beginPath(); c.moveTo(px, py - sz * 1.8); c.lineTo(px + sz * 0.7, py); c.lineTo(px, py + sz * 1.8); c.lineTo(px - sz * 0.7, py); c.closePath(); c.fill();
     }
-  } else if (id === 'mummy') {
-    // 황금 모래 입자
+  } else if (id === 'fallen') {
+    // 16차 미니 폴른: 붉은 불티 입자
     for (let i = 0; i < (uniq ? 8 : 6); i++) {
       const cyc = ((t * 0.8 + i * 0.125) % 1), a = i * TAU / 8 - t * 0.7;
       const rad = 18 + 5 * (i % 3), px = x + Math.cos(a) * rad, py = y + 2 - cyc * 24;
-      c.fillStyle = hexA(i % 2 ? '#ffe27a' : '#e8c06a', Math.sin(Math.PI * cyc) * 0.9);
+      c.fillStyle = hexA(i % 2 ? '#ffd166' : '#ff5a3c', Math.sin(Math.PI * cyc) * 0.9);
       c.beginPath(); c.arc(px, py, 2.1 - cyc * 0.9, 0, TAU); c.fill();
+    }
+  } else if (id === 'murloc') {
+    // 16차 아기 멀록: 수면 위로 떠오르는 연둣빛 물방울·독안개 방울
+    for (let i = 0; i < (uniq ? 8 : 6); i++) {
+      const cyc = ((t * 0.65 + i * 0.125) % 1), a = i * TAU / 8 + t * 0.6;
+      const rad = 17 + 5 * (i % 3), px = x + Math.cos(a) * rad, py = y + 2 - cyc * 26;
+      c.fillStyle = hexA(i % 2 ? '#b6ffb0' : '#5fd46a', Math.sin(Math.PI * cyc) * 0.85);
+      c.beginPath(); c.arc(px, py, 2.4 - cyc * 1.0, 0, TAU); c.fill();
     }
   } else {
     // 나머지 종(유일 등급으로 승급된 경우): 등급색 별빛 파편
@@ -9930,6 +10042,55 @@ function drawProjectiles(c, run, q) {
       c.beginPath(); c.moveTo(8, 1.5); for (let k = 1; k <= 6; k++) { const u = k / 6, ang2 = sp - u * 5.2 + 0.8; c.lineTo(9 - u * 20, 1.2 + Math.sin(ang2) * 3.6 * (0.4 + 0.6 * (1 - u))); } c.stroke();
       c.lineCap = 'butt';
       c.fillStyle = '#fffbe8'; c.beginPath(); c.arc(9, 0, pr.big ? 3.4 : 2.6, 0, TAU); c.fill();
+      c.restore();
+    } else if (pr.type === 'petknife') {
+      // 16차 미니 폴른: 불꽃 단검 — 빠르게 날아가는 단검 + 주황 불티 꼬리
+      const a = pr.ang || Math.atan2(pr.vy, pr.vx);
+      c.save(); c.translate(pr.x, pr.y); c.rotate(a);
+      c.fillStyle = hexA('#ff7a2a', 0.34); c.beginPath(); c.ellipse(-9, 0, pr.r + 13, pr.r * 0.72, 0, 0, TAU); c.fill();
+      c.fillStyle = hexA('#ffb347', 0.72); c.beginPath(); c.moveTo(-pr.r * 2.4, 0); c.lineTo(pr.r * 0.3, -pr.r * 0.7); c.lineTo(pr.r * 0.3, pr.r * 0.7); c.closePath(); c.fill();
+      c.fillStyle = '#e8ecf4'; c.beginPath(); c.moveTo(pr.r * 1.9, 0); c.lineTo(-pr.r * 0.2, -pr.r * 0.62); c.lineTo(-pr.r * 0.8, -pr.r * 0.28); c.lineTo(-pr.r * 0.3, 0); c.lineTo(-pr.r * 0.8, pr.r * 0.28); c.lineTo(-pr.r * 0.2, pr.r * 0.62); c.closePath(); c.fill();
+      c.fillStyle = '#fff6d8'; c.beginPath(); c.moveTo(pr.r * 1.5, 0); c.lineTo(-pr.r * 0.2, -pr.r * 0.3); c.lineTo(-pr.r * 0.3, 0); c.lineTo(-pr.r * 0.2, pr.r * 0.3); c.closePath(); c.fill();
+      c.strokeStyle = '#8a4a1a'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-pr.r * 0.6, 0); c.lineTo(-pr.r * 1.7, 0); c.stroke(); c.lineCap = 'butt';
+      c.restore();
+    } else if (pr.type === 'petvenom') {
+      // 16차 아기 멀록: 독창 — 녹색 맹독 발린 뼈창
+      const a = pr.ang || Math.atan2(pr.vy, pr.vx);
+      c.save(); c.translate(pr.x, pr.y); c.rotate(a);
+      c.fillStyle = hexA('#5fd46a', 0.32); c.beginPath(); c.ellipse(-8, 0, pr.r + 12, pr.r * 0.78, 0, 0, TAU); c.fill();
+      c.strokeStyle = '#7dff8a'; c.lineWidth = 2.8; c.lineCap = 'round'; c.beginPath(); c.moveTo(-pr.r * 1.9, 0); c.lineTo(pr.r * 0.9, 0); c.stroke(); c.lineCap = 'butt';
+      c.fillStyle = '#c9f2c0'; c.beginPath(); c.moveTo(pr.r * 1.9, 0); c.lineTo(pr.r * 0.75, -pr.r * 0.62); c.lineTo(pr.r * 0.95, 0); c.lineTo(pr.r * 0.75, pr.r * 0.62); c.closePath(); c.fill();
+      c.fillStyle = '#5fd46a'; c.beginPath(); c.arc(pr.r * 1.2, 0, 2.4, 0, TAU); c.fill();
+      for (let k = 0; k < 3; k++) { c.fillStyle = hexA(k % 2 ? '#b6ffb0' : '#5fd46a', 0.85); c.beginPath(); c.arc(-pr.r * (0.6 + k * 0.6), (k - 1) * 3.2, 2.2 - k * 0.3, 0, TAU); c.fill(); }
+      c.restore();
+    } else if (pr.type === 'petfrostblade') {
+      // 16차 미니 리치 킹: 관통 서리 검기 — 청백빛 초승달 서리 검날 + 서리 가루 꼬리
+      const a = pr.ang || Math.atan2(pr.vy, pr.vx);
+      c.save(); c.translate(pr.x, pr.y); c.rotate(a);
+      const fg2 = c.createRadialGradient(-2, 0, 2, -2, 0, pr.r * 2.4);
+      fg2.addColorStop(0, hexA('#ffffff', 0.6)); fg2.addColorStop(0.45, hexA('#8fe8ff', 0.34)); fg2.addColorStop(1, 'rgba(120,200,255,0)');
+      c.fillStyle = fg2; c.beginPath(); c.arc(-2, 0, pr.r * 2.4, 0, TAU); c.fill();
+      c.fillStyle = hexA('#5b7a99', 0.36); c.beginPath(); c.ellipse(-pr.r * 0.5, 0, pr.r * 1.7, pr.r * 0.9, 0, 0, TAU); c.fill();
+      c.fillStyle = hexA(pr.color || '#8fe8ff', 0.96);
+      c.beginPath(); c.arc(-pr.r * 0.2, 0, pr.r * 1.14, -0.95, 0.95); c.arc(-pr.r * 0.58, 0, pr.r * 0.86, 0.8, -0.8, true); c.closePath(); c.fill();
+      c.fillStyle = hexA('#ffffff', 0.92);
+      c.beginPath(); c.arc(-pr.r * 0.24, 0, pr.r * 0.84, -0.9, 0.9); c.arc(-pr.r * 0.52, 0, pr.r * 0.6, 0.76, -0.76, true); c.closePath(); c.fill();
+      c.strokeStyle = hexA('#4fa8e0', 0.9); c.lineWidth = 1.8; c.beginPath(); c.arc(-pr.r * 0.2, 0, pr.r * 1.14, -0.95, 0.95); c.stroke();
+      for (let k = 0; k < 3; k++) { c.fillStyle = hexA(k % 2 ? '#dff6ff' : '#8fe8ff', 0.85); c.beginPath(); c.arc(-pr.r * (1.1 + k * 0.5), Math.sin(k * 2.1 + run.time * 10) * 4, 2.2 - k * 0.4, 0, TAU); c.fill(); }
+      c.restore();
+    } else if (pr.type === 'petlava') {
+      // 16차 미니 라그나로스: 용암 불덩이 — 검붉은 화산암 핵 + 타오르는 용암 불꼬리
+      const a = pr.ang || Math.atan2(pr.vy, pr.vx);
+      const lg2 = c.createRadialGradient(pr.x, pr.y, 1, pr.x, pr.y, pr.r + 12);
+      lg2.addColorStop(0, hexA('#fff3c4', 0.85)); lg2.addColorStop(0.35, hexA('#ff8a2a', 0.62)); lg2.addColorStop(0.75, hexA('#8a1a10', 0.36)); lg2.addColorStop(1, 'rgba(120,20,10,0)');
+      c.fillStyle = lg2; c.beginPath(); c.arc(pr.x, pr.y, pr.r + 12, 0, TAU); c.fill();
+      c.save(); c.translate(pr.x, pr.y); c.rotate(a);
+      c.fillStyle = hexA('#ff7a2a', 0.6); c.beginPath(); c.moveTo(pr.r * 0.4, -pr.r * 0.85); c.quadraticCurveTo(-pr.r * 3.0, 0, pr.r * 0.4, pr.r * 0.85); c.closePath(); c.fill();
+      c.fillStyle = hexA('#ffe27a', 0.55); c.beginPath(); c.moveTo(pr.r * 0.2, -pr.r * 0.44); c.quadraticCurveTo(-pr.r * 1.9, 0, pr.r * 0.2, pr.r * 0.44); c.closePath(); c.fill();
+      const orb2 = c.createRadialGradient(pr.r * 0.25, -pr.r * 0.25, 1, 0, 0, pr.r);
+      orb2.addColorStop(0, '#fff6d8'); orb2.addColorStop(0.3, '#ffb347'); orb2.addColorStop(0.7, '#ff4a1a'); orb2.addColorStop(1, '#5a0c10');
+      c.fillStyle = orb2; c.beginPath(); c.arc(0, 0, pr.r, 0, TAU); c.fill();
+      c.fillStyle = hexA('#7a1a10', 0.7); c.beginPath(); c.arc(-pr.r * 0.22, pr.r * 0.14, pr.r * 0.34, 0, TAU); c.fill();
       c.restore();
     } else if (pr.type === 'pethell') {
       // 8차 바포메트: 붉은 구체 폭발 — 검붉은 핵 + 타오르는 지옥 불꼬리
@@ -10585,6 +10746,56 @@ function drawFxLayer(c, run, q) {
         c.beginPath(); c.moveTo(px, py - sz); c.lineTo(px + sz * 0.6, py); c.lineTo(px, py + sz); c.lineTo(px - sz * 0.6, py); c.closePath(); c.fill();
       }
       c.restore();
+    } else if (f.type === 'petvenomwave') {
+      // 16차 아기 멀록 5성: 맹독 파동 — 녹색 독안개 방사 버스트 + 튀는 맹독 방울 (원형 테두리 없음)
+      const col = f.color || '#5fd46a';
+      c.save(); c.translate(f.x, f.y);
+      const vg = c.createRadialGradient(0, 0, 0, 0, 0, f.r * (0.45 + 0.55 * prog));
+      vg.addColorStop(0, hexA('#d8ffd0', 0.55 * e * e)); vg.addColorStop(0.42, hexA(col, 0.4 * e)); vg.addColorStop(0.78, hexA('#2f8a3a', 0.16 * e)); vg.addColorStop(1, 'rgba(30,90,40,0)');
+      c.fillStyle = vg; c.beginPath(); c.arc(0, 0, f.r * (0.45 + 0.55 * prog), 0, TAU); c.fill();
+      for (let k = 0; k < 16; k++) {
+        const a = k * TAU / 16 + 0.2 + f.t * 0.6, r0 = f.r * (0.25 + 0.6 * prog) * (0.72 + 0.28 * hash01(k * 3.7 + 1.1)), r1 = r0 + 16 * e + 3;
+        c.strokeStyle = hexA(k % 2 ? '#8dff6a' : '#5fd46a', 0.85 * e); c.lineWidth = 2.6;
+        c.beginPath(); c.moveTo(Math.cos(a) * r0, Math.sin(a) * r0 * 0.75); c.lineTo(Math.cos(a) * r1, Math.sin(a) * r1 * 0.75); c.stroke();
+      }
+      for (let k = 0; k < 12; k++) {
+        const a = hash01(k * 5.3 + 0.7) * TAU, rr = f.r * (0.2 + 0.62 * prog) * hash01(k * 2.9 + 0.3);
+        const px = Math.cos(a) * rr, py = Math.sin(a) * rr - 10 * prog, sz = 3.4 - prog * 1.4 + (k % 2) * 0.8;
+        c.fillStyle = hexA(k % 2 ? '#d8ffd0' : '#7dff8a', 0.9 * e);
+        c.beginPath(); c.arc(px, py, sz, 0, TAU); c.fill();
+      }
+      for (let k = 0; k < 10; k++) {
+        const a0 = k * TAU / 10 + f.t * 2.4, rr = f.r * (0.3 + 0.5 * prog) * (0.8 + 0.2 * hash01(k * 4.1));
+        c.fillStyle = hexA('#7dff8a', 0.2 * e);
+        c.beginPath(); c.ellipse(Math.cos(a0) * rr, Math.sin(a0) * rr * 0.7, 12, 6, a0 + 0.8, 0, TAU); c.fill();
+      }
+      c.restore();
+    } else if (f.type === 'petlavahammer') {
+      // 16차 미니 라그나로스 5성: 설퍼라스 용암 망치 낙하 — 위에서 떨어지는 거대 화염 망치 + 예고 광채 (원형 테두리 없음)
+      const col = f.color || '#ff7a2a', col2 = f.color2 || '#ffe27a';
+      const drop = Math.min(1, prog * 1.35);
+      c.save(); c.translate(f.x, f.y);
+      const lg = c.createRadialGradient(0, 0, 0, 0, 0, f.r * (0.5 + 0.45 * prog));
+      lg.addColorStop(0, hexA('#fff3c4', 0.5 * e * (1 - prog * 0.4))); lg.addColorStop(0.45, hexA(col, 0.3 * e)); lg.addColorStop(1, 'rgba(255,90,30,0)');
+      c.fillStyle = lg; c.beginPath(); c.arc(0, 0, f.r * (0.5 + 0.45 * prog), 0, TAU); c.fill();
+      const hy = -f.r * 1.9 * (1 - drop) - 24;
+      c.save(); c.translate(0, hy); c.rotate((1 - drop) * 1.5);
+      c.strokeStyle = '#7a2a10'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 8); c.lineTo(0, 44); c.stroke();
+      const hb = c.createLinearGradient(-25, -20, 25, 14); hb.addColorStop(0, '#ffe27a'); hb.addColorStop(0.5, col); hb.addColorStop(1, '#9a2a10');
+      c.fillStyle = hb;
+      c.beginPath(); c.moveTo(-26, -16); c.lineTo(26, -16); c.lineTo(30, 4); c.lineTo(-30, 4); c.closePath(); c.fill();
+      c.fillStyle = hexA('#fff3c4', 0.85 * e); c.beginPath(); c.moveTo(-18, -12); c.lineTo(18, -12); c.lineTo(20, -4); c.lineTo(-20, -4); c.closePath(); c.fill();
+      for (let k = -1; k <= 1; k++) { c.fillStyle = hexA(k === 0 ? '#fff6d0' : col2, 0.85 * e); c.beginPath(); c.moveTo(k * 14, -16); c.lineTo(k * 14 + 5, -28 - (k === 0 ? 6 : 0)); c.lineTo(k * 14 + 10, -16); c.closePath(); c.fill(); }
+      const hgl = c.createRadialGradient(0, 0, 2, 0, 0, 52);
+      hgl.addColorStop(0, hexA('#fff6d0', 0.85 * e)); hgl.addColorStop(0.5, hexA(col, 0.5 * e)); hgl.addColorStop(1, 'rgba(255,90,20,0)');
+      c.fillStyle = hgl; c.beginPath(); c.arc(0, 0, 52, 0, TAU); c.fill();
+      c.restore();
+      for (let k = 0; k < 8; k++) {
+        const a = hash01(k * 3.3) * TAU, rr = f.r * 0.5 * hash01(k * 1.9), px = Math.cos(a) * rr, py = hy + Math.sin(a) * rr - 8;
+        c.fillStyle = hexA(k % 2 ? '#ffd166' : '#ff7a2a', 0.8 * e); c.beginPath(); c.arc(px, py, 2.6, 0, TAU); c.fill();
+      }
+      c.restore();
+      c.lineCap = 'butt';
     } else if (f.type === 'petblizzardwave') {
       // 8차 아이스 퀸 5성: 순백 눈보라 광역 빙결 파동 — 눈보라 회오리 + 은백 방사 눈결정 (원형 테두리 없음)
       c.save(); c.translate(f.x, f.y);
@@ -11612,7 +11823,7 @@ function summonPet(rngFn) {
   const cost = CFG.PET_SUMMON_COST;
   if (save.gold < cost) return { ok: false, msg: '골드가 부족합니다 (' + fmtNum(cost) + 'G 필요)' };
   const rng = rngFn || Math.random;
-  // 8차: 등급을 먼저 매운맛 확률로 롤(희귀 60 · 영웅 26 · 전설 10 · 신화 3.5 · 유일 0.5) → 그 등급 2종(유일은 데스나이트) 중 랜덤
+  // 16차: 등급을 먼저 매운맛 확률로 롤(희귀 78.23 · 영웅 17.5 · 전설 4 · 신화 0.25 · 유일 0.02) → 그 등급 풀(유일은 데스나이트) 중 랜덤
   const rolled = rollPetDrop(rng);
   save.gold -= cost;
   const pet = addPetToSave(rolled.id, rolled.grade);
@@ -12294,7 +12505,7 @@ function petSummonDramaOf(res) {
   // 12차: 합성 승급은 '종 이름 + N성 승급!' (등급 접두어 제거) · 소환/알 획득의 종 등급(baseGrade) 연출은 그대로 유지
   const title = merged ? (d.name + ' ' + lv + '성 승급!')
     : (bgIdx >= 4 ? '👑 유일 마법인형 강림!' : (bgIdx >= 3 ? '✦ 신화 마법인형 강림!' : '✦ 전설 마법인형 소환!'));
-  const sub = (merged ? ('[' + bg.name + '] ') : (bgIdx >= 4 ? '최상위 0.5%의 왕좌 — ' : '')) + d.role + ' · ' + d.buff(lv);
+  const sub = (merged ? ('[' + bg.name + '] ') : (bgIdx >= 4 ? '최상위 0.02%의 왕좌 — ' : '')) + d.role + ' · ' + d.buff(lv);
   return { kind: kind, grade: g, title: title, lvText: petDisplayName(res.pet), sub: sub, tip: '탭하면 닫힙니다' };
 }
 function showPetSummonDrama(res) {
@@ -12321,19 +12532,30 @@ function petGradeLegendHtml() {
   }
   return h + '</div>';
 }
+function petRoleChipHtml(petId) {
+  const d = PETS[petId]; if (!d) return '';
+  const wc = PET_WORLD_COLOR[d.world] || '#8ab09b';
+  return '<span class="prole">' + escHtml(d.role) + '</span><span class="pworld" style="--wc:' + wc + '">' + escHtml(d.world || '') + '</span>';
+}
 function forgePetsHtml() {
   if (!Array.isArray(save.pets)) save.pets = [];
   const eqUid = save.settings.pet | 0;
-  let h = '<div class="fhint">전투 중 영웅 곁을 둥둥 따라다니며 자동 공격·버프를 주는 마법인형 9종(타고난 종 등급 희귀~유일). 같은 종·같은 성급 3마리 → 한 단계 높은 성급 1마리(100% 성공). 보스 처치 시 펫 알이 떨어진다. 3성 특수기 · 5성 궁극기(4성 이상 별빛·황금 마왕 오라).</div>';
+  let h = '<div class="fhint">영웅 곁을 둥둥 따라다니며 전용 공격·버프를 주는 마법인형 9종 <b>리니지 3 : 디아 3 : 와우 3</b>. 같은 종·같은 성급 3마리 → 한 단계 높은 성급 1마리(100% 성공). 보스 처치 시 펫 알이 떨어진다. 3성 특수기 · 5성 궁극기(4성 이상 별빛·황금 마왕 오라).</div>';
   h += petGradeLegendHtml();
-  // 8차: 마법인형 도감 9종 — 기본 등급(2-2-2-2-1) 뱃지 컬러를 한눈에
-  h += '<div class="fsec">마법인형 도감 9종 — 기본 등급</div><div class="pdex">';
+  // 16차: 마법인형 도감 9종 — 기본 등급 + 세계관 + 역할 태그 뱃지 + 1성 실제 수치 + 전용 공격 + 3성/5성 특수기 (3:3:3)
+  h += '<div class="fsec">마법인형 도감 9종 — 기본 등급 · 역할 태그 · 1성 기준 (리니지 3 : 디아 3 : 와우 3)</div><div class="pdex">';
   for (let di = 0; di < PET_ORDER.length; di++) {
     const dsp = PET_ORDER[di], dd = PETS[dsp], dgb = PET_GRADES[dd.baseGrade] || PET_GRADES[0];
     const dOwn = save.pets.filter(function (p) { return p.id === dsp; }).length;
-    h += '<div class="pdex-c" style="--gc:' + dgb.color + (dOwn ? '' : ';opacity:.6') + '"><span class="pdex-g">' + dgb.name + '</span>' +
+    const wc = PET_WORLD_COLOR[dd.world] || '#8ab09b';
+    h += '<div class="pdex-c" style="--gc:' + dgb.color + (dOwn ? '' : ';opacity:.7') + '"><span class="pdex-g">' + dgb.name + '</span>' +
+      '<span class="pdex-w" style="--wc:' + wc + '">' + escHtml(dd.world || '') + '</span>' +
       '<img class="pdex-sp" src="' + dd.sprite + '" alt="' + escHtml(dd.name) + '">' +
-      '<span class="pdex-n">' + escHtml(dd.name) + (dOwn ? ' <b>×' + dOwn + '</b>' : '') + '</span></div>';
+      '<span class="pdex-n">' + escHtml(dd.name) + (dOwn ? ' <b>×' + dOwn + '</b>' : '') + '</span>' +
+      '<span class="pdex-r">' + escHtml(dd.role) + '</span>' +
+      '<span class="pdex-b">' + escHtml(dd.buff(1)) + '</span>' +
+      '<span class="pdex-a">' + escHtml(petAttackLine(dsp)) + '</span>' +
+      '<span class="pdex-s">3성 ' + escHtml(dd.special3) + ' · 5성 ' + escHtml(dd.special5) + '</span></div>';
   }
   h += '</div>';
   h += '<div class="fsec">장착 중</div>';
@@ -12342,7 +12564,10 @@ function forgePetsHtml() {
     const d = PETS[eq.id], gd = PET_GRADES[eq.grade] || PET_GRADES[0], lv = petStars(eq);
     h += '<div class="fitem" style="--gc:' + gd.color + '"><div class="frow2"><div class="fic" style="color:' + gd.color + '">' + PET_GLYPH[eq.id] + '</div>' +
       '<div class="fmain"><div class="ftop"><span class="fname" style="color:' + gd.color + '">' + escHtml('[' + petBaseGradeOf(eq).name + '] ' + d.name) + '</span><span class="feqtag">' + lv + '성</span></div>' +
-      '<div class="fmainstat">' + escHtml(d.buff(lv)) + '</div><div class="fopts">' + escHtml(d.role) + '</div><div class="fpetspecial">' + escHtml(petStarGuide(eq.id)) + '</div></div></div>' +
+      '<div class="ftags">' + petRoleChipHtml(eq.id) + '</div>' +
+      '<div class="fmainstat">' + escHtml(d.buff(lv)) + '</div>' +
+      '<div class="patk">' + escHtml(petAttackLine(eq.id)) + '</div>' +
+      '<div class="fpetspecial">' + escHtml(petStarGuide(eq.id)) + '</div></div></div>' +
       '<div class="fbtns"><button class="fbtn" data-act="punequip" type="button">해제</button></div></div>';
   } else {
     h += '<div class="fitem empty"><div class="frow2"><div class="fic">🐾</div><div class="fmain"><span class="fname">펫 없음</span> <span class="fhint">골드 소환 또는 보스의 펫 알로 데려오세요</span></div></div></div>';
@@ -12356,7 +12581,7 @@ function forgePetsHtml() {
     const mine = save.pets.filter(function (p) { return p.id === sp; }).sort(function (a, b) { return b.grade - a.grade; });
     if (!mine.length) continue;
     const gb = PET_GRADES[d.baseGrade] || PET_GRADES[0];
-    h += '<div class="fsec">' + PET_GLYPH[sp] + ' ' + escHtml(d.name) + ' <span class="pbase" style="--gc:' + gb.color + '">' + gb.name + '</span> · ' + escHtml(d.role) + '</div>';
+    h += '<div class="fsec">' + PET_GLYPH[sp] + ' ' + escHtml(d.name) + ' <span class="pbase" style="--gc:' + gb.color + '">' + gb.name + '</span> · <span class="prole">' + escHtml(d.role) + '</span> · ' + escHtml(d.world || '') + '</div>';
     for (let gi = PET_GRADES.length - 1; gi >= 0; gi--) {
       const list = mine.filter(function (p) { return p.grade === gi; });
       if (!list.length) continue;
@@ -12374,7 +12599,10 @@ function forgePetsHtml() {
       } else btns += '<span class="fhint">최고 등급</span>';
       h += '<div class="fitem" style="--gc:' + gd.color + '"><div class="frow2"><div class="fic" style="color:' + gd.color + '">' + PET_GLYPH[sp] + '</div>' +
         '<div class="fmain"><div class="ftop"><span class="fname" style="color:' + gd.color + '">' + escHtml('[' + gb.name + '] ' + d.name) + '</span><span class="feqtag">' + lv + '성 ×' + list.length + '</span></div>' +
-        '<div class="fmainstat">' + escHtml(d.buff(lv)) + '</div><div class="fpetspecial">' + escHtml(petStarGuide(sp)) + '</div></div></div>' +
+        '<div class="ftags">' + petRoleChipHtml(sp) + '</div>' +
+        '<div class="fmainstat">' + escHtml(d.buff(lv)) + '</div>' +
+        '<div class="patk">' + escHtml(petAttackLine(sp)) + '</div>' +
+        '<div class="fpetspecial">' + escHtml(petStarGuide(sp)) + '</div></div></div>' +
         '<div class="fbtns">' + btns + '</div></div>';
     }
   }
@@ -13318,7 +13546,7 @@ const API = {
   PET_BY_GRADE: PET_BY_GRADE, rollPetGrade: rollPetGrade, rollPetSpecies: rollPetSpecies, rollPetDrop: rollPetDrop,
   petRatePctText: petRatePctText, petGradeRateLine: petGradeRateLine, petGradeLegendHtml: petGradeLegendHtml,
   rollPetDropOne: rollPetDropOne,
-  petSummonDramaOf: petSummonDramaOf, showPetSummonDrama: showPetSummonDrama, petHellChain: petHellChain,
+  petSummonDramaOf: petSummonDramaOf, showPetSummonDrama: showPetSummonDrama, petMephistoChain: petMephistoChain, petLavaSlam: petLavaSlam, petAuraOf: petAuraOf, applyPoison: applyPoison, petShockBurst: petShockBurst, petAttackLine: petAttackLine, petWorldOf: petWorldOf, PET_WORLD_COLOR: PET_WORLD_COLOR, PET_LEGACY_ID: PET_LEGACY_ID, PET_ORDER_V15: PET_ORDER_V15, migratePetId: migratePetId,
   drawPetSpeciesFlair: drawPetSpeciesFlair, drawIceQueenGuardAura: drawIceQueenGuardAura,
   forgeScore: forgeScore, forgeGradeGroups: forgeGradeGroups, forgeSelState: forgeSelState, forgeSynthHtml: forgeSynthHtml, forgeMsgFor: forgeMsgFor,
   autoFillForge: autoFillForge, setForgeFilter: setForgeFilter, removeForgeSelAt: removeForgeSelAt, doSynthFromForge: doSynthFromForge,
