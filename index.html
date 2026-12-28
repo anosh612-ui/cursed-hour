@@ -85,7 +85,7 @@ button{font-family:inherit;color:inherit}
 
 #potionBtn{position:absolute;right:calc(var(--safe-r) + var(--potion-right));bottom:calc(var(--safe-b) + var(--potion-bottom));width:var(--potion);height:var(--potion);
   border-radius:50%;border:2px solid #5f8550;background:radial-gradient(circle at 34% 28%,#254233,#0a140f 74%);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;padding:0}
+  display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;padding:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #potionBtn:active{transform:scale(.94)}
 /* 14차: ‘물약’ 글자 대신 둥근 빨간 HP 물약 아이콘 (초록 크로마 누끼 128×128 · 초록 fringe 0) */
 .picon{width:56px;height:56px;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none;user-select:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
@@ -616,11 +616,22 @@ button{font-family:inherit;color:inherit}
 .shake-screen{animation:scrShake .38s ease-in-out}
 @keyframes scrShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,2px)}}
 
+.pdex-aw{display:block;font-size:10px;line-height:1.35;color:#ffd98a;background:rgba(60,44,14,.32);border-radius:6px;padding:2px 5px;margin-top:2px}
+.fawake{font-size:10.5px;line-height:1.35;color:#ffd98a;margin-top:3px}
+.pcol-all5{margin-top:6px;font-size:10.5px;color:#c9b477;text-align:center}
+.pcol-all5.done{color:#ffe27a;font-weight:800}
+/* 21차: 만렙 후 무한 성장(패러곤) 카드 */
+.card.paragon{border-color:#b99a4a;background:linear-gradient(180deg,rgba(38,30,12,.96),rgba(10,10,8,.97))}
+.card.paragon .parglyph{display:flex;align-items:center;justify-content:center;width:104px;height:104px;flex:0 0 104px;font-size:46px;text-shadow:0 0 18px currentColor}
+.card.paragon .gname{color:#ffe27a}
 /* 절전 모드 자동사냥 — 순수 검정 OLED 오버레이 (60fps 루프 정지 · 가벼운 DOM 교체만) */
 #hudSleepBtn{position:absolute;right:calc(var(--safe-r) + var(--hud-pad));top:calc(var(--safe-t) + var(--hud-pad) + var(--btn) + var(--hud-gap));width:var(--btn);height:var(--btn);pointer-events:auto;color:#cfe0ff;border-color:#3b4a6a;font-size:17px}
 #sleepOverlay{position:fixed;inset:0;z-index:90;background:#000;color:#e9eddc;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(var(--safe-t) + 26px) 18px calc(var(--safe-b) + 22px);overflow:hidden}
-.sl-boss-wrap{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.sl-boss{position:absolute;width:78vmin;max-width:420px;opacity:0;transition:opacity 1.6s ease;filter:grayscale(.25) brightness(1.05);left:50%;top:44%;transform:translate(-50%,-50%);pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+/* 21차: 절전 보스 실루엣 — 고정 높이 flex 슬롯(clamp 150px~28vh~230px) + object-fit:contain + overflow:hidden.
+   보스 18종 + 중보 6종 전원이 위 검은 영역 전용 슬롯 안에만 머문다 → 아래 통계 영역과 1px도 겹치지 않음 */
+.sl-boss-slot{position:relative;z-index:1;width:100%;height:clamp(150px,28vh,230px);flex:0 1 auto;min-height:0;max-height:230px;margin:clamp(6px,1.6vh,14px) 0;display:flex;align-items:center;justify-content:center;overflow:hidden;pointer-events:none;isolation:isolate}
+.sl-boss-wrap{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.sl-boss{position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:50% 50%;opacity:0;transition:opacity 1.6s ease;filter:grayscale(.25) brightness(1.05);pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 .sl-boss.show{opacity:.25}
 .sl-top{position:relative;z-index:2;text-align:center;margin-top:4px;flex:0 0 auto}
 .sl-title{font-size:12px;letter-spacing:.32em;color:#5f6e66;font-weight:700}
@@ -862,7 +873,7 @@ button{font-family:inherit;color:inherit}
 
   <!-- 6차 패치: 절전 모드 자동사냥 (순수 검정 OLED 오버레이) -->
   <section id="sleepOverlay" class="hidden" aria-label="절전 자동사냥">
-    <div class="sl-boss-wrap"><img id="sleepBossA" class="sl-boss" alt="" draggable="false"><img id="sleepBossB" class="sl-boss" alt="" draggable="false"></div>
+    <div class="sl-boss-slot" aria-hidden="true"><div class="sl-boss-wrap"><img id="sleepBossA" class="sl-boss" alt="" draggable="false"><img id="sleepBossB" class="sl-boss" alt="" draggable="false"></div></div>
     <div class="sl-top">
       <div class="sl-title">절전 자동사냥</div>
       <div class="sl-clock" id="sleepClock">00:00:00</div>
@@ -1622,6 +1633,63 @@ const PETS = {
 };
 const PET_GLYPH = { cockatrice: '🐤', fallen: '👺', murloc: '🐸', succubus: '😈', lichking: '🧊', ragnaros: '🔥', icequeen: '❄️', mephisto: '💀', deathknight: '👑' };
 function petStars(pet) { return clamp(((pet && pet.grade) | 0) + 1, 1, 5); }
+/* ================= 21차: 펫 2~5성 계단 각성 =================
+   ★1 기본(1.0×) → ★2 1.35× → ★3 전용 오라 해금 → ★4 1.9× + 빛나는 상위 오라색 → ★5 초월 각성(전용 이펙트 + 궁극기급 패시브 + 도감 올 5성 보너스) */
+const PET_STAR_MUL = [1.0, 1.35, 1.65, 1.9, 2.4];
+const PET_STAR_STEPS = [
+  { star: 1, label: '기본', mul: 1.0, desc: '기본 능력치 1.0×' },
+  { star: 2, label: '각성 I', mul: 1.35, desc: '능력치 1.35×' },
+  { star: 3, label: '각성 II', mul: 1.65, desc: '전용 오라 해금' },
+  { star: 4, label: '각성 III', mul: 1.9, desc: '능력치 1.9× + 빛나는 상위 오라' },
+  { star: 5, label: '초월 각성', mul: 2.4, desc: '전용 이펙트 + 궁극기 패시브 + 도감 올 5성 보너스' },
+];
+const PET_AURA_UNLOCK = {
+  cockatrice:  { name: '황금 자석 오라', color: '#ffd166', stats: { pickupPct: 30, goldPct: 5, xpPct: 5 }, desc: '줍기 반경 +30% · 골드·경험치 +5%' },
+  fallen:      { name: '불꽃 가속 오라', color: '#ff7a4a', stats: { atkSpeedPct: 6 }, desc: '공격 속도 +6%' },
+  murloc:      { name: '독안개 오라', color: '#5fd46a', stats: { auraSlowPct: 10 }, desc: '독안개 둔화 +10%p' },
+  succubus:    { name: '매혹의 오라', color: '#d18bff', stats: { critPct: 4, bossDmgPct: 8 }, desc: '치명타 +4% · 보스 피해 +8%' },
+  lichking:    { name: '한기 오라', color: '#8fe8ff', stats: { cdrPct: 3, auraSlowPct: 6 }, desc: '쿨감 -3% · 한기 둔화 +6%p' },
+  ragnaros:    { name: '화염 오라', color: '#ff8a3c', stats: { rangePct: 6, burnPct: 12 }, desc: '스킬 범위 +6% · 화상 피해 +12%p' },
+  icequeen:    { name: '서리 취약 오라', color: '#a8e8ff', stats: { enemyVulnPct: 4, enemySlowPct: 4 }, desc: '취약 +4%p · 둔화 +4%p' },
+  mephisto:    { name: '감전 오라', color: '#c084fc', stats: { atkPct: 10 }, desc: '공격력 +10%' },
+  deathknight: { name: '수호 오라', color: '#ffb347', stats: { defPct: 8, maxHpPct: 6 }, desc: '방어력 +8% · 최대 체력 +6%' },
+};
+const PET_TRANSCEND_PASSIVE = {
+  cockatrice:  { name: '황금의 축복', desc: '줍기 반경 +40% · 골드 +10% · 경험치 +10%', stats: { pickupPct: 40, goldPct: 10, xpPct: 10 } },
+  fallen:      { name: '불꽃 폭주', desc: '공격 속도 +10%', stats: { atkSpeedPct: 10 } },
+  murloc:      { name: '맹독 지대', desc: '독안개 둔화 +12% · 적 취약 +5%', stats: { auraSlowPct: 12, enemyVulnPct: 5 } },
+  succubus:    { name: '치명적 매혹', desc: '치명타 +6% · 치명타 피해 +15% · 보스 피해 +12%', stats: { critPct: 6, critDmgPct: 15, bossDmgPct: 12 } },
+  lichking:    { name: '절대 영도', desc: '쿨감 -6% · 한기 둔화 +10%', stats: { cdrPct: 6, auraSlowPct: 10 } },
+  ragnaros:    { name: '설퍼라스의 심장', desc: '스킬 범위 +10% · 화상 피해 +20%', stats: { rangePct: 10, burnPct: 20 } },
+  icequeen:    { name: '영원한 겨울', desc: '적 취약 +8% · 적 둔화 +8%', stats: { enemyVulnPct: 8, enemySlowPct: 8 } },
+  mephisto:    { name: '증오 폭발', desc: '공격력 +18%', stats: { atkPct: 18 } },
+  deathknight: { name: '심판의 군주', desc: '방어력 +15% · 최대 체력 +12%', stats: { defPct: 15, maxHpPct: 12 } },
+};
+const PET_ALL5_BONUS = { name: '9종 초월 각성', desc: '공격력 +15 · 최대 체력 +80 · 골드 +10%', stats: { atkFlat: 15, maxHpFlat: 80, goldPct: 10 } };
+function petStarMul(star) { return PET_STAR_MUL[clamp((star | 0), 1, 5) - 1]; }
+function petAwakeStateText(petId, star) {
+  const st = clamp(star | 0, 1, 5), au = PET_AURA_UNLOCK[petId], tr = PET_TRANSCEND_PASSIVE[petId];
+  if (st <= 1) return '★1 기본 1.0× — 다음 ★2: 1.35×';
+  if (st === 2) return '★2 각성 I · 1.35× — 다음 ★3: ' + (au ? au.name + ' 해금' : '전용 오라 해금');
+  if (st === 3) return '★3 각성 II · 전용 오라 해금(' + (au ? au.name : '') + ') — 다음 ★4: 1.9× + 상위 오라';
+  if (st === 4) return '★4 각성 III · 1.9× + 빛나는 상위 오라 — 다음 ★5: 초월 각성';
+  return '★5 초월 각성 · 2.4× + ' + (tr ? tr.name + ' (' + tr.desc + ')' : '궁극기 패시브');
+}
+function petStarStepsText(petId) {
+  const au = PET_AURA_UNLOCK[petId], tr = PET_TRANSCEND_PASSIVE[petId];
+  return '★2 1.35× → ★3 ' + (au ? au.name + ' 해금' : '전용 오라') + ' → ★4 1.9× + 상위 오라 → ★5 초월(' + (tr ? tr.name : '패시브') + ')';
+}
+function petStatSummaryText(st) {
+  if (!st) return '';
+  const parts = [];
+  const add = function (v, label, pct, neg) { if (v) parts.push(label + ' ' + (neg ? '-' : '+') + (Math.round(v * 100) / 100) + (pct ? '%' : '')); };
+  add(st.atkPct, '공격력', true); add(st.atkSpeedPct, '공격 속도', true); add(st.critPct, '치명타', true); add(st.critDmgPct, '치명타 피해', true);
+  add(st.bossDmgPct, '보스 피해', true); add(st.cdrPct, '쿨타임', true, true); add(st.rangePct, '스킬 범위', true); add(st.burnPct, '화상 피해', true);
+  add(st.pickupPct, '줍기 반경', true); add(st.goldPct, '골드', true); add(st.xpPct, '경험치', true); add(st.auraSlowPct, '오라 둔화', true);
+  add(st.enemyVulnPct, '적 취약', true); add(st.enemySlowPct, '적 둔화', true); add(st.defPct, '방어력', true); add(st.maxHpPct, '최대 체력', true); add(st.dmgReducePct, '받는 피해 감소', true);
+  return parts.join(' · ');
+}
+function petStarBuffText(petId, star) { return petStatSummaryText(petStats({ id: petId, grade: clamp((star | 0) - 1, 0, 4) })); }
 /* 성급 오라 티어: 1~2성(희귀·영웅) 기본 · 3~4성(전설·신화) 룬/별빛 오라(+8%) · 5성(유일) 마왕 광배(+16%) */
 function petAuraTier(pet) { const s = petStars(pet); return s >= 5 ? 5 : (s >= 3 ? 3 : 1); }
 function petSizeOf(pet) {
@@ -1662,16 +1730,21 @@ function zeroPetStats() { return { atkPct: 0, defPct: 0, pickupPct: 0, xpPct: 0,
 function petStats(pet) {
   const out = zeroPetStats();
   if (!pet || !PETS[pet.id]) return out;
-  const lv = petStars(pet);
-  if (pet.id === 'cockatrice') { out.pickupPct = 15 * lv; out.goldPct = 5 * lv; out.xpPct = 5 * lv; }          // 자석·파밍
-  else if (pet.id === 'fallen') out.atkSpeedPct = 10 + 3 * lv;                                              // 공속
-  else if (pet.id === 'murloc') out.auraSlowPct = 10 + 2 * lv;                                              // 독·슬로우 (독안개 오라)
-  else if (pet.id === 'succubus') { out.critPct = 2 * lv; out.bossDmgPct = 6 * lv; }                        // 치명·보스킬러
-  else if (pet.id === 'lichking') { out.cdrPct = 4 * lv; out.auraSlowPct = 8 + 2 * lv; }                    // 냉기·쿨감 (한기 오라)
-  else if (pet.id === 'ragnaros') { out.rangePct = 6 * lv; out.burnPct = 8 * lv; }                          // 화상·범위
-  else if (pet.id === 'icequeen') { out.enemyVulnPct = 4 * lv; out.enemySlowPct = 3 * lv; }                 // 취약·빙결
-  else if (pet.id === 'mephisto') out.atkPct = 12 * lv;                                                     // 연쇄번개·폭딜
-  else if (pet.id === 'deathknight') { out.defPct = 5 * lv; out.maxHpPct = 4 * lv; }                        // 방어·탱딜
+  const star = petStars(pet), mul = petStarMul(star);
+  // 21차: ★1 기준값 × 성급 배율 (★2 1.35× · ★3 1.65× · ★4 1.9× · ★5 2.4×) + ★3 전용 오라 + ★5 초월 패시브
+  const m = function (v) { return roundTo(v * mul, 2); };
+  if (pet.id === 'cockatrice') { out.pickupPct = m(15); out.goldPct = m(5); out.xpPct = m(5); }          // 자석·파밍
+  else if (pet.id === 'fallen') out.atkSpeedPct = m(13);                                                 // 공속
+  else if (pet.id === 'murloc') out.auraSlowPct = m(12);                                                 // 독·슬로우 (독안개 오라)
+  else if (pet.id === 'succubus') { out.critPct = m(2); out.bossDmgPct = m(6); }                         // 치명·보스킬러
+  else if (pet.id === 'lichking') { out.cdrPct = m(4); out.auraSlowPct = m(10); }                        // 냉기·쿨감 (한기 오라)
+  else if (pet.id === 'ragnaros') { out.rangePct = m(6); out.burnPct = m(8); }                           // 화상·범위
+  else if (pet.id === 'icequeen') { out.enemyVulnPct = m(4); out.enemySlowPct = m(3); }                  // 취약·빙결
+  else if (pet.id === 'mephisto') out.atkPct = m(12);                                                    // 연쇄번개·폭딜
+  else if (pet.id === 'deathknight') { out.defPct = m(5); out.maxHpPct = m(4); }                         // 방어·탱딜
+  const addStats = function (st) { for (const k in st) out[k] = roundTo((out[k] || 0) + st[k], 2); };
+  if (star >= 3 && PET_AURA_UNLOCK[pet.id]) addStats(PET_AURA_UNLOCK[pet.id].stats);        // ★3: 전용 오라 해금
+  if (star >= 5 && PET_TRANSCEND_PASSIVE[pet.id]) addStats(PET_TRANSCEND_PASSIVE[pet.id].stats);   // ★5: 초월 각성 패시브
   return out;
 }
 /* ================= 20차: 마법인형 도감 컬렉션(보유 영구 패시브) + 잉여 펫 분해 =================
@@ -1757,6 +1830,10 @@ function petCollectionStats(saveObj) {
     out.sets[set.id] = done;
     if (done) for (const k in set.stats) out[k] += set.stats[k];
   }
+  // 21차: 9종 전부 5성(초월 각성) 달성 시 추가 보너스
+  let all5 = 0; for (let i = 0; i < PET_ORDER.length; i++) if ((dex[PET_ORDER[i]] || 0) >= 5) all5++;
+  out.all5 = all5 >= PET_ORDER.length;
+  if (out.all5) for (const k in PET_ALL5_BONUS.stats) out[k] += PET_ALL5_BONUS.stats[k];
   return out;
 }
 /* 20차: 잉여 펫 분해 — 기본 등급(희귀~유일) × 성급 배율(×1 / ×2.2 / ×5 / ×11 / ×22) + 전설 3성↑·신화·유일 주문서 조각 */
@@ -2010,44 +2087,56 @@ const MOB_POOLS = [
 
 /* 중간 보스 6종 (리니지 2 : 디아 2 : 와우 2) — 일반 몹의 ~1.8배(64~70px) · 듬성듬성 1~2마리씩 깜짝 출현 */
 const MIDBOSSES = {
-  ogre:      { id: 'ogre',      name: '오우거',      title: '거대 근접 브루저', sprite: 'assets/mob_ogre.png',      hp: 820, atk: 30, speed: 62, r: 24, size: 66, xp: 90, gold: 60, color: '#a9b080', aura: '#b6c07a', aura2: '#e6f0a0', patterns: ['donut_ring', 'dash'] },
-  bloodraven:{ id: 'bloodraven', name: '피의 까마귀', title: '지옥불 궁수',      sprite: 'assets/mob_bloodraven.png', hp: 780, atk: 28, speed: 80, r: 22, size: 64, xp: 90, gold: 60, color: '#ff8a6a', aura: '#ff5a3c', aura2: '#ffd08a', patterns: ['grid_bomb', 'fan'] },
-  patchwerk: { id: 'patchwerk',  name: '누더기골렘',  title: '기워 붙인 살덩이', sprite: 'assets/mob_patchwerk.png',  hp: 920, atk: 29, speed: 58, r: 26, size: 70, xp: 98, gold: 68, color: '#b0d68a', aura: '#9fd67a', aura2: '#e8ffb0', patterns: ['pull_hook', 'persist_pool'] },
-  drake:     { id: 'drake',      name: '드레이크',    title: '화염 브레스',      sprite: 'assets/mob_drake.png',      hp: 760, atk: 28, speed: 70, r: 24, size: 68, xp: 95, gold: 65, color: '#8fe08a', aura: '#ff8a3c', aura2: '#ffe08a', patterns: ['beam_sweep'] },
-  venomlord: { id: 'venomlord',  name: '베놈 로드',   title: '지옥불 브루저',    sprite: 'assets/mob_venomlord.png',  hp: 860, atk: 31, speed: 66, r: 25, size: 70, xp: 96, gold: 66, color: '#ff9a5a', aura: '#ff6a2a', aura2: '#ffd07a', patterns: ['persist_pool', 'time_bomb'] },
-  pitlord:   { id: 'pitlord',    name: '심연의 군주', title: '쌍날 글레이브',    sprite: 'assets/mob_pitlord.png',    hp: 840, atk: 32, speed: 68, r: 24, size: 68, xp: 95, gold: 64, color: '#ff7a3c', aura: '#ff7a2a', aura2: '#ffe0a0', patterns: ['x_slash', 'donut_ring'] },
+  ogre:      { id: 'ogre',      name: '오우거',      title: '거대 근접 브루저', sprite: 'assets/mob_ogre.png',      hp: 820, atk: 30, speed: 62, r: 24, size: 66, xp: 90, gold: 60, color: '#a9b080', aura: '#b6c07a', aura2: '#e6f0a0', patterns: ['donut_ring', 'safety_dance', 'dash'] },
+  bloodraven:{ id: 'bloodraven', name: '피의 까마귀', title: '지옥불 궁수',      sprite: 'assets/mob_bloodraven.png', hp: 780, atk: 28, speed: 80, r: 22, size: 64, xp: 90, gold: 60, color: '#ff8a6a', aura: '#ff5a3c', aura2: '#ffd08a', patterns: ['grid_bomb', 'lava_wave', 'fan'] },
+  patchwerk: { id: 'patchwerk',  name: '누더기골렘',  title: '기워 붙인 살덩이', sprite: 'assets/mob_patchwerk.png',  hp: 920, atk: 29, speed: 58, r: 26, size: 70, xp: 98, gold: 68, color: '#b0d68a', aura: '#9fd67a', aura2: '#e8ffb0', patterns: ['pull_hook', 'void_zone', 'persist_pool'] },
+  drake:     { id: 'drake',      name: '드레이크',    title: '화염 브레스',      sprite: 'assets/mob_drake.png',      hp: 760, atk: 28, speed: 70, r: 24, size: 68, xp: 95, gold: 65, color: '#8fe08a', aura: '#ff8a3c', aura2: '#ffe08a', patterns: ['beam_sweep', 'deep_breath', 'bomb_orbs'] },
+  venomlord: { id: 'venomlord',  name: '베놈 로드',   title: '지옥불 브루저',    sprite: 'assets/mob_venomlord.png',  hp: 860, atk: 31, speed: 66, r: 25, size: 70, xp: 96, gold: 66, color: '#ff9a5a', aura: '#ff6a2a', aura2: '#ffd07a', patterns: ['persist_pool', 'void_zone', 'time_bomb'] },
+  pitlord:   { id: 'pitlord',    name: '심연의 군주', title: '쌍날 글레이브',    sprite: 'assets/mob_pitlord.png',    hp: 840, atk: 32, speed: 68, r: 24, size: 68, xp: 95, gold: 64, color: '#ff7a3c', aura: '#ff7a2a', aura2: '#ffe0a0', patterns: ['x_slash', 'flame_prison', 'donut_ring'] },
 };
 /* 중간 보스 순환 순서 — 리니지 → 디아 → 와우 교차 (ogre · bloodraven · patchwerk → drake · venomlord · pitlord) */
 const MIDBOSS_ORDER = ['ogre', 'bloodraven', 'patchwerk', 'drake', 'venomlord', 'pitlord'];
 
-/* 보스 공격 예고 시간 — 전부 0.7초 이상 (17차: 레이드 15대 기믹 0.75~1.3초) */
-const PATTERN_WINDUP = { dash: 0.9, fan: 0.85, zones: 0.95, spiral: 0.8, summon: 0.8, smash: 0.75, breath: 0.8, halpas: 0.75,
-  pull_hook: 0.9, beam_sweep: 1.1, donut_ring: 1.0, persist_pool: 0.9, pizza: 1.2, prison_ring: 1.0, grid_bomb: 1.1, time_bomb: 1.2,
-  x_slash: 0.95, blackhole: 1.3, clones: 0.9, blood_orbs: 0.9, gaze_freeze: 1.0, shield_totems: 0.9, spin360: 0.9, radial: 0.9, meteor: 1.0, slam: 0.75 };
+/* 보스 공격 예고 시간 — 21차 대격변: 0.75~1.3초 → 0.55~0.9초 단축 + 와우 레전드 7대 패턴 + 신규 위협 기믹 */
+const PATTERN_WINDUP = { dash: 0.6, fan: 0.58, zones: 0.65, spiral: 0.56, summon: 0.7, smash: 0.55, breath: 0.58, halpas: 0.6,
+  pull_hook: 0.66, beam_sweep: 0.8, donut_ring: 0.7, persist_pool: 0.64, pizza: 0.86, prison_ring: 0.78, grid_bomb: 0.84, time_bomb: 0.9,
+  x_slash: 0.68, blackhole: 0.9, clones: 0.68, blood_orbs: 0.64, gaze_freeze: 0.74, shield_totems: 0.7, spin360: 0.68, radial: 0.64, meteor: 0.78, slam: 0.55,
+  safety_dance: 0.72, defile: 0.68, void_zone: 0.9, cataclysm_half: 0.86, lava_wave: 0.8, flame_prison: 0.8, deep_breath: 0.86,
+  elite_charge: 0.66, bomb_orbs: 0.64, flame_totem: 0.68 };
+/* 21차: 2연속 콤보 매핑 — 피자→도넛 · 감옥→레이저 · 블랙홀→십자 등 (광폭화 시 확정 발동, 평소 35% 확률) */
+const RAID_COMBO = {
+  pizza: 'donut_ring', prison_ring: 'beam_sweep', blackhole: 'x_slash', time_bomb: 'meteor', grid_bomb: 'void_zone',
+  x_slash: 'void_zone', beam_sweep: 'donut_ring', donut_ring: 'pizza', persist_pool: 'defile', gaze_freeze: 'void_zone',
+  blood_orbs: 'safety_dance', clones: 'cataclysm_half', shield_totems: 'cataclysm_half', spin360: 'donut_ring',
+  pull_hook: 'defile', meteor: 'lava_wave', radial: 'void_zone', dash: 'void_zone', fan: 'void_zone', slam: 'void_zone',
+  elite_charge: 'fan',
+  safety_dance: 'void_zone', defile: 'void_zone', void_zone: 'x_slash', cataclysm_half: 'void_zone', lava_wave: 'void_zone', donut_ring: 'void_zone',
+  flame_prison: 'void_zone', deep_breath: 'void_zone', elite_charge: 'void_zone', bomb_orbs: 'void_zone', flame_totem: 'void_zone',
+};
 
 /* 15차 확정 보스 18종 (리니지 6 : 디아 6 : 와우 6)
    스테이지 1~12 (1:1:1 교차) → 최종 6대장 (FINAL 1/6 ~ 5/6) → 최종 끝판왕 `살게라스` (4막 탄막 슈팅)
    ※ 거대 보스 히트박스 r 은 날개 끝 스침 사망 방지를 위해 몸통 중심으로 합리적으로 축소 (r/size ≤ 0.30) */
 const BOSSES = {
   /* ── 스테이지 1~12 (리니지 → 디아 → 와우 교차) ── */
-  baphomet:    { id: 'baphomet',    name: '바포메트',       title: 'STAGE 1 · 염소 머리 마신',   sprite: 'assets/boss_baphomet.png',    hp: 900,   atk: 22, speed: 72, r: 27, size: 104, xp: 150,  gold: 150,  aura: '#c07bff', aura2: '#ff7ad9', patterns: ['pizza', 'donut_ring'],  tier: 1 },
-  butcher:     { id: 'butcher',     name: '도살자',         title: 'STAGE 2 · 피의 도살자',     sprite: 'assets/boss_butcher.png',     hp: 2400,  atk: 26, speed: 76, r: 26, size: 95,  xp: 240,  gold: 260,  aura: '#ff5a3c', aura2: '#ffb199', patterns: ['pull_hook', 'blood_orbs', 'spin360'],              tier: 2 },
-  lichking:    { id: 'lichking',    name: '고대 리치 킹',   title: 'STAGE 3 · 망자의 왕좌',     sprite: 'assets/boss_lichking.png',    hp: 4200,  atk: 30, speed: 74, r: 29, size: 112, xp: 320,  gold: 380,  aura: '#6fe8ff', aura2: '#b8f0ff', patterns: ['prison_ring', 'gaze_freeze', 'summon'], tier: 3, summon: 'skeleton' },
-  kurtz:       { id: 'kurtz',       name: '커츠',           title: 'STAGE 4 · 반란의 기사단장', sprite: 'assets/boss_kurtz.png',       hp: 6000,  atk: 34, speed: 88, r: 28, size: 108, xp: 400,  gold: 480,  aura: '#ffd257', aura2: '#6c8cff', patterns: ['x_slash', 'summon', 'dash'],     tier: 4, summon: 'skeleton' },
-  andariel:    { id: 'andariel',    name: '안다리엘',       title: 'STAGE 5 · 고통의 여왕',     sprite: 'assets/boss_andariel.png',    hp: 8000,  atk: 38, speed: 80, r: 28, size: 108, xp: 470,  gold: 560,  aura: '#7dff7a', aura2: '#d0ffb0', patterns: ['persist_pool', 'blood_orbs', 'radial'], tier: 5, summon: 'fallen' },
-  illidan:     { id: 'illidan',     name: '일리단',         title: 'STAGE 6 · 배신자 악마사냥꾼', sprite: 'assets/boss_illidan.png',   hp: 10500, atk: 42, speed: 94, r: 29, size: 112, xp: 540,  gold: 620,  aura: '#4dff8a', aura2: '#c8ffdc', patterns: ['x_slash', 'clones'],       tier: 6 },
-  deathknight: { id: 'deathknight', name: '데스나이트',     title: 'STAGE 7 · 죽음의 기수',     sprite: 'assets/boss_deathknight.png', hp: 13000, atk: 46, speed: 88, r: 30, size: 115, xp: 600,  gold: 680,  aura: '#ff6a2a', aura2: '#ffd08a', patterns: ['prison_ring', 'beam_sweep'],     tier: 7 },
-  duriel:      { id: 'duriel',      name: '듀리엘',         title: 'STAGE 8 · 고통의 군주',     sprite: 'assets/boss_duriel.png',      hp: 16000, atk: 50, speed: 84, r: 30, size: 115, xp: 660,  gold: 740,  aura: '#ffb347', aura2: '#ff6a2a', patterns: ['gaze_freeze', 'dash', 'blood_orbs'],     tier: 8 },
-  ragnaros:    { id: 'ragnaros',    name: '라그나로스',     title: 'STAGE 9 · 불의 군주',       sprite: 'assets/boss_ragnaros.png',    hp: 19500, atk: 54, speed: 72, r: 40, size: 135, xp: 720,  gold: 800,  aura: '#ff7a2a', aura2: '#ffe08a', patterns: ['donut_ring', 'time_bomb', 'meteor'],    tier: 9 },
-  grimreaper:  { id: 'grimreaper',  name: '그림 리퍼',      title: 'STAGE 10 · 오만의 탑 사신', sprite: 'assets/boss_grimreaper.png',  hp: 23500, atk: 58, speed: 82, r: 34, size: 122, xp: 780,  gold: 860,  aura: '#8fd8ff', aura2: '#e0f4ff', patterns: ['grid_bomb', 'x_slash'],   tier: 10 },
-  izual:       { id: 'izual',       name: '이즈알',         title: 'STAGE 11 · 타락한 천사',    sprite: 'assets/boss_izual.png',       hp: 28000, atk: 62, speed: 86, r: 30, size: 118, xp: 840,  gold: 920,  aura: '#ff5a5a', aura2: '#ffe0c0', patterns: ['grid_bomb', 'beam_sweep'],    tier: 11 },
-  oldgod:      { id: 'oldgod',      name: '고대 신',        title: 'STAGE 12 · 심연의 부름',    sprite: 'assets/boss_oldgod.png',      hp: 33000, atk: 66, speed: 70, r: 44, size: 150, xp: 900,  gold: 980,  aura: '#b05aff', aura2: '#ffb84a', patterns: ['blackhole', 'beam_sweep'], tier: 12, summon: 'ghoul' },
+  baphomet:    { id: 'baphomet',    name: '바포메트',       title: 'STAGE 1 · 염소 머리 마신',   sprite: 'assets/boss_baphomet.png',    hp: 900,   atk: 22, speed: 72, r: 27, size: 104, xp: 150,  gold: 150,  aura: '#c07bff', aura2: '#ff7ad9', patterns: ['pizza', 'safety_dance', 'donut_ring'],  tier: 1 },
+  butcher:     { id: 'butcher',     name: '도살자',         title: 'STAGE 2 · 피의 도살자',     sprite: 'assets/boss_butcher.png',     hp: 2400,  atk: 26, speed: 76, r: 26, size: 95,  xp: 240,  gold: 260,  aura: '#ff5a3c', aura2: '#ffb199', patterns: ['pull_hook', 'lava_wave', 'elite_charge', 'blood_orbs', 'spin360'],              tier: 2 },
+  lichking:    { id: 'lichking',    name: '고대 리치 킹',   title: 'STAGE 3 · 망자의 왕좌',     sprite: 'assets/boss_lichking.png',    hp: 4200,  atk: 30, speed: 74, r: 29, size: 112, xp: 320,  gold: 380,  aura: '#6fe8ff', aura2: '#b8f0ff', patterns: ['prison_ring', 'defile', 'gaze_freeze'], tier: 3 },
+  kurtz:       { id: 'kurtz',       name: '커츠',           title: 'STAGE 4 · 반란의 기사단장', sprite: 'assets/boss_kurtz.png',       hp: 6000,  atk: 34, speed: 88, r: 28, size: 108, xp: 400,  gold: 480,  aura: '#ffd257', aura2: '#6c8cff', patterns: ['x_slash', 'elite_charge', 'dash', 'safety_dance'],     tier: 4 },
+  andariel:    { id: 'andariel',    name: '안다리엘',       title: 'STAGE 5 · 고통의 여왕',     sprite: 'assets/boss_andariel.png',    hp: 8000,  atk: 38, speed: 80, r: 28, size: 108, xp: 470,  gold: 560,  aura: '#7dff7a', aura2: '#d0ffb0', patterns: ['persist_pool', 'void_zone', 'blood_orbs', 'radial'], tier: 5 },
+  illidan:     { id: 'illidan',     name: '일리단',         title: 'STAGE 6 · 배신자 악마사냥꾼', sprite: 'assets/boss_illidan.png',   hp: 10500, atk: 42, speed: 94, r: 29, size: 112, xp: 540,  gold: 620,  aura: '#4dff8a', aura2: '#c8ffdc', patterns: ['x_slash', 'flame_prison', 'clones'],       tier: 6 },
+  deathknight: { id: 'deathknight', name: '데스나이트',     title: 'STAGE 7 · 죽음의 기수',     sprite: 'assets/boss_deathknight.png', hp: 13000, atk: 46, speed: 88, r: 30, size: 115, xp: 600,  gold: 680,  aura: '#ff6a2a', aura2: '#ffd08a', patterns: ['prison_ring', 'flame_prison', 'beam_sweep', 'flame_totem'],     tier: 7 },
+  duriel:      { id: 'duriel',      name: '듀리엘',         title: 'STAGE 8 · 고통의 군주',     sprite: 'assets/boss_duriel.png',      hp: 16000, atk: 50, speed: 84, r: 30, size: 115, xp: 660,  gold: 740,  aura: '#ffb347', aura2: '#ff6a2a', patterns: ['gaze_freeze', 'void_zone', 'dash', 'blood_orbs'],     tier: 8 },
+  ragnaros:    { id: 'ragnaros',    name: '라그나로스',     title: 'STAGE 9 · 불의 군주',       sprite: 'assets/boss_ragnaros.png',    hp: 19500, atk: 54, speed: 72, r: 40, size: 135, xp: 720,  gold: 800,  aura: '#ff7a2a', aura2: '#ffe08a', patterns: ['lava_wave', 'donut_ring', 'time_bomb'],    tier: 9 },
+  grimreaper:  { id: 'grimreaper',  name: '그림 리퍼',      title: 'STAGE 10 · 오만의 탑 사신', sprite: 'assets/boss_grimreaper.png',  hp: 23500, atk: 58, speed: 82, r: 34, size: 122, xp: 780,  gold: 860,  aura: '#8fd8ff', aura2: '#e0f4ff', patterns: ['grid_bomb', 'defile', 'bomb_orbs', 'x_slash'],   tier: 10 },
+  izual:       { id: 'izual',       name: '이즈알',         title: 'STAGE 11 · 타락한 천사',    sprite: 'assets/boss_izual.png',       hp: 28000, atk: 62, speed: 86, r: 30, size: 118, xp: 840,  gold: 920,  aura: '#ff5a5a', aura2: '#ffe0c0', patterns: ['grid_bomb', 'deep_breath', 'beam_sweep'],    tier: 11 },
+  oldgod:      { id: 'oldgod',      name: '고대 신',        title: 'STAGE 12 · 심연의 부름',    sprite: 'assets/boss_oldgod.png',      hp: 33000, atk: 66, speed: 70, r: 44, size: 150, xp: 900,  gold: 980,  aura: '#b05aff', aura2: '#ffb84a', patterns: ['blackhole', 'void_zone', 'beam_sweep'], tier: 12 },
   /* ── 최종 6대장 (FINAL 1/6 ~ 5/6) → 최종 끝판왕 살게라스 ── */
-  radahn:      { id: 'radahn',      name: '별의 재앙 장군', title: 'FINAL 1/6 · 황금 사자 장군', sprite: 'assets/boss_radahn.png',    hp: 39000, atk: 68, speed: 86, r: 40, size: 150, xp: 1050, gold: 1300, aura: '#ffcf4a', aura2: '#b07aff', patterns: ['blackhole', 'time_bomb', 'x_slash'],     tier: 13, final: true },
-  diablo:      { id: 'diablo',      name: '디아블로',       title: 'FINAL 2/6 · 공포의 군주',   sprite: 'assets/boss_diablo.png',      hp: 46000, atk: 70, speed: 78, r: 56, size: 195, xp: 1250, gold: 1500, aura: '#ff5a1f', aura2: '#ffce6a', patterns: ['beam_sweep', 'donut_ring', 'time_bomb'],     tier: 14, final: true },
-  deathwing:   { id: 'deathwing',   name: '데스윙',         title: 'FINAL 3/6 · 세계의 파괴자', sprite: 'assets/boss_deathwing.png',   hp: 54000, atk: 72, speed: 74, r: 58, size: 210, xp: 1450, gold: 1700, aura: '#ff5a1f', aura2: '#ffd08a', patterns: ['beam_sweep', 'persist_pool', 'time_bomb'],   tier: 15, final: true },
-  halpas:      { id: 'halpas',      name: '암흑룡 할파스',  title: 'FINAL 4/6 · 암흑의 지배자', sprite: 'assets/boss_halpas.png',      hp: 64000, atk: 74, speed: 70, r: 62, size: 232, xp: 1650, gold: 1900, aura: '#ff2a4a', aura2: '#b04aff', patterns: ['shield_totems', 'pizza', 'x_slash'], tier: 16, final: true },
-  baal:        { id: 'baal',        name: '바알',           title: 'FINAL 5/6 · 파괴의 군주',   sprite: 'assets/boss_baal.png',        hp: 76000, atk: 76, speed: 72, r: 58, size: 220, xp: 1900, gold: 2300, aura: '#7dff7a', aura2: '#d0ffb0', patterns: ['clones', 'persist_pool', 'grid_bomb', 'summon'], tier: 17, final: true, summon: 'skeleton' },
+  radahn:      { id: 'radahn',      name: '별의 재앙 장군', title: 'FINAL 1/6 · 황금 사자 장군', sprite: 'assets/boss_radahn.png',    hp: 39000, atk: 68, speed: 86, r: 40, size: 150, xp: 1050, gold: 1300, aura: '#ffcf4a', aura2: '#b07aff', patterns: ['blackhole', 'cataclysm_half', 'time_bomb', 'x_slash'],     tier: 13, final: true },
+  diablo:      { id: 'diablo',      name: '디아블로',       title: 'FINAL 2/6 · 공포의 군주',   sprite: 'assets/boss_diablo.png',      hp: 46000, atk: 70, speed: 78, r: 56, size: 195, xp: 1250, gold: 1500, aura: '#ff5a1f', aura2: '#ffce6a', patterns: ['beam_sweep', 'cataclysm_half', 'donut_ring', 'time_bomb'],     tier: 14, final: true },
+  deathwing:   { id: 'deathwing',   name: '데스윙',         title: 'FINAL 3/6 · 세계의 파괴자', sprite: 'assets/boss_deathwing.png',   hp: 54000, atk: 72, speed: 74, r: 58, size: 210, xp: 1450, gold: 1700, aura: '#ff5a1f', aura2: '#ffd08a', patterns: ['cataclysm_half', 'deep_breath', 'beam_sweep', 'time_bomb'],   tier: 15, final: true },
+  halpas:      { id: 'halpas',      name: '암흑룡 할파스',  title: 'FINAL 4/6 · 암흑의 지배자', sprite: 'assets/boss_halpas.png',      hp: 64000, atk: 74, speed: 70, r: 62, size: 232, xp: 1650, gold: 1900, aura: '#ff2a4a', aura2: '#b04aff', patterns: ['shield_totems', 'deep_breath', 'lava_wave', 'pizza', 'x_slash'], tier: 16, final: true },
+  baal:        { id: 'baal',        name: '바알',           title: 'FINAL 5/6 · 파괴의 군주',   sprite: 'assets/boss_baal.png',        hp: 76000, atk: 76, speed: 72, r: 58, size: 220, xp: 1900, gold: 2300, aura: '#7dff7a', aura2: '#d0ffb0', patterns: ['clones', 'defile', 'flame_totem', 'persist_pool', 'grid_bomb'], tier: 17, final: true },
   sargeras:    { id: 'sargeras',    name: '살게라스',       title: 'FINAL · 최종 보스',         sprite: 'assets/boss_sargeras.png',    hp: 90000, atk: 80, speed: 72, r: 64, size: 240, xp: 3200, gold: 3500, aura: '#ff3a1f', aura2: '#ffb04a', patterns: ['halpas'],                  tier: 18, final: true },
 };
 
@@ -2775,7 +2864,7 @@ function createRun(heroId, opts) {
     time: 0, acc: 0, ticks: 0,
     alive: true, cleared: false, clearedAt: 0, clearReason: '', baphometKilled: false,
     phase: null, paused: false,
-    level: 1, xp: 0, xpNext: xpToNext(1), pendingLevels: 0, levelUpPending: false,
+    level: 1, xp: 0, xpNext: xpToNext(1), pendingLevels: 0, levelUpPending: false, paragon: {},
     kills: 0, goldEarned: 0, bossKills: 0, damageDealt: 0,
     lv: {}, evolved: {}, evoSkills: {}, skillGrades: {},
     /* 10차: 융합 진화(초월 슬롯) · 지속 효과 상태 */
@@ -2845,15 +2934,18 @@ function recalc(run) {
   const pb = petStats(run.pet);
   const pc = petCollectionStats(save);   // 20차: 도감 컬렉션(보유 최고 성급 영구 패시브) — pets 비면 전부 0
   const map = run.map || MAPS.island;
+  // 21차: 만렙 후 무한 성장(패러곤) 각인 — 이번 판 실제 스탯에 즉시 누적
+  const pgAtk = paragonCount(run, 'paragon_atk'), pgHaste = paragonCount(run, 'paragon_haste'), pgCrit = paragonCount(run, 'paragon_crit');
+  const pgVital = paragonCount(run, 'paragon_vital'), pgGreed = paragonCount(run, 'paragon_greed');
   const luckyLv = L.luckyDie || 0;
   p.eq = eq;
   p.atk = (h.atk + eq.atkFlat + pc.atkFlat) * (1 + 0.12 * (L.whetstone || 0) * pg('whetstone') + eq.atkPct / 100) * (1 + pb.atkPct / 100);
   p.atkSpeed = h.atkSpeed * (1 + 0.08 * (L.feather || 0) * pg('feather') + eq.atkSpeedPct / 100 + pb.atkSpeedPct / 100 + pc.atkSpeedPct / 100);   // 16차 미니 폴른 + 20차 도감 컬렉션
   p.def = Math.min(120, (h.def + 4 * (L.ironplate || 0) * pg('ironplate') + eq.defFlat + pc.defFlat) * (1 + pb.defPct / 100));
-  p.dmgReduce = Math.min(0.25, ((eq.dmgReducePct || 0) + pc.dmgReducePct) / 100);   // 19차 고강화 갑옷 각성 + 20차 올컬렉션 받는 피해 감소
+  p.dmgReduce = Math.min(0.25, ((eq.dmgReducePct || 0) + pc.dmgReducePct + (pb.dmgReducePct || 0)) / 100);   // 19차 고강화 갑옷 각성 + 20차 올컬렉션 + 21차 펫 오라
   p.pickup = CFG.PICKUP_BASE * (1 + 0.25 * (L.magnet || 0) * pg('magnet') + eq.pickupPct / 100 + pb.pickupPct / 100);
   p.speed = h.speed * (1 + eq.speedPct / 100 + pc.speedPct / 100);
-  const baseHp = h.maxHp + eq.hpFlat + pc.maxHpFlat + 10 * (L.soulLantern || 0) * pg('soulLantern');
+  const baseHp = h.maxHp + eq.hpFlat + pc.maxHpFlat + 25 * pgVital + 10 * (L.soulLantern || 0) * pg('soulLantern');
   p.maxHp = Math.round(baseHp * (1 + eq.maxHpPct / 100 + 0.12 * (L.lifeAmulet || 0) * pg('lifeAmulet') + pb.maxHpPct / 100)) + (run.bonusMaxHp || 0);
   if (prevMax > 0 && p.maxHp > prevMax) p.hp = Math.min(p.maxHp, p.hp + (p.maxHp - prevMax));
   if (p.hp > p.maxHp) p.hp = p.maxHp;
@@ -2885,6 +2977,12 @@ function recalc(run) {
   }
   p.speedBase = p.speed; p.atkSpeedBase = p.atkSpeed;
   if (hps && hps.id === 'elf' && p.elfStacks > 0) { const m = 1 + hps.stepPerStack * p.elfStacks; p.speed = p.speedBase * m; p.atkSpeed = p.atkSpeedBase * m; }
+  // 21차: 패러곤 각인 누적 (공격력 +6% · 공속/쿨감 +4% · 치명타 피해 +12% · 골드/경험치 +10%)
+  if (pgAtk) p.atk *= (1 + 0.06 * pgAtk);
+  if (pgHaste) { p.atkSpeed *= (1 + 0.04 * pgHaste); p.cdrMul = Math.max(0.35, p.cdrMul * (1 - 0.04 * pgHaste)); }
+  if (pgCrit) p.critMult += 0.12 * pgCrit;
+  if (pgGreed) { p.goldMul *= (1 + 0.10 * pgGreed); p.xpMul *= (1 + 0.10 * pgGreed); }
+  p.paragonAtk = pgAtk; p.paragonHaste = pgHaste; p.paragonCrit = pgCrit; p.paragonVital = pgVital; p.paragonGreed = pgGreed;
   return p;
 }
 
@@ -3392,6 +3490,15 @@ function updateMidBoss(run, m, dt) {
     if (c.t >= c.dur) { m.cast = null; m.attackCd = 1.5; }
     return;
   }
+  // 21차: 중간 보스 2연속 콤보 예약 처리
+  if (m.comboQueue && m.comboQueue.length) {
+    for (let ci = m.comboQueue.length - 1; ci >= 0; ci--) {
+      if (run.time >= m.comboQueue[ci].at) {
+        const cp = m.comboQueue[ci].pat; m.comboQueue.splice(ci, 1);
+        if (!m.dead) { const hzC = makeRaidHazard(run, m, cp); hzC.combo = true; run.hazards.push(hzC); sfx('warn'); }
+      }
+    }
+  }
   const dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy) || 1;
   m.aim = Math.atan2(dy, dx); m.face = Math.cos(m.aim) < 0 ? -1 : 1;
   if (d < m.r + p.r + 2 && m.contactCd <= 0) { damagePlayer(run, m.atk * 0.7); m.contactCd = 0.9; }
@@ -3605,7 +3712,8 @@ function updateEnemies(run, dt) {
     }
     if (e.stunT > 0) { e.stunT -= dt; continue; }   // 기절/동결: 이동·공격 정지
     if (e.isClone) { updateClone(run, e, dt); continue; }   // 17차: 분신술 분신
-    if (e.isTotem) continue;                                // 17차: 수호 토템 (고정)
+    if (e.isTotem) continue;                                // 17차: 수호 토템 (고정) · 21차 불꽃 토템 포함
+    if (e.isEliteBomb) { updateEliteBomb(run, e, dt); continue; }   // 21차: 정예 폭탄 쫄 떼
     if (e.isBoss) { updateBoss(run, e, dt); continue; }
     if (e.isMidBoss) { updateMidBoss(run, e, dt); continue; }
     if (e.rootT > 0) continue;                      // 속박 중 — 이동·공격 정지
@@ -3721,11 +3829,16 @@ function raidDamagePct(run, pct, opts) {
 /* 🔥 HP 50% 이하 광폭화 — 경고 배너 + 붉은 오라 + 패턴 쿨타임 ×0.72 + 2연속 연타 준비 */
 function raidEnrage(run, e) {
   if (!e || e.enraged) return;
-  e.enraged = true; e.chainLeft = 2; e.atkCount = 0; e.enrageT = 1.0;
+  e.enraged = true; e.chainLeft = 0; e.atkCount = 0; e.enrageT = 1.0;   // 21차: 0.3초 연타 대신 콤보 예약으로 2연속 발동
   const def = e.isMidBoss ? MIDBOSSES[e.id] : BOSSES[e.id];
   if (!sleepState.active) run.banner = { text: '🔥 ' + def.name + ' 광폭화!', sub: 'HP 50% 이하 — 패턴 쿨 ×0.72 · 연속 공격', kind: 'boss', dur: 1.7 };
   run.fx.push({ type: 'bossroar', x: e.x, y: e.y, r: e.isMidBoss ? 230 : 390, t: 0, dur: 0.5, color: '#ff4a3a' });
   run.camShake = Math.max(run.camShake || 0, e.isMidBoss ? 7 : 11);
+  // 21차: HP 50% 광폭화 순간 — 콤보 패턴 동시 발동 예약 (메인 패턴과 겹쳐 나온다)
+  if (def && def.patterns && def.patterns.length && e.id !== CFG.CLEAR_BOSS) {
+    if (!e.comboQueue) e.comboQueue = [];
+    e.comboQueue.push({ pat: RAID_COMBO[def.patterns[0]] || 'void_zone', at: run.time + 0.12 });
+  }
   sfx('bossWarn');
 }
 
@@ -3880,6 +3993,69 @@ function updateGazeHazard(run, h, dt) {
   if (looking) h.lookT = (h.lookT || 0) + dt;
 }
 
+/* ---------- 21차: 해골 2마리 소환 폐지 → 정예 폭탄 쫄 떼 · 자폭 구슬 · 불꽃 토템 ---------- */
+const RAID_ELITE_MOBS = ['burningsoul', 'cowwarrior', 'infernal', 'felhound'];
+function spawnElitePack(run, b, count, pct) {
+  const p = run.player, n = count || 4, made = [];
+  for (let i = 0; i < n; i++) {
+    const a = Math.atan2(p.y - b.y, p.x - b.x) + (i - (n - 1) / 2) * 0.5;
+    const md = RAID_ELITE_MOBS[i % RAID_ELITE_MOBS.length];
+    const e = spawnMob(run, md, b.x + Math.cos(a) * (b.r + 54 + i * 10), b.y + Math.sin(a) * (b.r + 40 + i * 8), { hpMul: 2.6 });
+    e.name = '정예 폭탄 ' + e.name; e.elite = true; e.isEliteBomb = true;
+    e.bombFuse = 3.8 + i * 0.25; e.bombSpeed = 158 + i * 8; e.bombPct = pct || 0.16; e.bombR = 92; e.r = Math.max(e.r, 13);
+    made.push(e);
+  }
+  if (!sleepState.active) run.banner = { text: '💣 정예 폭탄 쫄 떼 ' + n + '기!', sub: b.name + '의 자폭 돌진 — 닿기 전에 처치하라', kind: 'boss', dur: 1.6 };
+  sfx('summon');
+  return made;
+}
+function updateEliteBomb(run, e, dt) {
+  const p = run.player;
+  e.bombFuse -= dt;
+  const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
+  const slowF = (e.slowT > 0 ? (1 - e.slowF) : 1);
+  const spd = (e.bombSpeed || 158) * slowF;
+  if (d > 6) { e.x += dx / d * spd * dt; e.y += dy / d * spd * dt; }
+  e.face = dx < 0 ? -1 : 1;
+  if (e.bombFuse <= 0 || d < e.r + p.r + 4) {
+    e.dead = true;
+    const br = e.bombR || 92;
+    run.fx.push({ type: 'explosion', x: e.x, y: e.y, r: br, t: 0, dur: 0.3, color: '#ff7a2a' });
+    if (Math.hypot(p.x - e.x, p.y - e.y) < br + p.r * 0.4) raidDamagePct(run, e.bombPct || 0.16, { shake: 9 });
+    if (!sleepState.active) { addParticlesBurst(run, e.x, e.y, 14, '#ffb347', 220); sfx('boom'); }
+  }
+}
+function spawnFlameOrbs(run, b, count, pct) {
+  const p = run.player, n = count || 3;
+  if (!run.raid) run.raid = [];
+  const baseA = Math.atan2(p.y - b.y, p.x - b.x) + Math.PI;
+  for (let i = 0; i < n; i++) {
+    const a = baseA + (i - (n - 1) / 2) * 0.55;
+    run.raid.push({ type: 'bomborb', owner: b, x: b.x + Math.cos(a) * (b.r + 40), y: b.y + Math.sin(a) * (b.r + 40), r: 16, speed: 92 + i * 8,
+      fuse: 4.2, t: 0, dur: 6.5, exploded: false, pct: pct || 0.14, blastR: 84, color: '#ff6a2a', color2: '#ffe08a', ang: a, seed: i * 1.9 });
+  }
+  sfx('warn');
+}
+function spawnFlameTotems(run, b, count, hpPct, dur) {
+  const p = run.player, n = count || 2, ang = Math.atan2(p.y - b.y, p.x - b.x);
+  const perp = { x: -Math.sin(ang), y: Math.cos(ang) }, refs = [];
+  for (let k = 0; k < n; k++) {
+    const side = k === 0 ? 1 : -1;
+    const x = b.x + perp.x * side * (b.r + 120) + Math.cos(ang) * 24, y = b.y + perp.y * side * (b.r + 120) + Math.sin(ang) * 24;
+    const hp = Math.max(140, Math.round(b.maxHp * (hpPct || 0.07)));
+    const e = { uid: run.uid++, kind: 'totem', isTotem: true, isFlameTotem: true, totemKind: 'flame', id: 'flametotem', name: '불꽃 토템', x: x, y: y, r: 22,
+      hp: hp, maxHp: hp, atk: 0, speed: 0, xp: 0, gold: 0, color: '#ff7a2a', aura: '#ff7a2a', aura2: '#ffe08a',
+      kbx: 0, kby: 0, slowT: 0, slowF: 0, shieldCd: 0, flash: 0, dead: false, face: 1, aim: 0, stunT: 0, rootT: 0, rootDps: 0, curseT: 0, curseAmp: 0,
+      contactCd: 999, patternIdx: 0, attackCd: 999, winding: false, cast: null, spiral: null, atkCd: 0, totemT: 0 };
+    run.enemies.push(e); refs.push(e);
+  }
+  if (!run.raid) run.raid = [];
+  run.raid.push({ type: 'flametotem', owner: b, refs: refs, t: 0, dur: dur || 8.0, fireT: 0.6, pct: 0.1, color: '#ff7a2a', color2: '#ffe08a' });
+  if (!sleepState.active) run.banner = { text: '🔥 불꽃 토템 ' + refs.length + '기!', sub: '토템을 부수지 않으면 화염 탄막이 쏟아진다', kind: 'boss', dur: 1.6 };
+  sfx('summon');
+  return refs;
+}
+
 /* ---------- 15대 기믹 예고(hazard) 생성 — 패턴 이름 → 예고 오브젝트 ---------- */
 function makeRaidHazard(run, b, pat) {
   run.rng();   // 17차: 예고 패턴마다 난수 1회 소비 — 패턴 시퀀스 다양화
@@ -3888,16 +4064,22 @@ function makeRaidHazard(run, b, pat) {
   const windup = PATTERN_WINDUP[pat] || 0.9;
   const p = run.player;
   const ang = Math.atan2(p.y - b.y, p.x - b.x);
+  // 21차: 이동 예측 리드 샷 — 플레이어의 현재 이동 방향·속도로 0.32초 후 위치를 조준 (fan·radial·dash·beam_sweep·lava_wave·deep_breath·safety_dance)
+  const leadT = 0.32, plSpd = p.speed || 180;
+  const pvx = (run.input ? run.input.x : 0) * plSpd, pvy = (run.input ? run.input.y : 0) * plSpd;
+  const leadAng = Math.atan2(p.y + pvy * leadT - b.y, p.x + pvx * leadT - b.x);
+  const LEAD_PATS = { fan: 1, radial: 1, dash: 1, beam_sweep: 1, lava_wave: 1, deep_breath: 1, safety_dance: 1, flame_prison: 1 };
+  const aimAng = LEAD_PATS[pat] ? leadAng : ang;
   const tier = isMid ? 0 : (b.tier || 1);
   const id = b.id;
-  const hz = { type: pat, owner: b, t: 0, windup: windup, resolved: false, x: b.x, y: b.y, angle: ang, color: b.aura || '#ff7a3a', color2: b.aura2 || '#ffe0a0', dmg: 0, tier: tier, pctMul: 1 };
+  const hz = { type: pat, owner: b, t: 0, windup: windup, resolved: false, x: b.x, y: b.y, angle: aimAng, color: b.aura || '#ff7a3a', color2: b.aura2 || '#ffe0a0', dmg: 0, tier: tier, pctMul: 1, lead: !!LEAD_PATS[pat], leadT: leadT };
   if (pat === 'dash') {
-    if (isMid) { hz.dmg = b.atk * 1.1; hz.len = 330; hz.width = 56; hz.dur = 0.36; hz.speed = 600; }
-    else { hz.dmg = b.atk * 1.25; hz.len = 430 + tier * 12; hz.width = 46 + tier * 3; hz.dur = 0.34 + tier * 0.012; hz.speed = 760 + tier * 18; }
+    hz.angle = aimAng;
+    if (isMid) { hz.dmg = b.atk * 1.1; hz.len = 330; hz.width = 56; hz.dur = 0.36; hz.speed = 680; }
+    else { hz.dmg = b.atk * 1.25; hz.len = 430 + tier * 12; hz.width = 46 + tier * 3; hz.dur = 0.34 + tier * 0.012; hz.speed = 940 + tier * 22; }
   } else if (pat === 'fan') {
-    hz.dmg = b.atk * 0.9; hz.half = 0.44; hz.radius = 265; hz.count = isMid ? 5 : (5 + (tier >= 4 ? 2 : 0)); hz.spread = 0.2; hz.projSpeed = 320 + tier * 10;
-  } else if (pat === 'summon') {
-    hz.mob = def.summon || 'skeleton'; hz.count = 2;
+    hz.angle = aimAng;
+    hz.dmg = b.atk * 0.9; hz.half = 0.44; hz.radius = 265; hz.count = isMid ? 5 : (5 + (tier >= 4 ? 2 : 0)); hz.spread = 0.2; hz.projSpeed = 400 + tier * 12;
   } else if (pat === 'pull_hook') {
     hz.fixed = true; hz.x = b.x; hz.y = b.y;   // 직선 예고 레인은 시전 위치에 고정 (보스가 넉백돼도 레인은 그대로)
     hz.len = isMid ? 470 : 580; hz.width = isMid ? 42 : 48; hz.pctMul = 1.0;
@@ -3906,6 +4088,7 @@ function makeRaidHazard(run, b, pat) {
     hz.poolColor = '#7dff5a'; hz.poolColor2 = '#d6ffb0';
     hz.color = '#ff7a3a'; hz.color2 = '#ffe0a0';
   } else if (pat === 'beam_sweep') {
+    hz.angle = aimAng;
     hz.len = 640; hz.width = 56; hz.sweep = 0.95; hz.dir = run.rng() < 0.5 ? 1 : -1; hz.dur = 1.4; hz.arms = 1; hz.pctMul = 1.0;
     if (id === 'drake') { hz.width = 58; hz.len = 560; hz.dur = 1.3; hz.sweep = 0.85; }
     else if (id === 'deathknight') { hz.width = 60; hz.len = 620; hz.dur = 1.5; hz.sweep = 1.0; }
@@ -4005,25 +4188,76 @@ function makeRaidHazard(run, b, pat) {
     hz.points = pts;
     hz.color = '#ff7a2a'; hz.color2 = '#ffe08a';
   } else if (pat === 'radial') {
-    hz.count = 8; hz.dmgMul = 1.15; hz.projSpeed = 250;
+    hz.angle = aimAng;
+    hz.count = 8; hz.dmgMul = 1.15; hz.projSpeed = 320;
     hz.color = '#7dff6a'; hz.color2 = '#e0ffd0';
   } else if (pat === 'slam') {
     hz.radius = 112; hz.pctMul = 1.0;
+  } else if (pat === 'safety_dance') {
+    // 21차 · 와우 레전드 ①: 헤이건 안전 댄스 — 4레인 순차 폭발 (보스→플레이어 축 기준 4개 평행 레인, 무작위 순서로 0.32초 간격)
+    hz.fixed = true; hz.x = p.x; hz.y = p.y; hz.angle = aimAng; hz.axis = aimAng + Math.PI / 2;
+    hz.laneW = 86; hz.laneLen = 640; hz.lanes = 4; hz.laneGap = 0.7; hz.pctMul = 0.85;
+    // 플레이어가 서 있는 레인(중앙=2)은 마지막 순서로 고정 → 첫 폭발 레인에 갇히지 않고, 1번 레인이 터진 뒤 그 안으로 들어가면 안전
+    const myLane = 2, rest = [0, 1, 3];
+    for (let i = 2; i > 0; i--) { const j = Math.floor(run.rng() * (i + 1)); const tmp = rest[i]; rest[i] = rest[j]; rest[j] = tmp; }
+    hz.order = rest.concat([myLane]); hz.color = '#ff7a3a'; hz.color2 = '#ffe08a';
+  } else if (pat === 'defile') {
+    // 21차 · 와우 레전드 ②: 리치 킹 파멸(Defile) — 밟고 있으면 점점 커지는 저주 장판 (0.5초마다 +30, 최대 220)
+    hz.fixed = true; hz.x = p.x; hz.y = p.y; hz.radius = 62; hz.grow = 26; hz.maxR = 196; hz.growEvery = 0.6; hz.dur = 6.0; hz.tick = 0.4; hz.pct = 0.045; hz.slow = 0.3;
+    hz.color = '#8a4dff'; hz.color2 = '#d6b8ff'; hz.pctMul = 1.0;
+  } else if (pat === 'void_zone') {
+    // 21차 · 와우 레전드 ③: 켈투자드 공허의 균열 — 플레이어 위치에 0.9초 후 고정 폭발 (그 자리를 벗어나라)
+    hz.fixed = true; hz.x = p.x; hz.y = p.y; hz.radius = 98; hz.pctMul = 0.8;
+    hz.color = '#6a5cff'; hz.color2 = '#c8c0ff';
+  } else if (pat === 'cataclysm_half') {
+    // 21차 · 와우 레전드 ④: 데스윙 대격변 반쪽 붕괴 — 화면 좌/우 절반이 불바다 (반대쪽 절반으로 이동)
+    hz.fixed = true; hz.x = p.x; hz.y = p.y; hz.side = run.rng() < 0.5 ? 0 : 1; hz.halfW = 1100; hz.halfH = 1100; hz.pctMul = 1.0;
+    hz.color = '#ff5a1f'; hz.color2 = '#ffe08a';
+  } else if (pat === 'lava_wave') {
+    // 21차 · 와우 레전드 ⑤: 라그나로스 설퍼라스 용암 파도 — 보스→플레이어 방향으로 밀려오는 3갈래 불벽 (폭 span 밖으로 피한다)
+    hz.fixed = true; hz.x = b.x; hz.y = b.y; hz.angle = aimAng; hz.speed = 390; hz.width = 70; hz.span = 360; hz.count = 3; hz.gap = 190; hz.first = 180; hz.pctMul = 0.9;
+    hz.color = '#ff7a2a'; hz.color2 = '#ffe08a';
+  } else if (pat === 'flame_prison') {
+    // 21차 · 와우 레전드 ⑥: 일리단 아지노스 화염 감옥 — 화염 정령 2기 + 불줄 조임 (정령 2기를 모두 처치하면 해제)
+    hz.count = 2; hz.radius = 176; hz.closeR = 58; hz.closeT = 5.2; hz.spiritHpPct = 0.06; hz.pctMul = 0.95;
+    hz.color = '#ff5a2a'; hz.color2 = '#ffd08a';
+  } else if (pat === 'deep_breath') {
+    // 21차 · 와우 레전드 ⑦: 오닉시아 깊은 숨결 — 대각선 초대형 불길 휩쓸기 (각도 ±1.35rad 휘두름)
+    hz.x = b.x; hz.y = b.y; hz.angle = aimAng; hz.len = 860; hz.width = 116; hz.sweep = (run.rng() < 0.5 ? 1 : -1) * 1.25; hz.dur = 1.5; hz.pctMul = 1.0;
+    hz.color = '#ff4a1f'; hz.color2 = '#ffd66a';
+  } else if (pat === 'elite_charge') {
+    // 21차: 해골 2마리 소환 폐지 → 정예 폭탄/돌진 쫄 떼 4기
+    hz.count = 4; hz.pct = 0.13;
+  } else if (pat === 'bomb_orbs') {
+    // 21차: 자폭 구슬 3기 (플레이어를 추적해 가까워지면 폭발)
+    hz.count = 3; hz.pct = 0.12;
+  } else if (pat === 'flame_totem') {
+    // 21차: 불꽃 토템 2기 (부수지 않으면 화염 탄막 연사 · 8초 후 소멸)
+    hz.count = 2; hz.totemHpPct = 0.07; hz.totemDur = 8.0;
   }
   return hz;
 }
 
-/* 보스·중간 보스 공통 공격 개시 — 예고(hazard)를 만들고 쿨타임 설정 (광폭화: ×0.72 · 2연속 연타) */
+/* 보스·중간 보스 공통 공격 개시 — 예고(hazard)를 만들고 쿨타임 설정 (광폭화: ×0.72 · 21차: 템포 상향 + 2연속 콤보 예약) */
 function startBossAttack(run, b) {
   const def = b.isMidBoss ? MIDBOSSES[b.id] : BOSSES[b.id];
   const pat = def.patterns[b.patternIdx % def.patterns.length]; b.patternIdx++;
   const hz = makeRaidHazard(run, b, pat);
   const windup = hz.windup;
-  const baseGap = b.isMidBoss ? 2.15 : 2.55;
+  const baseGap = b.isMidBoss ? 2.8 : 3.0;   // 21차: 예고 0.55~0.9초 단축 + 콤보 2연속을 합친 템포 (기존 2.15/2.55)
   b.attackCd = (windup + baseGap) * (b.enraged ? CFG.RAID_ENRAGE_CD_MUL : 1);
   b.winding = true; b.aim = hz.angle; b.face = Math.cos(hz.angle) < 0 ? -1 : 1;
-  if (b.enraged) { b.atkCount = (b.atkCount || 0) + 1; if (b.atkCount % 4 === 0) b.chainLeft = 2; }
+  if (b.enraged) b.atkCount = (b.atkCount || 0) + 1;
   run.hazards.push(hz);
+  // 21차: 2연속 콤보 — 광폭화 시 홀수 번째 공격마다 확정, 평소 22% 확률로 후속 패턴이 짧은 간격으로 이어짐 (피자→도넛 · 감옥→레이저 · 블랙홀→십자 등)
+  const comboPat = RAID_COMBO[pat];
+  if (comboPat && !b.dead) {
+    const enrCombo = b.enraged && (b.atkCount % 2 === 1);
+    if (enrCombo || (!b.enraged && run.hazards.length <= 1 && run.rng() < 0.15)) {
+      if (!b.comboQueue) b.comboQueue = [];
+      b.comboQueue.push({ pat: comboPat, at: run.time + windup + 0.12 });
+    }
+  }
   sfx('warn');
   return hz;
 }
@@ -4048,6 +4282,15 @@ function updateBoss(run, b, dt) {
     else if (b.shieldT <= 0) { b.shielded = false; for (let i = 0; i < b.totems.length; i++) if (b.totems[i]) b.totems[i].dead = true; b.totems = null; }
   }
   if (b.cloning > 0) { updateBossCloning(run, b, dt); return; }   // 17차: 분신술 — 진짜 찾기
+  // 21차: 2연속 콤보 예약 처리
+  if (b.comboQueue && b.comboQueue.length) {
+    for (let ci = b.comboQueue.length - 1; ci >= 0; ci--) {
+      if (run.time >= b.comboQueue[ci].at) {
+        const cp = b.comboQueue[ci].pat; b.comboQueue.splice(ci, 1);
+        if (!b.dead) { const hzC = makeRaidHazard(run, b, cp); hzC.combo = true; run.hazards.push(hzC); sfx('warn'); }
+      }
+    }
+  }
   // 직선 돌진
   if (b.cast && b.cast.type === 'dash') {
     const c = b.cast; c.t += dt;
@@ -4100,11 +4343,11 @@ function updateBossCloning(run, b, dt) {
 /* ---------- 살게라스 추가 레이드 기믹 (pizza · shield_totems[55%] · beam_sweep) ---------- */
 function sargerasRaidCast(run, b, h) {
   const which = (h.raidIdx = (h.raidIdx || 0) + 1);
-  const pat = (which % 2 === 1) ? 'pizza' : 'beam_sweep';
+  const pat = (which % 3 === 1) ? 'pizza' : (which % 3 === 2 ? 'beam_sweep' : 'deep_breath');   // 21차: 깊은 숨결 추가
   const hz = makeRaidHazard(run, b, pat);
   hz.tier = 18;
   run.hazards.push(hz);
-  h.cd = pat === 'pizza' ? 1.7 : 1.45;
+  h.cd = pat === 'pizza' ? 1.5 : (pat === 'deep_breath' ? 1.35 : 1.3);
   sfx('warn');
   return hz;
 }
@@ -4250,6 +4493,118 @@ function updateRaid(run, dt) {
         done = true;
       }
       if (r.t >= r.dur) done = true;
+    } else if (r.type === 'dance') {
+      // 21차: 안전 댄스 — 4레인 순차 폭발
+      if (r.flashT > 0) r.flashT -= dt;
+      if (r.seq < r.lanes && r.t >= r.nextAt) {
+        const lane = r.order[r.seq]; r.seq++; r.flashT = 0.26; r.flashLane = lane; r.nextAt += r.laneGap;
+        const nx = Math.cos(r.axis), ny = Math.sin(r.axis), perpX = -ny, perpY = nx;
+        const rx = p.x - r.x, ry = p.y - r.y;
+        const along = rx * nx + ry * ny, across = rx * perpX + ry * perpY;
+        const laneCenter = (lane - (r.lanes - 1) / 2) * r.laneW;
+        if (Math.abs(across - laneCenter) <= r.laneW / 2 + p.r * 0.4 && Math.abs(along) <= r.laneLen / 2) raidDamage(run, r.owner, r.pctMul || 1, { shake: 10 });
+        if (!sleepState.active) { run.fx.push({ type: 'explosion', x: r.x + perpX * laneCenter, y: r.y + perpY * laneCenter, r: r.laneW * 0.8, t: 0, dur: 0.24, color: r.color }); sfx('fire'); }
+      }
+      if (r.t >= r.dur) done = true;
+    } else if (r.type === 'defile') {
+      // 21차: 파멸 — 밟고 있으면 점점 커지는 저주 장판
+      const d = Math.hypot(p.x - r.x, p.y - r.y);
+      if (d < r.r + p.r * 0.4) {
+        r.growT += dt;
+        if (r.growT >= r.growEvery && r.r < r.maxR) { r.growT = 0; r.r = Math.min(r.maxR, r.r + r.grow); }
+      }
+      r.tickCd -= dt;
+      if (d < r.r + p.r * 0.4 && r.tickCd <= 0) {
+        r.tickCd = r.tick;
+        raidDamagePct(run, r.pct, { hurt: 0.28, shake: 5 });
+        p.raidSlowT = Math.max(p.raidSlowT || 0, 0.65); p.raidSlowF = Math.max(p.raidSlowF || 0, r.slow || 0.3);
+      }
+      if (r.t >= r.dur) done = true;
+    } else if (r.type === 'cataclysm') {
+      if (r.t >= r.dur) done = true;
+    } else if (r.type === 'lavawave') {
+      // 21차: 설퍼라스 용암 파도 — 3갈래 불벽이 보스→플레이어 방향으로 전진
+      const ux = Math.cos(r.ang), uy = Math.sin(r.ang), px2 = -uy, py2 = ux;
+      const rx = p.x - r.x, ry = p.y - r.y;
+      const along = rx * ux + ry * uy, across = rx * px2 + ry * py2;
+      for (let w = 0; w < r.walls.length; w++) {
+        const wl = r.walls[w]; wl.d += r.speed * dt;
+        if (!wl.hit && Math.abs(along - wl.d) < r.width / 2 + p.r * 0.45 && Math.abs(across) < r.span / 2) {
+          wl.hit = true; raidDamage(run, r.owner, r.pctMul || 1.05, { shake: 11 });
+        }
+      }
+      const lastD = r.walls[r.walls.length - 1].d;
+      if (lastD > 1500 || r.t >= r.dur) done = true;
+    } else if (r.type === 'flameprison') {
+      // 21차: 아지노스 화염 감옥 — 화염 정령 2기 처치 시 해제, 아니면 불줄이 조여지며 폭발
+      const alive = (r.refs || []).filter(function (e) { return e && !e.dead; });
+      if (r.r0 == null) r.r0 = r.r;
+      r.r = Math.max(r.closeR, r.r0 - (r.r0 - r.closeR) * Math.min(1, r.t / r.closeT));   // 불줄 조임(반경 수축)
+      r.shotT = (r.shotT == null ? 0.9 : r.shotT) - dt;
+      if (alive.length && r.shotT <= 0 && r.t < r.closeT) {
+        r.shotT = 1.25;
+        for (let k = 0; k < alive.length; k++) {
+          const tt = alive[k], a = Math.atan2(p.y - tt.y, p.x - tt.x);
+          run.eProj.push({ kind: 'bolt', x: tt.x, y: tt.y, vx: Math.cos(a) * 300, vy: Math.sin(a) * 300, r: 9, dmg: (r.owner ? r.owner.atk : 20) * 0.9, life: 2.4, color: '#ff7a2a', ang: a });
+        }
+        if (!sleepState.active) sfx('fire');
+      }
+      if (!alive.length && !r.exploded) {
+        r.exploded = true; done = true;
+        if (!sleepState.active) { addText(run, p.x, p.y - 44, '화염 감옥 파훼!', '#ffd08a', 15, true); sfx('bossDown'); }
+      } else if (r.t >= r.closeT && !r.exploded) {
+        r.exploded = true;
+        const dd = Math.hypot(p.x - r.cx, p.y - r.cy);
+        if (dd <= r.closeR + 60 + p.r) raidDamage(run, r.owner, r.pctMul || 1.15, { shake: 13, force: true });
+        rd.push({ type: 'boom', x: r.cx, y: r.cy, r: r.r * 0.6, t: 0, dur: 0.4, color: r.color, color2: r.color2 });
+        if (!sleepState.active) sfx('boom');
+      }
+      if (r.t >= r.dur) done = true;
+    } else if (r.type === 'breath') {
+      // 21차: 깊은 숨결 — 대각선 초대형 불길 휩쓸기
+      const k = clamp(r.t / r.dur, 0, 1);
+      r.curAng = r.ang0 + (r.ang1 - r.ang0) * k;
+      if (!r.hit) {
+        const ux = Math.cos(r.curAng), uy = Math.sin(r.curAng);
+        const rx = p.x - r.x, ry = p.y - r.y;
+        const proj = rx * ux + ry * uy, perp = Math.abs(-rx * uy + ry * ux);
+        if (proj > -8 && proj < r.len && perp < r.width * 0.5 + p.r * 0.55) { r.hit = true; raidDamage(run, r.owner, r.pctMul || 1.18, { shake: 14 }); }
+      }
+      if (r.t >= r.dur) done = true;
+    } else if (r.type === 'bomborb') {
+      // 21차: 자폭 구슬 — 플레이어를 추적하다 가까워지면(또는 도화선 종료) 폭발
+      r.fuse -= dt;
+      const bdx = p.x - r.x, bdy = p.y - r.y, bd = Math.hypot(bdx, bdy) || 1;
+      if (bd > 4) { r.x += bdx / bd * r.speed * dt; r.y += bdy / bd * r.speed * dt; }
+      r.ang = Math.atan2(bdy, bdx);
+      if (!r.exploded && (r.fuse <= 0 || bd < r.r + p.r + 6)) {
+        r.exploded = true;
+        if (bd < r.blastR + p.r * 0.4) raidDamagePct(run, r.pct || 0.14, { shake: 8 });
+        rd.push({ type: 'boom', x: r.x, y: r.y, r: r.blastR || 84, t: 0, dur: 0.32, color: r.color, color2: r.color2 });
+        if (!sleepState.active) sfx('boom');
+      }
+      if (r.t >= r.dur) done = true;
+    } else if (r.type === 'flametotem') {
+      // 21차: 불꽃 토템 — 살아 있는 토템이 1.15초마다 화염 탄막 6발씩 방사
+      const alive = (r.refs || []).filter(function (e) { return e && !e.dead; });
+      if (!alive.length) {
+        done = true;
+        if (!sleepState.active) { addText(run, p.x, p.y - 40, '불꽃 토템 전멸 — 불길이 잦아든다!', '#ffe08a', 13, true); sfx('kill'); }
+      } else {
+        r.fireT = (r.fireT == null ? 0.6 : r.fireT) - dt;
+        if (r.fireT <= 0) {
+          r.fireT = 1.15;
+          for (let k = 0; k < alive.length; k++) {
+            const tt = alive[k], n = 6, off = run.time * 0.7 + k * 0.5;
+            for (let j = 0; j < n; j++) {
+              const a = off + j * TAU / n;
+              run.eProj.push({ kind: 'orb', x: tt.x + Math.cos(a) * 20, y: tt.y + Math.sin(a) * 20, vx: Math.cos(a) * 190, vy: Math.sin(a) * 190, r: 11, dmg: (r.owner ? r.owner.atk : 20) * 0.9, life: 2.6, color: r.color, color2: r.color2, ang: a });
+            }
+          }
+          if (!sleepState.active) sfx('fire');
+        }
+        if (r.t >= r.dur) { done = true; for (let k = 0; k < alive.length; k++) alive[k].dead = true; }
+      }
     } else if (r.type === 'gaze' || r.type === 'boom') {
       if (r.t >= r.dur) done = true;
     } else {
@@ -4324,6 +4679,40 @@ function raidDangerAt(run, x, y, margin) {
       if (d < h.r + m) danger += 1.2 + (h.r + m - d) / h.r;
     } else if (h.type === 'meteor') {
       for (let j = 0; j < h.points.length; j++) { const pt = h.points[j]; const d2 = Math.hypot(x - pt.x, y - pt.y); if (d2 < h.r + m) danger += 1.1; }
+    } else if (h.type === 'safety_dance') {
+      const nx = Math.cos(h.axis), ny = Math.sin(h.axis), perpX = -ny, perpY = nx;
+      const rx = x - h.x, ry = y - h.y, along = rx * nx + ry * ny, across = rx * perpX + ry * perpY;
+      if (Math.abs(along) <= h.laneLen / 2) {
+        for (let w = 0; w < h.lanes; w++) {
+          const ln = h.order[w], lc = (ln - (h.lanes - 1) / 2) * h.laneW;
+          if (Math.abs(across - lc) <= h.laneW / 2 + m) { danger += 1.15 * (w === 0 ? 1.6 : 0.7); break; }
+        }
+      }
+    } else if (h.type === 'defile') {
+      if (d < h.radius + m) danger += 1.2 + (h.radius + m - d) / h.radius;
+    } else if (h.type === 'void_zone') {
+      if (d < h.radius + m) danger += 1.6 + (h.radius + m - d) / h.radius;
+    } else if (h.type === 'cataclysm_half') {
+      const bad = h.side === 0 ? (x <= h.x) : (x >= h.x);
+      if (bad && Math.abs(y - h.y) < h.halfH) danger += 3.0;
+    } else if (h.type === 'lava_wave') {
+      const ux = Math.cos(h.angle), uy = Math.sin(h.angle), px2 = -uy, py2 = ux;
+      const rx = x - h.x, ry = y - h.y, along = rx * ux + ry * uy, across = rx * px2 + ry * py2;
+      if (Math.abs(across) < h.span / 2 + m) {
+        for (let j = 0; j < h.count; j++) {
+          const wd = h.first + j * h.gap;
+          if (Math.abs(along - wd) < h.width / 2 + m + 8) { danger += 1.5; break; }
+        }
+      }
+    } else if (h.type === 'flame_prison') {
+      if (d < h.radius + m) danger += 0.9;
+    } else if (h.type === 'deep_breath') {
+      if (d < h.len + m) {
+        const pa = Math.atan2(dy, dx);
+        const lo = Math.min(0, h.sweep) - 0.08, hi = Math.max(0, h.sweep) + 0.08;
+        let rel = pa - h.angle; rel = Math.atan2(Math.sin(rel), Math.cos(rel));
+        if (rel >= lo && rel <= hi) danger += 1.6;
+      }
     }
   }
   const rd = run.raid || [];
@@ -4386,6 +4775,38 @@ function raidDangerAt(run, x, y, margin) {
         if (d < r.pullR) danger += 0.25 + 1.1 * (1 - d / r.pullR);
         if (d < r.r + m) danger += 1.2 + (r.r + m - d) / r.r;
       }
+    } else if (r.type === 'dance') {
+      if (r.seq < r.lanes) {
+        const nx = Math.cos(r.axis), ny = Math.sin(r.axis), perpX = -ny, perpY = nx;
+        const rx = x - r.x, ry = y - r.y, along = rx * nx + ry * ny, across = rx * perpX + ry * perpY;
+        if (Math.abs(along) <= r.laneLen / 2) {
+          for (let w = r.seq; w < r.lanes; w++) {
+            const lc = (r.order[w] - (r.lanes - 1) / 2) * r.laneW;
+            if (Math.abs(across - lc) <= r.laneW / 2 + m) { danger += 1.2; break; }
+          }
+        }
+      }
+    } else if (r.type === 'defile') {
+      const d = Math.hypot(x - r.x, y - r.y);
+      if (d < r.r + m) danger += 1.2 + (r.r + m - d) / r.r;
+    } else if (r.type === 'lavawave') {
+      const ux = Math.cos(r.ang), uy = Math.sin(r.ang), px2 = -uy, py2 = ux;
+      const rx = x - r.x, ry = y - r.y, along = rx * ux + ry * uy, across = rx * px2 + ry * py2;
+      if (Math.abs(across) < r.span / 2 + m) {
+        for (let w = 0; w < r.walls.length; w++) if (Math.abs(along - r.walls[w].d) < r.width / 2 + m + 14) { danger += 1.4; break; }
+      }
+    } else if (r.type === 'breath') {
+      const d = Math.hypot(x - r.x, y - r.y) || 1;
+      if (d < r.len + m && !r.hit) {
+        const lo = Math.min(r.ang0, r.ang1) - 0.08, hi = Math.max(r.ang0, r.ang1) + 0.08;
+        const pa = Math.atan2(y - r.y, x - r.x);
+        let rel = pa - r.curAng; rel = Math.atan2(Math.sin(rel), Math.cos(rel));
+        const lo2 = Math.min(0, r.ang1 - r.ang0) - 0.09, hi2 = Math.max(0, r.ang1 - r.ang0) + 0.09;
+        if (rel >= lo2 && rel <= hi2) danger += 1.5;
+      }
+    } else if (r.type === 'bomborb' && !r.exploded) {
+      const d = Math.hypot(x - r.x, y - r.y);
+      if (d < 150 + m) danger += 0.6 + (150 + m - d) / 150;
     }
   }
   return danger;
@@ -4398,17 +4819,27 @@ function raidAvoidInput(run, acc, opts) {
   const rd = run.raid || [];
   const hz = run.hazards || [];
   const add = function (vx, vy, w) { const mm = Math.hypot(vx, vy); if (mm < 1e-6) return; fx += vx / mm * w; fy += vy / mm * w; };
+  // 21차: 장판 한가운데(중심과 거의 같은 좌표)에 있을 때도 탈출 방향이 0벡터가 되지 않도록 보스 반대/진행 방향으로 대체
+  const awayDir = function (dx, dy, ox, oy) {
+    const l = Math.hypot(dx, dy);
+    if (l > 4) return [dx / l, dy / l];
+    const bl = Math.hypot(ox, oy);
+    if (bl > 1) return [ox / bl, oy / bl];
+    const fl = Math.hypot(fx, fy);
+    if (fl > 1e-6) return [fx / fl, fy / fl];
+    return [1, 0];
+  };
   const baseD = raidDangerAt(run, p.x, p.y, 12);
   let urgent = false, ux = 0, uy = 0;
   // 넓은 고정 영역(참격선·빔 부채꼴·피자·격자·감옥·블랙홀·폭탄·고리)은 예고가 끝날 때까지 "깊은 안전" 방향으로 유지
   let areaActive = false;
   if (!(opts && opts.noArea)) for (let i = 0; i < hz.length && !areaActive; i++) {
     const h = hz[i]; if (h.resolved) continue;
-    if (h.type === 'x_slash' || h.type === 'beam_sweep' || h.type === 'pizza' || h.type === 'grid_bomb' || h.type === 'prison_ring' || h.type === 'blackhole' || h.type === 'time_bomb' || h.type === 'donut_ring' || h.type === 'spin360' || h.type === 'slam' || h.type === 'persist_pool' || h.type === 'meteor') areaActive = true;
+    if (h.type === 'x_slash' || h.type === 'beam_sweep' || h.type === 'pizza' || h.type === 'grid_bomb' || h.type === 'prison_ring' || h.type === 'blackhole' || h.type === 'time_bomb' || h.type === 'donut_ring' || h.type === 'spin360' || h.type === 'slam' || h.type === 'persist_pool' || h.type === 'meteor' || h.type === 'safety_dance' || h.type === 'defile' || h.type === 'void_zone' || h.type === 'cataclysm_half' || h.type === 'lava_wave' || h.type === 'flame_prison' || h.type === 'deep_breath') areaActive = true;
   }
   if (!(opts && opts.noArea)) for (let i = 0; i < rd.length && !areaActive; i++) {
     const r = rd[i];
-    if (r.type === 'beam' || r.type === 'grid' || r.type === 'xslash' || r.type === 'blackhole' || r.type === 'pool' || (r.type === 'pizza' && r.wave < r.waves) || (r.type === 'prison' && !r.exploded)) areaActive = true;
+    if (r.type === 'beam' || r.type === 'grid' || r.type === 'xslash' || r.type === 'blackhole' || r.type === 'pool' || r.type === 'breath' || r.type === 'lavawave' || r.type === 'dance' || r.type === 'defile' || r.type === 'flameprison' || (r.type === 'pizza' && r.wave < r.waves) || (r.type === 'prison' && !r.exploded)) areaActive = true;
   }
   if (baseD > 0.03 || areaActive) {
     const inDanger = baseD > 0.03;
@@ -4434,7 +4865,20 @@ function raidAvoidInput(run, acc, opts) {
   // pizza(안전 조각) · grid_bomb(안전 칸) — 안전지대에 있을 때도 그 안에 머무르도록 직접 유도
   const pizzaSteer = function (cx, cy, r, slices, safeA) {
     const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy) || 1;
-    if (d < r + 30) { const rr = Math.min(d, r * 0.72); const tx = cx + Math.cos(safeA) * rr, ty = cy + Math.sin(safeA) * rr; add(tx - p.x, ty - p.y, 4.2); }
+    if (d >= r + 30) return;
+    const pa = Math.atan2(dy, dx);
+    let da = pa - safeA; da = Math.atan2(Math.sin(da), Math.cos(da));
+    const step = TAU / slices;
+    if (Math.abs(da) <= step * 0.5 - 0.06) return;   // 이미 안전 조각
+    const rr = Math.min(d, r * 0.72);
+    const safeDist = Math.abs(da) * rr, outDist = Math.max(0, r + 26 - d);
+    if (outDist <= safeDist) {
+      add(dx, dy, 5.2);   // 안전 조각까지 먼 경우 → 원 밖으로 즉시 이탈
+      if (!urgent && outDist < 110) { urgent = true; ux = dx / d; uy = dy / d; }
+    } else {
+      const tx = cx + Math.cos(safeA) * rr, ty = cy + Math.sin(safeA) * rr;
+      add(tx - p.x, ty - p.y, 5.2);
+    }
   };
   const gridSteer = function (cx, cy, n, cell, rowPar, colPar, fromWave) {
     const half = n * cell / 2;
@@ -4489,6 +4933,108 @@ function raidAvoidInput(run, acc, opts) {
       if (d < r.r + 30) add(dx, dy, 3.6 * (1 - d / (r.r + 30)) + 1.4);
     }
   }
+  // 21차: 신규 패턴 전용 유도 (절전 AI noArea 에서도 동작) — 안전 댄스·파멸·공허 균열·대격변·용암 파도·깊은 숨결·자폭 구슬
+  for (let i = 0; i < hz.length; i++) {
+    const h = hz[i]; if (h.resolved) continue;
+    if (h.type === 'safety_dance') {
+      const nx = Math.cos(h.axis), ny = Math.sin(h.axis), perpX = -ny, perpY = nx;
+      const rx = p.x - h.x, ry = p.y - h.y, across = rx * perpX + ry * perpY;
+      // 예고 단계: 마지막 순서 레인(내 레인)에 머문다
+      const safeLane = h.order[h.lanes - 1];
+      const lc = (safeLane - (h.lanes - 1) / 2) * h.laneW;
+      const tx = h.x + perpX * lc, ty = h.y + perpY * lc;
+      add(tx - p.x, ty - p.y, 5.6);
+      if (!urgent && h.windup - h.t < 0.25 && Math.abs(across - lc) > h.laneW / 2 - 5) { urgent = true; const ml = Math.hypot(tx - p.x, ty - p.y) || 1; ux = (tx - p.x) / ml; uy = (ty - p.y) / ml; }
+    } else if (h.type === 'defile') {
+      const dx = p.x - h.x, dy = p.y - h.y, dd = Math.hypot(dx, dy);
+      if (dd < h.radius + 46) {
+        const v = awayDir(dx, dy, h.owner ? p.x - h.owner.x : 0, h.owner ? p.y - h.owner.y : 0);
+        add(v[0], v[1], dd < h.radius + 12 ? 5.8 : 3.0);
+        if (!urgent && dd < h.radius + 12) { urgent = true; ux = v[0]; uy = v[1]; }
+      }
+    } else if (h.type === 'void_zone') {
+      const dx = p.x - h.x, dy = p.y - h.y, dd = Math.hypot(dx, dy);
+      if (dd < h.radius + 40) {
+        const v = awayDir(dx, dy, h.owner ? p.x - h.owner.x : 0, h.owner ? p.y - h.owner.y : 0);
+        add(v[0], v[1], dd < h.radius + 10 ? 6.2 : 3.2);
+        if (!urgent && dd < h.radius + 10) { urgent = true; ux = v[0]; uy = v[1]; }
+      }
+    } else if (h.type === 'cataclysm_half') {
+      const bad = h.side === 0 ? (p.x <= h.x) : (p.x >= h.x);
+      if (bad) { const tx = h.x + (h.side === 0 ? 150 : -150); add(tx - p.x, (h.y - p.y) * 0.05, 6.0); if (!urgent) { urgent = true; const ml = Math.abs(tx - p.x) || 1; ux = (tx - p.x) / ml; uy = 0; } }
+    } else if (h.type === 'lava_wave') {
+      const ux2 = Math.cos(h.angle), uy2 = Math.sin(h.angle), px2 = -uy2, py2 = ux2;
+      const rx = p.x - h.x, ry = p.y - h.y, along = rx * ux2 + ry * uy2, across = rx * px2 + ry * py2;
+      if (Math.abs(across) < h.span / 2 + 30 && along < h.first + h.count * h.gap + 120) {
+        const side = across >= 0 ? 1 : -1;
+        add(px2 * side, py2 * side, 6.2);
+        if (!urgent) { urgent = true; ux = px2 * side; uy = py2 * side; }
+      }
+    } else if (h.type === 'deep_breath') {
+      const dd = Math.hypot(p.x - h.x, p.y - h.y) || 1;
+      const pa = Math.atan2(p.y - h.y, p.x - h.x);
+      const lo = Math.min(h.angle, h.angle + h.sweep), hi = Math.max(h.angle, h.angle + h.sweep);
+      let rel = pa; while (rel < lo - Math.PI) rel += TAU; while (rel > hi + Math.PI) rel -= TAU;
+      if (dd < h.len + 40 && rel >= lo - 0.15 && rel <= hi + 0.15) {
+        const outA = (rel - (lo + hi) / 2) >= 0 ? hi + 0.45 : lo - 0.45;
+        const tx = h.x + Math.cos(outA) * Math.min(dd, 260), ty = h.y + Math.sin(outA) * Math.min(dd, 260);
+        add(tx - p.x, ty - p.y, 6.0);
+        if (!urgent) { urgent = true; const ml = Math.hypot(tx - p.x, ty - p.y) || 1; ux = (tx - p.x) / ml; uy = (ty - p.y) / ml; }
+      }
+    } else if (h.type === 'flame_prison') {
+      // 감옥 안 — 화염 정령 쪽으로(처치 유도) 약하게, 벽 밖으로는 못 나가게
+      const dx = p.x - h.x, dy = p.y - h.y, dd = Math.hypot(dx, dy) || 1;
+      if (dd > h.radius - 26) add(-dx, -dy, 3.0);
+    }
+  }
+  // 21차: raid 오브젝트 유도 — 안전 댄스 잔여 레인 · 파멸 · 용암 파도 · 깊은 숨결 · 자폭 구슬
+  for (let i = 0; i < rd.length; i++) {
+    const r = rd[i];
+    if (r.type === 'dance' && r.seq < r.lanes) {
+      // 안전 댄스 발동 중: 1번 레인이 이미 터졌으면 그 레인이 영구 안전, 아직이면 마지막 순서 레인에 머문다
+      const nx = Math.cos(r.axis), ny = Math.sin(r.axis), perpX = -ny, perpY = nx;
+      const rx = p.x - r.x, ry = p.y - r.y, across = rx * perpX + ry * perpY;
+      const safeLane = r.seq > 0 ? r.order[0] : r.order[r.lanes - 1];
+      const lc = (safeLane - (r.lanes - 1) / 2) * r.laneW;
+      const tx = r.x + perpX * lc, ty = r.y + perpY * lc;
+      add(tx - p.x, ty - p.y, 6.0);
+      if (!urgent && Math.abs(across - lc) > r.laneW / 2 - 5) { urgent = true; const ml = Math.hypot(tx - p.x, ty - p.y) || 1; ux = (tx - p.x) / ml; uy = (ty - p.y) / ml; }
+    } else if (r.type === 'bomborb' && !r.exploded) {
+      const dx = p.x - r.x, dy = p.y - r.y, dd = Math.hypot(dx, dy);
+      if (dd < 170) {
+        const v = awayDir(dx, dy, dx, dy);
+        add(v[0], v[1], dd < 90 ? 5.4 : 2.6);
+        if (!urgent && dd < 90) { urgent = true; ux = v[0]; uy = v[1]; }
+      }
+    } else if (r.type === 'defile') {
+      const dx = p.x - r.x, dy = p.y - r.y, dd = Math.hypot(dx, dy);
+      if (dd < r.r + 40) {
+        const v = awayDir(dx, dy, dx, dy);
+        add(v[0], v[1], dd < r.r + 10 ? 5.6 : 2.8);
+        if (!urgent && dd < r.r + 10) { urgent = true; ux = v[0]; uy = v[1]; }
+      }
+    } else if (r.type === 'lavawave') {
+      const ux2 = Math.cos(r.ang), uy2 = Math.sin(r.ang), px2 = -uy2, py2 = ux2;
+      const rx = p.x - r.x, ry = p.y - r.y, across = rx * px2 + ry * py2;
+      let near = 1e9;
+      for (let w = 0; w < r.walls.length; w++) near = Math.min(near, Math.abs((rx * ux2 + ry * uy2) - r.walls[w].d));
+      if (Math.abs(across) < r.span / 2 + 30 && near < 150) {
+        const side = across >= 0 ? 1 : -1;
+        add(px2 * side, py2 * side, 5.8);
+        if (!urgent && near < 70) { urgent = true; ux = px2 * side; uy = py2 * side; }
+      }
+    } else if (r.type === 'breath' && !r.hit) {
+      const dd = Math.hypot(p.x - r.x, p.y - r.y) || 1;
+      const pa = Math.atan2(p.y - r.y, p.x - r.x);
+      const lo = Math.min(r.ang0, r.ang1), hi = Math.max(r.ang0, r.ang1);
+      let rel = pa; while (rel < lo - Math.PI) rel += TAU; while (rel > hi + Math.PI) rel -= TAU;
+      if (dd < r.len && rel >= lo - 0.15 && rel <= hi + 0.15) {
+        const outA = (rel - (lo + hi) / 2) >= 0 ? hi + 0.45 : lo - 0.45;
+        const tx = r.x + Math.cos(outA) * Math.min(dd, 250), ty = r.y + Math.sin(outA) * Math.min(dd, 250);
+        add(tx - p.x, ty - p.y, 5.6);
+      }
+    }
+  }
   for (let i = 0; i < hz.length; i++) {
     const h = hz[i]; if (h.resolved) continue;
     if (h.type === 'gaze_freeze' && h.owner && !h.owner.dead) add(p.x - h.owner.x, p.y - h.owner.y, 3.4);
@@ -4497,9 +5043,12 @@ function raidAvoidInput(run, acc, opts) {
       if (d < h.pullR) add(dx, dy, 4.6);
       if (!urgent && d < h.r + 40) { urgent = true; ux = dx / d; uy = dy / d; }
     } else if (h.type === 'time_bomb') {
-      const dx = p.x - h.x, dy = p.y - h.y, d = Math.hypot(dx, dy) || 1;
-      if (d < h.radius + 40) add(dx, dy, d < h.radius + 14 ? 5.6 : 2.0);
-      if (!urgent && d < h.radius + 14) { urgent = true; ux = dx / d; uy = dy / d; }
+      const dx = p.x - h.x, dy = p.y - h.y, d = Math.hypot(dx, dy);
+      if (d < h.radius + 40) {
+        const v = awayDir(dx, dy, h.owner ? p.x - h.owner.x : 0, h.owner ? p.y - h.owner.y : 0);
+        add(v[0], v[1], d < h.radius + 14 ? 5.6 : 2.0);
+        if (!urgent && d < h.radius + 14) { urgent = true; ux = v[0]; uy = v[1]; }
+      }
     }
     else if (h.type === 'prison_ring') { const dx = p.x - h.x, dy = p.y - h.y, d = Math.hypot(dx, dy) || 1; if (d < h.r + 4) { const ex = h.x + Math.cos(h.gapAng) * (h.r + 54), ey = h.y + Math.sin(h.gapAng) * (h.r + 54); add(ex - p.x, ey - p.y, 4.8); } }
   }
@@ -4543,15 +5092,6 @@ function resolveHazard(run, hz) {
     if (!b || b.dead) return;
     b.spiral = { t: 0, dur: hz.dur, interval: hz.dur / hz.count, nextFire: 0.05, fired: 0, total: hz.count, angle: hz.angle, step: 0.52, speed: hz.orbSpeed, dmg: hz.dmg };
     sfx('spiral');
-  } else if (hz.type === 'summon') {
-    if (!b || b.dead) return;
-    for (let i = 0; i < hz.count; i++) {
-      const a = hz.angle + (i === 0 ? -0.9 : 0.9);
-      spawnMob(run, hz.mob, b.x + Math.cos(a) * (b.r + 46), b.y + Math.sin(a) * (b.r + 46), { hpMul: 1 });
-    }
-    run.banner = { text: (MOBS[hz.mob] ? MOBS[hz.mob].name : '부하') + ' ' + hz.count + '마리 소환!', sub: BOSSES[b.id].name + '의 부름', kind: 'summon', dur: 1.3 };
-    b.winding = false;
-    sfx('summon');
   } else if (hz.type === 'pillars') {
     // 할파스 `교차 암흑 기둥` — 0.75초 바닥 예고 후 낙하
     const p = run.player;
@@ -4668,6 +5208,71 @@ function resolveHazard(run, hz) {
       run.eProj.push({ kind: 'orb', x: b.x + Math.cos(a) * (b.r + 6), y: b.y + Math.sin(a) * (b.r + 6), vx: Math.cos(a) * hz.projSpeed, vy: Math.sin(a) * hz.projSpeed, r: 12, dmg: b.atk * (hz.dmgMul || 1.15), life: 2.6, color: hz.color || '#7dff6a', color2: hz.color2 || '#e0ffd0', ang: a });
     }
     sfx('wave');
+  } else if (hz.type === 'safety_dance') {
+    // 와우 ①: 안전 댄스 — 4레인 순차 폭발
+    if (!run.raid) run.raid = [];
+    run.raid.push({ type: 'dance', owner: b, x: hz.x, y: hz.y, axis: hz.axis, laneW: hz.laneW, laneLen: hz.laneLen, lanes: hz.lanes, order: hz.order, laneGap: hz.laneGap,
+      seq: 0, nextAt: 0.05, t: 0, dur: 0.45 + hz.lanes * hz.laneGap, flashT: 0, flashLane: -1, pctMul: hz.pctMul || 1, color: hz.color, color2: hz.color2 });
+    sfx('warn');
+  } else if (hz.type === 'defile') {
+    // 와우 ②: 파멸 — 밟고 있으면 커지는 저주 장판
+    if (!run.raid) run.raid = [];
+    run.raid.push({ type: 'defile', owner: b, x: hz.x, y: hz.y, r: hz.radius, grow: hz.grow, maxR: hz.maxR, growEvery: hz.growEvery, growT: 0, dur: hz.dur, tick: hz.tick, tickCd: 0.1, pct: hz.pct, slow: hz.slow, t: 0, color: hz.color, color2: hz.color2 });
+    sfx('zone');
+  } else if (hz.type === 'void_zone') {
+    // 와우 ③: 공허의 균열 — 예고된 자리 고정 폭발
+    const p = run.player; const d = Math.hypot(p.x - hz.x, p.y - hz.y);
+    if (d < hz.radius + p.r * 0.4) raidDamage(run, b, hz.pctMul || 1.05, { shake: 12 });
+    if (!run.raid) run.raid = [];
+    run.raid.push({ type: 'boom', x: hz.x, y: hz.y, r: hz.radius, t: 0, dur: 0.45, color: hz.color, color2: hz.color2 });
+    run.fx.push({ type: 'explosion', x: hz.x, y: hz.y, r: hz.radius, t: 0, dur: 0.36, color: hz.color });
+    run.camShake = Math.max(run.camShake || 0, 9);
+    sfx('boom');
+  } else if (hz.type === 'cataclysm_half') {
+    // 와우 ④: 대격변 반쪽 붕괴 — 좌/우 절반 불바다
+    const p = run.player;
+    const bad = hz.side === 0 ? (p.x <= hz.x) : (p.x >= hz.x);
+    if (bad) raidDamage(run, b, hz.pctMul || 1.1, { shake: 14 });
+    if (!run.raid) run.raid = [];
+    run.raid.push({ type: 'cataclysm', x: hz.x, y: hz.y, side: hz.side, halfW: hz.halfW, halfH: hz.halfH, t: 0, dur: 1.0, color: hz.color, color2: hz.color2 });
+    run.camShake = Math.max(run.camShake || 0, 12);
+    sfx('fire'); sfx('quake');
+  } else if (hz.type === 'lava_wave') {
+    // 와우 ⑤: 설퍼라스 용암 파도 — 3갈래 불벽
+    if (!run.raid) run.raid = [];
+    const walls = [];
+    for (let k = 0; k < hz.count; k++) walls.push({ d: hz.first + k * hz.gap, hit: false });
+    run.raid.push({ type: 'lavawave', owner: b, x: hz.x, y: hz.y, ang: hz.angle, speed: hz.speed, width: hz.width, span: hz.span, walls: walls, t: 0, dur: 6.5, pctMul: hz.pctMul || 1.05, color: hz.color, color2: hz.color2 });
+    sfx('fire');
+  } else if (hz.type === 'flame_prison') {
+    // 와우 ⑥: 아지노스 화염 감옥 — 화염 정령 2기 + 불줄 조임
+    if (!b || b.dead) return;
+    if (!run.raid) run.raid = [];
+    const p = run.player, refs = [];
+    for (let k = 0; k < hz.count; k++) {
+      const a = run.rng() * TAU, rr = 150 + run.rng() * 70;
+      const hp = Math.max(160, Math.round(b.maxHp * (hz.spiritHpPct || 0.06)));
+      const e = { uid: run.uid++, kind: 'mob', elite: true, id: 'infernal', name: '화염 정령', isFlameSpirit: true, x: p.x + Math.cos(a) * rr, y: p.y + Math.sin(a) * rr, r: 15,
+        hp: hp, maxHp: hp, atk: b.atk * 0.5, speed: 0, xp: 0, gold: 0, color: '#ff7a2a', kbx: 0, kby: 0, slowT: 0, slowF: 0, shieldCd: 0, flash: 0, dead: false, face: 1, aim: 0, burn: null, stunT: 0, atkCd: 999, shootCd: 0 };
+      run.enemies.push(e); refs.push(e);
+    }
+    run.raid.push({ type: 'flameprison', owner: b, refs: refs, cx: p.x, cy: p.y, r: hz.radius, closeR: hz.closeR, closeT: hz.closeT, t: 0, dur: hz.closeT + 1.0, exploded: false, shotT: 0.9, pctMul: hz.pctMul || 1.15, color: hz.color, color2: hz.color2 });
+    if (!sleepState.active) run.banner = { text: '🔥 아지노스 화염 감옥!', sub: '화염 정령 2기를 모두 처치하면 불줄이 풀린다', kind: 'boss', dur: 1.9 };
+    sfx('fire');
+  } else if (hz.type === 'deep_breath') {
+    // 와우 ⑦: 깊은 숨결 — 대각선 초대형 불길 휩쓸기
+    if (!run.raid) run.raid = [];
+    run.raid.push({ type: 'breath', owner: b, x: hz.x, y: hz.y, ang0: hz.angle, ang1: hz.angle + hz.sweep, curAng: hz.angle, t: 0, dur: hz.dur, len: hz.len, width: hz.width, hit: false, pctMul: hz.pctMul || 1.18, color: hz.color, color2: hz.color2 });
+    sfx('fire');
+  } else if (hz.type === 'elite_charge') {
+    if (!b) return;
+    spawnElitePack(run, b, hz.count || 4, hz.pct || 0.16);
+  } else if (hz.type === 'bomb_orbs') {
+    if (!b) return;
+    spawnFlameOrbs(run, b, hz.count || 3, hz.pct || 0.14);
+  } else if (hz.type === 'flame_totem') {
+    if (!b) return;
+    spawnFlameTotems(run, b, hz.count || 2, hz.totemHpPct || 0.07, hz.totemDur || 8.0);
   }
   if (b && !b.dead && b.enraged && (b.chainLeft || 0) > 0 && hz.type !== 'slam' && hz.type !== 'pull_hook' && hz.type !== 'dash') { b.chainLeft--; b.attackCd = 0.3; }
 }
@@ -4764,6 +5369,7 @@ function hurtEnemy(run, e, dmg, ang, kb, tag) {
     run.camShake = Math.max(run.camShake || 0, 2.6);   // 치명타 마이크로 히트 흔들림(큰 흔들림은 유지, 어지러움 방지 상한 4px 이내)
   } else if (hash01(e.uid * 3.1 + run.time * 11.3) < 0.28) addParticle(run, e.x + (hash01(e.uid * 1.7) - 0.5) * e.r, e.y + (hash01(e.uid * 2.3) - 0.5) * e.r, (hash01(e.uid * 4.9) - 0.5) * 70, -46, 0.2, 3.2, '#fff8e0');
   if (pl.healOnHit > 0 && pl.hp < pl.maxHp && pl.hp > 0) spendHealPool(run, pl.healOnHit);
+  run.lastCrit = crit;   // 21차: 기사 타격감 — 치명타일 때만 미세 펀치
   if (e.hp <= 0) killEnemy(run, e);
   return d;
 }
@@ -4880,7 +5486,8 @@ function grantPotionDrop(run, e) {
 function killEnemy(run, e) {
   if (e.dead) return;
   if (e.isClone) { e.dead = true; addParticlesBurst(run, e.x, e.y, 14, '#b48cff', 200); if (e.cloneBoss) checkClones(run, e.cloneBoss); return; }   // 17차: 분신 (보상 없음)
-  if (e.isTotem) { e.dead = true; addParticlesBurst(run, e.x, e.y, 16, '#ffb347', 210); if (e.totemOf) onTotemDestroyed(run, e); return; }        // 17차: 수호 토템
+  if (e.isTotem) { e.dead = true; addParticlesBurst(run, e.x, e.y, 16, '#ffb347', 210); if (e.totemOf) onTotemDestroyed(run, e); return; }        // 17차: 수호 토템 · 21차 불꽃 토템
+  if (e.isFlameSpirit) { e.dead = true; addParticlesBurst(run, e.x, e.y, 12, '#ff9a3c', 190); return; }   // 21차: 화염 감옥의 화염 정령 (보상 없음)
   e.dead = true; run.kills++;
   addParticlesBurst(run, e.x, e.y, e.isBoss ? 46 : (e.isMidBoss ? 26 : 5), e.aura || e.color || '#a8d8b0', e.isBoss ? 300 : (e.isMidBoss ? 220 : 120));
   if (e.isBoss && e.isAdd) {
@@ -4943,23 +5550,30 @@ function killEnemy(run, e) {
   if (run.hero && run.hero.id === 'necro') necroOnKill(run, e);
 }
 
-/* 18차: 기사(전사) 찰진 타격감 — 짧은 히트스톱 + 방향성 미세 화면 펀치 + 흰-황금 참격 스파크 + 둔탁한 베기/타격음 */
+/* 18차: 기사(전사) 찰진 타격감 — 참격 스파크 + 둔탁한 베기/타격음
+   21차: 평타마다 0.18s 간격 hitstop+punch → 멀미 유발 → 일반 타격은 참격 스파크 + 효과음만(화면 흔들림/hitstop 0).
+   크리티컬(crit) / 강타(heavy) / 피니셔 스킬(finisher)만 0.18s 스로틀 미세 펀치(hitstop 0.018s · 최대 3.2px) */
 function knightHitFeel(run, x, y, ang, opt) {
   if (!run || run.god) return false;
   if (typeof sleepState !== 'undefined' && sleepState && sleepState.active) return false;
   const o = opt || {};
   const now = run.time;
-  const canStop = (now - (run.kfT == null ? -1e9 : run.kfT)) >= 0.18;   // 히트스톱·펀치 스로틀 0.18s (답답하지 않게)
-  if (canStop) {
-    run.kfT = now; run.kfN = (run.kfN || 0) + 1;
-    run.hitstop = Math.max(run.hitstop || 0, o.stop != null ? o.stop : 0.022);
-    const mag = Math.min(4.5, Math.max(1.8, o.mag != null ? o.mag : 3.0));
-    const dx = Math.cos(ang), dy = Math.sin(ang);
-    const scale = (run.camShake || 0) >= 8 ? 0.45 : 1;   // 보스 피격 등 큰 흔들림 중엔 과진동 방지
-    const m = mag * scale;
-    run.punchX = dx * m; run.punchY = dy * m; run.punchT = run.punchDur = 0.1;
-    if (!o.noSfx) sfx(o.sfx || (o.heavy ? 'skHeavy' : 'knightSlash'));
+  const big = !!(o.heavy || o.crit || o.finisher);   // 크리티컬·강타·피니셔만 펀치
+  let punched = false;
+  if (big) {
+    const canStop = (now - (run.kfT == null ? -1e9 : run.kfT)) >= 0.18;   // 펀치 스로틀 0.18s
+    if (canStop) {
+      run.kfT = now; run.kfN = (run.kfN || 0) + 1; punched = true;
+      run.hitstop = Math.max(run.hitstop || 0, o.stop != null ? o.stop : 0.018);
+      const mag = Math.min(4.5, Math.max(1.8, o.mag != null ? o.mag : 3.0));
+      const dx = Math.cos(ang), dy = Math.sin(ang);
+      const scale = (run.camShake || 0) >= 8 ? 0.45 : 1;   // 보스 피격 등 큰 흔들림 중엔 과진동 방지
+      const m = mag * scale;
+      run.punchX = dx * m; run.punchY = dy * m; run.punchT = run.punchDur = 0.1;
+    }
   }
+  // 효과음 — 평타도 매번 재생 (Sfx 자체 타입별 쿨다운 70ms 가 과밀 방지)
+  if (!o.noSfx) sfx(o.sfx || (o.heavy ? 'skHeavy' : 'knightSlash'));
   // 참격 임팩트 스파크 — 흰-황금 날카로운 슬래시 라인 + 파편 입자 (fx 상한으로 과밀 방지)
   if (run.fx.length < 220) run.fx.push({ type: 'knightspark', x: x, y: y, ang: ang, len: o.len || 44, t: 0, dur: 0.16, color: '#fff6d0', seed: hash01((x * 0.13 + y * 0.07 + now * 0.37) % 97) * 9 });
   if (!o.noParticles) {
@@ -4969,7 +5583,7 @@ function knightHitFeel(run, x, y, ang, opt) {
       addParticle(run, x, y, Math.cos(a) * sp, Math.sin(a) * sp - 30, 0.22, 3.4 + (k % 2), k % 2 ? '#ffe27a' : '#fff8e0');
     }
   }
-  return canStop;
+  return punched;
 }
 
 /* 네크로맨서 영혼 수확 — 처치 시 HP 소량 흡수 + 적 12킬마다 임시 해골 병사 소환(상한 별도) */
@@ -5040,7 +5654,7 @@ function updateHeroSkill(run, dt) {
         if (Math.abs(da) <= half + 0.14) { if (hurtEnemy(run, e, dmg, ang, 170, 'melee') > 0 && !hitAny) { hx = e.x; hy = e.y; hitAny = true; } }
       }
       run.fx.push({ type: 'slash', x: p.x, y: p.y, ang: ang, half: half, r: range, t: 0, dur: 0.18, color: '#ffe3a0' });
-      if (hitAny) knightHitFeel(run, hx, hy, ang, { mag: 3.2, len: 46 }); else sfx('slash');   // 18차: 명중 시 히트스톱·펀치·스파크·둔탁한 베기음
+      if (hitAny) knightHitFeel(run, hx, hy, ang, { mag: 3.2, len: 46, crit: !!run.lastCrit }); else sfx('slash');   // 21차: 평타는 스파크+소리만 · 치명타만 미세 펀치
       p.heroCd = 0.72 / p.atkSpeed * p.cdrMul;
     }
     p.swingT = 0.18;
@@ -6961,6 +7575,31 @@ function p10DraftWeight(run, id) {
   if (fh && fh.partnerLv > 0 && (run.lv[id] || 0) >= 2) w *= FUSION_PARTNER_DRAFT_MUL;   // 19차: 짝(파트너) 보유 중인 재료 스킬이 Lv.2+로 자리 잡으면 레벨업 등장 가중치 ×1.6 → 한 판 융합 완성 확률↑
   return w;
 }
+/* 21차: 모든 스킬 만렙 후 레벨업 — 무한 성장(패러곤) 랜덤 3선택지 (체력 회복 단독 선택 폐지) */
+const PARAGON_CHOICES = [
+  { id: 'paragon_atk',   name: '초월 · 파괴의 각인', glyph: '⚔️', color: '#ff7a5a', badge: '무한 성장', badgeCls: '', desc: '공격력 +6% (이번 판 누적)', gain: '공격력 +6%' },
+  { id: 'paragon_haste', name: '초월 · 질풍의 각인', glyph: '🌀', color: '#7dd3fc', badge: '무한 성장', badgeCls: '', desc: '공격 속도 · 쿨타임 감소 +4% (이번 판 누적)', gain: '공속·쿨감 +4%' },
+  { id: 'paragon_crit',  name: '초월 · 치명의 각인', glyph: '💥', color: '#ffd166', badge: '무한 성장', badgeCls: '', desc: '치명타 피해 +12% (이번 판 누적)', gain: '치명타 피해 +12%' },
+  { id: 'paragon_vital', name: '초월 · 생명의 각인', glyph: '❤️', color: '#8fffb0', badge: '무한 성장', badgeCls: '', desc: '최대 체력 +25 · 즉시 체력 40% 회복', gain: '최대체력 +25 · 회복 40%' },
+  { id: 'paragon_greed', name: '초월 · 탐욕의 각인', glyph: '💰', color: '#ffe27a', badge: '무한 성장', badgeCls: '', desc: '골드 · 경험치 획득 +10% (이번 판 누적)', gain: '골드·경험치 +10%' },
+];
+const PARAGON_BY_ID = {}; for (let _pi = 0; _pi < PARAGON_CHOICES.length; _pi++) PARAGON_BY_ID[PARAGON_CHOICES[_pi].id] = PARAGON_CHOICES[_pi];
+function paragonCount(run, id) { return (run && run.paragon && run.paragon[id]) ? run.paragon[id] : 0; }
+function isParagonId(id) { return !!PARAGON_BY_ID[id]; }
+function paragonChoice(run) {
+  const pool = PARAGON_CHOICES.slice();
+  const out = [];
+  for (let i = 0; i < 3 && pool.length; i++) {
+    const k = Math.floor(run.rng() * pool.length) % pool.length;
+    const base = pool.splice(k, 1)[0];
+    const n = paragonCount(run, base.id);
+    out.push(Object.assign({}, base, { cur: n, next: n + 1, isNew: n === 0, paragon: true,
+      desc: base.desc + (n ? ' · 현재 ' + n + '중첩' : ''), evo: null, evoReady: false, fusion: false, hint: null, hintHot: false,
+      grade: 0, gradeName: '', gradeColor: base.color, gradeMult: 1, jackpot: '', gradeUp: false }));
+  }
+  return out;
+}
+
 function produceChoices(run) {
   const h = run.hero;
   // 10차: 비밀 융합 진화 — 두 재료 Lv.5 달성 시 레벨업 카드에 최우선으로 등장 (초월 슬롯 1개, 빈 슬롯 +1)
@@ -7013,6 +7652,11 @@ function produceChoices(run) {
     c.gradeUp = g > skillGradeOf(run, c.id);
   }
   if (picks.length === 0) {
+    // 21차: 모든 스킬을 마스터한 뒤 레벨업 → 체력 회복 단독 폐지, 무한 성장 랜덤 3선택지(패러곤)
+    const par = paragonChoice(run);
+    for (let i = 0; i < par.length; i++) picks.push(par[i]);
+  }
+  if (picks.length === 0) {
     picks.push({ id: 'heal', name: '생명의 샘', glyph: '✚', color: '#8fffb0', cur: 0, next: 0, isNew: false, desc: '최대 체력의 30% 회복', badge: '회복', badgeCls: '', evo: null, evoReady: false, fusion: false, hint: null, hintHot: false, grade: 0, gradeName: '', gradeColor: '#8fffb0', gradeMult: 1, jackpot: '', gradeUp: false });
   }
   run.currentChoices = picks;
@@ -7055,7 +7699,11 @@ function applyUpgrade(run, id) {
   let choice = null;
   for (let i = 0; i < ch.length; i++) if (ch[i].id === id) { choice = ch[i]; break; }
   let gradeUp = false;
-  if (id === 'heal') {
+  if (isParagonId(id)) {
+    if (!run.paragon) run.paragon = {};
+    run.paragon[id] = (run.paragon[id] || 0) + 1;
+    if (id === 'paragon_vital') run.player.hp = Math.min(run.player.maxHp + 25, run.player.hp + run.player.maxHp * 0.4);   // 즉시 40% 회복 (+ 새 최대체력 25 반영은 recalc)
+  } else if (id === 'heal') {
     run.player.hp = Math.min(run.player.maxHp, run.player.hp + run.player.maxHp * 0.3);
   } else if (choice && choice.fusion) {
     applyFusion(run, id);   // 10차: 융합 진화 — 재료 A+B 가 초월 슬롯 1개로 합쳐지고 빈 슬롯 +1
@@ -7166,6 +7814,42 @@ function hydraCount(lv) { return [1, 1, 2, 2, 3][Math.max(0, Math.min(4, lv - 1)
 function hydraDur(lv) { return 2.4 + 0.2 * (lv - 1); }                  // 2.4 → 3.2초
 function hydraMul(lv) { return 0.48 + 0.02 * (lv - 1); }
 function hydraRate() { return 0.65; }
+/* 21차: 히드라 랜덤 포탑 소환 — 적 밀집 지점 우선(무작위 표본 중 이웃 밀도 최고), 적이 없으면 영웅 주변 랜덤 오프셋.
+   ※ run.rng() 를 쓰지 않고 run.time 기반 결정적 해시(hash01)로만 좌표를 뽑아 기존 봇·밸런스 난수 스트림을 바꾸지 않는다. */
+function hydraSpawnSpots(run, cnt) {
+  const p = run.player, out = [];
+  const vr = (typeof viewRadius === 'function' ? viewRadius() : 380) + 40;
+  const cand = [];
+  for (let i = 0; i < run.enemies.length; i++) {
+    const e = run.enemies[i]; if (e.dead) continue;
+    if (Math.hypot(e.x - p.x, e.y - p.y) > vr) continue;
+    cand.push(e);
+  }
+  const seed = (run.time || 0) * 13.7 + (run.ticks || 0) * 0.37;
+  const pickCluster = function (k) {
+    if (!cand.length) return null;
+    const tries = Math.min(20, cand.length);
+    let best = cand[0], bestScore = -1;
+    for (let t = 0; t < tries; t++) {
+      const c = cand[Math.floor(hash01(seed + t * 3.17 + k * 7.9) * cand.length) % cand.length];
+      let score = 0;
+      for (let j = 0; j < cand.length; j++) { const d = Math.hypot(cand[j].x - c.x, cand[j].y - c.y); if (d < 180) score += 1 + (180 - d) / 180; }
+      if (score > bestScore) { bestScore = score; best = c; }
+    }
+    return best;
+  };
+  for (let k = 0; k < cnt; k++) {
+    const c = pickCluster(k);
+    if (c) {
+      const a = hash01(seed + k * 5.3 + 1.1) * TAU, r = 22 + hash01(seed + k * 9.1 + 2.3) * 46;
+      out.push({ x: c.x + Math.cos(a) * r, y: c.y + Math.sin(a) * r, cluster: true });
+    } else {
+      const a = hash01(seed + k * 5.3 + 1.1) * TAU, r = 90 + hash01(seed + k * 9.1 + 2.3) * 140;
+      out.push({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r * 0.75, cluster: false });
+    }
+  }
+  return out;
+}
 function arcaneMissileCd(lv) { return Math.max(1.8, 2.4 - 0.15 * (lv - 1)); }   // 2.4 → 1.8초
 function arcaneMissileCount(lv) { return [3, 3, 4, 5, 6][Math.max(0, Math.min(4, lv - 1))]; }   // 3·3·4·5·6발
 function arcaneMissileMul(lv) { return 0.24 + 0.02 * (lv - 1); }
@@ -7804,14 +8488,16 @@ function updatePatch10Skills(run, dt) {
   if (lv > 0) {
     if (p10Cd(run, 'hydra', 1.4, dt)) {
       const em = heroElemMul(run, 'hydra');
-      const cnt = hydraCount(lv), a0 = rng() * TAU;
+      const cnt = hydraCount(lv);
       const dmg = (p.atk * hydraMul(lv) + 3 * lv) * gm('hydra');
+      // 21차: 영웅 주위 고정 소환 폐지 → 적 밀집 위치(없으면 영웅 주변 랜덤 오프셋)에 자동 포탑으로 소환
+      const spots = hydraSpawnSpots(run, cnt);
       for (let k = 0; k < cnt; k++) {
-        const a = a0 + k * TAU / cnt;
+        const sp2 = spots[k];
         if (run.hydras.length >= 10) run.hydras.shift();
-        run.hydras.push({ x: p.x + Math.cos(a) * 58, y: p.y + Math.sin(a) * 40, t: 0, dur: hydraDur(lv), fireCd: 0.15 + k * 0.12, rate: hydraRate(), dmg: dmg, aoe: 36 * em.area, phase: k * 1.3 });
+        run.hydras.push({ x: sp2.x, y: sp2.y, t: 0, dur: hydraDur(lv), fireCd: 0.15 + k * 0.12, rate: hydraRate(), dmg: dmg, aoe: 36 * em.area, phase: k * 1.3, random: true });
       }
-      run.fx.push({ type: 'hydraspawn', p10: 1, x: p.x, y: p.y, r: 70, t: 0, dur: 0.45, color: '#ff9a3c' });
+      run.fx.push({ type: 'hydraspawn', p10: 1, x: spots[0].x, y: spots[0].y, r: 70, t: 0, dur: 0.45, color: '#ff9a3c' });
       sfx('skSummon');   // 18차: 히드라 소환 — 불길 소환음
       sc.hydra = hydraCd(lv) * p.cdrMul * em.cd;
     }
@@ -8196,10 +8882,11 @@ function castFusionSkill(run, f, gAB) {
     const target = pickBlizzardTarget(run, 460);
     if (target) {
       // 19차: 화염 머리 4→5기(연사 0.28초·지속 6초) · 화염 벽 5→7칸 ×2줄 · 크기/dps ×1.30
-      for (let k = 0; k < 4; k++) {
-        const a = k * TAU / 4 + 0.4;
+      for (let k = 0; k < 4; k++) {   // 21차: 대상(적 밀집) 주변 랜덤 좌표에 자동 포탑으로 소환
+        const a = hash01(run.time * 7.3 + k * 2.1) * TAU, rr = (26 + hash01(run.time * 3.7 + k * 5.3) * 48) * sz;
+        const hx = target.x + Math.cos(a) * rr + (k - 1.5) * 16, hy = target.y + Math.sin(a) * rr * 0.8 + (k % 2 ? 14 : -14);
         if (run.hydras.length >= 12) run.hydras.shift();
-        run.hydras.push({ x: p.x + Math.cos(a) * 56 * sz, y: p.y + Math.sin(a) * 44 * sz, t: 0, dur: 5.6, fireCd: 0.1 + k * 0.1, rate: 0.3, dmg: (base * 0.6 + 4) * gAB * rm * fm, aoe: 40 * sz * am, phase: k * 1.4, hell: true });
+        run.hydras.push({ x: hx, y: hy, t: 0, dur: 5.6, fireCd: 0.1 + k * 0.1, rate: 0.3, dmg: (base * 0.6 + 4) * gAB * rm * fm, aoe: 40 * sz * am, phase: k * 1.4, hell: true, random: true });
       }
       const ang = Math.atan2(target.y - p.y, target.x - p.x);
       for (let row = 0; row < 2; row++) {
@@ -9581,7 +10268,8 @@ let warehouseSort = 'grade';
 const SLEEP_STEP_MS = 50, SLEEP_STEP_DT = 0.05, SLEEP_STEP_HZ = 20, SLEEP_SAVE_EVERY_SEC = 20, SLEEP_BOSS_SWAP_MS = 9000, SLEEP_CATCHUP_MAX_TICKS = 3600;
 const SLEEP_BOSSES = ['assets/boss_baphomet.png', 'assets/boss_butcher.png', 'assets/boss_lichking.png', 'assets/boss_kurtz.png', 'assets/boss_andariel.png', 'assets/boss_illidan.png',
   'assets/boss_deathknight.png', 'assets/boss_duriel.png', 'assets/boss_ragnaros.png', 'assets/boss_grimreaper.png', 'assets/boss_izual.png', 'assets/boss_oldgod.png',
-  'assets/boss_radahn.png', 'assets/boss_diablo.png', 'assets/boss_deathwing.png', 'assets/boss_halpas.png', 'assets/boss_baal.png', 'assets/boss_sargeras.png'];   // 15차: 확정 보스 18종 전체 포함
+  'assets/boss_radahn.png', 'assets/boss_diablo.png', 'assets/boss_deathwing.png', 'assets/boss_halpas.png', 'assets/boss_baal.png', 'assets/boss_sargeras.png',
+  'assets/mob_ogre.png', 'assets/mob_bloodraven.png', 'assets/mob_patchwerk.png', 'assets/mob_drake.png', 'assets/mob_venomlord.png', 'assets/mob_pitlord.png'];   // 15차: 보스 18종 + 21차: 중보 6종 = 24종 전원
 const sleepState = {
   active: false, startedAt: 0, elapsed: 0, lastWall: 0, timer: null, bossTimer: null, bossIdx: 0, bossSlot: 0, wakeLock: null,
   runsDone: 0, clears: 0, goldAtStart: 0, loot: { counts: [0, 0, 0, 0, 0, 0, 0], total: 0, recent: [] },
@@ -9627,7 +10315,7 @@ const Sfx = (function () {
   }
   function unlock() { const a = ensure(); if (a && a.state === 'suspended') { try { a.resume(); } catch (e) {} } }
   function tone(freq, dur, type, vol, slideTo, delay) {
-    const a = ensure(); if (!a || !settings.sound || bgmMode() === 'lullaby') return;
+    const a = ensure(); if (!a || !settings.sound || bgmMode() === 'lullaby' || bgmMode() === 'off') return;   // 21차: 소리 OFF 에서도 음소거
     try {
       const t0 = a.currentTime + (delay || 0);
       const o = a.createOscillator(), g = a.createGain();
@@ -9642,7 +10330,7 @@ const Sfx = (function () {
     } catch (e) {}
   }
   function noise(dur, vol, f0, f1, type, delay) {
-    const a = ensure(); if (!a || !settings.sound || !noiseBuf || bgmMode() === 'lullaby') return;
+    const a = ensure(); if (!a || !settings.sound || !noiseBuf || bgmMode() === 'lullaby' || bgmMode() === 'off') return;   // 21차: 소리 OFF 에서도 음소거
     try {
       const t0 = a.currentTime + (delay || 0);
       const src = a.createBufferSource(); src.buffer = noiseBuf;
@@ -9735,7 +10423,7 @@ const Sfx = (function () {
   };
   // 2026-12-27: 배경음이 '자장가' 모드일 때는 게임 내 모든 SFX(타격·폭발·띵·경보·레벨업·합성 등)를 자동 무음 (아기가 깨지 않도록)
   // 6차 패치: 절전 자동사냥 중에도 모든 SFX를 강제 무음
-  const am = function () { return !settings.sound || bgmMode() === 'lullaby' || sleepState.active; };
+  const am = function () { return !settings.sound || bgmMode() === 'lullaby' || bgmMode() === 'off' || sleepState.active; };   // 21차: 소리 OFF(bgmMode 'off')면 노래·효과음 모두 완전 음소거
   return { unlock: unlock, muted: am, cooldownOf: function (name) { return COOLDOWN[name] || 0; }, isImportant: function (name) { return !!IMPORTANT[name]; }, play: function (name) {
     if (am()) return; const fn = bank[name]; if (!fn) return;
     const now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -10726,6 +11414,105 @@ function drawGroundFx(c, run, q) {
         c.fillStyle = hexA('#ffd27a', 0.9); c.beginPath(); c.arc(fx2, fallY, 7 + 5 * prog, 0, TAU); c.fill();
         c.restore();
       }
+    } else if (h.type === 'safety_dance') {
+      // 와우 ①: 안전 댄스 — 4레인 예고 + 순서 번호 (번호 순서대로 폭발)
+      const nx = Math.cos(h.axis), ny = Math.sin(h.axis), perpX = -ny, perpY = nx;
+      c.save(); c.translate(h.x, h.y); c.rotate(h.axis);
+      for (let j = 0; j < h.lanes; j++) {
+        const order = h.order.indexOf(j), lc = (j - (h.lanes - 1) / 2) * h.laneW;
+        const first = order === 0;
+        c.fillStyle = hexA(h.color, (first ? 0.2 + 0.14 * prog : 0.08) + 0.05 * pulse); c.fillRect(-h.laneLen / 2, lc - h.laneW / 2 + 3, h.laneLen, h.laneW - 6);
+        c.fillStyle = hexA(h.color, (first ? 0.3 : 0.1) + 0.12 * prog); c.fillRect(-h.laneLen / 2 * prog, lc - h.laneW * 0.2, h.laneLen * prog, h.laneW * 0.4);
+        c.strokeStyle = hexA(h.color2, first ? 0.95 : 0.5); c.lineWidth = first ? 3 : 1.6; c.setLineDash(first ? [] : [12, 9]);
+        c.strokeRect(-h.laneLen / 2, lc - h.laneW / 2 + 3, h.laneLen, h.laneW - 6); c.setLineDash([]);
+        c.fillStyle = hexA('#fff6d8', 0.95); c.font = '900 22px "Black Han Sans", "Pretendard", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(String(order + 1), 0, lc);
+      }
+      c.restore();
+    } else if (h.type === 'defile') {
+      // 와우 ②: 파멸 — 보라 저주 장판 예고
+      c.save(); c.translate(h.x, h.y);
+      const g = c.createRadialGradient(0, 0, 2, 0, 0, h.radius);
+      g.addColorStop(0, hexA(h.color2, 0.34 + 0.12 * prog)); g.addColorStop(0.7, hexA(h.color, 0.28)); g.addColorStop(1, hexA(h.color, 0.05));
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, h.radius, 0, TAU); c.fill();
+      c.strokeStyle = hexA(h.color2, 0.95); c.lineWidth = 3; c.setLineDash([10, 8]); c.beginPath(); c.arc(0, 0, h.radius, 0, TAU); c.stroke(); c.setLineDash([]);
+      c.fillStyle = hexA('#f0e6ff', 0.9); c.font = '700 12px "Pretendard", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('파멸', 0, 0);
+      c.restore();
+    } else if (h.type === 'void_zone') {
+      // 왜곡 ③: 공허의 균열 — 보라빛 균열 예고 (고정 폭발)
+      c.save(); c.translate(h.x, h.y);
+      c.fillStyle = hexA(h.color, 0.12 + 0.16 * prog); c.beginPath(); c.arc(0, 0, h.radius, 0, TAU); c.fill();
+      c.fillStyle = hexA(h.color2, 0.2 + 0.2 * pulse); c.beginPath(); c.arc(0, 0, h.radius * prog, 0, TAU); c.fill();
+      c.strokeStyle = hexA(h.color2, 0.95); c.lineWidth = 3; c.beginPath(); c.arc(0, 0, h.radius, 0, TAU); c.stroke();
+      c.save(); c.rotate(h.t * 1.6);
+      for (let k = 0; k < 4; k++) { c.rotate(Math.PI / 2); c.fillStyle = hexA('#9a8cff', 0.7 + 0.2 * pulse); c.beginPath(); c.moveTo(0, -h.radius * 0.72); c.lineTo(8, 0); c.lineTo(0, h.radius * 0.72); c.lineTo(-8, 0); c.closePath(); c.fill(); }
+      c.restore();
+      c.fillStyle = '#e6e0ff'; c.font = '700 12px "Pretendard", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('공허 균열', 0, 0);
+      c.restore();
+    } else if (h.type === 'cataclysm_half') {
+      // 와우 ④: 대격변 반쪽 붕괴 — 위험 절반에 불바다 예고 + 안전한 쪽 화살표
+      c.save(); c.translate(h.x, h.y);
+      const x0 = h.side === 0 ? -h.halfW : 0, w = h.halfW, y0 = -h.halfH, hh = h.halfH * 2;
+      const g = c.createLinearGradient(x0, 0, x0 + w, 0);
+      if (h.side === 0) { g.addColorStop(0, hexA(h.color, 0.42 + 0.16 * prog)); g.addColorStop(1, hexA(h.color2, 0.24 + 0.14 * prog)); }
+      else { g.addColorStop(0, hexA(h.color2, 0.24 + 0.14 * prog)); g.addColorStop(1, hexA(h.color, 0.42 + 0.16 * prog)); }
+      c.fillStyle = g; c.fillRect(x0, y0, w, hh);
+      c.strokeStyle = hexA('#ffe08a', 0.95); c.lineWidth = 4; c.setLineDash([18, 12]); c.beginPath(); c.moveTo(0, -h.halfH * 0.42); c.lineTo(0, h.halfH * 0.42); c.stroke(); c.setLineDash([]);
+      // 안전한 반대쪽으로 밀어내는 화살표
+      const dirS = h.side === 0 ? 1 : -1, ax = dirS * (70 + 16 * Math.sin(h.t * 10));
+      c.fillStyle = hexA('#7dffe8', 0.9);
+      c.beginPath(); c.moveTo(ax + dirS * 26, 0); c.lineTo(ax, -18); c.lineTo(ax + dirS * 6, 0); c.lineTo(ax, 18); c.closePath(); c.fill();
+      c.fillStyle = '#fff2cc'; c.font = '900 16px "Black Han Sans", "Pretendard", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('대격변!', 0, -44);
+      c.restore();
+    } else if (h.type === 'lava_wave') {
+      // 와우 ⑤: 용암 파도 — 3갈래 불벽 예고
+      const ux = Math.cos(h.angle), uy = Math.sin(h.angle), px2 = -uy, py2 = ux;
+      c.save();
+      for (let k = 0; k < h.count; k++) {
+        const wd = h.first + k * h.gap, cx = h.x + ux * wd, cy = h.y + uy * wd;
+        c.save(); c.translate(cx, cy); c.rotate(h.angle + Math.PI / 2);
+        c.fillStyle = hexA(h.color, 0.14 + 0.14 * prog + 0.05 * pulse); c.fillRect(-h.span / 2, -h.width / 2, h.span, h.width);
+        c.fillStyle = hexA(h.color, 0.3 + 0.16 * prog); c.fillRect(-h.span / 2, -h.width * 0.22, h.span, h.width * 0.44);
+        c.strokeStyle = hexA(h.color2, 0.95); c.lineWidth = 2.5; c.setLineDash([16, 10]); c.strokeRect(-h.span / 2, -h.width / 2, h.span, h.width); c.setLineDash([]);
+        c.restore();
+      }
+      // 진행 방향 화살표
+      const ma = h.first + h.count * h.gap * 0.5 + 120, mx = h.x + ux * ma, my = h.y + uy * ma;
+      c.save(); c.translate(mx, my); c.rotate(h.angle);
+      c.fillStyle = hexA('#ffd66a', 0.9);
+      c.beginPath(); c.moveTo(24, 0); c.lineTo(0, -14); c.lineTo(6, 0); c.lineTo(0, 14); c.closePath(); c.fill();
+      c.restore();
+      c.restore();
+    } else if (h.type === 'flame_prison') {
+      // 와우 ⑥: 화염 감옥 — 불줄 예고 (적·영웅 주위로 조여든다)
+      c.save(); c.translate(run.player.x, run.player.y);
+      const g = c.createRadialGradient(0, 0, h.radius * 0.2, 0, 0, h.radius);
+      g.addColorStop(0, hexA(h.color, 0.04)); g.addColorStop(0.8, hexA(h.color, 0.14 + 0.1 * prog)); g.addColorStop(1, hexA(h.color2, 0.34 + 0.26 * prog));
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, h.radius, 0, TAU); c.fill();
+      c.strokeStyle = hexA(h.color2, 0.92); c.lineWidth = 8; c.setLineDash([18, 10]); c.beginPath(); c.arc(0, 0, h.radius, 0, TAU); c.stroke(); c.setLineDash([]);
+      c.fillStyle = '#fff0d0'; c.font = '700 12px "Pretendard", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('화염 정령 2기 처치!', 0, -h.radius - 14);
+      c.restore();
+    } else if (h.type === 'deep_breath') {
+      // 와우 ⑦: 깊은 숨결 — 대각선 초대형 불길 휩쓸기 예고 (넓은 부채꼴)
+      c.save(); c.translate(h.x, h.y);
+      const ba0 = h.angle, ba1 = h.angle + h.sweep;
+      c.fillStyle = hexA(h.color, 0.14 + 0.12 * prog);
+      c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, h.len, Math.min(ba0, ba1), Math.max(ba0, ba1)); c.closePath(); c.fill();
+      c.strokeStyle = hexA(h.color2, 0.9); c.lineWidth = 3; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(ba0) * h.len, Math.sin(ba0) * h.len); c.stroke();
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(ba1) * h.len, Math.sin(ba1) * h.len); c.stroke();
+      const midA = ba0 + h.sweep * 0.5;
+      c.save(); c.rotate(midA); c.fillStyle = hexA(h.color, 0.26 + 0.14 * pulse); c.fillRect(0, -h.width * 0.5, h.len, h.width);
+      c.strokeStyle = hexA(h.color2, 0.95); c.lineWidth = 4; c.strokeRect(0, -h.width * 0.5, h.len, h.width); c.restore();
+      c.restore();
+    } else if (h.type === 'elite_charge' || h.type === 'bomb_orbs' || h.type === 'flame_totem') {
+      // 21차: 소환형 예고 — 보스 주위 붉은 경고 링
+      const ox = h.owner && !h.owner.dead ? h.owner.x : h.x, oy = h.owner && !h.owner.dead ? h.owner.y : h.y;
+      c.save(); c.translate(ox, oy);
+      c.strokeStyle = hexA('#ff5a3c', 0.7 + 0.25 * pulse); c.lineWidth = 4; c.setLineDash([12, 9]);
+      c.beginPath(); c.arc(0, 0, 90 + 20 * prog, 0, TAU); c.stroke(); c.setLineDash([]);
+      c.fillStyle = '#ffd9c0'; c.font = '700 12px "Pretendard", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(h.type === 'elite_charge' ? '정예 폭탄!' : (h.type === 'bomb_orbs' ? '자폭 구슬!' : '불꽃 토템!'), 0, -96 - 10 * prog);
+      c.restore();
     }
   }
   // 지속 저주 장판
@@ -11414,6 +12201,19 @@ function drawPet(c, run, q) {
   c.restore();
   // 16차: 아기 멀록 독안개 · 미니 리치 킹 한기 오라 — 원형 테두리 없이 바닥에 번지는 안개 (채운 그라데이션)
   const auraInfo = petAuraOf(pet);
+  // 21차: ★3 전용 오라 해금 — 모든 펫이 역할색 오라 안개를 두름 (★4부터는 더 밝은 상위 오라색)
+  if (star >= 3 && !auraInfo && PET_AURA_UNLOCK[pet.id]) {
+    const ua = PET_AURA_UNLOCK[pet.id];
+    const ar = 46 + star * 6, ac1 = ua.color, hi = star >= 4;
+    const ag3 = c.createRadialGradient(x, y + 2, 2, x, y + 2, ar);
+    ag3.addColorStop(0, hexA(ac1, (hi ? 0.32 : 0.22) + 0.04 * Math.sin(t * 2.6))); ag3.addColorStop(0.55, hexA(ac1, hi ? 0.17 : 0.1)); ag3.addColorStop(1, hexA(hi ? '#ffffff' : ac1, 0));
+    c.save(); c.translate(x, y + 2); c.scale(1, 0.55); c.fillStyle = ag3; c.beginPath(); c.arc(0, 0, ar, 0, TAU); c.fill(); c.restore();
+    for (let k = 0; k < 6; k++) {
+      const aa = t * (hi ? 1.35 : 0.9) + k * 1.047, rr = ar * (0.4 + 0.32 * hash01(k * 2.7 + 1));
+      const px = x + Math.cos(aa) * rr, py = y + 2 + Math.sin(aa) * rr * 0.5 - 8 - ((t * (hi ? 14 : 8) + k * 4) % 14);
+      c.fillStyle = hexA(hi ? '#ffffff' : ac1, hi ? 0.44 : 0.32); c.beginPath(); c.arc(px, py, 2.4 + (k % 2) * 1.6, 0, TAU); c.fill();
+    }
+  }
   if (auraInfo) {
     const ar = auraInfo.r;
     const ac1 = auraInfo.id === 'murloc' ? '#5fd46a' : '#8fe8ff';
@@ -12132,6 +12932,87 @@ function drawRaidGround(c, run, q) {
       };
       if (r.wave < r.waves) drawLine(r.base + r.wave * r.step, 0.22 + 0.12 * Math.sin(t * 20), false);
       if (r.wave > 0) { const fl = clamp((r.flashT || 0) / 0.2, 0, 1); if (fl > 0.02) drawLine(r.base + (r.wave - 1) * r.step, fl, true); }
+    } else if (r.type === 'dance') {
+      // 21차: 안전 댄스 — 남은 레인 예고 + 방금 터진 레인 화광
+      const nx = Math.cos(r.axis), ny = Math.sin(r.axis), perpX = -ny, perpY = nx;
+      c.save(); c.translate(r.x, r.y); c.rotate(r.axis);
+      for (let w = r.seq; w < r.lanes; w++) {
+        const ln = r.order[w], lc = (ln - (r.lanes - 1) / 2) * r.laneW, nxt = w === r.seq;
+        c.fillStyle = hexA(r.color, nxt ? 0.16 + 0.08 * Math.sin(t * 18) : 0.07); c.fillRect(-r.laneLen / 2, lc - r.laneW / 2 + 3, r.laneLen, r.laneW - 6);
+        c.strokeStyle = hexA(r.color2, nxt ? 0.85 : 0.35); c.lineWidth = nxt ? 2.5 : 1.2; c.setLineDash(nxt ? [] : [12, 9]);
+        c.strokeRect(-r.laneLen / 2, lc - r.laneW / 2 + 3, r.laneLen, r.laneW - 6); c.setLineDash([]);
+      }
+      if (r.flashLane >= 0 && r.flashT > 0) {
+        const fl = clamp(r.flashT / 0.26, 0, 1), lc = (r.flashLane - (r.lanes - 1) / 2) * r.laneW;
+        c.fillStyle = hexA('#fff0c0', 0.75 * fl); c.fillRect(-r.laneLen / 2, lc - r.laneW / 2, r.laneLen, r.laneW);
+      }
+      c.restore();
+    } else if (r.type === 'defile') {
+      // 21차: 파멸 — 밟고 있으면 점점 커지는 저주 장판
+      const life = clamp(r.t / 0.2, 0, 1) * clamp((r.dur - r.t) / 0.5, 0, 1);
+      if (life <= 0) continue;
+      c.save(); c.translate(r.x, r.y);
+      const g = c.createRadialGradient(0, 0, 4, 0, 0, r.r);
+      g.addColorStop(0, hexA(r.color2 || '#d6b8ff', 0.4 * life)); g.addColorStop(0.6, hexA(r.color || '#8a4dff', 0.34 * life)); g.addColorStop(1, hexA(r.color || '#8a4dff', 0.08 * life));
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, r.r, 0, TAU); c.fill();
+      c.save(); c.rotate(t * 0.7);
+      c.strokeStyle = hexA(r.color2 || '#d6b8ff', 0.7 * life); c.lineWidth = 2.5; c.setLineDash([12, 9]);
+      c.beginPath(); c.arc(0, 0, r.r * 0.84, 0, TAU); c.stroke(); c.setLineDash([]);
+      for (let k = 0; k < 6; k++) { c.rotate(TAU / 6); c.fillStyle = hexA('#f0e6ff', 0.5 * life); c.fillRect(r.r * 0.84 - 12, -3, 24, 6); }
+      c.restore();
+      c.restore();
+    } else if (r.type === 'cataclysm') {
+      // 21차: 대격변 반쪽 붕괴 — 불바다가 휩쓸고 지나간 뒤 잔불
+      const k = clamp(r.t / r.dur, 0, 1), fade = 1 - k;
+      if (fade <= 0.01) continue;
+      c.save(); c.translate(r.x, r.y);
+      const x0 = r.side === 0 ? -r.halfW : 0;
+      const g = c.createLinearGradient(x0, 0, x0 + r.halfW, 0);
+      if (r.side === 0) { g.addColorStop(0, hexA(r.color, 0.5 * fade)); g.addColorStop(1, hexA(r.color2, 0.32 * fade)); }
+      else { g.addColorStop(0, hexA(r.color2, 0.32 * fade)); g.addColorStop(1, hexA(r.color, 0.5 * fade)); }
+      c.fillStyle = g; c.fillRect(x0, -r.halfH, r.halfW, r.halfH * 2);
+      for (let kk = 0; kk < 10; kk++) {
+        const fy = -r.halfH * 0.4 + kk * (r.halfH * 0.8 / 9), fx = (r.side === 0 ? -1 : 1) * (40 + hash01(kk * 3.3) * 220);
+        drawFlameTongue(c, fx, fy + 16, 46 + hash01(kk * 1.7) * 30, 60 + 40 * Math.sin(t * 9 + kk), kk % 2 ? r.color2 : r.color, 0.55 * fade, Math.sin(t * 7 + kk), Math.sin(t * 5 + kk * 2), fx);
+      }
+      c.restore();
+    } else if (r.type === 'lavawave') {
+      // 21차: 설퍼라스 용암 파도 — 3갈래 불벽
+      const ux = Math.cos(r.ang), uy = Math.sin(r.ang), px2 = -uy, py2 = ux;
+      c.save();
+      for (let w = 0; w < r.walls.length; w++) {
+        const wl = r.walls[w]; if (wl.hit) continue;
+        const cx = r.x + ux * wl.d, cy = r.y + uy * wl.d;
+        c.save(); c.translate(cx, cy); c.rotate(r.ang + Math.PI / 2);
+        const g = c.createLinearGradient(0, -r.width / 2, 0, r.width / 2);
+        g.addColorStop(0, hexA(r.color, 0.1)); g.addColorStop(0.5, hexA(r.color2 || '#ffe08a', 0.72)); g.addColorStop(1, hexA(r.color, 0.1));
+        c.fillStyle = g; c.fillRect(-r.span / 2, -r.width / 2, r.span, r.width);
+        for (let kk = 0; kk < 9; kk++) {
+          const fx2 = -r.span / 2 + (kk + 0.5) * (r.span / 9);
+          drawFlameTongue(c, fx2, r.width * 0.42, r.width * 0.72, 34 + 22 * Math.sin(t * 11 + kk * 1.3), kk % 2 ? '#ffb347' : '#ff6a2a', 0.85, Math.sin(t * 8 + kk), Math.sin(t * 6 + kk * 1.7), fx2);
+        }
+        c.restore();
+      }
+      c.restore();
+    } else if (r.type === 'flameprison') {
+      // 21차: 화염 감옥 — 조여드는 불줄 (원형) + 안쪽 점점 붉어짐
+      if (r.exploded) continue;
+      const k = clamp(r.t / r.closeT, 0, 1);
+      const rr = r.r + (r.closeR - r.r) * k;
+      c.save(); c.translate(r.cx, r.cy);
+      const g = c.createRadialGradient(0, 0, rr * 0.2, 0, 0, rr);
+      g.addColorStop(0, hexA(r.color, 0.05 + 0.18 * k)); g.addColorStop(0.8, hexA(r.color, 0.1 + 0.2 * k)); g.addColorStop(1, hexA(r.color2, 0.35 + 0.35 * k));
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, rr, 0, TAU); c.fill();
+      c.strokeStyle = hexA(r.color2 || '#ffd08a', 0.95); c.lineWidth = 7 + 3 * k; c.setLineDash([18, 10]); c.lineCap = 'round';
+      c.beginPath(); c.arc(0, 0, rr, t * 0.8, t * 0.8 + TAU); c.stroke(); c.setLineDash([]); c.lineCap = 'butt';
+      c.restore();
+    } else if (r.type === 'bomborb') {
+      if (r.exploded) continue;
+      c.save(); c.translate(r.x, r.y);
+      const g = c.createRadialGradient(0, 0, 2, 0, 0, r.r * 2.4);
+      g.addColorStop(0, hexA('#fff0c0', 0.8)); g.addColorStop(0.45, hexA('#ff6a2a', 0.55)); g.addColorStop(1, hexA('#ff6a2a', 0));
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, r.r * 2.4, 0, TAU); c.fill();
+      c.restore();
     } else if (r.type === 'boom') {
       const k = clamp(r.t / r.dur, 0, 1), e = 1 - k;
       if (e <= 0.01) continue;
@@ -12240,6 +13121,81 @@ function drawRaidTop(c, run, q) {
       c.beginPath(); c.moveTo(r.x, r.y); c.lineTo(r.tx, r.ty); c.stroke(); c.setLineDash([]);
       c.fillStyle = hexA('#ffffff', 0.7 * e); c.beginPath(); c.ellipse(r.x, r.y, 22 * (0.6 + k), 11 * (0.6 + k), 0, 0, TAU); c.fill();
       c.restore();
+    } else if (r.type === 'breath') {
+      // 21차: 깊은 숨결 — 초대형 화염 줄기 휩쓸기
+      const lifeA = clamp(r.t / 0.08, 0, 1) * clamp((r.dur - r.t) / 0.22, 0, 1);
+      if (lifeA <= 0) continue;
+      c.save(); c.translate(r.x, r.y); c.rotate(r.curAng || r.ang0);
+      const w = r.width;
+      c.fillStyle = hexA(r.color || '#ff4a1f', 0.26 * lifeA); c.fillRect(0, -w * 0.5, r.len, w);
+      c.fillStyle = hexA(r.color || '#ff4a1f', 0.6 * lifeA); c.fillRect(0, -w * 0.3, r.len, w * 0.6);
+      c.fillStyle = hexA('#fff0c0', 0.92 * lifeA); c.fillRect(0, -w * 0.12, r.len, w * 0.24);
+      for (let k = 0; k < 12; k++) {
+        const u = ((t * 2.2 + k * 0.117) % 1), sx = r.len * u, sw = w * (0.5 + 0.4 * u);
+        drawFlameTongue(c, sx, sw * 0.5, w * 0.42, 30 + 26 * Math.sin(t * 13 + k), k % 2 ? '#ffb347' : '#ff6a2a', 0.8 * lifeA, Math.sin(t * 9 + k), Math.sin(t * 7 + k * 1.9), sx);
+      }
+      c.restore();
+      c.save(); c.translate(r.x, r.y);
+      const eg = c.createRadialGradient(0, 0, 2, 0, 0, r.width * 1.5);
+      eg.addColorStop(0, hexA('#fff0c0', 0.85 * lifeA)); eg.addColorStop(0.5, hexA(r.color || '#ff4a1f', 0.42 * lifeA)); eg.addColorStop(1, hexA(r.color || '#ff4a1f', 0));
+      c.fillStyle = eg; c.beginPath(); c.arc(0, 0, r.width * 1.5, 0, TAU); c.fill();
+      c.restore();
+    } else if (r.type === 'bomborb') {
+      if (r.exploded) continue;
+      const pulse = 0.5 + 0.5 * Math.sin(t * 14 + (r.seed || 0));
+      c.save(); c.translate(r.x, r.y);
+      const g = c.createRadialGradient(0, 0, 1, 0, 0, r.r * 1.9);
+      g.addColorStop(0, hexA(r.color2 || '#ffe08a', 0.95)); g.addColorStop(0.5, hexA(r.color || '#ff6a2a', 0.62)); g.addColorStop(1, hexA(r.color || '#ff6a2a', 0));
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, r.r * (1.6 + 0.3 * pulse), 0, TAU); c.fill();
+      c.fillStyle = '#2a0c06'; c.beginPath(); c.arc(0, 0, r.r * 0.7, 0, TAU); c.fill();
+      c.strokeStyle = hexA('#ffd66a', 0.95); c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, r.r * 0.75, t * 6, t * 6 + 2.2); c.stroke();
+      // 도화선 불꽃
+      c.fillStyle = pulse > 0.5 ? '#fff2a0' : '#ff7a2a'; c.beginPath(); c.arc(0, -r.r * 0.95, 3.2 + 1.8 * pulse, 0, TAU); c.fill();
+      c.restore();
+    } else if (r.type === 'flametotem') {
+      const alive = (r.refs || []).filter(function (e) { return e && !e.dead; });
+      for (let k = 0; k < alive.length; k++) {
+        const tt = alive[k];
+        c.save(); c.translate(tt.x, tt.y);
+        const g = c.createRadialGradient(0, -6, 2, 0, -6, 40);
+        g.addColorStop(0, hexA('#fff0c0', 0.6 + 0.2 * Math.sin(t * 12 + k))); g.addColorStop(0.5, hexA('#ff7a2a', 0.42)); g.addColorStop(1, hexA('#ff7a2a', 0));
+        c.fillStyle = g; c.beginPath(); c.arc(0, -6, 40, 0, TAU); c.fill();
+        c.restore();
+      }
+    } else if (r.type === 'flameprison') {
+      if (r.exploded) continue;
+      const k = clamp(r.t / r.closeT, 0, 1), rr = r.r + (r.closeR - r.r) * k;
+      c.save(); c.translate(r.cx, r.cy);
+      for (let j = 0; j < 14; j++) {
+        const aa = j * TAU / 14 + t * 0.9;
+        drawFlameTongue(c, Math.cos(aa) * rr, Math.sin(aa) * rr + 8, 26 + 8 * Math.sin(t * 11 + j), 40 + 22 * k, j % 2 ? '#ffb347' : '#ff5a2a', 0.8, Math.sin(t * 8 + j), Math.cos(t * 7 + j), Math.cos(aa) * rr);
+      }
+      c.restore();
+    } else if (r.type === 'lavawave') {
+      const ux = Math.cos(r.ang), uy = Math.sin(r.ang), px2 = -uy, py2 = ux;
+      for (let w = 0; w < r.walls.length; w++) {
+        const wl = r.walls[w]; if (wl.hit) continue;
+        const cx = r.x + ux * wl.d, cy = r.y + uy * wl.d;
+        c.save(); c.translate(cx, cy); c.rotate(r.ang + Math.PI / 2);
+        for (let kk = 0; kk < 9; kk++) {
+          const fx2 = -r.span / 2 + (kk + 0.5) * (r.span / 9);
+          const g = c.createRadialGradient(fx2, -6, 2, fx2, -6, 46);
+          g.addColorStop(0, hexA('#fff0c0', 0.8)); g.addColorStop(0.5, hexA('#ff8a3c', 0.5)); g.addColorStop(1, hexA('#ff6a2a', 0));
+          c.fillStyle = g; c.beginPath(); c.arc(fx2, -6, 46, 0, TAU); c.fill();
+        }
+        c.restore();
+      }
+    } else if (r.type === 'dance') {
+      if (r.flashT > 0 && r.flashLane >= 0) {
+        const fl = clamp(r.flashT / 0.26, 0, 1), lc = (r.flashLane - (r.lanes - 1) / 2) * r.laneW;
+        c.save(); c.translate(r.x, r.y); c.rotate(r.axis);
+        c.fillStyle = hexA('#fff6dc', 0.92 * fl); c.fillRect(-r.laneLen / 2, lc - r.laneW / 2, r.laneLen, r.laneW);
+        for (let kk = 0; kk < 8; kk++) {
+          const fx2 = -r.laneLen / 2 + (kk + 0.5) * (r.laneLen / 8);
+          drawFlameTongue(c, fx2, lc + r.laneW * 0.3, r.laneW * 0.55, 36 + 18 * fl, kk % 2 ? '#ffb347' : '#ff6a2a', 0.75 * fl, Math.sin(t * 9 + kk), Math.cos(t * 7 + kk), fx2);
+        }
+        c.restore();
+      }
     }
   }
 }
@@ -14688,6 +15644,7 @@ function petCollectionBoxHtml(pc) {
   }
   h += '</div>';
   h += '<div class="pcol-bar"><i style="width:' + Math.round(sc.owned / PET_ORDER.length * 100) + '%"></i><span>올컬렉션 ' + sc.owned + ' / ' + PET_ORDER.length + '종</span></div>';
+  h += '<div class="pcol-all5' + (sc.all5 ? ' done' : '') + '">' + (sc.all5 ? '✦ 9종 초월 각성 달성! ' : '★9종 초월 각성(올 5성) 보너스: ') + escHtml(PET_ALL5_BONUS.desc) + '</div>';
   h += '</div>';
   return h;
 }
@@ -14695,7 +15652,7 @@ function forgePetsHtml() {
   if (!Array.isArray(save.pets)) save.pets = [];
   const eqUid = save.settings.pet | 0;
   const pc = petCollectionStats(save);
-  let h = '<div class="fhint">영웅 곁을 둥둥 따라다니며 전용 공격·버프를 주는 마법인형 9종 <b>리니지 3 : 디아 3 : 와우 3</b>. 같은 종·같은 성급 3마리 → 한 단계 높은 성급 1마리(100% 성공). 보스 처치 시 펫 알이 떨어진다. 3성 특수기 · 5성 궁극기(4성 이상 별빛·황금 마왕 오라). 보유만 해도 도감 컬렉션 영구 패시브! 잉여 펫은 분해로 가루·골드·조각 순환.</div>';
+  let h = '<div class="fhint">영웅 곁을 둥둥 따라다니며 전용 공격·버프를 주는 마법인형 9종 <b>리니지 3 : 디아 3 : 와우 3</b>. 같은 종·같은 성급 3마리 → 한 단계 높은 성급 1마리(100% 성공). <b>성급 각성: ★1 기본 1.0× → ★2 1.35× → ★3 전용 오라 해금 → ★4 1.9× + 빛나는 상위 오라 → ★5 초월 각성(전용 이펙트 + 궁극기 패시브 · 도감 9종 올 5성 추가 보너스)</b>. 보스 처치 시 펫 알이 떨어진다. 보유만 해도 도감 컬렉션 영구 패시브! 잉여 펫은 분해로 가루·골드·조각 순환.</div>';
   h += petGradeLegendHtml();
   h += petCollectionBoxHtml(pc);
   // 16차: 마법인형 도감 9종 — 기본 등급 + 세계관 + 역할 태그 뱃지 + 1성 실제 수치 + 전용 공격 + 3성/5성 특수기 (3:3:3)
@@ -14713,8 +15670,9 @@ function forgePetsHtml() {
       '<span class="pdex-r">' + escHtml(dd.role) + '</span>' +
       '<span class="pdex-b">' + escHtml(dd.buff(1)) + '</span>' +
       '<span class="pdex-a">' + escHtml(petAttackLine(dsp)) + '</span>' +
-      '<span class="pdex-s">3성 ' + escHtml(dd.special3) + ' · 5성 ' + escHtml(dd.special5) + '</span>' +
+      '<span class="pdex-s">' + escHtml(petStarStepsText(dsp)) + '</span>' +
       '<span class="pdex-d">' + (dexSt ? '★ 최고 ' + dexSt + '성' : '☆ 미보유') + '</span>' +
+      '<span class="pdex-aw">' + escHtml(petAwakeStateText(dsp, dexSt || 1)) + '</span>' +
       '<span class="pdex-cb">보유 효과 ' + escHtml(dexSt ? petCollectionEffectText(dsp, dexSt) : ('1성 ' + petCollectionEffectText(dsp, 1))) + '</span></div>';
   }
   h += '</div>';
@@ -14725,9 +15683,10 @@ function forgePetsHtml() {
     h += '<div class="fitem" style="--gc:' + gd.color + '"><div class="frow2"><div class="fic" style="color:' + gd.color + '">' + PET_GLYPH[eq.id] + '</div>' +
       '<div class="fmain"><div class="ftop"><span class="fname" style="color:' + gd.color + '">' + escHtml('[' + petBaseGradeOf(eq).name + '] ' + d.name) + '</span><span class="feqtag">' + lv + '성</span></div>' +
       '<div class="ftags">' + petRoleChipHtml(eq.id) + '</div>' +
-      '<div class="fmainstat">' + escHtml(d.buff(lv)) + '</div>' +
+      '<div class="fmainstat">' + escHtml(petStarBuffText(eq.id, lv)) + '</div>' +
+      '<div class="fawake">' + escHtml(petAwakeStateText(eq.id, lv)) + '</div>' +
       '<div class="patk">' + escHtml(petAttackLine(eq.id)) + '</div>' +
-      '<div class="fpetspecial">' + escHtml(petStarGuide(eq.id)) + '</div></div></div>' +
+      '<div class="fpetspecial">' + escHtml(petStarStepsText(eq.id)) + '</div></div></div>' +
       '<div class="fbtns"><button class="fbtn" data-act="punequip" type="button">해제</button></div></div>';
   } else {
     h += '<div class="fitem empty"><div class="frow2"><div class="fic">🐾</div><div class="fmain"><span class="fname">펫 없음</span> <span class="fhint">골드 소환 또는 보스의 펫 알로 데려오세요</span></div></div></div>';
@@ -14772,9 +15731,10 @@ function forgePetsHtml() {
       h += '<div class="fitem" style="--gc:' + gd.color + '"><div class="frow2"><div class="fic" style="color:' + gd.color + '">' + PET_GLYPH[sp] + '</div>' +
         '<div class="fmain"><div class="ftop"><span class="fname" style="color:' + gd.color + '">' + escHtml('[' + gb.name + '] ' + d.name) + '</span><span class="feqtag">' + lv + '성 ×' + list.length + '</span></div>' +
         '<div class="ftags">' + petRoleChipHtml(sp) + '</div>' +
-        '<div class="fmainstat">' + escHtml(d.buff(lv)) + '</div>' +
+        '<div class="fmainstat">' + escHtml(petStarBuffText(sp, lv)) + '</div>' +
+        '<div class="fawake">' + escHtml(petAwakeStateText(sp, lv)) + '</div>' +
         '<div class="patk">' + escHtml(petAttackLine(sp)) + '</div>' +
-        '<div class="fpetspecial">' + escHtml(petStarGuide(sp)) + '</div></div></div>' +
+        '<div class="fpetspecial">' + escHtml(petStarStepsText(sp)) + '</div></div></div>' +
         '<div class="fbtns">' + btns + '</div></div>';
     }
   }
@@ -14923,6 +15883,7 @@ function sleepScoreChoice(run, c) {
   if (c.isNew) s += 150;
   // 7차: 직업 전용 액티브 스킬을 우선 선택 (구버전 공용 스킬은 우선순위 낮음)
   if (UPGRADES[c.id] && UPGRADES[c.id].kind === 'sub' && !UPGRADES[c.id].legacy) s += 70 + (c.next || 0) * 6;
+  if (c.paragon) s += 120 + (c.id === 'paragon_atk' ? 20 : 0) + (c.id === 'paragon_vital' ? 10 : 0);   // 21차: 무한 성장 카드
   if (c.id === 'whetstone' || c.id === 'feather') s += 30;
   if (c.id === 'ironplate' || c.id === 'magnet') s += 18;
   if (c.id === 'heal') s += (run.player.hp / run.player.maxHp < 0.4 ? 500 : 0);
@@ -15117,13 +16078,15 @@ function sleepBossSwap(first) {
   const cur = els[sleepState.bossSlot], other = els[1 - sleepState.bossSlot];
   if (other && other.classList) other.classList.remove('show');
   const k = sleepState.bossIdx;
-  const px = 36 + ((k * 37) % 29);          // 36~64% — 8~10초마다 조금씩 다른 위치(번인 방지)
-  const py = 34 + ((k * 53) % 23);          // 34~56%
-  const sc = 0.82 + ((k * 29) % 34) / 100;  // 0.82~1.15
-  const rot = ((k * 17) % 9) - 4;
+  // 21차: 고정 슬롯(.sl-boss-slot) 안에서만 번인 방지 변화 — object-position 40~60% · scale 0.86~1.00 · 회전 ±2°
+  // 슬롯은 overflow:hidden + object-fit:contain 이라 어떤 보스(바포메트·살게라스 등)도 통계 영역을 침범할 수 없다.
+  const px = 40 + ((k * 37) % 21);          // 40~60%
+  const py = 42 + ((k * 53) % 17);          // 42~58%
+  const sc = 0.86 + ((k * 29) % 15) / 100;  // 0.86~1.00 (확대 없음 → 슬롯 밖으로 절대 안 나감)
+  const rot = ((k * 17) % 5) - 2;           // -2~+2°
   if (cur) {
-    cur.style.left = px + '%'; cur.style.top = py + '%';
-    cur.style.transform = 'translate(-50%,-50%) scale(' + sc.toFixed(2) + ') rotate(' + rot + 'deg)';
+    cur.style.objectPosition = px + '% ' + py + '%';
+    cur.style.transform = 'scale(' + sc.toFixed(2) + ') rotate(' + rot + 'deg)';
     cur.setAttribute('src', SLEEP_BOSSES[idx]);
     if (cur.classList) cur.classList.add('show');
   }
@@ -15313,12 +16276,13 @@ function openLevelScreen() {
     const g = c.grade || 0, gd = SKILL_GRADES[g] || SKILL_GRADES[0];
     if (c.id !== 'heal' && !c.fusion && g > jackpot) jackpot = g;
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'card' + (c.fusion ? ' fusion' : '') + (!c.fusion && g > 0 && c.id !== 'heal' ? ' g' + g : '');
+    b.type = 'button'; b.className = 'card' + (c.fusion ? ' fusion' : '') + (c.paragon ? ' paragon' : '') + (!c.fusion && !c.paragon && g > 0 && c.id !== 'heal' ? ' g' + g : '');
     let html = (c.jackpot ? '<span class="jbadge">' + escHtml(c.jackpot) + '</span>' : '') +
-      '<canvas class="sk-prev" width="104" height="104" aria-hidden="true"></canvas>' +
+      (c.paragon ? '<span class="parglyph" style="color:' + c.color + '" aria-hidden="true">' + (c.glyph || '✦') + '</span>' : '<canvas class="sk-prev" width="104" height="104" aria-hidden="true"></canvas>') +
       '<span class="cbody"><span class="ctop">' +
-      (c.fusion ? '<span class="gname fname">융합 진화</span>'
-                : (c.id !== 'heal' ? '<span class="gname" style="color:' + gd.color + '">' + escHtml(gd.name) + (c.gradeUp && g > 0 ? ' ▲' : '') + '</span>' : '')) +
+      (c.paragon ? '<span class="gname" style="color:' + c.color + '">무한 성장' + (c.cur ? ' ×' + c.cur : '') + '</span>'
+                : (c.fusion ? '<span class="gname fname">융합 진화</span>'
+                : (c.id !== 'heal' ? '<span class="gname" style="color:' + gd.color + '">' + escHtml(gd.name) + (c.gradeUp && g > 0 ? ' ▲' : '') + '</span>' : ''))) +
       '<span class="cname' + (c.fusion ? ' fusion' : '') + '">' + escHtml(c.name) + '</span>' +
       '<span class="clv ' + (c.fusion || c.evoReady ? 'evo' : c.badgeCls) + '">' + escHtml(c.fusion ? '초월 슬롯' : (c.evoReady ? '진화 준비' : c.badge)) + '</span></span>' +
       '<span class="cdesc">' + escHtml(c.desc) + '</span>' +
@@ -15330,7 +16294,7 @@ function openLevelScreen() {
     (function (idx) { b.addEventListener('click', function () { onPickCard(idx); }); })(i);
     list.appendChild(b);
     const cvs = (b.querySelector && b.querySelector('canvas.sk-prev')) || null;
-    if (cvs) drawSkillPreview(cvs, c.id, c.id !== 'heal' ? (c.next || 0) : 0);
+    if (cvs && !c.paragon) drawSkillPreview(cvs, c.id, c.id !== 'heal' ? (c.next || 0) : 0);
   }
   showEl('levelScreen');
   // 전설(4) 이상 카드가 한 장이라도 뜨면 특별 잭팟 화음! (띵동-! Jackpot)
@@ -15467,7 +16431,33 @@ function wireHud() {
     updateSpeedBtn(); sfx('click');
   });
   $('pauseBtn').addEventListener('click', function () { sfx('click'); togglePause(); });
-  $('potionBtn').addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); usePotionRun(); });
+  // 21차: 물약 멀티터치 수정 — 왼손 조이스틱 유지 중 오른손 탭이 씹히지 않도록 pointerdown + touchstart 독립 처리
+  // (이중 발동 방지 200ms 디바운스 · 같은 제스처의 click 은 무시 · click 은 폴백으로 유지)
+  (function () {
+    const pb = $('potionBtn'); if (!pb) return;
+    let lastPotionAt = -1e9, downHandled = false;
+    const nowMs = function () { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); };
+    const onPotionDown = function (ev) {
+      if (ev && ev.cancelable && ev.preventDefault) ev.preventDefault();
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      downHandled = true;
+      const t = nowMs();
+      if (t - lastPotionAt < 200) return;   // 200ms 디바운스 — 중복 복용 원천 차단
+      lastPotionAt = t;
+      usePotionRun();
+    };
+    pb.addEventListener('pointerdown', onPotionDown);
+    pb.addEventListener('touchstart', onPotionDown, { passive: false });
+    pb.addEventListener('click', function (ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      if (downHandled) { downHandled = false; return; }   // pointerdown/touchstart 에서 이미 복용
+      const t = nowMs();
+      if (t - lastPotionAt < 200) return;
+      lastPotionAt = t;
+      usePotionRun();
+    });
+  })();
   const hsb = $('hudSleepBtn'); if (hsb) hsb.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); sfx('click'); enterSleep(); });
 }
 
@@ -15768,6 +16758,9 @@ const API = {
   petDexOf: petDexOf, recordPetDex: recordPetDex, petCollectionStats: petCollectionStats, petCollectionEffectText: petCollectionEffectText,
   petCollectionSummaryText: petCollectionSummaryText, petCollectionBoxHtml: petCollectionBoxHtml, petDismantleValues: petDismantleValues,
   petDismantleBlockReason: petDismantleBlockReason, dismantlePet: dismantlePet,
+  /* 21차: 펫 2~5성 계단 각성 API */
+  PET_STAR_MUL: PET_STAR_MUL, PET_STAR_STEPS: PET_STAR_STEPS, PET_AURA_UNLOCK: PET_AURA_UNLOCK, PET_TRANSCEND_PASSIVE: PET_TRANSCEND_PASSIVE, PET_ALL5_BONUS: PET_ALL5_BONUS,
+  petStarMul: petStarMul, petAwakeStateText: petAwakeStateText, petStarStepsText: petStarStepsText, petStarBuffText: petStarBuffText, petStatSummaryText: petStatSummaryText,
   MAP_ORDER: MAP_ORDER, MAPS: MAPS, mapUnlocked: mapUnlocked, selectedMapId: selectedMapId, mapClearsOf: mapClearsOf, mapDropWeights: mapDropWeights, UNDEAD: UNDEAD,
   BGM: Bgm, BGM_THEMES: BGM_THEMES, BGM_ORDER: BGM_ORDER, bgmToggle: bgmToggle,
   BGM_TRACKS: BGM_TRACKS, BGM_VOL: BGM_VOL, BGM_LULLABY_MUL: BGM_LULLABY_MUL, BGM_MODE_KEY: BGM_MODE_KEY, BGM_MODES: BGM_MODES,
@@ -15823,6 +16816,8 @@ const API = {
   equipAuraOf: equipAuraOf, drawEquipAura: drawEquipAura,
   sleepState: sleepState, enterSleep: enterSleep, exitSleep: exitSleep, sleepTick: sleepTick, sleepStep: sleepStep, sleepAutoPick: sleepAutoPick, sleepAI: sleepAI,
   sleepStats: sleepStats, sleepRenderOverlay: sleepRenderOverlay, sleepBossSwap: sleepBossSwap, sleepOnItem: sleepOnItem, sleepCatchUp: sleepCatchUp, sleepHandleEnd: sleepHandleEnd,
+  /* 21차: 히드라 랜덤 포탑 · 만렙 무한 성장(패러곤) API */
+  hydraSpawnSpots: hydraSpawnSpots, PARAGON_CHOICES: PARAGON_CHOICES, PARAGON_BY_ID: PARAGON_BY_ID, paragonCount: paragonCount, isParagonId: isParagonId, paragonChoice: paragonChoice, produceChoices: produceChoices, applyUpgrade: applyUpgrade,
   SLEEP_STEP_MS: SLEEP_STEP_MS, SLEEP_STEP_DT: SLEEP_STEP_DT, SLEEP_STEP_HZ: SLEEP_STEP_HZ, SLEEP_SAVE_EVERY_SEC: SLEEP_SAVE_EVERY_SEC, SLEEP_BOSSES: SLEEP_BOSSES, SLEEP_BOSS_SWAP_MS: SLEEP_BOSS_SWAP_MS,
   fmtHMS: fmtHMS, frame: frame, addText: addText, addParticle: addParticle,
   /* 7차 패치 API: 4직업 전용 스킬 · 4계급 몬스터·보스 · 할파스 4막 탄막 · 보스 컷인 */
@@ -15833,6 +16828,8 @@ const API = {
   GOLEM_SPRITE: GOLEM_SPRITE, sleepScoreChoice: sleepScoreChoice, drawGroundFx: drawGroundFx,
   /* 17차 패치 API: 레이드 15대 기믹 엔진 */
   raidPctOf: raidPctOf, raidDamage: raidDamage, raidDamagePct: raidDamagePct, raidEnrage: raidEnrage, makeRaidHazard: makeRaidHazard, updateRaid: updateRaid,
+  /* 21차: 보스 패턴 대격변 — 콤보 · 와우 7대 패턴 · 신규 위협 기믹 */
+  RAID_COMBO: RAID_COMBO, spawnElitePack: spawnElitePack, updateEliteBomb: updateEliteBomb, spawnFlameOrbs: spawnFlameOrbs, spawnFlameTotems: spawnFlameTotems, resolveHazard: resolveHazard,
   raidDangerAt: raidDangerAt, raidAvoidInput: raidAvoidInput, spawnRaidPools: spawnRaidPools, spawnBloodOrbs: spawnBloodOrbs,
   startClones: startClones, endClones: endClones, collapseClones: collapseClones, updateClone: updateClone, updateBossCloning: updateBossCloning, cloneVolley: cloneVolley,
   startShieldTotems: startShieldTotems, breakShield: breakShield, onTotemDestroyed: onTotemDestroyed, updateGazeHazard: updateGazeHazard,
