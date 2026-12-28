@@ -718,7 +718,7 @@ button{font-family:inherit;color:inherit}
     </div>
   </section>
 
-  <!-- 1차 클리어 -->
+  <!-- 최종 클리어(살게라스 격파) -->
   <section id="clearScreen" class="screen hidden">
     <div class="panel">
       <h2 class="ptitle">⚔️ 저주의 시간을 넘겼다</h2>
@@ -870,10 +870,10 @@ const CFG = {
   POTION_CD: 15,             // 14차: 45 → 15초 (위기 때 쭉쭉 마시는 리니지 맛)
   PICKUP_BASE: 80,
   PICKUP_SPEED: 430,
-  /* 7차 대격변: 17:00 최종 보스 할파스 격파 = 클리어 (생존 클리어는 22:00 안전장치) */
+  /* 15차 대격변: 19:00 최종 끝판왕 살게라스(4막 탄막) 격파 = 완전 클리어 (생존 클리어는 22:00 안전장치) */
   CLEAR_TIME: 1320,
-  CLEAR_BOSS: 'halpas',
-  /* 7차 대격변: 4계급 피라미드 — 중간 보스·거대 보스 컷인·할파스 탄막 */
+  CLEAR_BOSS: 'sargeras',
+  /* 7차 대격변: 4계급 피라미드 — 중간 보스·거대 보스 컷인·최종 보스 4막 탄막 */
   MIDBOSS_FIRST: 70,
   MIDBOSS_EVERY_MIN: 52,
   MIDBOSS_EVERY_MAX: 86,
@@ -1627,7 +1627,7 @@ function selectedMapId(saveObj) {
   const id = s && s.settings && s.settings.map;
   return (id && MAPS[id] && mapUnlocked(s, id)) ? id : 'island';
 }
-const UNDEAD = { skeleton: 1, fallen: 1, baphomet: 1, deathknight: 1, andariel: 1 };
+const UNDEAD = { skeleton: 1, fallen: 1, ghoul: 1, zombie: 1, baphomet: 1, deathknight: 1, andariel: 1, lichking: 1, baal: 1 };
 
 /* =========================================================================
    2단계: 디아블로 7등급 전리품 · 주문서 · 강화/합성 데이터
@@ -1757,64 +1757,95 @@ const EXCHANGE = { shardsToScroll: 10, dustToBlessed: 300 };
 const AUTO_DISMANTLE_LABELS = { '-1': '끔', '0': '일반 이하', '1': '고급 이하', '2': '희귀 이하', '3': '영웅 이하', '4': '전설 이하', '5': '신화 이하' };
 
 /* =========================================================================
-   7차 대격변: 4계급 피라미드 몬스터·보스 25종 (리니지 × 디아블로)
-   일반 떼몹 11종(~30~38px) · 중간 보스 2종(~62~70px) · 스테이지 보스 8종(~95~120px) · 최종 대보스 4종(~150~240px)
+   15차 대격변: 42종 1:1:1 몬스터·보스 (리니지 : 디아블로 : 와우 = 6 : 6 : 6)
+   일반 떼몹 18종(6:6:6 · ~30~39px) · 중간 보스 6종(2:2:2 · ~64~70px)
+   스테이지 보스 12종 + 최종 6대장(6:6:6 · ~95~240px) · 최종 끝판왕 `살게라스`
    ========================================================================= */
-/* 일반 떼몹 11종 — 초반(0~3분) 5 / 중반(3~7분) 4 / 후반(7분+) 2 · 시각 size 30~38px */
+/* 일반 떼몹 18종 — 초반 7 / 중반 8 / 후반 3(+ 잔향) · 시각 size 30~39px */
 const MOBS = {
+  // ── 리니지 6 ──
   goblin:     { id: 'goblin',     name: '고블린',       sprite: 'assets/mob_goblin.png',     hp: 34,  atk: 7,  speed: 86,  r: 10, size: 31, xp: 3,  gold: 0.8, color: '#9fd67a', era: 'early' },
-  fallen:     { id: 'fallen',     name: '폴른',         sprite: 'assets/mob_fallen.png',     hp: 32,  atk: 7,  speed: 114, r: 9,  size: 30, xp: 3,  gold: 0.8, color: '#ff8f6a', era: 'early' },
-  skeleton:   { id: 'skeleton',   name: '해골',         sprite: 'assets/mob_skeleton.png',   hp: 44,  atk: 8,  speed: 92,  r: 10, size: 34, xp: 3,  gold: 0.9, color: '#d8d2b8', era: 'early' },
   orc:        { id: 'orc',        name: '오크',         sprite: 'assets/mob_orc.png',        hp: 56,  atk: 10, speed: 64,  r: 11, size: 37, xp: 4,  gold: 1.2, color: '#8fc46a', era: 'early' },
   spatoi:     { id: 'spatoi',     name: '스파토이',     sprite: 'assets/mob_spatoi.png',     hp: 88,  atk: 12, speed: 88,  r: 11, size: 38, xp: 8,  gold: 2.2, color: '#8fd0ff', era: 'early', ranged: { range: 300, keep: 165, cd: 2.6, spd: 205, dmgMul: 0.7 } },
   lycan:      { id: 'lycan',      name: '늑대인간',     sprite: 'assets/mob_lycan.png',      hp: 215, atk: 19, speed: 114, r: 13, size: 38, xp: 13, gold: 3.2, color: '#cfd6de', era: 'mid' },
   bugbear:    { id: 'bugbear',    name: '버그베어',     sprite: 'assets/mob_bugbear.png',    hp: 112, atk: 14, speed: 74,  r: 12, size: 38, xp: 7,  gold: 1.8, color: '#c9955a', era: 'mid' },
-  succubus:   { id: 'succubus',   name: '서큐버스',     sprite: 'assets/mob_succubus.png',   hp: 160, atk: 17, speed: 86,  r: 11, size: 38, xp: 13, gold: 3.2, color: '#d18bff', era: 'mid', ranged: { range: 330, keep: 185, cd: 2.9, spd: 185, dmgMul: 0.75 } },
   darkelf:    { id: 'darkelf',    name: '다크엘프 암살자', sprite: 'assets/mob_darkelf.png', hp: 190, atk: 20, speed: 134, r: 11, size: 37, xp: 14, gold: 3.4, color: '#b892ff', era: 'mid' },
+  // ── 디아블로 6 ──
+  fallen:     { id: 'fallen',     name: '폴른',         sprite: 'assets/mob_fallen.png',     hp: 32,  atk: 7,  speed: 114, r: 9,  size: 30, xp: 3,  gold: 0.8, color: '#ff8f6a', era: 'early' },
+  skeleton:   { id: 'skeleton',   name: '해골',         sprite: 'assets/mob_skeleton.png',   hp: 44,  atk: 8,  speed: 92,  r: 10, size: 34, xp: 3,  gold: 0.9, color: '#d8d2b8', era: 'early' },
+  succubus:   { id: 'succubus',   name: '서큐버스',     sprite: 'assets/mob_succubus.png',   hp: 160, atk: 17, speed: 86,  r: 11, size: 38, xp: 13, gold: 3.2, color: '#d18bff', era: 'mid', ranged: { range: 330, keep: 185, cd: 2.9, spd: 185, dmgMul: 0.75 } },
+  zombie:     { id: 'zombie',     name: '부패 좀비',   sprite: 'assets/mob_zombie.png',     hp: 195, atk: 16, speed: 66,  r: 12, size: 36, xp: 11, gold: 2.4, color: '#b7c98a', era: 'mid' },
   burningsoul:{ id: 'burningsoul', name: '버닝 소울',   sprite: 'assets/mob_burningsoul.png', hp: 170, atk: 19, speed: 84, r: 11, size: 38, xp: 15, gold: 3.6, color: '#9fe8ff', era: 'late', ranged: { range: 345, keep: 195, cd: 2.4, spd: 235, dmgMul: 0.8, bolt: 'lightning' } },
   cowwarrior: { id: 'cowwarrior', name: '지옥의 소 전사', sprite: 'assets/mob_cowwarrior.png', hp: 320, atk: 25, speed: 96, r: 13, size: 38, xp: 17, gold: 4.2, color: '#e0b070', era: 'late', charge: { cd: 3.6, speed: 350, dur: 0.46, dmgMul: 1.15, range: 250 } },
+  // ── 와우 6 ──
+  murloc:     { id: 'murloc',     name: '멀록',         sprite: 'assets/mob_murloc.png',     hp: 40,  atk: 8,  speed: 94,  r: 10, size: 32, xp: 4,  gold: 1.0, color: '#6fd0c8', era: 'early' },
+  kobold:     { id: 'kobold',     name: '코볼트',       sprite: 'assets/mob_kobold.png',     hp: 36,  atk: 8,  speed: 108, r: 9,  size: 30, xp: 4,  gold: 1.0, color: '#e0b46a', era: 'early' },
+  ghoul:      { id: 'ghoul',      name: '구울',         sprite: 'assets/mob_ghoul.png',      hp: 175, atk: 17, speed: 112, r: 12, size: 36, xp: 11, gold: 2.6, color: '#c9d6b0', era: 'mid' },
+  felhound:   { id: 'felhound',   name: '펠하운드',     sprite: 'assets/mob_felhound.png',   hp: 135, atk: 16, speed: 116, r: 11, size: 36, xp: 11, gold: 2.6, color: '#ff7a5a', era: 'mid' },
+  troll:      { id: 'troll',      name: '트롤',         sprite: 'assets/mob_troll.png',      hp: 205, atk: 20, speed: 84,  r: 12, size: 37, xp: 13, gold: 3.0, color: '#7fa8ff', era: 'mid' },
+  infernal:   { id: 'infernal',   name: '지옥불 정령',  sprite: 'assets/mob_infernal.png',   hp: 360, atk: 27, speed: 78,  r: 14, size: 39, xp: 19, gold: 4.6, color: '#9dff5a', era: 'late' },
 };
 
-/* 초반(0~3분) 5종 · 중반(3~7분) 4종 · 후반(7분+) 2종(+ 잔향으로 중반 2종) */
+/* 초반(0~3분) 7 · 중반(3~7분) 8 · 후반(7분+) 3(+ 잔향) — 모든 웨이브에 리니지·디아·와우가 골고루 섞인다 */
 const MOB_POOLS = [
-  { until: 180, pool: [['goblin', 26], ['fallen', 20], ['skeleton', 18], ['orc', 18], ['spatoi', 8]] },
-  { until: 420, pool: [['lycan', 30], ['bugbear', 28], ['succubus', 12], ['darkelf', 22]] },
-  { until: Infinity, pool: [['burningsoul', 20], ['cowwarrior', 30], ['darkelf', 22], ['lycan', 22]] },
+  { until: 180, pool: [['goblin', 22], ['murloc', 18], ['fallen', 18], ['skeleton', 16], ['orc', 18], ['kobold', 14], ['spatoi', 10]] },
+  { until: 420, pool: [['lycan', 22], ['ghoul', 14], ['bugbear', 22], ['zombie', 18], ['succubus', 12], ['felhound', 10], ['troll', 10], ['darkelf', 18]] },
+  { until: Infinity, pool: [['cowwarrior', 28], ['infernal', 10], ['burningsoul', 20], ['lycan', 20], ['darkelf', 20], ['troll', 16], ['zombie', 6]] },
 ];
 
-/* 중간 보스 2종 — 일반 몹의 ~1.8배(62~70px) · 듬성듬성 1~2마리씩 깜짝 출현 */
+/* 중간 보스 6종 (리니지 2 : 디아 2 : 와우 2) — 일반 몹의 ~1.8배(64~70px) · 듬성듬성 1~2마리씩 깜짝 출현 */
 const MIDBOSSES = {
-  ogre:  { id: 'ogre',  name: '오우거',   title: '거대 근접 브루저', sprite: 'assets/mob_ogre.png',  hp: 820, atk: 30, speed: 62, r: 24, size: 66, xp: 90, gold: 60, color: '#a9b080', aura: '#b6c07a', aura2: '#e6f0a0', patterns: ['smash', 'dash'] },
-  drake: { id: 'drake', name: '드레이크', title: '화염 브레스',     sprite: 'assets/mob_drake.png', hp: 760, atk: 28, speed: 70, r: 24, size: 68, xp: 95, gold: 65, color: '#8fe08a', aura: '#ff8a3c', aura2: '#ffe08a', patterns: ['breath', 'fan'] },
+  ogre:      { id: 'ogre',      name: '오우거',      title: '거대 근접 브루저', sprite: 'assets/mob_ogre.png',      hp: 820, atk: 30, speed: 62, r: 24, size: 66, xp: 90, gold: 60, color: '#a9b080', aura: '#b6c07a', aura2: '#e6f0a0', patterns: ['smash', 'dash'] },
+  bloodraven:{ id: 'bloodraven', name: '피의 까마귀', title: '지옥불 궁수',      sprite: 'assets/mob_bloodraven.png', hp: 780, atk: 28, speed: 80, r: 22, size: 64, xp: 90, gold: 60, color: '#ff8a6a', aura: '#ff5a3c', aura2: '#ffd08a', patterns: ['fan', 'dash'] },
+  patchwerk: { id: 'patchwerk',  name: '누더기골렘',  title: '기워 붙인 살덩이', sprite: 'assets/mob_patchwerk.png',  hp: 920, atk: 29, speed: 58, r: 26, size: 70, xp: 98, gold: 68, color: '#b0d68a', aura: '#9fd67a', aura2: '#e8ffb0', patterns: ['smash', 'dash'] },
+  drake:     { id: 'drake',      name: '드레이크',    title: '화염 브레스',      sprite: 'assets/mob_drake.png',      hp: 760, atk: 28, speed: 70, r: 24, size: 68, xp: 95, gold: 65, color: '#8fe08a', aura: '#ff8a3c', aura2: '#ffe08a', patterns: ['breath', 'fan'] },
+  venomlord: { id: 'venomlord',  name: '베놈 로드',   title: '지옥불 브루저',    sprite: 'assets/mob_venomlord.png',  hp: 860, atk: 31, speed: 66, r: 25, size: 70, xp: 96, gold: 66, color: '#ff9a5a', aura: '#ff6a2a', aura2: '#ffd07a', patterns: ['breath', 'smash'] },
+  pitlord:   { id: 'pitlord',    name: '심연의 군주', title: '쌍날 글레이브',    sprite: 'assets/mob_pitlord.png',    hp: 840, atk: 32, speed: 68, r: 24, size: 68, xp: 95, gold: 64, color: '#ff7a3c', aura: '#ff7a2a', aura2: '#ffe0a0', patterns: ['fan', 'smash'] },
 };
+/* 중간 보스 순환 순서 — 리니지 → 디아 → 와우 교차 (ogre · bloodraven · patchwerk → drake · venomlord · pitlord) */
+const MIDBOSS_ORDER = ['ogre', 'bloodraven', 'patchwerk', 'drake', 'venomlord', 'pitlord'];
 
 /* 보스 공격 예고 시간 — 전부 0.7초 이상 */
 const PATTERN_WINDUP = { dash: 0.9, fan: 0.85, zones: 0.95, spiral: 0.8, summon: 0.8, smash: 0.75, breath: 0.8, halpas: 0.75 };
 
-/* 스테이지 보스 8종(~95~120px) + 최종 대보스 4대장(~150~240px) — 7차 대격변 확정 타임라인
-   ※ 거대 보스 히트박스 r 은 날개 끝 스침 사망 방지를 위해 몸통 중심으로 합리적으로 축소 */
+/* 15차 확정 보스 18종 (리니지 6 : 디아 6 : 와우 6)
+   스테이지 1~12 (1:1:1 교차) → 최종 6대장 (FINAL 1/6 ~ 5/6) → 최종 끝판왕 `살게라스` (4막 탄막 슈팅)
+   ※ 거대 보스 히트박스 r 은 날개 끝 스침 사망 방지를 위해 몸통 중심으로 합리적으로 축소 (r/size ≤ 0.30) */
 const BOSSES = {
-  baphomet:    { id: 'baphomet',    name: '바포메트',     title: 'STAGE 1 · 염소 머리 마신',  sprite: 'assets/boss_baphomet.png',    hp: 900,   atk: 22, speed: 72, r: 27, size: 104, xp: 150,  gold: 150,  aura: '#c07bff', aura2: '#ff7ad9', patterns: ['zones', 'spiral', 'zones'],  tier: 1 },
-  butcher:     { id: 'butcher',     name: '도살자',       title: 'STAGE 2 · 피의 도살자',     sprite: 'assets/boss_butcher.png',     hp: 3000,  atk: 28, speed: 76, r: 26, size: 95,  xp: 320,  gold: 420,  aura: '#ff5a3c', aura2: '#ffb199', patterns: ['dash', 'fan'],              tier: 2 },
-  kurtz:       { id: 'kurtz',       name: '커츠',         title: 'STAGE 3 · 반란의 기사단장', sprite: 'assets/boss_kurtz.png',       hp: 5200,  atk: 34, speed: 88, r: 28, size: 108, xp: 480,  gold: 600,  aura: '#ffd257', aura2: '#6c8cff', patterns: ['fan', 'summon', 'dash'],     tier: 3, summon: 'skeleton' },
-  andariel:    { id: 'andariel',    name: '안다리엘',     title: 'STAGE 4 · 고통의 여왕',     sprite: 'assets/boss_andariel.png',    hp: 7600,  atk: 38, speed: 80, r: 28, size: 108, xp: 600,  gold: 760,  aura: '#7dff7a', aura2: '#d0ffb0', patterns: ['zones', 'spiral', 'summon'], tier: 4, summon: 'fallen' },
-  lichking:    { id: 'lichking',    name: '고대 리치 킹', title: 'STAGE 5 · 망자의 왕좌',    sprite: 'assets/boss_lichking.png',    hp: 10000, atk: 42, speed: 74, r: 29, size: 112, xp: 720,  gold: 900,  aura: '#6fe8ff', aura2: '#b8f0ff', patterns: ['zones', 'spiral', 'summon'], tier: 5, summon: 'skeleton' },
-  duriel:      { id: 'duriel',      name: '듀리엘',       title: 'STAGE 6 · 고통의 군주',     sprite: 'assets/boss_duriel.png',      hp: 13500, atk: 46, speed: 84, r: 30, size: 115, xp: 860,  gold: 1050, aura: '#ffb347', aura2: '#ff6a2a', patterns: ['dash', 'zones', 'fan'],      tier: 6 },
-  deathknight: { id: 'deathknight', name: '데스나이트',   title: 'STAGE 7 · 죽음의 기수',     sprite: 'assets/boss_deathknight.png', hp: 17500, atk: 50, speed: 88, r: 30, size: 115, xp: 1000, gold: 1200, aura: '#ff6a2a', aura2: '#ffd08a', patterns: ['dash', 'fan', 'zones'],      tier: 7 },
-  izual:       { id: 'izual',       name: '이즈알',       title: 'STAGE 8 · 타락한 천사',     sprite: 'assets/boss_izual.png',       hp: 22000, atk: 54, speed: 86, r: 30, size: 118, xp: 1200, gold: 1400, aura: '#ff5a5a', aura2: '#ffe0c0', patterns: ['dash', 'fan', 'spiral'],     tier: 8 },
-  fafurion:    { id: 'fafurion',    name: '수룡 파푸리온', title: 'FINAL 1/4 · 심연의 수룡',  sprite: 'assets/boss_fafurion.png',    hp: 32000, atk: 56, speed: 74, r: 44, size: 150, xp: 1600, gold: 1800, aura: '#5fd8ff', aura2: '#d8f6ff', patterns: ['fan', 'zones', 'spiral'],    tier: 9,  final: true },
-  antaras:     { id: 'antaras',     name: '안타라스',     title: 'FINAL 2/4 · 대지의 지룡',   sprite: 'assets/boss_antaras.png',     hp: 42000, atk: 60, speed: 72, r: 50, size: 175, xp: 2000, gold: 2300, aura: '#ffcc33', aura2: '#7dffb0', patterns: ['dash', 'fan', 'spiral'],     tier: 10, final: true },
-  diablo:      { id: 'diablo',      name: '디아블로',     title: 'FINAL 3/4 · 공포의 군주',   sprite: 'assets/boss_diablo.png',      hp: 54000, atk: 66, speed: 78, r: 56, size: 195, xp: 2400, gold: 2800, aura: '#ff5a1f', aura2: '#ffce6a', patterns: ['fan', 'zones', 'dash'],      tier: 11, final: true },
-  halpas:      { id: 'halpas',      name: '암흑룡 할파스', title: 'FINAL · 최종 보스',        sprite: 'assets/boss_halpas.png',      hp: 72000, atk: 70, speed: 70, r: 62, size: 240, xp: 4000, gold: 5000, aura: '#ff2a4a', aura2: '#b04aff', patterns: ['halpas'],                    tier: 12, final: true },
+  /* ── 스테이지 1~12 (리니지 → 디아 → 와우 교차) ── */
+  baphomet:    { id: 'baphomet',    name: '바포메트',       title: 'STAGE 1 · 염소 머리 마신',   sprite: 'assets/boss_baphomet.png',    hp: 900,   atk: 22, speed: 72, r: 27, size: 104, xp: 150,  gold: 150,  aura: '#c07bff', aura2: '#ff7ad9', patterns: ['zones', 'spiral', 'zones'],  tier: 1 },
+  butcher:     { id: 'butcher',     name: '도살자',         title: 'STAGE 2 · 피의 도살자',     sprite: 'assets/boss_butcher.png',     hp: 2400,  atk: 26, speed: 76, r: 26, size: 95,  xp: 240,  gold: 260,  aura: '#ff5a3c', aura2: '#ffb199', patterns: ['dash', 'fan'],              tier: 2 },
+  lichking:    { id: 'lichking',    name: '고대 리치 킹',   title: 'STAGE 3 · 망자의 왕좌',     sprite: 'assets/boss_lichking.png',    hp: 4200,  atk: 30, speed: 74, r: 29, size: 112, xp: 320,  gold: 380,  aura: '#6fe8ff', aura2: '#b8f0ff', patterns: ['zones', 'spiral', 'summon'], tier: 3, summon: 'skeleton' },
+  kurtz:       { id: 'kurtz',       name: '커츠',           title: 'STAGE 4 · 반란의 기사단장', sprite: 'assets/boss_kurtz.png',       hp: 6000,  atk: 34, speed: 88, r: 28, size: 108, xp: 400,  gold: 480,  aura: '#ffd257', aura2: '#6c8cff', patterns: ['fan', 'summon', 'dash'],     tier: 4, summon: 'skeleton' },
+  andariel:    { id: 'andariel',    name: '안다리엘',       title: 'STAGE 5 · 고통의 여왕',     sprite: 'assets/boss_andariel.png',    hp: 8000,  atk: 38, speed: 80, r: 28, size: 108, xp: 470,  gold: 560,  aura: '#7dff7a', aura2: '#d0ffb0', patterns: ['zones', 'spiral', 'summon'], tier: 5, summon: 'fallen' },
+  illidan:     { id: 'illidan',     name: '일리단',         title: 'STAGE 6 · 배신자 악마사냥꾼', sprite: 'assets/boss_illidan.png',   hp: 10500, atk: 42, speed: 94, r: 29, size: 112, xp: 540,  gold: 620,  aura: '#4dff8a', aura2: '#c8ffdc', patterns: ['dash', 'fan', 'dash'],       tier: 6 },
+  deathknight: { id: 'deathknight', name: '데스나이트',     title: 'STAGE 7 · 죽음의 기수',     sprite: 'assets/boss_deathknight.png', hp: 13000, atk: 46, speed: 88, r: 30, size: 115, xp: 600,  gold: 680,  aura: '#ff6a2a', aura2: '#ffd08a', patterns: ['dash', 'fan', 'zones'],     tier: 7 },
+  duriel:      { id: 'duriel',      name: '듀리엘',         title: 'STAGE 8 · 고통의 군주',     sprite: 'assets/boss_duriel.png',      hp: 16000, atk: 50, speed: 84, r: 30, size: 115, xp: 660,  gold: 740,  aura: '#ffb347', aura2: '#ff6a2a', patterns: ['dash', 'zones', 'fan'],     tier: 8 },
+  ragnaros:    { id: 'ragnaros',    name: '라그나로스',     title: 'STAGE 9 · 불의 군주',       sprite: 'assets/boss_ragnaros.png',    hp: 19500, atk: 54, speed: 72, r: 40, size: 135, xp: 720,  gold: 800,  aura: '#ff7a2a', aura2: '#ffe08a', patterns: ['fan', 'zones', 'spiral'],    tier: 9 },
+  grimreaper:  { id: 'grimreaper',  name: '그림 리퍼',      title: 'STAGE 10 · 오만의 탑 사신', sprite: 'assets/boss_grimreaper.png',  hp: 23500, atk: 58, speed: 82, r: 34, size: 122, xp: 780,  gold: 860,  aura: '#8fd8ff', aura2: '#e0f4ff', patterns: ['dash', 'spiral', 'zones'],   tier: 10 },
+  izual:       { id: 'izual',       name: '이즈알',         title: 'STAGE 11 · 타락한 천사',    sprite: 'assets/boss_izual.png',       hp: 28000, atk: 62, speed: 86, r: 30, size: 118, xp: 840,  gold: 920,  aura: '#ff5a5a', aura2: '#ffe0c0', patterns: ['dash', 'fan', 'spiral'],    tier: 11 },
+  oldgod:      { id: 'oldgod',      name: '고대 신',        title: 'STAGE 12 · 심연의 부름',    sprite: 'assets/boss_oldgod.png',      hp: 33000, atk: 66, speed: 70, r: 44, size: 150, xp: 900,  gold: 980,  aura: '#b05aff', aura2: '#ffb84a', patterns: ['zones', 'spiral', 'summon'], tier: 12, summon: 'ghoul' },
+  /* ── 최종 6대장 (FINAL 1/6 ~ 5/6) → 최종 끝판왕 살게라스 ── */
+  radahn:      { id: 'radahn',      name: '별의 재앙 장군', title: 'FINAL 1/6 · 황금 사자 장군', sprite: 'assets/boss_radahn.png',    hp: 39000, atk: 68, speed: 86, r: 40, size: 150, xp: 1050, gold: 1300, aura: '#ffcf4a', aura2: '#b07aff', patterns: ['dash', 'fan', 'zones'],     tier: 13, final: true },
+  diablo:      { id: 'diablo',      name: '디아블로',       title: 'FINAL 2/6 · 공포의 군주',   sprite: 'assets/boss_diablo.png',      hp: 46000, atk: 70, speed: 78, r: 56, size: 195, xp: 1250, gold: 1500, aura: '#ff5a1f', aura2: '#ffce6a', patterns: ['fan', 'zones', 'dash'],     tier: 14, final: true },
+  deathwing:   { id: 'deathwing',   name: '데스윙',         title: 'FINAL 3/6 · 세계의 파괴자', sprite: 'assets/boss_deathwing.png',   hp: 54000, atk: 72, speed: 74, r: 58, size: 210, xp: 1450, gold: 1700, aura: '#ff5a1f', aura2: '#ffd08a', patterns: ['fan', 'zones', 'spiral'],   tier: 15, final: true },
+  halpas:      { id: 'halpas',      name: '암흑룡 할파스',  title: 'FINAL 4/6 · 암흑의 지배자', sprite: 'assets/boss_halpas.png',      hp: 64000, atk: 74, speed: 70, r: 62, size: 232, xp: 1650, gold: 1900, aura: '#ff2a4a', aura2: '#b04aff', patterns: ['dash', 'fan', 'zones', 'spiral'], tier: 16, final: true },
+  baal:        { id: 'baal',        name: '바알',           title: 'FINAL 5/6 · 파괴의 군주',   sprite: 'assets/boss_baal.png',        hp: 76000, atk: 76, speed: 72, r: 58, size: 220, xp: 1900, gold: 2300, aura: '#7dff7a', aura2: '#d0ffb0', patterns: ['zones', 'spiral', 'fan', 'summon'], tier: 17, final: true, summon: 'skeleton' },
+  sargeras:    { id: 'sargeras',    name: '살게라스',       title: 'FINAL · 최종 보스',         sprite: 'assets/boss_sargeras.png',    hp: 90000, atk: 80, speed: 72, r: 64, size: 240, xp: 3200, gold: 3500, aura: '#ff3a1f', aura2: '#ffb04a', patterns: ['halpas'],                  tier: 18, final: true },
 };
 
-/* 사용자 확정 타임라인: 스테이지 보스 8종은 1:00~9:45(75초 간격), 최종 대보스 4대장은 11:00부터 2분 간격 */
+/* 15차 확정 타임라인: 스테이지 보스 12종은 1:00~12:00 매 분 정각(1:1:1 교차),
+   최종 6대장은 13:00부터 (13:00 · 14:10 · 15:20 · 16:30 · 17:40) → 19:00 최종 끝판왕 `살게라스` 격파 = 클리어 */
 const BOSS_SCHEDULE = [
-  { t: 60, id: 'baphomet' }, { t: 135, id: 'butcher' }, { t: 210, id: 'kurtz' }, { t: 285, id: 'andariel' },
-  { t: 360, id: 'lichking' }, { t: 435, id: 'duriel' }, { t: 510, id: 'deathknight' }, { t: 585, id: 'izual' },
-  { t: 660, id: 'fafurion' }, { t: 780, id: 'antaras' }, { t: 900, id: 'diablo' }, { t: 1020, id: 'halpas' },
+  { t: 60, id: 'baphomet' }, { t: 120, id: 'butcher' }, { t: 180, id: 'lichking' },
+  { t: 240, id: 'kurtz' }, { t: 300, id: 'andariel' }, { t: 360, id: 'illidan' },
+  { t: 420, id: 'deathknight' }, { t: 480, id: 'duriel' }, { t: 540, id: 'ragnaros' },
+  { t: 600, id: 'grimreaper' }, { t: 660, id: 'izual' }, { t: 720, id: 'oldgod' },
+  { t: 780, id: 'radahn' }, { t: 850, id: 'diablo' }, { t: 920, id: 'deathwing' },
+  { t: 990, id: 'halpas' }, { t: 1060, id: 'baal' }, { t: 1140, id: 'sargeras' },
 ];
-const INFINITE_CYCLE = ['fafurion', 'antaras', 'diablo', 'halpas'];
+/* 클리어 후 계속 도전(무한 순환) — 리니지 → 디아 → 와우 1:1:1, 최종 보스 살게라스 재등장 */
+const INFINITE_CYCLE = ['halpas', 'diablo', 'sargeras'];
 /* 정기 무리 습격(Swarm Rush) — 0:45, 1:30, 2:30, 3:30 … 이후 매 60초 */
 const SWARM_SCHEDULE = [45, 90, 150, 210, 270, 330, 390, 450, 510, 570, 630, 690, 750, 810, 870, 930, 990, 1050, 1110, 1170, 1230];
 function swarmTimeAt(i) { const L = SWARM_SCHEDULE.length; return i < L ? SWARM_SCHEDULE[i] : SWARM_SCHEDULE[L - 1] + (i - L + 1) * 60; }
@@ -2954,15 +2985,16 @@ function spawnMidBoss(run, id, x, y) {
 function updateMidBossSpawns(run) {
   if (run.nextMidAt == null) { run.nextMidAt = CFG.MIDBOSS_FIRST; run.midIdx = 0; }
   if (run.time + 1e-9 < run.nextMidAt) return;
-  // 최종 보스 할파스전(3막 소환 포함)에는 중간 보스가 끼어들지 않는다
-  if (run.boss && (run.boss.id === 'halpas' || run.boss.final)) { run.nextMidAt = run.time + 15; return; }
+  // 최종 보스 살게라스전(3막 소환 포함)에는 중간 보스가 끼어들지 않는다
+  if (run.boss && (run.boss.id === CFG.CLEAR_BOSS || run.boss.final)) { run.nextMidAt = run.time + 15; return; }
   let alive = 0; for (let i = 0; i < run.enemies.length; i++) if (run.enemies[i].isMidBoss && !run.enemies[i].dead) alive++;
   const n = (run.midIdx % 3 === 1) ? 2 : 1;    // 1~2마리씩
   let made = 0;
+  if (run.midSpawned == null) run.midSpawned = 0;
   for (let k = 0; k < n && alive + made < CFG.MIDBOSS_MAX; k++) {
-    const id = (run.midIdx + k) % 2 === 0 ? 'ogre' : 'drake';
+    const id = MIDBOSS_ORDER[run.midSpawned % MIDBOSS_ORDER.length];   // 15차: 6종을 엄격히 순환 (리니지→디아→와우 교차)
     spawnMidBoss(run, id);
-    made++;
+    run.midSpawned++; made++;
   }
   run.midIdx++;
   run.nextMidAt = run.time + CFG.MIDBOSS_EVERY_MIN + run.rng() * (CFG.MIDBOSS_EVERY_MAX - CFG.MIDBOSS_EVERY_MIN);
@@ -2981,8 +3013,8 @@ function spawnBoss(run, id, hpMul) {
     patternIdx: 0, attackCd: 1.3, winding: false, cast: null, spiral: null, contactCd: 0, atkCd: 0,
     rootT: 0, rootDps: 0, curseT: 0, curseAmp: 0,
   };
-  // 7차: 암흑룡 할파스 4막 탄막전 상태 초기화
-  if (id === 'halpas') e.hal = { act: 1, cd: 2.2, patIdx: 0, queue: [], spiral: null, callDone: false, phaseT: 0 };
+  // 15차: 최종 끝판왕 살게라스 4막 탄막전 상태 초기화
+  if (id === CFG.CLEAR_BOSS) e.hal = { act: 1, cd: 2.2, patIdx: 0, queue: [], spiral: null, callDone: false, phaseT: 0 };
   run.enemies.push(e);
   run.boss = e;
   run.bossLog.push({ t: run.time, id: id });
@@ -3171,8 +3203,8 @@ function updateHalpas(run, b, dt) {
   const act = halActOf(b);
   if (act !== h.act) {
     h.act = act; run.halFlash = 0.7; run.camShake = Math.max(run.camShake || 0, 12);
-    if (act === 2) { run.banner = { text: '⚠ 암흑룡 할파스 광폭화!', sub: '붉은 암흑 오라 폭주 — 이중 나선 탄막', kind: 'boss', dur: 1.9 }; h.cd = Math.min(h.cd, 0.8); }
-    else if (act === 3) { run.banner = { text: '⚠ 암흑룡 할파스가 쓰러진 군주들을 소환합니다!', sub: '군주의 부름 — 데스나이트 · 바포메트 · 안다리엘', kind: 'boss', dur: 2.3 }; h.callDone = false; h.cd = Math.min(h.cd, 1.0); }
+    if (act === 2) { run.banner = { text: '⚠ 살게라스 광폭화!', sub: '타락한 티탄의 분노 — 이중 나선 탄막', kind: 'boss', dur: 1.9 }; h.cd = Math.min(h.cd, 0.8); }
+    else if (act === 3) { run.banner = { text: '⚠ 살게라스가 쓰러진 군주들을 소환합니다!', sub: '군주의 부름 — 데스나이트 · 바포메트 · 안다리엘', kind: 'boss', dur: 2.3 }; h.callDone = false; h.cd = Math.min(h.cd, 1.0); }
     else if (act === 4) { run.banner = { text: '🌑 암흑 일식 — 최후의 발악!', sub: '어둠을 뚫고 직접 딜로 HP 0을 만들어야 격파', kind: 'boss', dur: 2.3 }; h.cd = Math.min(h.cd, 0.7); }
     sfx('bossWarn');
   }
@@ -3322,7 +3354,7 @@ function updateBoss(run, b, dt) {
   const p = run.player;
   if (b.contactCd > 0) b.contactCd -= dt;
   if (b.flash > 0) b.flash -= dt;
-  if (b.id === 'halpas') return updateHalpas(run, b, dt);   // 7차: 암흑룡 할파스 4막 탄막 슈팅 보스전
+  if (b.id === CFG.CLEAR_BOSS) return updateHalpas(run, b, dt);   // 15차: 최종 끝판왕 살게라스 4막 탄막 슈팅 보스전
   // 직선 돌진
   if (b.cast && b.cast.type === 'dash') {
     const c = b.cast; c.t += dt;
@@ -3639,7 +3671,7 @@ function killEnemy(run, e) {
     addOrb(run, e.x, e.y, e.xp);
     addCoin(run, e.x, e.y, e.gold);
     run.camShake = Math.max(run.camShake || 0, 7);
-    if (!sleepState.active) run.banner = { text: def.name + ' 부활체 격파!', sub: '할파스의 부름이 흔들린다', kind: 'bossdown', dur: 1.15 };
+    if (!sleepState.active) run.banner = { text: def.name + ' 부활체 격파!', sub: '살게라스의 부름이 흔들린다', kind: 'bossdown', dur: 1.15 };
     sfx('bossDown');
     rollDrops(run, e, 1);
     if (run.orbs.length > CFG.XP_MERGE_LIMIT) mergeOrbs(run);
@@ -5743,10 +5775,10 @@ function applyUpgrade(run, id) {
 /* ---------- 클리어 / 계속 도전 ---------- */
 function checkClear(run) {
   if (run.cleared) return false;
-  // 7차 대격변: 17:00 FINAL `암흑룡 할파스` 격파 = 진짜 클리어 (생존 클리어는 22:00 안전장치)
+  // 15차 대격변: 19:00 최종 끝판왕 `살게라스` 격파 = 완전 클리어 (생존 클리어는 22:00 안전장치)
   if (run.time >= CFG.CLEAR_TIME || run.halpasKilled) {
     run.cleared = true; run.clearedAt = run.time;
-    run.clearReason = run.halpasKilled ? 'halpas' : 'survive';
+    run.clearReason = run.halpasKilled ? CFG.CLEAR_BOSS : 'survive';
     run.phase = 'clear';
     return true;
   }
@@ -8007,8 +8039,9 @@ let forgeTab = 'equip', forgeSel = [], forgeMsg = '', forgeFilter = null, synthR
 let equipFilter = null, itemModal = null, enhFxTimer = 0, enhFxHideTimer = 0;
 /* 6차 패치: 절전 모드 자동사냥 (20Hz 저전력 시뮬레이션 · OLED 검정 오버레이) */
 const SLEEP_STEP_MS = 50, SLEEP_STEP_DT = 0.05, SLEEP_STEP_HZ = 20, SLEEP_SAVE_EVERY_SEC = 20, SLEEP_BOSS_SWAP_MS = 9000, SLEEP_CATCHUP_MAX_TICKS = 3600;
-const SLEEP_BOSSES = ['assets/boss_butcher.png', 'assets/boss_kurtz.png', 'assets/boss_baphomet.png', 'assets/boss_deathknight.png', 'assets/boss_andariel.png',
-  'assets/boss_duriel.png', 'assets/boss_lichking.png', 'assets/boss_izual.png', 'assets/boss_fafurion.png', 'assets/boss_diablo.png', 'assets/boss_antaras.png', 'assets/boss_halpas.png'];   // 9차: 7차 신규 보스(듀리엘·리치 킹·이즈알·파푸리온·할파스)까지 12종 전체 포함
+const SLEEP_BOSSES = ['assets/boss_baphomet.png', 'assets/boss_butcher.png', 'assets/boss_lichking.png', 'assets/boss_kurtz.png', 'assets/boss_andariel.png', 'assets/boss_illidan.png',
+  'assets/boss_deathknight.png', 'assets/boss_duriel.png', 'assets/boss_ragnaros.png', 'assets/boss_grimreaper.png', 'assets/boss_izual.png', 'assets/boss_oldgod.png',
+  'assets/boss_radahn.png', 'assets/boss_diablo.png', 'assets/boss_deathwing.png', 'assets/boss_halpas.png', 'assets/boss_baal.png', 'assets/boss_sargeras.png'];   // 15차: 확정 보스 18종 전체 포함
 const sleepState = {
   active: false, startedAt: 0, elapsed: 0, lastWall: 0, timer: null, bossTimer: null, bossIdx: 0, bossSlot: 0, wakeLock: null,
   runsDone: 0, clears: 0, goldAtStart: 0, loot: { counts: [0, 0, 0, 0, 0, 0, 0], total: 0, recent: [] },
@@ -9306,7 +9339,7 @@ function drawEnemy(c, run, e, q) {
   if (q.shadows) { c.fillStyle = 'rgba(0,0,0,.36)'; c.beginPath(); c.ellipse(e.x, e.y + e.r * 0.72, e.r * 1.05, e.r * 0.42, 0, 0, TAU); c.fill(); }
   if (isBoss || isMid) drawAura(c, e.x, e.y + e.r * 0.6, e.r * 1.45, e.aura, e.aura2, run.time + e.uid);
   // 7차: 암흑룡 할파스 2막 광폭화 — 붉은 암흑 오라 폭주 (원형 테두리 없이 번지는 붉은 기운)
-  if (isBoss && e.id === 'halpas' && e.hal) {
+  if (isBoss && e.id === CFG.CLEAR_BOSS && e.hal) {
     const act = e.hal.act || 1;
     if (act >= 2) {
       const pulse = 0.75 + 0.25 * Math.sin(run.time * 6);
@@ -11057,7 +11090,7 @@ function drawHalpasEclipse(c, run, q, camX, camY, Z) {
   const hg2 = c.createRadialGradient(b.x, b.y, b.r * 0.2, b.x, b.y, b.r * 2.4);
   hg2.addColorStop(0, hexA('#ff2a4a', 0.4)); hg2.addColorStop(0.5, hexA('#7a0f3a', 0.18)); hg2.addColorStop(1, hexA('#7a0f3a', 0));
   c.fillStyle = hg2; c.beginPath(); c.arc(b.x, b.y, b.r * 2.4, 0, TAU); c.fill();
-  drawSprite(c, IMG[BOSSES.halpas.sprite], b.x, b.y, BOSSES.halpas.size, b.face < 0, 1, 0.8);
+  drawSprite(c, IMG[BOSSES[b.id].sprite], b.x, b.y, BOSSES[b.id].size, b.face < 0, 1, 0.8);
   for (let k = 0; k < 12; k++) {
     const cyc = ((run.time * 0.7 + k * 0.13) % 1), a = k * TAU / 12 + run.time * 0.5;
     c.fillStyle = hexA(k % 2 ? '#ff4a5a' : '#b04aff', (1 - cyc) * 0.9);
@@ -11098,7 +11131,7 @@ function renderGame() {
   c.restore();
   c.setTransform(DPR, 0, 0, DPR, 0, 0);
   // 7차: 할파스 4막 암흑 일식 · 화면 플래시 · 1.6초 거대 보스 컷인
-  const halB = (run.boss && !run.boss.dead && run.boss.id === 'halpas') ? run.boss : null;
+  const halB = (run.boss && !run.boss.dead && run.boss.id === CFG.CLEAR_BOSS) ? run.boss : null;
   if (halB && halB.hal && halB.hal.act >= 4) drawHalpasEclipse(c, run, q, camX, camY, Z);
   if (run.halFlash > 0) { c.fillStyle = 'rgba(150,12,30,' + (0.42 * clamp(run.halFlash / 0.7, 0, 1)).toFixed(3) + ')'; c.fillRect(0, 0, VW, VH); }
   if (run.cutin) drawCutin(c, run);
@@ -12611,7 +12644,7 @@ function sleepStep(dt) {
   let guard = 0;
   while (run.levelUpPending && guard++ < 40) { if (sleepAutoPick() == null) break; }
   if (run.phase === 'clear') {
-    // 1차 클리어 → 자동 정산 후 무한 모드로 계속
+    // 최종 클리어(살게라스 격파) → 자동 정산 후 무한 모드로 계속
     sleepState.clears++;
     commitRun(run, { bankOnly: true });
     continueRun(run);
@@ -12813,7 +12846,7 @@ function startRun(heroId) {
   hideEl('titleScreen'); hideEl('levelScreen'); hideEl('pauseScreen'); hideEl('clearScreen'); hideEl('deadScreen'); hideEl('codeScreen'); hideEl('forgeScreen'); hideEl('synthScreen'); hideEl('recipeScreen');
   showEl('hud');
   updateSpeedBtn(); updateHud();
-  showBanner('저주의 시간이 시작된다', '1:00 · 3:00 · 5:00 보스 / 6분 생존이면 1차 클리어', 2.4);
+  showBanner('저주의 시간이 시작된다', '1:00~12:00 매 분 보스 강림 → 19:00 최종 끝판왕 살게라스 격파!', 2.4);
 }
 
 function goTitle() {
@@ -12910,7 +12943,7 @@ function onPickCard(idx) {
 function openClearScreen() {
   clearShown = true;
   commitRun(run, { end: true });
-  $('clearSub').textContent = run.clearReason === 'baphomet' ? '바포메트 격파 — 1차 클리어!' : '6분 생존 — 1차 클리어!';
+  $('clearSub').textContent = (run.clearReason === 'halpas' || run.clearReason === 'sargeras') ? '살게라스 격파 — 완전 클리어!' : '22분 생존 — 클리어!';
   $('clearTime').textContent = fmtTime(run.clearedAt || run.time);
   $('clearLv').textContent = 'Lv.' + run.level;
   $('clearKills').textContent = fmtNum(run.kills);
@@ -13217,7 +13250,7 @@ function initUI() {
 const API = {
   CFG: CFG, HEROES: HEROES, UPGRADES: UPGRADES, UPGRADE_ORDER: UPGRADE_ORDER, MOBS: MOBS, MOB_POOLS: MOB_POOLS,
   BOSSES: BOSSES, BOSS_SCHEDULE: BOSS_SCHEDULE, INFINITE_CYCLE: INFINITE_CYCLE, PATTERN_WINDUP: PATTERN_WINDUP,
-  MIDBOSSES: MIDBOSSES, spawnMidBoss: spawnMidBoss, updateMidBoss: updateMidBoss, updateMidBossSpawns: updateMidBossSpawns,
+  MIDBOSSES: MIDBOSSES, MIDBOSS_ORDER: MIDBOSS_ORDER, spawnMidBoss: spawnMidBoss, updateMidBoss: updateMidBoss, updateMidBossSpawns: updateMidBossSpawns,
   xpToNext: xpToNext, defenseMul: defenseMul, createRun: createRun, stepRun: stepRun, advance: advance, recalc: recalc, cutinFreezeOn: cutinFreezeOn,
   /* 12차 하드코어 밸런스 API */
   hardcoreCurve: hardcoreCurve, mobAtkScale: mobAtkScale, bossAtkScale: bossAtkScale, mobHpScale: mobHpScale, bossHpScale: bossHpScale,
