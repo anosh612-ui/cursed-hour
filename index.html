@@ -488,6 +488,19 @@ button{font-family:inherit;color:inherit}
 .fitem.tap[data-hi="1"]{box-shadow:0 0 0 1px var(--gc), 0 0 10px -2px var(--gc);background:linear-gradient(90deg, rgba(255,255,255,.05), rgba(8,16,12,.78) 55%)}
 .fitem.tap[data-hi="1"] .fic{box-shadow:0 0 8px var(--gc)}
 .upb{position:absolute;top:-5px;left:-5px;min-width:15px;height:15px;padding:0 2px;border-radius:8px;background:linear-gradient(180deg,#5cff9a,#19b85a);color:#052010;font:900 9.5px/15px var(--font-num);text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.6), 0 0 7px rgba(77,255,136,.75);pointer-events:none}
+/* ============ 19차: 고강화 각성 배지 · +10 황금 맥동 테두리 · 강화 점프 미리보기 ============ */
+.enhb{position:absolute;top:-5px;right:-5px;min-width:18px;height:15px;padding:0 3px;border-radius:8px;background:linear-gradient(180deg,#fff2b0,#e6a52a);color:#3a2104;font:900 9px/15px var(--font-num);text-align:center;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.enhb.max{background:linear-gradient(180deg,#fffbe6,#ffcf4a 55%,#e09a1a);color:#3a1c00;letter-spacing:.02em;box-shadow:0 1px 4px rgba(0,0,0,.6), 0 0 10px rgba(255,209,102,.9);animation:awakeGlow 1.5s ease-in-out infinite}
+@keyframes awakeGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
+.awtag{font-size:9px;font-weight:800;color:#ffe6ae;border:1px solid rgba(230,194,122,.55);border-radius:7px;padding:0 4px;line-height:1.35;white-space:nowrap;flex:0 0 auto}
+.awtag.max{color:#3a2200;background:linear-gradient(180deg,#fff3b8,#ffcf4a);border-color:#fff0b0}
+.fitem[data-awake="7"]{border-color:rgba(230,194,122,.6)}
+.fitem[data-awake="10"],.fitem.tap[data-awake="10"]{border-color:#ffd166;box-shadow:0 0 0 1px #ffd166, 0 0 14px -1px rgba(255,209,102,.75);animation:p10pulse 1.6s ease-in-out infinite}
+.fitem[data-awake="10"] .fic,.fitem.tap[data-awake="10"] .fic{box-shadow:0 0 10px rgba(255,209,102,.85)}
+@keyframes p10pulse{0%,100%{box-shadow:0 0 0 1px #ffd166, 0 0 10px -2px rgba(255,209,102,.7)}50%{box-shadow:0 0 0 1.5px #fff2b0, 0 0 18px 0 rgba(255,209,102,.95)}}
+.enhjump{font-size:9.5px;line-height:1.35;color:#e8c98a;word-break:keep-all}
+.im-awake{font-size:11px;line-height:1.4;color:#e8c98a;text-align:center;word-break:keep-all;padding:4px 8px;border-radius:9px;border:1px dashed rgba(230,194,122,.45);background:rgba(50,36,10,.32)}
+.im-awake.on{color:#ffe6ae;border-style:solid;border-color:rgba(230,194,122,.7);background:linear-gradient(180deg,rgba(70,52,16,.55),rgba(30,22,8,.45));font-weight:800}
 #itemScreen{background:rgba(2,6,4,.86);z-index:36;align-items:center}
 .imodal{width:100%;max-width:390px;margin:auto;padding:13px 12px 12px;border-radius:18px;border:1.5px solid var(--gc,#e6c27a);background:radial-gradient(120% 70% at 50% 0%, var(--glow,rgba(230,194,122,.22)), transparent 62%), linear-gradient(180deg,rgba(20,32,25,.98),rgba(6,11,9,.99));box-shadow:0 20px 60px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:8px;animation:synthPop .22s ease-out}
 .im-top{display:flex;align-items:center;gap:10px;text-align:left}
@@ -1045,6 +1058,7 @@ const HERO_PASSIVES = {
 };
 /* 레벨업 드래프트 가중치 — 직업 시너지 패시브가 뜰 확률 ×1.4 (액티브는 오직 그 직업 전용만 등장) */
 const DRAFT_SYNERGY_MUL = 1.4;
+const FUSION_PARTNER_DRAFT_MUL = 1.6;   // 19차: 융합 재료가 짝을 이미 보유(partnerLv > 0) 시 드래프트 등장 가중치
 const DRAFT_SYNERGY = {
   knight: ['whetstone', 'ironplate', 'lifeAmulet', 'magnet', 'luckyDie'],
   elf: ['feather', 'luckyDie', 'magnet', 'lifeAmulet', 'ironplate'],
@@ -1923,7 +1937,52 @@ function swarmTimeAt(i) { const L = SWARM_SCHEDULE.length; return i < L ? SWARM_
    전리품 아이템 계산 (장비 스탯 · 옵션 · 분해 가치)
    ========================================================================= */
 function roundTo(v, dec) { const m = Math.pow(10, dec || 0); return Math.round(v * m) / m; }
-function enhMul(e) { e = Math.max(0, Math.min(ENH_MAX, e | 0)); return 1 + 0.08 * Math.min(e, 6) + 0.15 * Math.max(0, e - 6); }
+/* 19차: 고강화(+7~+10) 계단식 폭발 배율 — 기존 평면 +15%p 탈피 (저장 스키마 변경 0) */
+const ENH_MUL_TABLE = [1.00, 1.08, 1.16, 1.24, 1.32, 1.40, 1.48, 1.72, 2.02, 2.42, 3.00];
+const ENH_JUMP_PCT = [8, 8, 8, 8, 8, 8, 24, 30, 40, 58];          // +0→+1 … +9→+10 배율 점프(%p)
+const ENH_AWAKE_MUL = [0, 0, 0, 0, 0, 0, 0, 1.0, 1.6, 2.2, 3.0];  // +7~+10 각성 배율 (+7 기준 ×1.0)
+function enhMul(e) { e = Math.max(0, Math.min(ENH_MAX, e | 0)); return ENH_MUL_TABLE[e]; }
+function enhJumpPct(e) { e = Math.max(0, Math.min(ENH_MAX - 1, e | 0)); return ENH_JUMP_PCT[e]; }
+/* 19차: 고강화 각성 보너스 — +7 부위별 고유 각성, +8 ×1.6, +9 ×2.2(+치명타 피해 +15%·쿨감 -5%), +10 ×3.0 신화 초월 각성 */
+function enhBonusStats(it) {
+  const e = (it && it.enh != null) ? Math.max(0, Math.min(ENH_MAX, it.enh | 0)) : 0;
+  const out = {};
+  if (e < 7) return out;
+  const m = ENH_AWAKE_MUL[e];
+  if (it.slot === 'weapon') out.atkSpeedPct = roundTo(6 * m, 1);
+  else if (it.slot === 'helmet') out.maxHpPct = roundTo(6 * m, 1);
+  else if (it.slot === 'armor') out.dmgReducePct = roundTo(6 * m, 1);   // 받는 피해 감소(방어) +6% → +10에서 +18%
+  else out.critPct = roundTo(4 * m, 1);
+  if (e >= 9) {
+    const xm = e >= 10 ? 2 : 1;   // +9 각성 보너스 → +10 신화 초월 각성에서 ×2
+    out.cdrPct = 5 * xm;
+    if (it.slot === 'weapon') out.critDmgPct = 15 * xm;
+  }
+  return out;
+}
+function enhAwakeText(it) {
+  const e = (it && it.enh != null) ? Math.max(0, Math.min(ENH_MAX, it.enh | 0)) : 0;
+  if (e < 7) return '';
+  const m = ENH_AWAKE_MUL[e], xm = e >= 10 ? 2 : 1, parts = [];
+  if (it.slot === 'weapon') parts.push('공격 속도 +' + roundTo(6 * m, 1) + '%');
+  else if (it.slot === 'helmet') parts.push('최대 체력 +' + roundTo(6 * m, 1) + '%');
+  else if (it.slot === 'armor') parts.push('받는 피해 감소 +' + roundTo(6 * m, 1) + '%');
+  else parts.push('치명타 +' + roundTo(4 * m, 1) + '%');
+  if (e >= 9) { if (it.slot === 'weapon') parts.push('치명타 피해 +' + (15 * xm) + '%'); parts.push('쿨타임 감소 -' + (5 * xm) + '%'); }
+  return (e >= 10 ? '신화 초월 각성: ' : '각성: ') + parts.join(' · ');
+}
+/* 다음 강화 미리보기 한 줄 — 점프폭(%p) + 배율 + 새로 붙는 각성 보너스 */
+function enhNextLine(it) {
+  if (!it) return '';
+  const cur = Math.max(0, Math.min(ENH_MAX, it.enh | 0));
+  if (cur >= ENH_MAX) return '최대 강화 +10 · ' + enhAwakeText(it);
+  const next = cur + 1;
+  const awakeNow = enhAwakeText(it), awakeNext = enhAwakeText({ slot: it.slot, grade: it.grade, enh: next });
+  let s = '다음 +' + next + ': +' + ENH_JUMP_PCT[cur] + '%p 점프 (×' + ENH_MUL_TABLE[next].toFixed(2) + ') · ' + itemMainText({ slot: it.slot, grade: it.grade, enh: next }).split(' · ')[0];
+  if (awakeNext && awakeNext !== awakeNow) s += ' · ✦ ' + awakeNext;
+  else if (cur >= 7) s += ' · ' + awakeNow;
+  return s;
+}
 function itemBaseStats(it) {
   const g = it.grade, m = enhMul(it.enh), sd = SLOT_DEFS[it.slot];
   if (it.slot === 'weapon') return { atkFlat: roundTo(sd.base[g] * m, 1) };
@@ -1931,10 +1990,12 @@ function itemBaseStats(it) {
   if (it.slot === 'armor') return { defFlat: roundTo(sd.base[g] * m, 1) };
   return { critPct: roundTo(sd.crit[g] * m, 1), pickupPct: roundTo(sd.pickup[g] * m, 1) };
 }
-function zeroStats() { return { atkFlat: 0, atkPct: 0, atkSpeedPct: 0, critPct: 0, critDmgPct: 0, hpFlat: 0, maxHpPct: 0, defFlat: 0, speedPct: 0, cdrPct: 0, xpPct: 0, goldPct: 0, healOnHit: 0, pickupPct: 0 }; }
+function zeroStats() { return { atkFlat: 0, atkPct: 0, atkSpeedPct: 0, critPct: 0, critDmgPct: 0, hpFlat: 0, maxHpPct: 0, defFlat: 0, dmgReducePct: 0, speedPct: 0, cdrPct: 0, xpPct: 0, goldPct: 0, healOnHit: 0, pickupPct: 0 }; }
 function addItemStats(it, out, hc) {
   const b = itemBaseStats(it);
   for (const k in b) out[k] += b[k];
+  const aw = enhBonusStats(it);   // 19차: +7~+10 각성 보너스 합산
+  for (const k in aw) out[k] += aw[k];
   for (let i = 0; i < it.opts.length; i++) { const o = it.opts[i]; out[o.stat] += o.val; }
   // 11차: 직업 전용 무기 착용 보너스 — 공격력 +15% (직업 일치)
   if (weaponClassMatches(it, hc)) out.atkPct += WEAPON_CLASS_BONUS_PCT;
@@ -2005,6 +2066,7 @@ function aggregateEquip(saveObj, hc) {
   if (w) addItemStats(w, out, hclass);
   out.cdrPct = Math.min(STAT_CAPS.cdrPct, out.cdrPct);
   out.healOnHit = Math.min(STAT_CAPS.healOnHit, out.healOnHit);
+  out.dmgReducePct = Math.min(25, out.dmgReducePct);   // 19차: 고강화 갑옷 각성 — 받는 피해 감소 상한 25%
   for (const k in out) out[k] = roundTo(out[k], 2);
   return out;
 }
@@ -2607,7 +2669,7 @@ function createRun(heroId, opts) {
     petCd: 1.2, petHealCd: 2.5, petPullCd: 0.6, petRingCd: 0,
     viewR: 420,
     camera: { x: 0, y: 0 },
-    camShake: 0, hitFlash: 0,
+    camShake: 0, hitFlash: 0, fusionFlash: null,   // 19차: 융합 발동 화면 플래시
     /* 18차: 기사 찰진 타격감 — 아주 짧은 히트스톱 · 미세 화면 펀치 · 스파크 */
     hitstop: 0, punchX: 0, punchY: 0, punchT: 0, punchDur: 0.1, kfT: -1, kfN: 0,
     banner: null,
@@ -2633,6 +2695,7 @@ function recalc(run) {
   p.atk = (h.atk + eq.atkFlat) * (1 + 0.12 * (L.whetstone || 0) * pg('whetstone') + eq.atkPct / 100) * (1 + pb.atkPct / 100);
   p.atkSpeed = h.atkSpeed * (1 + 0.08 * (L.feather || 0) * pg('feather') + eq.atkSpeedPct / 100 + pb.atkSpeedPct / 100);   // 16차 미니 폴른: 공격속도 +
   p.def = Math.min(120, (h.def + 4 * (L.ironplate || 0) * pg('ironplate') + eq.defFlat) * (1 + pb.defPct / 100));
+  p.dmgReduce = Math.min(0.25, (eq.dmgReducePct || 0) / 100);   // 19차: 고강화 갑옷 각성 — 받는 피해 감소
   p.pickup = CFG.PICKUP_BASE * (1 + 0.25 * (L.magnet || 0) * pg('magnet') + eq.pickupPct / 100 + pb.pickupPct / 100);
   p.speed = h.speed * (1 + eq.speedPct / 100);
   const baseHp = h.maxHp + eq.hpFlat + 10 * (L.soulLantern || 0) * pg('soulLantern');
@@ -2736,6 +2799,7 @@ function stepRun(run, dt) {
   updateFx(run, dt);
   if (run.potions.cd > 0) run.potions.cd = Math.max(0, run.potions.cd - dt);
   if (run.hitFlash > 0) run.hitFlash = Math.max(0, run.hitFlash - dt);
+  if (run.fusionFlash) { run.fusionFlash.t += dt; if (run.fusionFlash.t >= run.fusionFlash.dur) run.fusionFlash = null; }   // 19차: 융합 발동 플래시 감쇠
   if (run.cutin) { run.cutin.t += dt; if (run.cutin.t >= run.cutin.dur) run.cutin = null; }   // 거대 보스 컷인 1.6s (일반 플레이에서는 advance()의 시네마틱 프리즈가 실시간으로 진행 · 절전 stepRun 직접 호출용 경로)
   if (run.halFlash > 0) run.halFlash = Math.max(0, run.halFlash - dt);
   cleanup(run);
@@ -2845,6 +2909,7 @@ function damagePlayer(run, raw, hurtOverride) {
   const p = run.player;
   if (p.hurtCd > 0) return 0;
   let dmg = raw * defenseMul(p.def);
+  if (p.dmgReduce > 0) dmg *= (1 - p.dmgReduce);   // 19차: 고강화 갑옷 각성 — 받는 피해 감소 %
   if (p.blessingT > 0) dmg *= (1 - blessingBuffPct(p.blessLv || 1));   // 블레싱: 공속·이속·방어 +12~28% 성장형
   if (p.immuneT > 0) dmg *= (1 - (p.immuneDr || 0));  // 이뮨 투 함: 받는 피해 감소
   if (dmg < 1) dmg = 1;
@@ -6732,6 +6797,15 @@ function draftWeightOf(heroId, id) {
   const syn = DRAFT_SYNERGY[heroId];
   return (syn && syn.indexOf(id) >= 0) ? DRAFT_SYNERGY_MUL : 1.0;
 }
+/* 19차: 레벨업 드래프트 가중치 — 보유 액티브 ×2.0 + 이미 보유한 액티브는 레벨업 우대 · 융합 짝 보유 파트너는 ×1.6 추가 우대 */
+function p10DraftWeight(run, id) {
+  const u = UPGRADES[id]; if (!u) return 1;
+  let w = draftWeightOf(run.hero.id, id);
+  if (u.kind === 'sub' && (run.lv[id] || 0) > 0) w *= 2.0;
+  const fh = fusionHintOf(run, id);
+  if (fh && fh.partnerLv > 0 && (run.lv[id] || 0) >= 2) w *= FUSION_PARTNER_DRAFT_MUL;   // 19차: 짝(파트너) 보유 중인 재료 스킬이 Lv.2+로 자리 잡으면 레벨업 등장 가중치 ×1.6 → 한 판 융합 완성 확률↑
+  return w;
+}
 function produceChoices(run) {
   const h = run.hero;
   // 10차: 비밀 융합 진화 — 두 재료 Lv.5 달성 시 레벨업 카드에 최우선으로 등장 (초월 슬롯 1개, 빈 슬롯 +1)
@@ -6764,8 +6838,8 @@ function produceChoices(run) {
     if (idx >= 0 && run.rng() < 0.6) rawPicks.push(pool.splice(idx, 1)[0]);
   }
   // 직업 시너지 계열 스킬 등장 확률 ×1.4 — 가중치 비복원 추출 (다른 직업 스킬은 등장하지 않음)
-  // 10차 6슬롯 캡 보정: 이미 보유한 액티브는 레벨업이 더 자주 제안되도록 가중치 ×1.5 (빌드 깊이)
-  const p10W = function (id) { return draftWeightOf(h.id, id) * ((UPGRADES[id].kind === 'sub' && (run.lv[id] || 0) > 0) ? 2.0 : 1); };
+  // 10차 6슬롯 캡 보정: 이미 보유한 액티브는 레벨업이 더 자주 제안되도록 가중치 ×1.5 (빌드 깊이) — 19차: p10DraftWeight(짝 보유 재료 ×1.6 우대 포함)
+  const p10W = function (id) { return p10DraftWeight(run, id); };
   while (rawPicks.length < room && pool.length) {
     let tot = 0; for (let i = 0; i < pool.length; i++) tot += p10W(pool[i].id);
     let r = run.rng() * tot, pick = pool.length - 1;
@@ -7080,7 +7154,7 @@ for (let fi = 0; fi < FUSIONS.length; fi++) {
   FUSION_BY_ID[f.id] = f;
   FUSION_OF_MAT[f.a] = f; FUSION_OF_MAT[f.b] = f;
   UPGRADES[f.id] = { id: f.id, name: f.name, kind: 'evo', fusion: true, hero: f.hero, maxLv: 1, glyph: f.glyph, color: f.color,
-    desc() { return f.desc + ' · 두 스킬이 초월 슬롯 1개로 합쳐짐'; } };
+    desc() { return f.desc + ' · 초월 융합: 재료 2개 합산 대비 압도적 화력 + 초월 슬롯 1개(빈 슬롯 +1)!'; } };
 }
 function fusionOfId(id) { return FUSION_BY_ID[id] || null; }
 function fusionActive(run, fid) { return !!(run && run.fusions && run.fusions[fid]); }
@@ -7139,8 +7213,8 @@ function fusionChoiceOf(run, f) {
   const u = UPGRADES[f.id];
   return {
     id: f.id, fusion: true, name: f.name, glyph: f.glyph, color: f.color, cur: 0, next: 1, isNew: true,
-    desc: u.desc(1), badge: '초월 슬롯', badgeCls: 'new', evo: '🌟 융합 진화: ' + f.name, evoReady: true,
-    hint: '✨ ' + UPGRADES[f.a].name + ' Lv.5 + ' + UPGRADES[f.b].name + ' Lv.5 → 초월 슬롯 1개(빈 슬롯 +1)', hintHot: true,
+    desc: u.desc(1), badge: '초월 융합', badgeCls: 'new', evo: '🌟 융합 진화: ' + f.name, evoReady: true,
+    hint: '✨ 초월 융합 · 재료 2개 합산 대비 압도적 화력 + 빈 슬롯 1개! (' + UPGRADES[f.a].name + ' Lv.5 + ' + UPGRADES[f.b].name + ' Lv.5)', hintHot: true,
     grade: 0, gradeName: '', gradeColor: f.color, gradeMult: 1, jackpot: '', gradeUp: false,
   };
 }
@@ -7333,7 +7407,7 @@ function updatePatch10(run, dt) {
     const list = queryEnemies(run, p.x, p.y, 150, []);
     for (let j = 0; j < list.length; j++) {
       const e = list[j]; if (e.dead) continue;
-      if (Math.hypot(e.x - s.x, e.y - s.y) < 58 + e.r) { e.slowT = Math.max(e.slowT || 0, 1.4); e.slowF = Math.max(e.slowF || 0, 0.5); }
+      if (Math.hypot(e.x - s.x, e.y - s.y) < (s.slowR || 58) + e.r) { e.slowT = Math.max(e.slowT || 0, 1.8); e.slowF = Math.max(e.slowF || 0, 0.5); }
     }
   }
 }
@@ -7781,30 +7855,31 @@ function updatePatch10Skills(run, dt) {
     }
   }
 
-  /* ================= 10차: 비밀 융합 진화 12종 ================= */
+  /* ================= 10차: 비밀 융합 진화 12종 (19차: 초월 체감 대폭 상향) ================= */
   const fs = heroFusions(run.hero.id);
   for (let i = 0; i < fs.length; i++) {
     const f = fs[i];
     if (!fusionActive(run, f.id)) continue;
     if (f.id === 'f_crimson') {
-      // 진홍의 군주 골렘 — 주기적 전장 광역 흡혈 파동 (쿨 1.3초)
+      // 진홍의 군주 골렘 — 주기적 전장 광역 흡혈 파동 (19차: 딜 ×1.45 · 범위 ×1.30 · 쿨 ×0.83)
       if (p10Cd(run, f.id, 1.0, dt)) {
         if (run.enemies.length) {
-          const gAB = gABm(f), rm = heroSkillMul(run, f.id);
-          const R = 175, dmg = (p.atk * 0.9 + 8) * gAB * rm;
+          const gAB = gABm(f), rm = heroSkillMul(run, f.id), pb = fusionBoostOf(f.id);
+          const R = 175 * pb.size, dmg = (p.atk * 0.9 + 8) * gAB * rm * pb.dmg;
           const list = queryEnemies(run, p.x, p.y, R, []);
           let dealt = 0, n = 0;
           for (let j = 0; j < list.length; j++) {
             const e = list[j]; if (e.dead) continue;
             if (Math.hypot(e.x - p.x, e.y - p.y) > R + e.r) continue;
             dealt += hurtEnemy(run, e, dmg, Math.atan2(e.y - p.y, e.x - p.x), 60, 'bloodfire');
-            if (n < 3) { run.fx.push({ type: 'drain', x1: e.x, y1: e.y - e.r * 0.3, x2: p.x, y2: p.y - 8, t: 0, dur: 0.45, color: '#b01a3a', color2: '#ff4a5a', seed: hash01(e.uid * 2.1) * 6.28 }); n++; }
+            if (n < 4) { run.fx.push({ type: 'drain', x1: e.x, y1: e.y - e.r * 0.3, x2: p.x, y2: p.y - 8, t: 0, dur: 0.45, color: '#b01a3a', color2: '#ff4a5a', seed: hash01(e.uid * 2.1) * 6.28 }); n++; }
           }
           if (dealt > 0) p10Heal(run, Math.min(p.maxHp * 0.04, dealt * 0.12));
           run.fx.push({ type: 'bloodBoom', x: p.x, y: p.y, r: R, t: 0, dur: 0.42, color: '#ff2a4a' });
           run.fx.push({ type: 'bloodnova', p10: 1, x: p.x, y: p.y, r: R, t: 0, dur: 0.42, color: '#ff2a4a', seed: hash01(run.time * 0.8) * 8 });
+          fusionCastFlare(run, f, pb);
           sfx('boom');
-          sc[f.id] = f.cd * p.cdrMul;
+          sc[f.id] = f.cd * pb.cd * p.cdrMul;
         } else sc[f.id] = 0.2;
       }
       continue;
@@ -7816,47 +7891,87 @@ function updatePatch10Skills(run, dt) {
   }
 }
 
+/* 19차: 융합 12종 초월 체감 대폭 상향 — 딜 배율(+45~55%, 저평가 5종 추가 보정) · 쿨 단축(×0.80~0.83) · 시각/범위(×1.30)
+   + 발동 순간 황금/속성 플래시 + 짧은 화면 펀치 + 확산 링 (저장 스키마 변경 0) */
+const FUSION_P19 = {
+  f_stormJudgment: { dmg: 1.55, cd: 0.80, size: 1.30 },
+  f_celestial:     { dmg: 1.55, cd: 0.82, size: 1.30 },
+  f_volcano:       { dmg: 1.55, cd: 0.82, size: 1.30 },
+  f_heavenRain:    { dmg: 1.55, cd: 0.82, size: 1.30 },
+  f_venomStorm:    { dmg: 1.55, cd: 0.83, size: 1.30 },
+  f_iceWind:       { dmg: 1.80, cd: 0.82, size: 1.30 },
+  f_thunderIce:    { dmg: 1.55, cd: 0.82, size: 1.30 },
+  f_hellHydra:     { dmg: 1.45, cd: 0.83, size: 1.30 },
+  f_nebula:        { dmg: 1.55, cd: 0.82, size: 1.30 },
+  f_plague:        { dmg: 1.55, cd: 0.82, size: 1.30 },
+  f_crimson:       { dmg: 1.45, cd: 0.83, size: 1.30 },
+  f_soulPierce:    { dmg: 1.55, cd: 0.82, size: 1.30 },
+};
+function fusionBoostOf(fid) { return FUSION_P19[fid] || { dmg: 1, cd: 1, size: 1 }; }
+/* 19차: 융합 발동 순간의 황금/속성 플래시 + 짧은 화면 펀치 + 확산 링 */
+function fusionCastFlare(run, f, pb) {
+  if (!run || !f) return null;
+  const p = run.player, col = f.color || '#ffd166';
+  const ringR = 96 + 30 * (pb && pb.size ? pb.size : 1);
+  run.fx.push({ type: 'fusionring', p10: 1, x: p.x, y: p.y, r: ringR, t: 0, dur: 0.34, color: col, color2: '#ffe27a', seed: hash01(run.time * 1.7 + (p.x || 0) * 0.01) * 7 });
+  if (!(typeof sleepState !== 'undefined' && sleepState && sleepState.active)) {
+    run.fusionFlash = { t: 0, dur: 0.26, color: col, max: 0.20 };
+    const pk = 2.8 * (pb && pb.punch ? pb.punch : 1), ang = p.aim || 0;
+    run.punchX = -Math.cos(ang) * pk; run.punchY = -Math.sin(ang) * pk; run.punchT = run.punchDur = 0.085;
+  }
+  for (let k = 0; k < 10; k++) {
+    const a = k * TAU / 10 + hash01(k * 2.3 + run.time) * 0.4, sp = 180 + hash01(k * 3.7 + run.time) * 140;
+    addParticle(run, p.x, p.y - 6, Math.cos(a) * sp, Math.sin(a) * sp - 30, 0.34, 4 + (k % 2) * 2, k % 2 ? col : '#ffe27a');
+  }
+  return true;
+}
+
 function castFusionSkill(run, f, gAB) {
   const p = run.player, rng = run.rng, base = p.atk;
   const rm = heroSkillMul(run, f.id), em = heroElemMul(run, f.id), am = em.area;
   const cdMul = em.cd;
+  const PB = fusionBoostOf(f.id), fm = PB.dmg, sz = PB.size;
   let ok = false;
   if (f.id === 'f_stormJudgment') {
     if (run.enemies.length) {
-      const R = 150 * heroRangeMul(run, 'f_stormJudgment');
-      const dmg = (base * 0.85 + 8) * gAB * rm;
-      run.fx.push({ type: 'stormjudge', p10: 1, follow: 1, r: R, t: 0, dur: 1.05, color: '#bfe8ff', seed: hash01(run.time * 1.4) * 7 });
-      for (let k = 0; k < 5; k++) run.scheduled.push({ at: run.time + 0.08 + k * 0.21, kind: 'p10storm', r: R, dmg: dmg, jumps: 2, boltDmg: dmg * 1.25 });
+      const R = 150 * sz * heroRangeMul(run, 'f_stormJudgment');
+      const dmg = (base * 0.85 + 8) * gAB * rm * fm;
+      run.fx.push({ type: 'stormjudge', p10: 1, follow: 1, r: R, t: 0, dur: 1.12, color: '#bfe8ff', seed: hash01(run.time * 1.4) * 7 });
+      // 19차: 낙뢰 파도 5→8 · 연쇄 2→4 · 낙뢰 위력 ×1.6 · 범위 ×1.30
+      for (let k = 0; k < 9; k++) run.scheduled.push({ at: run.time + 0.08 + k * 0.13, kind: 'p10storm', r: R, dmg: dmg, jumps: 4, boltDmg: dmg * 1.6 });
       run.camShake = Math.max(run.camShake || 0, 5);
       sfx('zap'); ok = true;
     }
   } else if (f.id === 'f_celestial') {
-    if (nearestEnemy(run, p.x, p.y, 560)) {
-      const near = nearestEnemy(run, p.x, p.y, 560); const ang = Math.atan2(near.y - p.y, near.x - p.x);
+    const near = nearestEnemy(run, p.x, p.y, 560);
+    if (near) {
+      const ang = Math.atan2(near.y - p.y, near.x - p.x);
       p.aim = ang; p.facing = Math.cos(ang) < 0 ? -1 : 1;
-      const hDmg = (base * 0.95 + 6) * gAB * rm, cDmg = (base * 1.4 + 6) * gAB * rm;
-      const a0 = rng() * TAU;
-      for (let i = 0; i < 6; i++) run.pProj.push({ type: 'hammer', x: p.x, y: p.y, vx: 1, vy: 0, r: 15, dmg: hDmg, pierce: 99, life: 1.75, hit: new Set(), color: '#ffd166', a0: a0 + i * TAU / 6, r0: 26, vr: 180, va: 2.4, st: 0, ang: 0 });
-      for (let k = -1; k <= 1; k += 2) {
-        const aa = ang + k * 0.26;
-        run.pProj.push({ p10: 1, type: 'holycross', x: p.x + Math.cos(aa) * 22, y: p.y + Math.sin(aa) * 22 - 4, vx: Math.cos(aa) * 580, vy: Math.sin(aa) * 580, r: 46, dmg: cDmg, pierce: 99, life: 1.0, hit: new Set(), color: '#ffd166', ang: aa });
+      const hDmg = (base * 0.95 + 6) * gAB * rm * fm, cDmg = (base * 1.4 + 6) * gAB * rm * fm;
+      const a0 = rng() * TAU, hCnt = 12, cAngs = [0, -0.26, 0.26, -0.52, 0.52, -0.78, 0.78];
+      // 19차: 황금 망치 6→10자루 · 거대 십자가 2→5발 · 크기/궤도 ×1.30
+      for (let i = 0; i < hCnt; i++) run.pProj.push({ type: 'hammer', x: p.x, y: p.y, vx: 1, vy: 0, r: 15 * sz, dmg: hDmg, pierce: 99, life: 2.0, hit: new Set(), color: '#ffd166', a0: a0 + i * TAU / hCnt, r0: 26 * sz, vr: 190, va: 2.5, st: 0, ang: 0 });
+      for (let ci = 0; ci < cAngs.length; ci++) {
+        const aa = ang + cAngs[ci], cm = ci === 0 ? 1 : (ci < 3 ? 0.75 : 0.55);
+        run.pProj.push({ p10: 1, type: 'holycross', x: p.x + Math.cos(aa) * 22, y: p.y + Math.sin(aa) * 22 - 4, vx: Math.cos(aa) * 580, vy: Math.sin(aa) * 580, r: 46 * sz, dmg: cDmg * cm, pierce: 99, life: 1.05, hit: new Set(), color: '#ffd166', ang: aa });
       }
-      run.fx.push({ type: 'holy', x: p.x, y: p.y, r: 130, t: 0, dur: 0.42, color: '#ffe9a0' });
+      run.fx.push({ type: 'holy', x: p.x, y: p.y, r: 130 * sz, t: 0, dur: 0.42, color: '#ffe9a0' });
       sfx('holy'); ok = true;
     }
   } else if (f.id === 'f_volcano') {
     const target = pickBlizzardTarget(run, 460);
     if (target) {
-      const qDmg = (base * 1.9 + 16) * gAB * rm;
-      for (let k = 0; k < 2; k++) run.scheduled.push({ at: run.time + 0.1 + k * 0.34, kind: 'quake', x: target.x, y: target.y, r: 175 * am, dmg: qDmg, kb: 420, stun: 0.8 });
-      p10Zone(run, target.x, target.y, { r: 108 * am, dur: 3.2, tick: 0.4, dps: (base * 0.85 + 6) * gAB * rm, kind: 'lava', color: '#ff7a2a', elem: false });
+      const qDmg = (base * 1.9 + 16) * gAB * rm * fm;
+      // 19차: 지진 3연타 · 용암 대지 ×1.30/dps↑ · 3방향 화염 파동 · 범위 ×1.30
+      for (let k = 0; k < 4; k++) run.scheduled.push({ at: run.time + 0.1 + k * 0.26, kind: 'quake', x: target.x, y: target.y, r: 175 * sz * am, dmg: qDmg, kb: 420, stun: 0.8 });
+      p10Zone(run, target.x, target.y, { r: 108 * sz * am, dur: 3.4, tick: 0.4, dps: (base * 0.85 + 6) * gAB * rm * fm, kind: 'lava', color: '#ff7a2a', elem: false });
       const ang = Math.atan2(target.y - p.y, target.x - p.x);
-      for (let k = 0; k < 2; k++) {
-        const aa = ang + k * 1.5 - 0.75;
-        p10ConeHit(run, target.x, target.y, aa, 0.92, 200 * am, function (e) { hurtEnemy(run, e, (base * 1.1 + 6) * gAB * rm, aa, 260, 'melee'); if (!e.dead) applyBurn(e, base * 0.3 + 4, 3); });
-        run.fx.push({ type: 'flamewave', p10: 1, x: target.x, y: target.y, ang: aa, half: 0.92, r: 200 * am, t: 0, dur: 0.45, color: '#ff6a2a', seed: hash01(run.time * 0.5 + k) * 5 });
+      for (let k = 0; k < 3; k++) {
+        const aa = ang + k * TAU / 3 + 0.3;
+        p10ConeHit(run, target.x, target.y, aa, 1.02, 200 * sz * am, function (e) { hurtEnemy(run, e, (base * 1.1 + 6) * gAB * rm * fm, aa, 260, 'melee'); if (!e.dead) applyBurn(e, (base * 0.3 + 4) * fm, 3); });
+        run.fx.push({ type: 'flamewave', p10: 1, x: target.x, y: target.y, ang: aa, half: 1.02, r: 200 * sz * am, t: 0, dur: 0.45, color: '#ff6a2a', seed: hash01(run.time * 0.5 + k) * 5 });
       }
-      run.fx.push({ type: 'volcano', p10: 1, x: target.x, y: target.y, r: 118 * am, t: 0, dur: 0.65, color: '#ff7a2a', seed: hash01(run.time * 1.9) * 6 });
+      run.fx.push({ type: 'volcano', p10: 1, x: target.x, y: target.y, r: 118 * sz * am, t: 0, dur: 0.65, color: '#ff7a2a', seed: hash01(run.time * 1.9) * 6 });
       run.camShake = Math.max(run.camShake || 0, 8);
       sfx('meteor'); ok = true;
     }
@@ -7865,34 +7980,46 @@ function castFusionSkill(run, f, gAB) {
     if (near) {
       const ang = Math.atan2(near.y - p.y, near.x - p.x);
       p.aim = ang; p.facing = Math.cos(ang) < 0 ? -1 : 1;
-      for (let i = 0; i < 4; i++) {
-        const a = ang + (i - 1.5) * 0.13;
-        run.pProj.push({ type: 'arrow', x: p.x + Math.cos(a) * 16, y: p.y + Math.sin(a) * 16, vx: Math.cos(a) * 660, vy: Math.sin(a) * 660, r: 8, dmg: (base * 0.85 + 4) * gAB, pierce: 4, life: 1.0, hit: new Set(), slow: null, color: '#b6ffb0', ang: a, big: true });
+      // 19차: 관통 화살 4→7 · 유도 화살 4→7 · 크기/궤적 ×1.30
+      for (let i = 0; i < 7; i++) {
+        const a = ang + (i - 3) * 0.11;
+        run.pProj.push({ type: 'arrow', x: p.x + Math.cos(a) * 16, y: p.y + Math.sin(a) * 16, vx: Math.cos(a) * 680, vy: Math.sin(a) * 680, r: 8 * sz, dmg: (base * 0.85 + 4) * gAB * fm, pierce: 4, life: 1.05, hit: new Set(), slow: null, color: '#b6ffb0', ang: a, big: true });
       }
-      for (let i = 0; i < 4; i++) {
-        const a = ang + (i - 1.5) * 0.6;
-        run.pProj.push({ type: 'guided', x: p.x + Math.cos(a) * 18, y: p.y + Math.sin(a) * 18, vx: Math.cos(a) * 470, vy: Math.sin(a) * 470, r: 9, dmg: (base * 1.1 + 6) * gAB, pierce: 2, life: 2.4, hit: new Set(), color: '#7dffd0', color2: '#ffe27a', ang: a, turn: 8.5 });
+      for (let i = 0; i < 7; i++) {
+        const a = ang + (i - 3) * 0.5;
+        run.pProj.push({ type: 'guided', x: p.x + Math.cos(a) * 18, y: p.y + Math.sin(a) * 18, vx: Math.cos(a) * 470, vy: Math.sin(a) * 470, r: 9 * sz, dmg: (base * 1.1 + 6) * gAB * fm, pierce: 2, life: 2.4, hit: new Set(), color: '#7dffd0', color2: '#ffe27a', ang: a, turn: 8.5 });
       }
-      run.fx.push({ type: 'slash', x: p.x, y: p.y, ang: ang, half: 0.7, r: 130, t: 0, dur: 0.2, color: '#b6ffb0' });
+      run.fx.push({ type: 'slash', x: p.x, y: p.y, ang: ang, half: 0.8, r: 130 * sz, t: 0, dur: 0.2, color: '#b6ffb0' });
       sfx('evoArrow'); ok = true;
     }
   } else if (f.id === 'f_venomStorm') {
     const target = pickBlizzardTarget(run, 460);
     if (target) {
-      p10Zone(run, target.x, target.y, { r: 140 * am, dur: 2.8, tick: 0.4, dps: (base * 0.9 + 6) * gAB, kind: 'venom', color: '#8dff6a' });
+      // 19차: 맹독 장판 ×1.30/dps↑/지속↑ · 독화살 3→5발(관통 3) · 독구름 ×1.30
+      p10Zone(run, target.x, target.y, { r: 150 * sz * am, dur: 3.6, tick: 0.4, dps: (base * 1.0 + 6) * gAB * fm, kind: 'venom', color: '#8dff6a' });
       const ang = Math.atan2(target.y - p.y, target.x - p.x);
-      for (let i = 0; i < 3; i++) {
-        const a = ang + (i - 1) * 0.22;
-        run.pProj.push({ type: 'poisonarrow', x: p.x + Math.cos(a) * 16, y: p.y + Math.sin(a) * 16, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, r: 8, dmg: (base * 0.9 + 4) * gAB, pierce: 2, life: 1.1, hit: new Set(), color: '#7dff5a', ang: a, burn: { dps: (base * 0.3 + 3) * gAB, t: 3 }, poisonCloud: true, aoe: 74, cloudDps: (base * 0.55 + 4) * gAB });
+      for (let i = 0; i < 6; i++) {
+        const a = ang + (i - 2.5) * 0.2;
+        run.pProj.push({ type: 'poisonarrow', x: p.x + Math.cos(a) * 16, y: p.y + Math.sin(a) * 16, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, r: 8 * sz, dmg: (base * 0.9 + 4) * gAB * fm, pierce: 3, life: 1.2, hit: new Set(), color: '#7dff5a', ang: a, burn: { dps: (base * 0.3 + 3) * gAB * fm, t: 3 }, poisonCloud: true, aoe: 74 * sz, cloudDps: (base * 0.65 + 4) * gAB * fm });
       }
-      run.fx.push({ type: 'venomrain', p10: 1, x: target.x, y: target.y, r: 140 * am, t: 0, dur: 1.1, color: '#8dff6a', seed: hash01(target.uid * 2.3 + run.time) * 4 });
+      run.fx.push({ type: 'venomrain', p10: 1, x: target.x, y: target.y, r: 150 * sz * am, t: 0, dur: 1.1, color: '#8dff6a', seed: hash01(target.uid * 2.3 + run.time) * 4 });
       sfx('zone'); ok = true;
     }
   } else if (f.id === 'f_iceWind') {
     if (run.enemies.length) {
-      const a0 = rng() * TAU; const dmg = (base * 0.82 + 5) * gAB * rm;
-      for (let k = 0; k < 5; k++) run.scythes.push({ kind: 'icewind', ang0: a0 + k * TAU / 5, spin: 9.2, t: 0, dur: 1.25, dist: 118, r: 24, dmg: dmg, color: '#bff2ff', heal: 0 });
-      run.fx.push({ type: 'frostnova', p10: 1, x: p.x, y: p.y, r: 130, t: 0, dur: 0.45, color: '#bff2ff', seed: hash01(run.time * 1.1) * 8 });
+      // 19차: 얼음 칼날 5→7개 · 궤도/크기 ×1.30 · 회전·지속↑ · 적중 간격 0.25초 + 착수 냉기 폭발
+      const a0 = rng() * TAU; const dmg = (base * 0.82 + 5) * gAB * rm * fm;
+      const nBlades = 8, fxR = 130 * sz;
+      for (let k = 0; k < nBlades; k++) run.scythes.push({ kind: 'icewind', ang0: a0 + k * TAU / nBlades, spin: 10.4, t: 0, dur: 1.5, dist: 118 * sz, r: 24 * sz, slowR: 58 * sz, dmg: dmg, color: '#bff2ff', heal: 0, hitCd: 0.18 });
+      const nDmg = (base * 1.15 + 6) * gAB * rm * fm;
+      const list = queryEnemies(run, p.x, p.y, fxR, []);
+      for (let i = 0; i < list.length; i++) {
+        const e = list[i]; if (e.dead) continue;
+        if (Math.hypot(e.x - p.x, e.y - p.y) > fxR + e.r) continue;
+        hurtEnemy(run, e, nDmg, Math.atan2(e.y - p.y, e.x - p.x), 40, 'elem');
+        if (!e.dead) { e.slowT = Math.max(e.slowT || 0, 1.6); e.slowF = Math.max(e.slowF || 0, 0.5); }
+      }
+      run.fx.push({ type: 'frostnova', p10: 1, x: p.x, y: p.y, r: fxR, t: 0, dur: 0.45, color: '#bff2ff', seed: hash01(run.time * 1.1) * 8 });
       sfx('ice'); ok = true;
     }
   } else if (f.id === 'f_thunderIce') {
@@ -7900,49 +8027,67 @@ function castFusionSkill(run, f, gAB) {
     if (near) {
       const ang = Math.atan2(near.y - p.y, near.x - p.x);
       p.aim = ang; p.facing = Math.cos(ang) < 0 ? -1 : 1;
-      run.pProj.push({ type: 'frozenOrb', x: p.x + Math.cos(ang) * 16, y: p.y + Math.sin(ang) * 16, vx: Math.cos(ang) * 150, vy: Math.sin(ang) * 150, r: 14, dmg: (base * 0.7 + 6) * gAB * rm, shardDmg: (base * 0.5 + 4) * gAB * rm, pierce: 1, life: 2.0, hit: new Set(), aoe: 78 * am, slow: { f: 0.4, t: 1.4 }, color: '#9fe8ff', ang: ang, elem: true, shardsLeft: 12, shardCd: 0.04, shardA: rng() * TAU, orbA: 0 });
-      for (let k = 0; k < 3; k++) run.scheduled.push({ at: run.time + 0.05 + k * 0.24, kind: 'p10chain', jumps: 5, dmg: (base * 1.05 + 8) * gAB * rm, blastR: 30 * am });
+      // 19차: 얼음 구체/파편 ×1.30 · 파편 12→16 · 연쇄 번개 3→4차(6연쇄) · 폭발 반경 ×1.30
+      run.pProj.push({ type: 'frozenOrb', x: p.x + Math.cos(ang) * 16, y: p.y + Math.sin(ang) * 16, vx: Math.cos(ang) * 150, vy: Math.sin(ang) * 150, r: 14 * sz, dmg: (base * 0.7 + 6) * gAB * rm * fm, shardDmg: (base * 0.5 + 4) * gAB * rm * fm, pierce: 1, life: 2.0, hit: new Set(), aoe: 78 * sz * am, slow: { f: 0.4, t: 1.4 }, color: '#9fe8ff', ang: ang, elem: true, shardsLeft: 16, shardCd: 0.04, shardA: rng() * TAU, orbA: 0 });
+      for (let k = 0; k < 4; k++) run.scheduled.push({ at: run.time + 0.05 + k * 0.22, kind: 'p10chain', jumps: 6, dmg: (base * 1.05 + 8) * gAB * rm * fm, blastR: 30 * sz * am });
+      // 19차: 착수 냉기 폭발 — 주변 적 전체에 냉기 피해 + 둔화
+      const tnR = 150 * sz * am, tnDmg = (base * 0.9 + 6) * gAB * rm * fm;
+      const tnList = queryEnemies(run, p.x, p.y, tnR, []);
+      for (let ti = 0; ti < tnList.length; ti++) { const e = tnList[ti]; if (e.dead) continue; if (Math.hypot(e.x - p.x, e.y - p.y) > tnR + e.r) continue; hurtEnemy(run, e, tnDmg, Math.atan2(e.y - p.y, e.x - p.x), 40, 'elem'); if (!e.dead) { e.slowT = Math.max(e.slowT || 0, 1.6); e.slowF = Math.max(e.slowF || 0, 0.5); } }
+      run.fx.push({ type: 'frostnova', p10: 1, x: p.x, y: p.y, r: tnR, t: 0, dur: 0.42, color: '#9fe8ff', seed: hash01(run.time * 2.3) * 8 });
       sfx('ice'); ok = true;
     }
   } else if (f.id === 'f_hellHydra') {
     const target = pickBlizzardTarget(run, 460);
     if (target) {
+      // 19차: 화염 머리 4→5기(연사 0.28초·지속 6초) · 화염 벽 5→7칸 ×2줄 · 크기/dps ×1.30
       for (let k = 0; k < 4; k++) {
         const a = k * TAU / 4 + 0.4;
-        if (run.hydras.length >= 10) run.hydras.shift();
-        run.hydras.push({ x: p.x + Math.cos(a) * 56, y: p.y + Math.sin(a) * 44, t: 0, dur: 5.5, fireCd: 0.1 + k * 0.1, rate: 0.32, dmg: (base * 0.6 + 4) * gAB * rm, aoe: 40 * am, phase: k * 1.4, hell: true });
+        if (run.hydras.length >= 12) run.hydras.shift();
+        run.hydras.push({ x: p.x + Math.cos(a) * 56 * sz, y: p.y + Math.sin(a) * 44 * sz, t: 0, dur: 5.6, fireCd: 0.1 + k * 0.1, rate: 0.3, dmg: (base * 0.6 + 4) * gAB * rm * fm, aoe: 40 * sz * am, phase: k * 1.4, hell: true });
       }
       const ang = Math.atan2(target.y - p.y, target.x - p.x);
       for (let row = 0; row < 2; row++) {
-        const cx = target.x + Math.cos(ang + Math.PI / 2) * (row ? 54 : -54), cy = target.y + Math.sin(ang + Math.PI / 2) * (row ? 54 : -54);
+        const cx = target.x + Math.cos(ang + Math.PI / 2) * (row ? 54 * sz : -54 * sz), cy = target.y + Math.sin(ang + Math.PI / 2) * (row ? 54 * sz : -54 * sz);
         const px = -Math.sin(ang), py = Math.cos(ang);
-        for (let k = 0; k < 5; k++) {
-          const off = (k - 2) * 38;
-          p10Zone(run, cx + px * off, cy + py * off, { r: 26 * am, dur: 3.2, tick: 0.4, dps: (base * 0.42 + 3) * gAB * rm, kind: 'wall', color: '#ff8a3c', elem: true });
+        for (let k = 0; k < 6; k++) {
+          const off = (k - 2.5) * 38 * sz;
+          p10Zone(run, cx + px * off, cy + py * off, { r: 26 * sz * am, dur: 3.4, tick: 0.4, dps: (base * 0.42 + 3) * gAB * rm * fm, kind: 'wall', color: '#ff8a3c', elem: true });
         }
       }
-      run.fx.push({ type: 'volcano', p10: 1, x: target.x, y: target.y, r: 100 * am, t: 0, dur: 0.6, color: '#ff7a3c', seed: hash01(run.time * 0.6) * 6 });
+      run.fx.push({ type: 'volcano', p10: 1, x: target.x, y: target.y, r: 100 * sz * am, t: 0, dur: 0.6, color: '#ff7a3c', seed: hash01(run.time * 0.6) * 6 });
       sfx('fire'); ok = true;
     }
   } else if (f.id === 'f_nebula') {
     const tg = pickNearestN(run, p, 560, 3);
     if (tg.length) {
+      // 19차: 섬멸 광선 너비 ×1.30·지속 0.75초 · 성운 미사일 6→8발 · 폭발 범위 ×1.30
       for (let i = 0; i < tg.length; i++) {
         const e = tg[i];
-        run.beams.push({ x1: p.x + Math.cos(run.time + i * 2.1) * 14, y1: p.y - 6, x2: e.x, y2: e.y, target: e, t: 0, dur: 0.6, w: 20 * am, dps: (base * 2.4 + 14) * gAB * rm, tickCd: 0, color: '#f2e6ff', color2: '#b06bff', elem: true });
+        run.beams.push({ x1: p.x + Math.cos(run.time + i * 2.1) * 14, y1: p.y - 6, x2: e.x, y2: e.y, target: e, t: 0, dur: 0.75, w: 20 * sz * am, dps: (base * 2.4 + 14) * gAB * rm * fm, tickCd: 0, color: '#f2e6ff', color2: '#b06bff', elem: true });
       }
-      for (let k = 0; k < 6; k++) {
+      for (let k = 0; k < 8; k++) {
         const a = rng() * TAU;
-        run.pProj.push({ p10: 1, type: 'arcane', x: p.x + Math.cos(a) * 14, y: p.y + Math.sin(a) * 14 - 4, vx: Math.cos(a) * 280, vy: Math.sin(a) * 280, r: 7, dmg: (base * 0.8 + 4) * gAB, pierce: 1, life: 1.7, hit: new Set(), color: (k % 2 ? '#5ff0e0' : '#c084fc'), ang: a, turn: 8, aoe: 36 * am });
+        run.pProj.push({ p10: 1, type: 'arcane', x: p.x + Math.cos(a) * 14, y: p.y + Math.sin(a) * 14 - 4, vx: Math.cos(a) * 280, vy: Math.sin(a) * 280, r: 7 * sz, dmg: (base * 0.8 + 4) * gAB * fm, pierce: 1, life: 1.7, hit: new Set(), color: (k % 2 ? '#5ff0e0' : '#c084fc'), ang: a, turn: 8, aoe: 36 * sz * am });
       }
-      run.fx.push({ type: 'nova', x: p.x, y: p.y, r: 130 * am, t: 0, dur: 0.42, color: '#b06bff' });
+      // 19차: 성운 폭발 — 주변 적 전체에 비전 피해
+      const nbR = 125 * sz * am, nbDmg = (base * 0.55 + 4) * gAB * rm * fm;
+      const nbList = queryEnemies(run, p.x, p.y, nbR, []);
+      for (let ni = 0; ni < nbList.length; ni++) { const e = nbList[ni]; if (e.dead) continue; if (Math.hypot(e.x - p.x, e.y - p.y) > nbR + e.r) continue; hurtEnemy(run, e, nbDmg, Math.atan2(e.y - p.y, e.x - p.x), 60, 'elem'); }
+      run.fx.push({ type: 'nova', x: p.x, y: p.y, r: 130 * sz * am, t: 0, dur: 0.42, color: '#b06bff' });
       sfx('holy'); ok = true;
     }
   } else if (f.id === 'f_plague') {
-    const tg = pickNearestN(run, p, 400, 4);
+    const tg = pickNearestN(run, p, 400, 6);
     if (tg.length) {
-      const dmg = (base * 1.4 + 10) * gAB * rm, pDps = (base * 0.55 + 3) * gAB;
-      for (let k = 0; k < tg.length; k++) run.scheduled.push({ at: run.time + 0.12 + k * 0.28, kind: 'p10plague', x: tg[k].x, y: tg[k].y, r: 92 * am, dmg: dmg, pdps: pDps });
+      // 19차: 연쇄 폭발 4→6곳 · 폭발/장판 범위 ×1.30 · dps↑
+      const dmg = (base * 1.4 + 10) * gAB * rm * fm, pDps = (base * 0.55 + 3) * gAB * fm;
+      for (let k = 0; k < tg.length; k++) run.scheduled.push({ at: run.time + 0.12 + k * 0.2, kind: 'p10plague', x: tg[k].x, y: tg[k].y, r: 92 * sz * am, dmg: dmg, pdps: pDps });
+      // 19차: 역병 파동 — 착수 시 주변 적 전체에 독성 피해 + 중독
+      const plR = 125 * sz * am, plDmg = (base * 0.8 + 5) * gAB * rm * fm;
+      const plList = queryEnemies(run, p.x, p.y, plR, []);
+      for (let pi = 0; pi < plList.length; pi++) { const e = plList[pi]; if (e.dead) continue; if (Math.hypot(e.x - p.x, e.y - p.y) > plR + e.r) continue; hurtEnemy(run, e, plDmg, Math.atan2(e.y - p.y, e.x - p.x), 60, 'bloodfire'); if (!e.dead) applyBurn(e, plDmg * 0.2, 2.5); }
+      run.fx.push({ type: 'poisonNova', x: p.x, y: p.y, r: plR, t: 0, dur: 0.55, color: '#8dff6a', seed: hash01(run.time * 0.9 + 2.1) * 10 });
       sfx('boneBoom'); ok = true;
     }
   } else if (f.id === 'f_soulPierce') {
@@ -7950,11 +8095,18 @@ function castFusionSkill(run, f, gAB) {
     if (near) {
       const ang = Math.atan2(near.y - p.y, near.x - p.x);
       p.aim = ang; p.facing = Math.cos(ang) < 0 ? -1 : 1;
-      run.pProj.push({ p10: 1, type: 'soulspear', x: p.x + Math.cos(ang) * 20, y: p.y + Math.sin(ang) * 20 - 4, vx: Math.cos(ang) * 900, vy: Math.sin(ang) * 900, r: 14, dmg: (base * 1.85 + 12) * gAB * rm, pierce: 12, life: 0.8, hit: new Set(), color: '#d8fff0', ang: ang, aoe: 56, boomDmg: (base * 0.9 + 6) * gAB, heal: 0.10 });
+      // 19차: 영혼 창 크기/폭발 범위 ×1.30 · 관통 12→16 · 위력 ×1.55
+      run.pProj.push({ p10: 1, type: 'soulspear', x: p.x + Math.cos(ang) * 20, y: p.y + Math.sin(ang) * 20 - 4, vx: Math.cos(ang) * 900, vy: Math.sin(ang) * 900, r: 14 * sz, dmg: (base * 1.85 + 12) * gAB * rm * fm, pierce: 16, life: 0.85, hit: new Set(), color: '#d8fff0', ang: ang, aoe: 56 * sz, boomDmg: (base * 0.9 + 6) * gAB * fm, heal: 0.10 });
+      // 19차: 영혼 파동 — 착수 시 주변 적 전체에 영혼 불꽃 피해
+      const spR = 190 * sz, spDmg = (base * 0.7 + 5) * gAB * rm * fm;
+      const spList = queryEnemies(run, p.x, p.y, spR, []);
+      for (let si = 0; si < spList.length; si++) { const e = spList[si]; if (e.dead) continue; if (Math.hypot(e.x - p.x, e.y - p.y) > spR + e.r) continue; hurtEnemy(run, e, spDmg, Math.atan2(e.y - p.y, e.x - p.x), 120, 'bloodfire'); }
+      run.fx.push({ type: 'nova', x: p.x, y: p.y, r: spR, t: 0, dur: 0.4, color: '#7dffd0' });
       sfx('evoArrow'); ok = true;
     }
   }
-  return ok ? f.cd * cdMul : 0.15;
+  if (ok) fusionCastFlare(run, f, PB);
+  return ok ? f.cd * PB.cd * cdMul : 0.15;
 }
 
 /* ---------- 10차: 예약 이벤트 (검 낙하 · 화살 비 · 번개 · 연쇄 · 역병) ---------- */
@@ -8617,6 +8769,20 @@ function drawPatch10Fx(c, f, e, prog, q) {
       c.fillStyle = hexA(k % 2 ? '#ffb066' : '#ff7a2a', 0.8 * e);
       c.beginPath(); c.moveTo(Math.cos(a) * (d - 12), Math.sin(a) * (d - 12) * 0.7); c.lineTo(Math.cos(a + 0.09) * d, Math.sin(a + 0.09) * d * 0.7); c.lineTo(Math.cos(a - 0.09) * d, Math.sin(a - 0.09) * d * 0.7); c.closePath(); c.fill();
     }
+    c.restore();
+  } else if (f.type === 'fusionring') {
+    // 19차: 융합 발동 확산 링 — 속성색 + 황금 이중 링 + 방사형 스파이크 (원형 stroke 링 아님 · fill 기반)
+    c.save(); c.translate(f.x, f.y);
+    const grow = 0.35 + 0.65 * prog, fade = (1 - prog) * (1 - prog);
+    const gg = c.createRadialGradient(0, 0, 0, 0, 0, f.r * grow);
+    gg.addColorStop(0, hexA(f.color2 || '#ffe27a', 0.32 * fade)); gg.addColorStop(0.6, hexA(f.color || '#ffd166', 0.22 * fade)); gg.addColorStop(1, hexA(f.color || '#ffd166', 0));
+    c.fillStyle = gg; c.beginPath(); c.arc(0, 0, f.r * grow, 0, TAU); c.fill();
+    for (let k = 0; k < 14; k++) {
+      const a = k * TAU / 14 + hash01(k * 2.3 + f.seed) * 0.35, r0 = f.r * grow * 0.62, r1 = f.r * grow * (0.95 + 0.18 * hash01(k * 3.9 + f.seed));
+      c.fillStyle = hexA(k % 2 ? (f.color2 || '#ffe27a') : (f.color || '#ffd166'), 0.8 * fade);
+      c.beginPath(); c.moveTo(Math.cos(a) * r0, Math.sin(a) * r0 * 0.86); c.lineTo(Math.cos(a + 0.055) * r1, Math.sin(a + 0.055) * r1 * 0.86); c.lineTo(Math.cos(a - 0.055) * r1, Math.sin(a - 0.055) * r1 * 0.86); c.closePath(); c.fill();
+    }
+    for (let k = 0; k < 8; k++) { const a = k * TAU / 8 + prog * 1.2; c.fillStyle = hexA('#fff8d8', 0.9 * fade); c.beginPath(); c.arc(Math.cos(a) * f.r * grow * 0.55, Math.sin(a) * f.r * grow * 0.55, 2.6 + 1.8 * hash01(k * 4.1 + f.seed), 0, TAU); c.fill(); }
     c.restore();
   }
 }
@@ -13080,6 +13246,13 @@ function renderGame() {
   const halB = (run.boss && !run.boss.dead && run.boss.id === CFG.CLEAR_BOSS) ? run.boss : null;
   if (halB && halB.hal && halB.hal.act >= 4) drawHalpasEclipse(c, run, q, camX, camY, Z);
   if (run.halFlash > 0) { c.fillStyle = 'rgba(150,12,30,' + (0.42 * clamp(run.halFlash / 0.7, 0, 1)).toFixed(3) + ')'; c.fillRect(0, 0, VW, VH); }
+  // 19차: 융합 발동 플래시 — 속성색 라디얼 번짐 + 가장자리 황금 글로우 (0.26초 감쇠)
+  if (run.fusionFlash) {
+    const ff = run.fusionFlash, k = clamp(1 - ff.t / (ff.dur || 0.26), 0, 1), a = (ff.max || 0.2) * k;
+    const fg = c.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.16, VW / 2, VH / 2, Math.max(VW, VH) * 0.68);
+    fg.addColorStop(0, hexA(ff.color || '#ffd166', a * 0.25)); fg.addColorStop(0.55, hexA(ff.color || '#ffd166', a * 0.55)); fg.addColorStop(1, hexA('#ffe27a', a));
+    c.fillStyle = fg; c.fillRect(0, 0, VW, VH);
+  }
   if (run.cutin) drawCutin(c, run);
   drawMapAmbient(c, run);
   drawOffscreenMarkers(c, run);
@@ -13305,10 +13478,13 @@ function itemDisplayName(it, hc) {
 function itemName(it, hc) { return itemDisplayName(it, hc); }
 function itemMainText(it) {
   const b = itemBaseStats(it);
-  if (it.slot === 'weapon') return '공격력 +' + b.atkFlat;
-  if (it.slot === 'helmet') return '최대 체력 +' + b.hpFlat;
-  if (it.slot === 'armor') return '방어력 +' + b.defFlat;
-  return '치명타 +' + b.critPct + '% · 줍기 +' + b.pickupPct + '%';
+  let s;
+  if (it.slot === 'weapon') s = '공격력 +' + b.atkFlat;
+  else if (it.slot === 'helmet') s = '최대 체력 +' + b.hpFlat;
+  else if (it.slot === 'armor') s = '방어력 +' + b.defFlat;
+  else s = '치명타 +' + b.critPct + '% · 줍기 +' + b.pickupPct + '%';
+  const aw = enhAwakeText(it);   // 19차: +7~+10 각성 보너스 한눈에 표시
+  return aw ? s + ' · ' + aw : s;
 }
 function optText(o) {
   if (o.unique) return o.label || '유일 옵션';
@@ -13711,11 +13887,12 @@ function forgeEquipHtml() {
     const eqLabel = offClass ? (WEAPON_CLASS_NAME[wc] + ' 장착') : '장착';
     const upi = itemUpgradeInfo(it);
     const hi = it.grade >= 4;   // 전설·신화·유일 등급 빛 테두리
-    h += '<div class="fitem tap" data-slim="1"' + (hi ? ' data-hi="1"' : '') + ' style="--gc:' + gc + '" data-act="open" data-uid="' + it.uid + '" role="button" tabindex="0" aria-label="' + escHtml(itemName(it)) + ' 상세 비교">' +
+    const awakeAttr = it.enh >= 10 ? ' data-awake="10"' : (it.enh >= 7 ? ' data-awake="7"' : '');   // 19차: +7~+9 각성 표식 · +10 황금 맥동 테두리
+    h += '<div class="fitem tap" data-slim="1"' + (hi ? ' data-hi="1"' : '') + awakeAttr + ' style="--gc:' + gc + '" data-act="open" data-uid="' + it.uid + '" role="button" tabindex="0" aria-label="' + escHtml(itemName(it)) + ' 상세 비교">' +
       '<div class="frow2">' +
-        '<div class="fic" style="color:' + gc + '">' + itemIconHtml(it) + (upi.up ? '<span class="upb" title="착용 중보다 주스탯 상승">▲</span>' : '') + '</div>' +
+        '<div class="fic" style="color:' + gc + '">' + itemIconHtml(it) + (upi.up ? '<span class="upb" title="착용 중보다 주스탯 상승">▲</span>' : '') + (it.enh >= 7 ? '<span class="enhb' + (it.enh >= 10 ? ' max' : '') + '">+' + it.enh + '</span>' : '') + '</div>' +
         '<div class="fmain">' +
-          '<div class="ftop"><span class="fname" style="color:' + gc + '">' + escHtml(itemName(it)) + '</span>' + weaponBadgeHtml(it, activeCls) + (it.locked ? '<span class="feqtag">🔒</span>' : '') + '</div>' +
+          '<div class="ftop"><span class="fname" style="color:' + gc + '">' + escHtml(itemName(it)) + '</span>' + weaponBadgeHtml(it, activeCls) + (it.enh >= 10 ? '<span class="awtag max">✦ 신화</span>' : '') + (it.locked ? '<span class="feqtag">🔒</span>' : '') + '</div>' +
           '<div class="fstat"><span class="fmainstat">' + escHtml(itemMainText(it)) + '</span>' + (op ? '<span class="fopts-inline"> · ' + escHtml(op) + '</span>' : '') + '</div>' +
         '</div>' +
         '<div class="fside">' +
@@ -13734,7 +13911,7 @@ function forgeEnhanceHtml() {
   for (let c = 0; c < WEAPON_CLASSES.length; c++) { const w = getEquippedWeapon(save, WEAPON_CLASSES[c]); if (w && !seen[w.uid]) { seen[w.uid] = 1; list.push(w); } }
   for (let i = 0; i < SLOT_IDS.length; i++) { if (SLOT_IDS[i] === 'weapon') continue; const it = save.equipped && save.equipped[SLOT_IDS[i]]; if (it && !seen[it.uid]) { seen[it.uid] = 1; list.push(it); } }
   for (let i = 0; i < save.inventory.length; i++) list.push(save.inventory[i]);   // 6차 패치: 먹은 순서 그대로 (자동 등급 정렬 없음)
-  let h = '<div class="fhint">일반 주문서 1장 + 골드로 강화. +0→+6 실패 시 유지, +7 이상 실패 시 -1 (파괴 없음). 주 스탯은 +1~+6 단계당 +8%, +7~+10 단계당 +15% (최대 +108%).</div>';
+  let h = '<div class="fhint">일반 주문서 1장 + 골드로 강화. +0→+6 실패 시 유지, +7 이상 실패 시 -1 (파괴 없음). 주 스탯 +6까지 단계당 +8% → <b>+7 +24%p · +8 +30%p · +9 +40%p · +10 +58%p (최대 ×3.00)</b> + 고강화 각성 보너스!</div>';
   h += '<div class="fsec">보유 — 일반 주문서 ' + save.scrolls.normal + '장 · 축복 주문서 ' + save.scrolls.blessed + '장</div>';
   if (!list.length) { h += '<div class="fempty">강화할 장비가 없습니다. 사냥에서 장비를 줍거나 합성 탭에서 만드세요.</div>'; return h; }
   for (let i = 0; i < list.length; i++) {
@@ -13742,6 +13919,7 @@ function forgeEnhanceHtml() {
     const eqd = isEquippedUid(it.uid);
     const op = itemOptsText(it);
     const nextTxt = itemMainText({ slot: it.slot, grade: it.grade, enh: Math.min(ENH_MAX, it.enh + 1) });
+    const nextLine = enhNextLine(it);
     let btns;
     if (it.enh >= ENH_MAX) btns = '<span class="fhint">최대 강화 +10 완료</span>';
     else {
@@ -13751,9 +13929,10 @@ function forgeEnhanceHtml() {
       if (it.enh <= 7) btns += '<button class="fbtn on" data-act="enh" data-uid="' + it.uid + '" data-blessed="1" type="button">축복 +1~3 · ' + fmtNum(cB) + 'G</button>';
       else btns += '<span class="fhint">축복은 +7 이하에서만</span>';
     }
-    h += '<div class="fitem" style="--gc:' + gc + '"><div class="frow2"><div class="fic" style="color:' + gc + '">' + itemIconHtml(it) + '</div>' +
-      '<div class="fmain"><div class="ftop"><span class="fname" style="color:' + gc + '">' + escHtml(itemName(it)) + '</span>' + weaponBadgeHtml(it) + (eqd ? '<span class="feqtag">착용 중</span>' : '') + '</div>' +
+    h += '<div class="fitem"' + (it.enh >= 10 ? ' data-awake="10"' : (it.enh >= 7 ? ' data-awake="7"' : '')) + ' style="--gc:' + gc + '"><div class="frow2"><div class="fic" style="color:' + gc + '">' + itemIconHtml(it) + (it.enh >= 7 ? '<span class="enhb' + (it.enh >= 10 ? ' max' : '') + '">+' + it.enh + '</span>' : '') + '</div>' +
+      '<div class="fmain"><div class="ftop"><span class="fname" style="color:' + gc + '">' + escHtml(itemName(it)) + '</span>' + weaponBadgeHtml(it) + (eqd ? '<span class="feqtag">착용 중</span>' : '') + (it.enh >= 10 ? '<span class="awtag max">✦ 신화 초월 각성</span>' : (it.enh >= 7 ? '<span class="awtag">✦ 각성</span>' : '')) + '</div>' +
       '<div class="fmainstat">' + escHtml(itemMainText(it)) + (it.enh < ENH_MAX ? ' → ' + escHtml(nextTxt) : '') + '</div>' +
+      '<div class="enhjump">' + escHtml(nextLine) + '</div>' +
       (op ? '<div class="fopts">' + escHtml(op) + '</div>' : '') + '</div></div>' +
       '<div class="fbtns">' + btns + '</div></div>';
   }
@@ -13933,7 +14112,7 @@ function removeForgeSelAt(idx) {
 /* ---------- 합성 결과 전용 팝업 카드 ---------- */
 function itemStatMap(it, hc) { const z = zeroStats(); if (it) addItemStats(it, z, hc); return z; }
 function statDeltaLabel(k) {
-  const map = { atkFlat: ['공격력', ''], hpFlat: ['최대 체력', ''], defFlat: ['방어력', ''], critPct: ['치명타', '%'], pickupPct: ['줍기 반경', '%'] };
+  const map = { atkFlat: ['공격력', ''], hpFlat: ['최대 체력', ''], defFlat: ['방어력', ''], critPct: ['치명타', '%'], pickupPct: ['줍기 반경', '%'], dmgReducePct: ['받는 피해 감소', '%'] };
   if (map[k]) return map[k];
   const d = OPT_DEFS[k]; return d ? [d.name, d.unit] : [k, ''];
 }
@@ -14072,9 +14251,9 @@ function onSynthClick(ev) {
 /* =========================================================================
    6차 패치: 아이템 상세 비교 · 강화 모달
    ========================================================================= */
-const STAT_ORDER = ['atkFlat', 'hpFlat', 'defFlat', 'critPct', 'pickupPct', 'atkPct', 'atkSpeedPct', 'critDmgPct', 'maxHpPct', 'speedPct', 'cdrPct', 'xpPct', 'goldPct', 'healOnHit'];
+const STAT_ORDER = ['atkFlat', 'hpFlat', 'defFlat', 'critPct', 'pickupPct', 'atkPct', 'atkSpeedPct', 'critDmgPct', 'maxHpPct', 'dmgReducePct', 'speedPct', 'cdrPct', 'xpPct', 'goldPct', 'healOnHit'];
 function statLabelOf(k) {
-  const m = { atkFlat: ['공격력', ''], hpFlat: ['최대 체력', ''], defFlat: ['방어력', ''], critPct: ['치명타', '%'], pickupPct: ['줍기 반경', '%'] };
+  const m = { atkFlat: ['공격력', ''], hpFlat: ['최대 체력', ''], defFlat: ['방어력', ''], critPct: ['치명타', '%'], pickupPct: ['줍기 반경', '%'], dmgReducePct: ['받는 피해 감소', '%'] };
   if (m[k]) return m[k];
   const d = OPT_DEFS[k]; return d ? [d.name, d.unit] : [k, ''];
 }
@@ -14135,6 +14314,9 @@ function renderItemModal() {
     (eqd ? '<span class="sc-tag" style="border-color:#8fe6b0;color:#8fe6b0">✓ 장착 중</span>' : '') +
     (it.locked ? '<span class="sc-tag" style="border-color:#e6c27a;color:#ffe2a0">🔒 잠김</span>' : '') + '</div>' +
     '<div class="im-main">' + escHtml(itemMainText(it)) + '</div></div></div>';
+  // 19차: 고강화 각성 보너스 + 다음 강화 점프폭/각성 미리보기
+  if (it.enh >= 7) h += '<div class="im-awake on">✦ ' + escHtml(enhAwakeText(it)) + '</div>';
+  if (it.enh < ENH_MAX) h += '<div class="im-awake">' + escHtml(enhNextLine(it)) + '</div>';
   if (op) h += '<div class="im-opts">' + op + '</div>';
   if (offClass && !eqd) h += '<div class="im-cur im-other">' + WEAPON_CLASS_NAME[wcCls] + ' 전용 무기 — 아래 <b>' + WEAPON_CLASS_NAME[wcCls] + '으로 장착</b>을 누르면 ' + WEAPON_CLASS_NAME[wcCls] + '으로 전환되어 장착됩니다</div>';
   if (eqd) h += '<div class="im-cur">✓ 현재 장착 중</div>' + '<div class="im-cmp"><div class="ct">현재 장착 중</div><div class="same">현재 이 부위에 장착 중인 아이템입니다. 다른 같은 부위 아이템의 능력치 차이와 비교해 보세요.</div></div>';
@@ -14644,7 +14826,7 @@ function sleepHandleEnd(runEnded) {
   sleepState.lastRun = { time: runEnded.time || 0, level: runEnded.level || 1, kills: runEnded.kills || 0, gold: Math.floor(runEnded.committedGold || 0) };
   const hid = (save && save.settings && save.settings.hero) || runEnded.heroId || 'knight';
   run = createRun(hid, { seed: (((Date.now() & 0x7fffffff) ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0) });
-  run.speedMult = 1; run.camShake = 0; run.hitFlash = 0;
+  run.speedMult = 1; run.camShake = 0; run.hitFlash = 0; run.fusionFlash = null;
   run.viewR = viewRadius();
   run.camera.x = run.player.x - VW / (2 * CFG.WORLD_ZOOM); run.camera.y = run.player.y - VH / (2 * CFG.WORLD_ZOOM);
   _sleepKite = [1, 0];
@@ -14798,7 +14980,7 @@ function enterSleep() {
   _sleepKite = [1, 0];
   // 1) 화면·효과 정지: FX 비우기 · 흔들림/플래시 0 · 캔버스·HUD 숨김
   run.camShake = 0; run.hitFlash = 0; run.fx.length = 0; run.texts.length = 0; run.particles.length = 0;
-  run.cutin = null; run.halFlash = 0;   // 7차: 절전 중에는 거대 보스 컷인·화면 플래시 생략
+  run.cutin = null; run.halFlash = 0; run.fusionFlash = null;   // 7차: 절전 중에는 거대 보스 컷인·화면 플래시 생략
   if (run.beams) run.beams.length = 0;
   joy.active = false; joy.id = null; joy.inertT = 0; joy.ivx = 0; joy.ivy = 0; run.input.x = 0; run.input.y = 0; keys = {};
   run.hitstop = 0; run.punchT = 0;
@@ -15387,6 +15569,8 @@ const API = {
   GRADE_WEIGHTS: GRADE_WEIGHTS, DROP_RATES: DROP_RATES, ELITE_CHANCE: ELITE_CHANCE, ENH_SUCCESS: ENH_SUCCESS, ENH_BLESSED_JUMP: ENH_BLESSED_JUMP, ENH_MAX: ENH_MAX,
   SYNTH_RATE: SYNTH_RATE, SYNTH_PITY: SYNTH_PITY, DISMANTLE: DISMANTLE, EXCHANGE: EXCHANGE, AUTO_DISMANTLE_LABELS: AUTO_DISMANTLE_LABELS,
   roundTo: roundTo, enhMul: enhMul, itemBaseStats: itemBaseStats, zeroStats: zeroStats, addItemStats: addItemStats, aggregateEquip: aggregateEquip,
+  /* 19차: 고강화 계단식 폭발 + 각성 보너스 */
+  ENH_MUL_TABLE: ENH_MUL_TABLE, ENH_JUMP_PCT: ENH_JUMP_PCT, ENH_AWAKE_MUL: ENH_AWAKE_MUL, enhBonusStats: enhBonusStats, enhAwakeText: enhAwakeText, enhJumpPct: enhJumpPct, enhNextLine: enhNextLine,
   rollGrade: rollGrade, rollOpt: rollOpt, makeItem: makeItem, cloneItem: cloneItem, validItem: validItem, dismantleValues: dismantleValues,
   spawnGround: spawnGround, rollDrops: rollDrops, pullAll: pullAll, applyMeringue: applyMeringue, collectGround: collectGround, updateGround: updateGround,
   spawnMinion: spawnMinion, minionTargetCount: minionTargetCount, corpseExplode: corpseExplode, updateMinions: updateMinions, applyBurn: applyBurn,
@@ -15440,6 +15624,8 @@ const API = {
   /* 10차 패치 API: 스킬 대확장 · 6슬롯 제한 · 융합 12종 · 조합 힌트 · 52×52 미니 미리보기 */
   ACTIVE_SLOT_CAP: ACTIVE_SLOT_CAP, P10_ACTIVES: P10_ACTIVES, P10_IDS: P10_IDS,
   FUSIONS: FUSIONS, FUSION_BY_ID: FUSION_BY_ID, FUSION_OF_MAT: FUSION_OF_MAT, fusionOfId: fusionOfId, fusionActive: fusionActive, materialFused: materialFused,
+  /* 19차: 융합 12종 초월 상향 API */
+  FUSION_P19: FUSION_P19, FUSION_PARTNER_DRAFT_MUL: FUSION_PARTNER_DRAFT_MUL, fusionBoostOf: fusionBoostOf, fusionCastFlare: fusionCastFlare, p10DraftWeight: p10DraftWeight,
   heroFusions: heroFusions, fusionHintOf: fusionHintOf, activeSlotIds: activeSlotIds, activeSlotCount: activeSlotCount, applyFusion: applyFusion,
   fusionChoiceOf: fusionChoiceOf, p10ProduceFusionPicks: p10ProduceFusionPicks, p10MaskLv: p10MaskLv,
   updatePatch10: updatePatch10, updatePatch10Skills: updatePatch10Skills, updatePatch10Projectiles: updatePatch10Projectiles,
