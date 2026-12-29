@@ -68,7 +68,7 @@ button{font-family:inherit;color:inherit}
 #speedBtn.sp3{color:#ff9d5c;border-color:#82452a}
 .pico{display:inline-block;width:13px;height:14px;border-left:4px solid currentColor;border-right:4px solid currentColor}
 
-#bossBadge{position:absolute;left:50%;top:calc(var(--safe-t) + var(--hud-pad) + var(--btn) + 8px);transform:translateX(-50%);
+#bossBadge{position:absolute;left:50%;top:calc(var(--safe-t) + var(--hud-pad) + var(--btn) + 34px);transform:translateX(-50%);
   display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 12px 5px;border-radius:11px;
   background:rgba(24,7,7,.88);border:1px solid #8a3636;color:#ffe0d6;font-size:11.5px;font-weight:700;
   pointer-events:none;max-width:calc(100vw - 24px)}
@@ -892,7 +892,7 @@ button{font-family:inherit;color:inherit}
 #feedTicker.raid{border-color:#ff6a52;color:#ffe0d8;background:linear-gradient(180deg,rgba(56,18,14,.96),rgba(14,4,4,.96))}
 #feedTicker .ft-ic{flex:0 0 auto}
 #feedTicker #feedTickerText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-#hud:not(.hidden) ~ #feedTicker{top:calc(var(--safe-t) + 94px)}
+#hud:not(.hidden) ~ #feedTicker{top:calc(var(--safe-t) + 124px)}
 #feedTicker.ontitle{left:calc(var(--safe-l) + 8px);right:calc(var(--safe-r) + 8px);top:calc(var(--safe-t) + 6px);max-width:none;transform:translateY(-10px);justify-content:center;border-radius:12px;height:32px;padding:0 10px}
 #feedTicker.ontitle.show{transform:translateY(0)}
 #serverScreen{background:rgba(3,7,5,.9);z-index:32}
@@ -963,6 +963,107 @@ button{font-family:inherit;color:inherit}
   .srv-title{font-size:16px}
   .ocorner{min-height:28px;font-size:10px}
 }
+
+/* ================= 27.2차: 저체력 비네트 · 9칸 스킬 미니바 · 융합 배지 · 일시정지 스킬 카드 · UI 클린업 ================= */
+/* 2) 저체력(위기) 빨간 비네트 — 중앙은 완전 투명(시야 방해 0), 가장자리만 붉게 두근거림 · pointer-events: none */
+#lowHpVignette{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .3s ease;
+  background:radial-gradient(ellipse 76% 72% at 50% 48%, rgba(150,10,10,0) 50%, rgba(176,18,18,.20) 76%, rgba(196,16,16,.44) 100%)}
+#lowHpVignette.warn.on{animation:lowhpVig 1.45s ease-in-out infinite}
+#lowHpVignette.danger.on{opacity:1;animation:lowhpVig .7s ease-in-out infinite;
+  background:radial-gradient(ellipse 76% 72% at 50% 48%, rgba(160,8,8,0) 44%, rgba(198,16,16,.30) 70%, rgba(224,20,20,.58) 100%)}
+@keyframes lowhpVig{0%,100%{opacity:.34}50%{opacity:.82}}
+/* 3) 9칸 초슬림 보유 스킬·패시브 미니바 — 상단 HP/XP 바 바로 아래 · 터치 간섭 0(pointer-events: none) */
+#skillMiniBar{position:absolute;left:calc(var(--safe-l) + var(--hud-pad));right:calc(var(--safe-r) + var(--hud-pad) + var(--btn) + var(--hud-gap));
+  top:calc(var(--safe-t) + var(--hud-pad) + var(--btn) + 4px);height:26px;display:flex;align-items:stretch;gap:4px;padding:2px 4px;
+  border-radius:9px;background:rgba(4,10,8,.56);border:1px solid rgba(96,138,116,.34);pointer-events:none;z-index:9;overflow:hidden}
+#skillMiniBar,#skillMiniBar *{pointer-events:none !important}
+.smb-group{display:flex;gap:2px;min-width:0;min-height:0}
+.smb-group.smb-w{flex:5 1 0}
+.smb-group.smb-p{flex:4 1 0}
+.smb-sep{flex:0 0 1px;margin:2px 0;background:linear-gradient(180deg,transparent,rgba(150,190,170,.55),transparent)}
+.smb-chip{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;border-radius:5px;border:1px solid rgba(112,152,132,.5);background:rgba(10,22,16,.74)}
+.smb-chip.empty{border-style:dashed;border-color:rgba(112,152,132,.32);background:rgba(8,16,12,.30)}
+.smb-chip .smb-ic{font-size:12px;line-height:1;font-style:normal;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.9)}
+.smb-chip .smb-lv{position:absolute;right:1px;bottom:0;font:900 7.5px/1.05 var(--font-num);letter-spacing:-.02em;color:#e9f6ee;text-shadow:0 1px 2px #000;white-space:nowrap}
+.smb-chip .smb-pd{position:absolute;right:2px;top:2px;width:4px;height:4px;border-radius:50%;background:rgba(160,180,170,.42)}
+.smb-chip.pair{border-color:#7dd3fc;box-shadow:0 0 0 1px rgba(125,211,252,.32),inset 0 0 6px rgba(125,211,252,.16)}
+.smb-chip.pair .smb-pd{background:#7dd3fc;box-shadow:0 0 4px rgba(125,211,252,.9)}
+.smb-chip.fused{border-color:#ffd76a;background:linear-gradient(180deg,rgba(76,56,14,.86),rgba(24,17,5,.86));box-shadow:0 0 0 1px rgba(255,215,106,.38),inset 0 0 7px rgba(255,215,106,.2)}
+.smb-chip.fused .smb-pd{display:none}
+.smb-chip .smb-star{position:absolute;left:1px;top:-1px;font-size:7.5px;line-height:1;color:#ffe27a;text-shadow:0 0 4px rgba(255,214,90,.9)}
+.smb-chip.evolved{border-color:#c4b5fd}
+/* 3-b) 레벨업 카드 융합 짝꿍 배지 */
+.cfus-wrap{position:absolute;left:8px;top:-9px;display:flex;gap:4px;z-index:3;pointer-events:none}
+.cfus{display:inline-block;padding:1px 8px;border-radius:999px;font-size:10px;font-weight:900;line-height:1.5;letter-spacing:.01em;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.cfus.sky{background:linear-gradient(90deg,rgba(14,44,64,.97),rgba(10,30,44,.97));border:1px solid #7dd3fc;color:#c9efff}
+.cfus.gold{background:linear-gradient(90deg,#8a5a10,#d99a1e 55%,#ffd76a);border:1px solid #fff0b0;color:#2a1800}
+.card.fus-pair{border-color:#7dd3fc;box-shadow:0 0 0 1px rgba(125,211,252,.32),0 0 14px rgba(125,211,252,.16)}
+.card.fus-ready{border-color:#ffd76a;box-shadow:0 0 0 1px rgba(255,215,106,.45),0 0 18px rgba(255,215,106,.3)}
+/* 3-c) 일시정지 '내 보유 스킬' 2열 콤팩트 카드 */
+.psk-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.psk-title{font-size:12px;font-weight:900;color:#ffe2a0;letter-spacing:.03em}
+.psk-count{font:800 10.5px/1.3 var(--font-num);color:#9be8c0;white-space:nowrap}
+.psk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;width:100%}
+.psk-card{display:flex;flex-direction:column;gap:3px;min-width:0;padding:4px 6px 5px;border-radius:9px;border:1px solid rgba(85,120,102,.5);background:rgba(8,16,12,.74)}
+.psk-card.psk-fused{border-color:#ffd76a;background:linear-gradient(180deg,rgba(64,48,14,.72),rgba(14,10,4,.8))}
+.psk-card.psk-pair{border-color:#7dd3fc}
+.psk-top{display:flex;align-items:center;gap:3px;min-width:0}
+.psk-ic{flex:0 0 auto;font-size:12px;line-height:1.1;font-weight:900;text-shadow:0 1px 2px #000}
+.psk-name{flex:1 1 auto;min-width:0;font-size:11px;font-weight:800;line-height:1.25;color:#eaf2e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psk-lv{flex:0 0 auto;font:800 9px/1.2 var(--font-num);color:#bfe6cf;white-space:nowrap}
+.psk-bar{height:4px;border-radius:2px;background:rgba(0,0,0,.55);border:1px solid rgba(85,120,102,.35);overflow:hidden}
+.psk-bar i{display:block;height:100%;border-radius:2px}
+.psk-badge{display:inline-block;align-self:flex-start;padding:0 5px;border-radius:6px;font-size:8.5px;font-weight:900;line-height:1.5;white-space:nowrap}
+.psk-badge.done{background:linear-gradient(90deg,#8a5a10,#ffd76a);border:1px solid #fff0b0;color:#2a1800}
+.psk-badge.evo{background:rgba(60,24,60,.8);border:1px solid #c084fc;color:#f0d0ff}
+.psk-badge.main{background:rgba(60,44,14,.7);border:1px solid #a4823f;color:#ffe6ae}
+.psk-hint{font-size:8.5px;line-height:1.35;color:#8fb7a6;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.psk-hint.hot{color:#ffd76a;font-weight:800}
+.psk-hint.done{color:#ffe6ae}
+/* 6) UI 클린업 — 강화/축복 슬림 · 마법인형 안내 접기·필터 정렬 · 장비창 약어 */
+.enhcard .fmainstat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.enhcard .enha{color:#8fe6b0;font-weight:800}
+.enhcard .enhp{color:#c9b38a;font-weight:700;margin-left:3px}
+.enhcard .enhmax{color:#ffd76a;font-weight:800;margin-left:3px}
+.enhcard .enhjump{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbtnnote{flex:1 1 100%;font-size:9.5px;line-height:1.3;color:#c9b38a;text-align:center;word-break:keep-all}
+.fbtns .fbtn.full{flex:1 1 100%}
+.fbtnmax{flex:1 1 100%;font-size:11px;font-weight:800;color:#ffd76a;text-align:center;line-height:1.4;padding:5px 0}
+.phelp-row{display:flex;align-items:center;gap:6px;min-width:0}
+.phelp-btn{flex:0 0 auto;min-height:28px;padding:0 10px;border-radius:999px;border:1px solid #4c5663;background:linear-gradient(180deg,#1c222b,#0d1015);color:#cfe0f0;font-size:10.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+.phelp-btn.on{border-color:#7dd3fc;color:#c9efff}
+.phelp-sum{flex:1;min-width:0;font-size:10px;line-height:1.3;color:#8fa3b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phelp-body{margin-top:1px}
+.plx-filters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+.plx-filters .plx-pill{padding:0 2px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.plx-head{display:flex;align-items:center;gap:6px;min-width:0}
+.plx-head-t{flex:1;min-width:0;margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plx-head-t .plx-fsec-r{float:none;margin-left:4px;white-space:nowrap}
+.plx-head .plx-pill.own{flex:0 0 auto;min-height:26px;padding:0 8px}
+@media (max-width: 360px){
+  #skillMiniBar{height:25px;padding:2px 3px;gap:3px}
+  .smb-chip .smb-ic{font-size:11px}
+  .eslot-s{font-size:9px}
+  .plx-pill{font-size:9.5px}
+  .cfus{font-size:9.5px;padding:1px 6px}
+  .psk-name{font-size:10px}
+  .psk-lv{font-size:8.5px}
+  .psk-hint{font-size:8px}
+  #pauseScreen .pbrow .pbtn{padding:0 5px;letter-spacing:-.02em}
+}
+/* 짧은 화면(≤620px) — 일시정지 '내 보유 스킬' 카드가 버튼까지 한눈에 들어오게 압축 */
+@media (max-height: 620px){
+  #pauseScreen .panel{gap:6px;padding:10px 10px 10px}
+  #pauseScreen .ptitle{font-size:20px}
+  #pauseScreen .psub{margin-top:-3px;font-size:10.5px}
+  #pauseScreen .pgold,#pauseScreen .pdiff{margin-top:-3px;font-size:10px;line-height:1.3}
+  #pauseScreen .psk-card{padding:3px 5px 4px;gap:2px}
+  #pauseScreen .psk-hint{font-size:8px;-webkit-line-clamp:1}
+  #pauseScreen .psk-badge{font-size:8px;line-height:1.35}
+  #pauseScreen .pbrow .pbtn{min-height:38px;font-size:12px;padding:0 4px}
+  #pauseScreen .pbtn{min-height:40px;font-size:13.5px}
+  #pauseScreen .btnrow{gap:5px}
+}
 </style>
 </head>
 <body>
@@ -970,6 +1071,7 @@ button{font-family:inherit;color:inherit}
   <canvas id="game"></canvas>
   <div id="vignette"></div>
   <div id="hurtFlash"></div>
+  <div id="lowHpVignette" aria-hidden="true"></div>
 
   <div id="hud" class="hidden">
     <div class="hud-top">
@@ -983,6 +1085,12 @@ button{font-family:inherit;color:inherit}
         <button id="speedBtn" class="hbtn" type="button" aria-label="배속 전환">1×</button>
         <button id="pauseBtn" class="hbtn" type="button" aria-label="일시정지"><span class="pico"></span></button>
       </div>
+    </div>
+    <!-- 27.2차: 전투 중 상시 9칸 초슬림 보유 스킬·패시브 바 [무기 5칸] | [패시브 4칸] (pointer-events: none) -->
+    <div id="skillMiniBar" aria-label="보유 스킬 9칸">
+      <div class="smb-group smb-w" id="smbWeapons"></div>
+      <i class="smb-sep" aria-hidden="true"></i>
+      <div class="smb-group smb-p" id="smbPassives"></div>
     </div>
     <div id="bossBadge" class="hidden">
       <div class="boss-line"><i></i><span id="bossName">도살자</span></div>
@@ -1080,7 +1188,7 @@ button{font-family:inherit;color:inherit}
         <button class="dpill" type="button" data-diff="hell" aria-label="지옥 난이도 선택"><b>지옥</b><i>몹×2.6 · 골드×1.85</i></button>
         <button class="dpill" type="button" data-diff="inferno" aria-label="불지옥 난이도 선택"><b>불지옥</b><i>몹×5.8 · 골드×3.1</i></button>
       </div>
-      <p class="diffhint" id="diffHint">보통 — 몹×1.0 · 공격×1.0 · 보스×1.0/1.0 · 골드×1.0 · 드랍×1.0</p>
+      <p class="diffhint" id="diffHint">보통 — 몹×1.0·공×1.0·보스×1.0·골드×1.0·물량×1.0</p>
       <button id="startBtn" class="startbtn" type="button">모험 시작</button>
       <div class="title-foot">
         <button id="forgeBtn" class="linkbtn forge-link" type="button">⚔️ 장비 · 강화 · 합성 <b id="forgeBadge" class="fgbadge">0</b></button>
@@ -1106,6 +1214,7 @@ button{font-family:inherit;color:inherit}
       <p class="psub" id="pauseSub">00:00 · Lv.1</p>
       <p class="pgold" id="pauseGold"></p>
       <p class="pdiff" id="pauseDiff"></p>
+      <div class="psk-head"><span class="psk-title">내 보유 스킬</span><span class="psk-count" id="pauseSlotCount">무기 0/5 · 패시브 0/4</span></div>
       <div class="buildlist" id="pauseBuild"></div>
       <div class="pbrow"><button class="pbtn" id="pauseBgmBtn" type="button">배경음: ON</button></div>
       <div class="pbrow"><button class="pbtn" id="pauseSleepBtn" type="button">🌙 절전 자동사냥</button><button class="pbtn" id="pauseRecipeBtn" type="button">📜 조합표</button></div>
@@ -1386,21 +1495,26 @@ const CFG = {
    · raidMinPct = 보스 필살기(레이드 기믹) 직격 시 최대 체력 기준 최소 관통 하한(진 체력 %) */
 const DIFF_ORDER = ['normal', 'hell', 'inferno'];
 const DIFFICULTIES = {
+  /* 27.2차: 지옥·불지옥 몹 물량 대폭 상향 — spawnMul(스폰 간격 배율 · 작을수록 빠름) · swarmMul(떼거지 무리 배율) · mobCap(동시 몹 상한)
+     · 보통은 100% 종전 그대로(spawnMul 1.0 · swarmMul 1.0 · mobCap 240) */
   normal: { id: 'normal', name: '보통', en: 'NORMAL', color: '#8fd6a0',
     mobHp: 1.0, mobAtk: 1.0, bossHp: 1.0, bossAtk: 1.0, gold: 1.0, drop: 1.0, bossCd: 1.0,
+    spawnMul: 1.0, swarmMul: 1.0, mobCap: 240,
     raidMinPct: 0.14, raidPierce: 0.5,
     pill: '몹×1.0 · 골드×1.0',
-    hint: '몹×1.0 · 공격×1.0 · 보스×1.0/1.0 · 골드×1.0 · 드랍×1.0' },
+    hint: '몹×1.0·공×1.0·보스×1.0·골드×1.0·물량×1.0' },
   hell: { id: 'hell', name: '지옥', en: 'HELL', color: '#ff9a5c',
     mobHp: 2.6, mobAtk: 1.85, bossHp: 3.4, bossAtk: 1.65, gold: 1.85, drop: 1.45, bossCd: 1.0,
+    spawnMul: 0.72, swarmMul: 1.45, mobCap: 280,
     raidMinPct: 0.20, raidPierce: 0.5,
     pill: '몹×2.6 · 골드×1.85',
-    hint: '몹×2.6 · 공격×1.85 · 보스×3.4/1.65 · 골드×1.85 · 드랍×1.45' },
+    hint: '몹×2.6·공×1.85·보스×3.4·물량×1.45·골드×1.85' },
   inferno: { id: 'inferno', name: '불지옥', en: 'INFERNO', color: '#ff5544',
     mobHp: 5.8, mobAtk: 2.95, bossHp: 8.2, bossAtk: 2.35, gold: 3.1, drop: 2.0, bossCd: 0.78,
+    spawnMul: 0.45, swarmMul: 2.2, mobCap: 360,
     raidMinPct: 0.32, raidPierce: 0.5,
     pill: '몹×5.8 · 골드×3.1',
-    hint: '몹×5.8 · 공격×2.95 · 보스×8.2/2.35 · 골드×3.1 · 드랍×2.0 · 패턴쿨×0.78' }
+    hint: '몹×5.8·공×2.95·물량×2.2·골드×3.1·쿨×0.78' }
 };
 /* 문자열 id · 세이브 객체 · 런(run) 어디를 넘겨도 해당 난이도 정의를 돌려준다 (없으면 보통) */
 function difficultyOf(o) {
@@ -3045,6 +3159,54 @@ function enhNextLine(it) {
   else if (cur >= 7) s += ' · ' + awakeNow;
   return s;
 }
+/* ---------- 27.2차: UI 클린업 헬퍼 — 각성 약어 · 다음 각성 1줄 · 장비창 착용 카드 간결 약어 ---------- */
+function enhAwakeShort(it) {
+  const e = (it && it.enh != null) ? Math.max(0, Math.min(ENH_MAX, it.enh | 0)) : 0;
+  if (e < 7) return '';
+  const m = ENH_AWAKE_MUL[e], xm = e >= 10 ? 2 : 1, parts = [];
+  if (it.slot === 'weapon') parts.push('공속 +' + roundTo(6 * m, 1) + '%');
+  else if (it.slot === 'helmet') parts.push('체력 +' + roundTo(6 * m, 1) + '%');
+  else if (it.slot === 'armor') parts.push('피해감소 +' + roundTo(6 * m, 1) + '%');
+  else parts.push('치명 +' + roundTo(4 * m, 1) + '%');
+  if (e >= 9) { if (it.slot === 'weapon') parts.push('치명피해 +' + (15 * xm) + '%'); parts.push('쿨감 -' + (5 * xm) + '%'); }
+  return parts.join(' · ');
+}
+function enhJumpAwakeLine(it) {
+  const cur = Math.max(0, Math.min(ENH_MAX, (it && it.enh) | 0));
+  if (cur >= ENH_MAX) return '✦ 신화 초월 각성: ' + enhAwakeShort(it);
+  const nxt = cur + 1;
+  const nowS = enhAwakeShort(it), nextS = enhAwakeShort({ slot: it.slot, grade: it.grade, enh: nxt });
+  if (nextS && nextS !== nowS) return '✦ +' + nxt + ' 각성: ' + nextS;
+  if (nowS) return '✦ 각성: ' + nowS;
+  return '';
+}
+/* 강화 카드 본문용 짧은 주스탯(각성 문구 제외) */
+function itemMainStatVal(it) {
+  const b = itemBaseStats(it);
+  if (it.slot === 'weapon') return '+' + b.atkFlat;
+  if (it.slot === 'helmet') return '+' + b.hpFlat;
+  if (it.slot === 'armor') return '+' + b.defFlat;
+  return '+' + b.critPct + '%';
+}
+function itemMainStatShort(it) {
+  const b = itemBaseStats(it);
+  if (it.slot === 'weapon') return '공격력 ' + itemMainStatVal(it);
+  if (it.slot === 'helmet') return '최대 체력 ' + itemMainStatVal(it);
+  if (it.slot === 'armor') return '방어력 ' + itemMainStatVal(it);
+  return '치명타 ' + itemMainStatVal(it);
+}
+/* 장비창 '착용 중' 카드 한 줄 약어 — HP +320 · 각성 / ATK +28.5 / DEF +23.1 */
+function itemShortStatAbbr(it) {
+  const b = itemBaseStats(it);
+  let s;
+  if (it.slot === 'weapon') s = 'ATK +' + b.atkFlat;
+  else if (it.slot === 'helmet') s = 'HP +' + Math.round(b.hpFlat);
+  else if (it.slot === 'armor') s = 'DEF +' + b.defFlat;
+  else s = 'CRIT +' + b.critPct + '%';
+  if (it.enh >= 10) s += ' · 신화';
+  else if (it.enh >= 7) s += ' · 각성';
+  return s;
+}
 function itemBaseStats(it) {
   const g = it.grade, m = enhMul(it.enh), sd = SLOT_DEFS[it.slot];
   if (it.slot === 'weapon') return { atkFlat: roundTo(sd.base[g] * m, 1) };
@@ -4267,23 +4429,36 @@ function mobLevelDamp(level) { return level <= 18 ? 1 : Math.max(0.50, 1 - (leve
 function mobXpMul(t, level) { return CFG.MOB_XP_MUL * mobKillCurve(t) * mobLevelDamp(level != null ? level : 1); }
 function mobGoldMul(t, D) { return CFG.MOB_GOLD_MUL * mobKillCurve(t) * difficultyOf(D).gold; }     // 22차: 난이도 골드 ×1.0/1.85/3.1 (26차)
 function mobDropMul(t, D) { return CFG.MOB_DROP_MUL * mobKillCurve(t) * difficultyOf(D).drop; }     // 22차: 난이도 드랍 ×1.0/1.45/2.0 (26차)
-/* 매운맛 스폰 간격: 0~60s 0.55→0.48 · 60~180s 0.45→0.32 · 180~300s 0.30→0.22 · 300s+ 0.20→0.12 */
-function spawnIntervalAt(t) {
-  if (t < 60) return 0.55 - t * (0.07 / 60);
-  if (t < 180) return 0.45 - (t - 60) * (0.13 / 120);
-  if (t < 300) return 0.30 - (t - 180) * (0.08 / 120);
-  return Math.max(0.12, 0.20 - (t - 300) * 0.0004);
+/* 매운맛 스폰 간격: 0~60s 0.55→0.48 · 60~180s 0.45→0.32 · 180~300s 0.30→0.22 · 300s+ 0.20→0.12
+   27.2차: 난이도 spawnMul 적용 — 보통 ×1.0(종전 그대로) · 지옥 ×0.72(약 1.4배 빠름) · 불지옥 ×0.45(약 2.2배 빠름) */
+function spawnIntervalAt(t, D) {
+  const sp = (D === undefined) ? DIFFICULTIES.normal.spawnMul : (difficultyOf(D).spawnMul || 1);
+  let base;
+  if (t < 60) base = 0.55 - t * (0.07 / 60);
+  else if (t < 180) base = 0.45 - (t - 60) * (0.13 / 120);
+  else if (t < 300) base = 0.30 - (t - 180) * (0.08 / 120);
+  else base = Math.max(0.12, 0.20 - (t - 300) * 0.0004);
+  return base * sp;
 }
 /* 매운맛 물량 디렉터: 시간대별로 화면에 유지할 목표 물량(마리 수).
-   이보다 적으면 스폰 간격 그대로 우르르 채우고, 넘치면 간격을 늘려 죽음의 소용돌이 대신 쫄깃한 밀도를 유지한다 */
-function swarmTargetAt(t) {
-  if (t < 30) return 14;
-  if (t < 60) return 14 + (t - 30) * (8 / 30);      // 14 → 22
-  if (t < 120) return 22 + (t - 60) * (12 / 60);    // 22 → 34
-  if (t < 180) return 34 + (t - 120) * (10 / 60);   // 34 → 44
-  if (t < 300) return 44 + (t - 180) * (14 / 120);  // 44 → 58
-  if (t < 420) return 58 + (t - 300) * (10 / 120);  // 58 → 68
-  return Math.min(82, 68 + (t - 420) * 0.07);       // 68 → 82
+   이보다 적으면 스폰 간격 그대로 우르르 채우고, 넘치면 간격을 늘려 죽음의 소용돌이 대신 쫄깃한 밀도를 유지한다
+   27.2차: 난이도 swarmMul 적용 — 보통 ×1.0 · 지옥 ×1.45 · 불지옥 ×2.2 */
+function swarmTargetAt(t, D) {
+  const sw = (D === undefined) ? DIFFICULTIES.normal.swarmMul : (difficultyOf(D).swarmMul || 1);
+  let base;
+  if (t < 30) base = 14;
+  else if (t < 60) base = 14 + (t - 30) * (8 / 30);      // 14 → 22
+  else if (t < 120) base = 22 + (t - 60) * (12 / 60);    // 22 → 34
+  else if (t < 180) base = 34 + (t - 120) * (10 / 60);   // 34 → 44
+  else if (t < 300) base = 44 + (t - 180) * (14 / 120);  // 44 → 58
+  else if (t < 420) base = 58 + (t - 300) * (10 / 120);  // 58 → 68
+  else base = Math.min(82, 68 + (t - 420) * 0.07);       // 68 → 82
+  return base * sw;
+}
+/* 27.2차: 난이도별 동시 몹 상한(mobCap) — 보통 240 · 지옥 280 · 불지옥 360 (CFG.MAX_ENEMIES 는 보통 기준값) */
+function mobCapOf(runOrDiff) {
+  const D = (runOrDiff === undefined || runOrDiff === null) ? DIFFICULTIES.normal : difficultyOf(runOrDiff);
+  return Math.max(1, Math.round(D.mobCap || CFG.MAX_ENEMIES));
 }
 function poolAt(t) {
   for (let i = 0; i < MOB_POOLS.length; i++) if (t < MOB_POOLS[i].until) return MOB_POOLS[i].pool;
@@ -4329,15 +4504,19 @@ function spawnMobFromPool(run, opts) {
 /* 정기 무리 습격(Swarm Rush): 플레이어 주변 2~3갈래 부채꼴에서 10~20마리 떼거지 */
 function swarmRush(run) {
   const p = run.player;
-  const room = CFG.MAX_ENEMIES - run.enemies.length;
+  const cap = mobCapOf(run);
+  const swarmMul = difficultyOf(run).swarmMul || 1;
+  const room = cap - run.enemies.length;
   if (room <= 0) return 0;
   const bonus = Math.min(4, Math.floor(run.time / 180));
-  const n = Math.min(room, CFG.SWARM_MIN + Math.floor(run.rng() * (CFG.SWARM_MAX - CFG.SWARM_MIN + 1)) + bonus);
+  const baseN = CFG.SWARM_MIN + Math.floor(run.rng() * (CFG.SWARM_MAX - CFG.SWARM_MIN + 1)) + bonus;
+  // 27.2차: 난이도 swarmMul — 지옥 ×1.45 · 불지옥 ×2.2 떼거지 (mobCap 상한 유지)
+  const n = Math.min(room, Math.max(1, Math.round(baseN * swarmMul)));
   const lanes = 2 + (run.rng() < 0.5 ? 1 : 0);
   const baseA = run.rng() * TAU;
   let made = 0;
   for (let i = 0; i < n; i++) {
-    if (run.enemies.length >= CFG.MAX_ENEMIES) break;
+    if (run.enemies.length >= cap) break;
     const lane = i % lanes;
     const a = baseA + lane * (TAU / lanes) + (run.rng() - 0.5) * 0.22;
     const R = run.viewR + 28 + run.rng() * 90;
@@ -4369,17 +4548,18 @@ function updateSpawning(run, dt) {
   const packSize = function () { return t < 180 ? 2 + Math.floor(run.rng() * 2) : t < 300 ? 2 + Math.floor(run.rng() * 3) : 3 + Math.floor(run.rng() * 3); };
   // 밀집 시 스폰 압력 완화(소프트 캡) — 시간대별 목표 물량을 넘으면 간격을 늘려 충분한 물량을 유지하면서도 240 상한까지 쌓이게 한다
   // 보스전 중에는 목표 물량을 낮춰 '소규모 잡몹 압박'만 유지(보스에 집중할 여유를 준다)
-  while (run.spawnTimer <= 0 && run.enemies.length < CFG.MAX_ENEMIES && spawned < 6) {
+  const cap = mobCapOf(run);   // 27.2차: 난이도 mobCap (보통 240 · 지옥 280 · 불지옥 360)
+  while (run.spawnTimer <= 0 && run.enemies.length < cap && spawned < 6) {
     const crowded = run.enemies.length;
-    const target = swarmTargetAt(t) * (run.boss ? 0.42 : 1);
+    const target = swarmTargetAt(t, run) * (run.boss ? 0.42 : 1);
     const over = crowded - target;
     const throttle = over > 0 ? 1 + over / 10 : 1;
-    run.spawnTimer += spawnIntervalAt(t) * bossSlow * throttle * (0.82 + run.rng() * 0.36);
+    run.spawnTimer += spawnIntervalAt(t, run) * bossSlow * throttle * (0.82 + run.rng() * 0.36);
     const baseA = run.rng() * TAU;
     spawnMobFromPool(run, { angle: baseA, spread: 0.6 }); spawned++;
     if (!run.boss && crowded < target * 1.5 + 12 && run.rng() < packChance) {
       const want = packSize();
-      for (let k = 1; k < want && run.enemies.length < CFG.MAX_ENEMIES && spawned < 6; k++) { spawnMobFromPool(run, { angle: baseA, spread: 0.7 }); spawned++; }
+      for (let k = 1; k < want && run.enemies.length < cap && spawned < 6; k++) { spawnMobFromPool(run, { angle: baseA, spread: 0.7 }); spawned++; }
     }
   }
   if (run.spawnTimer < -1) run.spawnTimer = 0;
@@ -5332,7 +5512,9 @@ function makeRaidHazard(run, b, pat) {
     else if (id === 'oldgod') { hz.color = '#b05aff'; hz.color2 = '#ffb84a'; }
   } else if (pat === 'drift_rush') {
     // 23차 ⑧: 몬헌식 분노 돌진 3연타 — 1·2타는 직선, 3타째는 유도 꺾기
-    hz.angle = aimAng; hz.hits = 3; hz.len = 360; hz.width = 58; hz.speed = 820; hz.durPer = 0.30; hz.gapT = 0.30; hz.pctMul = 1.0;
+    // 27.2차: 도살자(STAGE 2 · butcher) 한정 hits 2 · speed 740 · 직선 2연타(유도 꺾기 해제)로 초반 난이도 완화 (후반 보스·데스나이트는 기존 3연타 유지)
+    hz.angle = aimAng; hz.hits = 3; hz.len = 360; hz.width = 58; hz.speed = 820; hz.durPer = 0.30; hz.gapT = 0.30; hz.pctMul = 1.0; hz.straight = false;
+    if (id === 'butcher') { hz.hits = 2; hz.speed = 740; hz.straight = true; }
     hz.color = '#ff5a3c'; hz.color2 = '#ffd0a0';
   } else if (pat === 'orbit_saws') {
     // 23차 ⑨: 테라리아식 타원 궤도 회전 톱니 3개 — 보스 주위를 빠르게 돈다
@@ -5843,6 +6025,7 @@ function updateRaid(run, dt) {
       if (r.t >= r.dur) done = true;
     } else if (r.type === 'driftrush') {
       // 23차 ⑧: 3연타 돌진 — 1·2타 직선, 3타째는 유도 꺾기
+      // 27.2차: straight(도살자)는 마지막 타도 유도 없이 직선 2연타
       const ow = r.owner;
       if (!ow || ow.dead) done = true;
       else if (r.state === 'gap') {
@@ -5850,7 +6033,7 @@ function updateRaid(run, dt) {
         if (r.st >= r.gapT) { r.state = 'dash'; r.st = 0; r.hitCd = 0; r.cur++; r.angle = Math.atan2(p.y - ow.y, p.x - ow.x); }
       } else {
         r.st += dt;
-        if (r.cur === r.hits - 1 && r.st < 0.16) {
+        if (!r.straight && r.cur === r.hits - 1 && r.st < 0.16) {
           const want = Math.atan2(p.y - ow.y, p.x - ow.x);
           const da = Math.atan2(Math.sin(want - r.angle), Math.cos(want - r.angle));
           r.angle += clamp(da, -5.6 * dt, 5.6 * dt);
@@ -6784,7 +6967,7 @@ function resolveHazard(run, hz) {
     if (!b) return;
     if (!run.raid) run.raid = [];
     run.raid.push({ type: 'driftrush', owner: b, x: b.x, y: b.y, angle: hz.angle, hits: hz.hits, cur: 0, len: hz.len, width: hz.width, speed: hz.speed, durPer: hz.durPer, gapT: hz.gapT,
-      state: 'dash', st: 0, hitCd: 0, t: 0, dur: hz.hits * hz.durPer + (hz.hits - 1) * hz.gapT + 0.25, pctMul: hz.pctMul || 1, color: hz.color, color2: hz.color2 });
+      straight: !!hz.straight, state: 'dash', st: 0, hitCd: 0, t: 0, dur: hz.hits * hz.durPer + (hz.hits - 1) * hz.gapT + 0.25, pctMul: hz.pctMul || 1, color: hz.color, color2: hz.color2 });
     sfx('dash');
   } else if (hz.type === 'orbit_saws') {
     if (!b) return;
@@ -9182,6 +9365,7 @@ function produceChoices(run) {
   // 10차: 비밀 융합 진화 — 두 재료 Lv.5 달성 시 레벨업 카드에 최우선으로 등장 (초월 슬롯 1개, 빈 슬롯 +1)
   const fus = p10ProduceFusionPicks(run);
   const slotsFull = p10SlotLocked(run);
+  const passiveFull = passiveSlotCount(run) >= PASSIVE_SLOT_CAP;   // 27.2차: 패시브 4칸 캡
   let pool = [];
   for (let i = 0; i < UPGRADE_ORDER.length; i++) {
     const id = UPGRADE_ORDER[i]; const u = UPGRADES[id];
@@ -9198,7 +9382,9 @@ function produceChoices(run) {
     const cur = run.lv[id] || 0;
     if (cur >= u.maxLv) continue;
     // 10차: 서브 액티브 6슬롯 캡 — 가득 차면 새 액티브는 등장하지 않는다 (보유 스킬 레벨업 + 패시브 + 비밀 융합만)
+    // 27.2차: 무기 5칸(ACTIVE_SLOT_CAP) · 패시브 4칸(PASSIVE_SLOT_CAP) — 캡이 차면 새 스킬 대신 보유 스킬 레벨업만 등장
     if (u.kind === 'sub' && cur === 0 && slotsFull) continue;
+    if (u.kind === 'passive' && cur === 0 && passiveFull) continue;
     pool.push({ id: id, cur: cur, next: cur + 1, isNew: cur === 0 });
   }
   const rawPicks = [];
@@ -9323,7 +9509,8 @@ function continueRun(run) {
    10차 대확장 — 4직업 스킬 14종(기본 1 + 전용 13) · 액티브 6슬롯 제한 ·
    비밀 2스킬 융합 진화 12종 · 조합 힌트 · 52×52 미니 스킬 미리보기
    ========================================================================= */
-const ACTIVE_SLOT_CAP = 6;
+const ACTIVE_SLOT_CAP = 5;     // 27.2차: 무기 5칸 — 융합 시 재료 2 → 초월 1 합체로 빈 슬롯 +1 유지
+const PASSIVE_SLOT_CAP = 4;    // 27.2차: 패시브 4칸 — 가득 차면 보유 패시브 레벨업만 등장, 모두 만렙이면 무한 성장 3선택지
 
 /* ---------- 10차 신규 액티브 수치 공식 (13차: Lv.1→Lv.5 단계 성장 개편) ---------- */
 /* ⚔️ 기사 신규 6 */
@@ -9598,6 +9785,212 @@ function activeSlotIds(run) {
   return out;
 }
 function activeSlotCount(run) { return activeSlotIds(run).length; }
+/* 27.2차: 패시브 4칸 제한 — 보유 중인 공용 패시브(kind 'passive')만 센다 */
+function passiveSlotIds(run) {
+  const out = [];
+  if (!run || !run.lv) return out;
+  for (const id in run.lv) {
+    if (!run.lv[id]) continue;
+    const u = UPGRADES[id];
+    if (u && u.kind === 'passive') out.push(id);
+  }
+  return out;
+}
+function passiveSlotCount(run) { return passiveSlotIds(run).length; }
+
+/* ---------- 27.2차: 9칸 스킬 미니바 · 일시정지 보유 스킬 카드 · 레벨업 융합 짝꿍 배지 공용 모델 ---------- */
+/* 융합 레시피의 짝꿍 상태 — { fusion, partnerId, partnerName, partnerLv, owned } (레시피 없음/융합 완료/재료 소진/다른 직업이면 null) */
+function fusionPairOf(run, id) {
+  if (!run || !id) return null;
+  const f = FUSION_OF_MAT[id];
+  if (!f || !run.hero || f.hero !== run.hero.id) return null;
+  if (fusionActive(run, f.id) || materialFused(run, id)) return null;
+  const pid = f.a === id ? f.b : f.a;
+  const pu = UPGRADES[pid];
+  const plv = (run.lv && run.lv[pid]) || 0;
+  return { fusion: f, partnerId: pid, partnerName: pu ? pu.name : pid, partnerLv: plv, owned: plv > 0 };
+}
+/* 무기 5칸에 들어가는 보유 액티브 목록(액티브 슬롯 순서) — 서브 액티브 · 진화형 · 융합 초월 */
+function weaponSlotEntries(run) {
+  const out = [];
+  if (!run) return out;
+  const ids = activeSlotIds(run);
+  for (let i = 0; i < ids.length; i++) {
+    const id = ids[i]; const u = UPGRADES[id]; if (!u) continue;
+    if (u.fusion) {
+      const f = FUSION_BY_ID[id];
+      out.push({ id: id, baseId: id, name: u.name, glyph: u.glyph || '★', color: (f && f.color) || u.color || '#ffd76a', lv: run.lv[id] || 1, max: 1,
+        kind: 'fusion', fused: true, evolved: false, state: 'fused', partnerId: null, partnerName: '', partnerLv: 0,
+        mateA: f && UPGRADES[f.a] ? UPGRADES[f.a].name : '', mateB: f && UPGRADES[f.b] ? UPGRADES[f.b].name : '' });
+      continue;
+    }
+    const evId = (run.evoSkills && run.evoSkills[id]) || null;
+    const evU = evId ? UPGRADES[evId] : null;
+    const pr = fusionPairOf(run, id);
+    const state = pr ? (pr.owned ? 'pair' : 'lonely') : 'none';
+    if (evU) {
+      out.push({ id: evId, baseId: id, name: evU.name, glyph: evU.glyph || u.glyph || '✦', color: evU.color || u.color || '#cfe0d0', lv: run.lv[evId] || 1, max: evU.maxLv || 1,
+        kind: 'sub', fused: false, evolved: true, state: state, partnerId: pr ? pr.partnerId : null, partnerName: pr ? pr.partnerName : '', partnerLv: pr ? pr.partnerLv : 0 });
+    } else {
+      out.push({ id: id, baseId: id, name: u.name, glyph: u.glyph || '✦', color: u.color || '#cfe0d0', lv: run.lv[id] || 1, max: u.maxLv || 5,
+        kind: 'sub', fused: false, evolved: false, state: state, partnerId: pr ? pr.partnerId : null, partnerName: pr ? pr.partnerName : '', partnerLv: pr ? pr.partnerLv : 0 });
+    }
+  }
+  return out;
+}
+/* 패시브 4칸에 들어가는 보유 패시브 목록 */
+function passiveSlotEntries(run) {
+  const out = [];
+  if (!run) return out;
+  const ids = passiveSlotIds(run);
+  for (let i = 0; i < ids.length; i++) {
+    const id = ids[i]; const u = UPGRADES[id]; if (!u) continue;
+    out.push({ id: id, name: u.name, glyph: u.glyph || '◆', color: u.color || '#cfe0d0', lv: run.lv[id] || 1, max: u.maxLv || 5, kind: 'passive' });
+  }
+  return out;
+}
+function smbChipHtml(e) {
+  if (!e) return '<span class="smb-chip empty"></span>';
+  let cls = 'smb-chip';
+  if (e.state === 'fused') cls += ' fused';
+  else if (e.state === 'pair') cls += ' pair';
+  else { if (e.state === 'lonely') cls += ' lonely'; if (e.evolved) cls += ' evolved'; }
+  const st = (e.state === 'fused' || e.state === 'pair' || e.state === 'lonely') ? e.state : (e.evolved ? 'evolved' : 'normal');
+  let inner = '';
+  if (e.state === 'fused') inner += '<i class="smb-star">★</i>';
+  inner += '<b class="smb-ic" style="color:' + e.color + '">' + e.glyph + '</b>';
+  inner += '<em class="smb-lv">L' + e.lv + '</em>';
+  if (e.state === 'lonely' || e.state === 'pair') inner += '<i class="smb-pd"></i>';
+  return '<span class="' + cls + '" data-skill="' + e.id + '" data-state="' + st + '" data-lv="' + e.lv + '">' + inner + '</span>';
+}
+/* #skillMiniBar 안쪽 HTML — [무기 5칸] | [패시브 4칸] 총 9칸 고정 */
+function skillMiniBarHtml(run) {
+  const w = weaponSlotEntries(run), p = passiveSlotEntries(run);
+  let hw = '', hp = '';
+  for (let i = 0; i < ACTIVE_SLOT_CAP; i++) hw += smbChipHtml(w[i] || null);
+  for (let i = 0; i < PASSIVE_SLOT_CAP; i++) hp += smbChipHtml(p[i] || null);
+  return { weapons: hw, passives: hp, weaponCount: w.length, passiveCount: p.length, wTotal: ACTIVE_SLOT_CAP, pTotal: PASSIVE_SLOT_CAP };
+}
+function skillBarSignature(run) {
+  if (!run) return '';
+  const w = weaponSlotEntries(run), p = passiveSlotEntries(run);
+  let s = '';
+  for (let i = 0; i < w.length; i++) s += w[i].id + ':' + w[i].lv + ':' + w[i].state + ':' + (w[i].evolved ? 1 : 0) + ';';
+  s += '|';
+  for (let i = 0; i < p.length; i++) s += p[i].id + ':' + p[i].lv + ';';
+  return s;
+}
+let _skillBarSig = '';
+/* updateHud 가 매 프레임 호출 — 시그니처가 바뀔 때만 innerHTML 갱신(저비용) */
+function renderSkillMiniBar(run) {
+  const bar = $('skillMiniBar'); if (!bar) return false;
+  const sig = skillBarSignature(run);
+  if (sig === _skillBarSig) return false;
+  _skillBarSig = sig;
+  const d = skillMiniBarHtml(run);
+  const wg = $('smbWeapons'), pg = $('smbPassives');
+  if (wg) wg.innerHTML = d.weapons;
+  if (pg) pg.innerHTML = d.passives;
+  return true;
+}
+/* 일시정지 '내 보유 스킬' 카드 모델 */
+function pauseSkillCards(run) {
+  const cards = [];
+  if (!run || !run.hero) return cards;
+  const h = run.hero;
+  // 1) 주력기 — 기본 스킬(진화 전) 또는 직업 진화 스킬
+  if (run.player && run.player.evo && UPGRADES[run.player.evo]) {
+    const ev = UPGRADES[run.player.evo];
+    cards.push({ group: 'weapon', id: run.player.evo, name: ev.name, glyph: ev.glyph || '✦', color: ev.color || '#ffd76a',
+      lv: run.lv[run.player.evo] || 1, max: ev.maxLv || 1, badge: '★ 진화 완료', badgeCls: 'evo', cls: 'psk-card psk-main psk-evolved',
+      hint: '✦ 진화 완료: ' + UPGRADES[h.skill].name + ' Lv.5 → ' + ev.name, hintCls: 'done' });
+  } else if (UPGRADES[h.skill]) {
+    const u = UPGRADES[h.skill];
+    let hint = '', hc = '';
+    if (h.evoId && UPGRADES[h.evoId]) {
+      const pn = (UPGRADES[h.evoPartner] && UPGRADES[h.evoPartner].name) || h.evoPartner || '';
+      const pl = run.lv[h.evoPartner] || 0;
+      if (pl >= 1) { hint = '✦ 진화 조건 충족: ' + pn + ' Lv.1 보유 — 주력기 Lv.5면 진화!'; hc = 'hot'; }
+      else { hint = '진화: Lv.5 + ' + pn + ' Lv.1 → ' + UPGRADES[h.evoId].name; }
+    }
+    cards.push({ group: 'weapon', id: h.skill, name: u.name, glyph: u.glyph || '✦', color: u.color || '#ffd76a', lv: run.lv[h.skill] || 1, max: u.maxLv || 5,
+      badge: '주력기', badgeCls: 'main', cls: 'psk-card psk-main', hint: hint, hintCls: hc });
+  }
+  // 2) 무기(액티브) 슬롯 — 서브 액티브 · 진화 · 융합 초월
+  const ws = weaponSlotEntries(run);
+  for (let i = 0; i < ws.length; i++) {
+    const e = ws[i];
+    let hint = '', hc = '', cls = 'psk-card', badge = null, badgeCls = '';
+    if (e.state === 'fused') {
+      cls += ' psk-fused'; badge = '★ 융합 완료'; badgeCls = 'done';
+      hint = '✦ 초월 슬롯 1칸: ' + e.mateA + ' + ' + e.mateB; hc = 'done';
+    } else {
+      if (e.evolved) { cls += ' psk-evolved'; badge = '✦ 진화 완료'; badgeCls = 'evo'; }
+      if (e.state === 'pair') {
+        cls += ' psk-pair';
+        const bothReady = e.partnerLv >= 5 && e.lv >= 5;
+        hint = bothReady ? ('✨ 지금 융합 가능! 짝꿍 ' + e.partnerName + ' Lv.' + e.partnerLv + ' — 다음 레벨업에 융합 카드!')
+                         : ('🔗 짝꿍 ' + e.partnerName + ' Lv.' + e.partnerLv + ' 보유 — 둘 다 Lv.5면 융합');
+        hc = 'hot';
+      } else if (e.state === 'lonely') {
+        hint = '🔗 짝꿍 ' + e.partnerName + ' 미보유 — 둘 다 Lv.5면 융합';
+      } else if (e.evolved) {
+        hint = '✦ 진화 완료: ' + e.name; hc = 'done';
+      }
+    }
+    cards.push({ group: 'weapon', id: e.id, name: e.name, glyph: e.glyph, color: e.color, lv: e.lv, max: e.max,
+      badge: badge, badgeCls: badgeCls, cls: cls, hint: hint, hintCls: hc });
+  }
+  // 3) 패시브 슬롯
+  const ps = passiveSlotEntries(run);
+  for (let i = 0; i < ps.length; i++) {
+    const e = ps[i];
+    let hint = '', hc = '';
+    if (h.evoPartner && e.id === h.evoPartner) { hint = '✦ 주력기 진화 재료 (Lv.1)'; hc = (run.player && run.player.evo) ? 'done' : 'hot'; }
+    cards.push({ group: 'passive', id: e.id, name: e.name, glyph: e.glyph, color: e.color, lv: e.lv, max: e.max, badge: null, badgeCls: '', cls: 'psk-card psk-passive', hint: hint, hintCls: hc });
+  }
+  return cards;
+}
+function pskCardHtml(c) {
+  const pct = c.max > 0 ? Math.max(0, Math.min(100, Math.round((c.lv / c.max) * 100))) : 0;
+  let h = '<div class="' + c.cls + '" data-skill="' + c.id + '">';
+  h += '<div class="psk-top"><span class="psk-ic" style="color:' + c.color + '">' + c.glyph + '</span><span class="psk-name" style="color:' + c.color + '">' + escHtml(c.name) + '</span><span class="psk-lv">Lv.' + c.lv + ' / ' + c.max + '</span></div>';
+  h += '<div class="psk-bar"><i style="width:' + pct + '%;background:' + c.color + '"></i></div>';
+  if (c.badge) h += '<span class="psk-badge ' + c.badgeCls + '">' + escHtml(c.badge) + '</span>';
+  if (c.hint) h += '<div class="psk-hint' + (c.hintCls ? ' ' + c.hintCls : '') + '" title="' + escHtml(c.hint) + '">' + escHtml(c.hint) + '</div>';
+  h += '</div>';
+  return h;
+}
+function pauseSkillsHtml(run) {
+  const cards = pauseSkillCards(run);
+  const out = [];
+  for (let i = 0; i < cards.length; i++) out.push(pskCardHtml(cards[i]));
+  return out.join('');
+}
+function pauseSlotCountText(run) {
+  return '무기 ' + activeSlotCount(run) + '/' + ACTIVE_SLOT_CAP + ' · 패시브 ' + passiveSlotCount(run) + '/' + PASSIVE_SLOT_CAP;
+}
+/* 받침에 맞춘 '과/와' 조사 — 휠윈드는 받침이 없어 '휠윈드와' */
+function nameGwa(name) {
+  const s = String(name || '').trim();
+  if (!s) return '과';
+  const ch = s.charCodeAt(s.length - 1);
+  if (ch >= 0xAC00 && ch <= 0xD7A3) return (((ch - 0xAC00) % 28) > 0) ? '과' : '와';
+  return '과';
+}
+/* 레벨업 3선택지 카드 상단 융합 배지 — 짝꿍 재료면 '🔗 …과 융합 가능'(하늘), 지금 고르면 융합 조건 충족/직전이면 '✨ 융합 완성 임박!'(황금) */
+function fusionCardBadgesOf(run, c) {
+  const badges = [];
+  if (!run || !c || c.id === 'heal' || c.paragon) return badges;
+  if (c.fusion) { badges.push({ cls: 'gold', text: '✨ 융합 완성!' }); return badges; }
+  const pr = fusionPairOf(run, c.id);
+  if (!pr || !pr.owned) return badges;
+  const next = (c.next != null) ? c.next : ((run.lv[c.id] || 0) + 1);
+  const imminent = next >= 5 && pr.partnerLv >= 4;
+  if (imminent) badges.push({ cls: 'gold', text: '✨ 융합 완성 임박!' });
+  badges.push({ cls: 'sky', text: '🔗 ' + pr.partnerName + nameGwa(pr.partnerName) + ' 융합 가능' });
+  return badges;
+}
 
 /* 융합 발동: 두 재료를 1개의 초월 슬롯으로 합치고 빈 슬롯이 1개 생긴다 */
 function applyFusion(run, fid) {
@@ -11838,7 +12231,7 @@ let toastTimer = 0, bannerTimer = 0, noteTimer = 0, confirmTimer = 0;
 let confirmBtn = null;
 let forgeTab = 'equip', forgeSel = [], forgeMsg = '', forgeFilter = null, synthResult = null;
 /* 24차: 마법인형 컬렉션 탭 상태 — 등급 필터 · 보유만 · 계단 보상 펼침 · 선택 상세 시트 */
-let petFilterGrade = 'all', petOwnedOnly = false, petMileOpen = false, petSel = null;
+let petFilterGrade = 'all', petOwnedOnly = false, petMileOpen = false, petSel = null, petHelpOpen = false;
 /* 6차 패치: 장비창 부위 필터 · 아이템 상세 모달 · 강화 연출 등 */
 let equipFilter = null, itemModal = null, enhFxTimer = 0, enhFxHideTimer = 0;
 /* 18차: 보물창고 정렬 상태 (런타임 — 저장 스키마 변경 없음) */
@@ -12968,7 +13361,7 @@ function drawGroundFx(c, run, q) {
         c.fillStyle = hexA(h.color2, 0.85); c.beginPath(); c.moveTo(h.len - 6, 0); c.lineTo(h.len - 34, -18); c.lineTo(h.len - 24, 0); c.lineTo(h.len - 34, 18); c.closePath(); c.fill();
       }
       c.fillStyle = '#ffd0c0'; c.font = '700 12px "Pretendard", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText('3연타 · 마지막 유도!', h.len * 0.5, -h.width / 2 - 14);
+      c.fillText(h.straight ? '직선 2연타!' : '3연타 · 마지막 유도!', h.len * 0.5, -h.width / 2 - 14);
       c.restore();
     } else if (h.type === 'orbit_saws') {
       c.save(); c.translate(h.x, h.y);
@@ -17176,7 +17569,7 @@ function forgeEquipHtml() {
       const gc = GRADES[it.grade].color;
       h += '<button class="eslot' + enhGlowClass(it.enh) + '" type="button" data-act="open" data-uid="' + it.uid + '" style="--gc:' + gc + '" aria-label="' + escHtml(itemName(it)) + ' 상세">' +
         '<span class="fic" style="color:' + gc + '">' + itemIconHtml(it) + (it.enh >= 7 ? '<span class="' + enhBadgeClass(it.enh) + '">+' + it.enh + '</span>' : '') + '</span>' +
-        '<span class="eslot-m"><span class="eslot-n" style="color:' + gc + '">' + escHtml(itemName(it)) + '</span><span class="eslot-s">' + weaponBadgeHtml(it, activeCls) + (weaponBadgeHtml(it, activeCls) ? ' ' : '') + escHtml(itemMainText(it)) + '</span></span></button>';
+        '<span class="eslot-m"><span class="eslot-n" style="color:' + gc + '">' + escHtml(itemName(it)) + '</span><span class="eslot-s">' + escHtml(itemShortStatAbbr(it)) + '</span></span></button>';
     } else {
       const nm = sl === 'weapon' ? (WEAPON_CLASS_NAME[activeCls] + ' 전용 무기') : SLOT_DEFS[sl].name;
       h += '<button class="eslot empty" type="button" data-act="efilter" data-slot="' + sl + '"><span class="fic">' + slotIconHtml(sl) + '</span>' +
@@ -17233,21 +17626,37 @@ function forgeEnhanceHtml() {
     const it = list[i], gc = GRADES[it.grade].color;
     const eqd = isEquippedUid(it.uid);
     const op = itemOptsText(it);
-    const nextTxt = itemMainText({ slot: it.slot, grade: it.grade, enh: Math.min(ENH_MAX, it.enh + 1) });
-    const nextLine = enhNextLine(it);
+    const maxed = it.enh >= ENH_MAX;
+    const curStat = itemMainStatShort(it);
+    let statHtml, jumpHtml;
+    /* 27.2차: 중복 스탯 줄 삭제 — 현재 주스탯 → 다음 주스탯 한 줄 + 점프폭/배율 + (각성은 바뀔 때만 1줄) */
+    if (maxed) {
+      statHtml = escHtml(curStat) + ' <span class="enhmax">최대 +10</span>';
+      const aw = enhAwakeShort(it);
+      jumpHtml = aw ? ('✦ 신화 초월 각성: ' + aw) : '';
+    } else {
+      const nextIt = { slot: it.slot, grade: it.grade, enh: it.enh + 1 };
+      statHtml = escHtml(curStat) + ' <b class="enha">→ ' + escHtml(itemMainStatVal(nextIt)) + '</b> <span class="enhp">+' + enhJumpPct(it.enh) + '%p · ×' + ENH_MUL_TABLE[it.enh + 1].toFixed(2) + '</span>';
+      jumpHtml = enhJumpAwakeLine(it);
+    }
     let btns;
-    if (it.enh >= ENH_MAX) btns = '<span class="fhint">최대 강화 +10 완료</span>';
+    if (maxed) btns = '<span class="fbtnmax">최대 강화 +10 완료</span>';
     else {
       const rate = Math.round(ENH_SUCCESS[it.enh] * 100);
       const cN = enhanceCost(it.enh, it.grade, false), cB = enhanceCost(it.enh, it.grade, true);
-      btns = '<button class="fbtn" data-act="enh" data-uid="' + it.uid + '" data-blessed="0" type="button">일반 ' + rate + '% · ' + fmtNum(cN) + 'G</button>';
-      if (it.enh <= 7) btns += '<button class="fbtn on" data-act="enh" data-uid="' + it.uid + '" data-blessed="1" type="button">축복 +1~3 · ' + fmtNum(cB) + 'G</button>';
-      else btns += '<span class="fhint">축복은 +7 이하에서만</span>';
+      if (it.enh <= 7) {
+        btns = '<button class="fbtn" data-act="enh" data-uid="' + it.uid + '" data-blessed="0" type="button">일반 ' + rate + '% · ' + fmtNum(cN) + 'G</button>' +
+          '<button class="fbtn on" data-act="enh" data-uid="' + it.uid + '" data-blessed="1" type="button">축복 +1~3 · ' + fmtNum(cB) + 'G</button>';
+      } else {
+        // 27.2차: +8/+9는 축복 불가 — 버튼 위 짧은 1줄 안내 + 일반 버튼 풀폭 정리
+        btns = '<div class="fbtnnote">축복 주문서는 +7 이하에서만 사용할 수 있어요</div>' +
+          '<button class="fbtn full" data-act="enh" data-uid="' + it.uid + '" data-blessed="0" type="button">일반 ' + rate + '% · ' + fmtNum(cN) + 'G</button>';
+      }
     }
-    h += '<div class="fitem' + enhGlowClass(it.enh) + '"' + (it.enh >= 7 ? ' data-awake="' + enhGlowLevel(it.enh) + '"' : '') + ' style="--gc:' + gc + '"><div class="frow2"><div class="fic" style="color:' + gc + '">' + itemIconHtml(it) + (it.enh >= 7 ? '<span class="' + enhBadgeClass(it.enh) + '">+' + it.enh + '</span>' : '') + '</div>' +
+    h += '<div class="fitem enhcard' + enhGlowClass(it.enh) + '"' + (it.enh >= 7 ? ' data-awake="' + enhGlowLevel(it.enh) + '"' : '') + ' style="--gc:' + gc + '"><div class="frow2"><div class="fic" style="color:' + gc + '">' + itemIconHtml(it) + (it.enh >= 7 ? '<span class="' + enhBadgeClass(it.enh) + '">+' + it.enh + '</span>' : '') + '</div>' +
       '<div class="fmain"><div class="ftop"><span class="fname" style="color:' + gc + '">' + escHtml(itemName(it)) + '</span>' + weaponBadgeHtml(it) + (eqd ? '<span class="feqtag">착용 중</span>' : '') + (it.enh >= 10 ? '<span class="awtag max">✦ 신화 초월 각성</span>' : (it.enh >= 7 ? '<span class="awtag">✦ 각성</span>' : '')) + '</div>' +
-      '<div class="fmainstat">' + escHtml(itemMainText(it)) + (it.enh < ENH_MAX ? ' → ' + escHtml(nextTxt) : '') + '</div>' +
-      '<div class="enhjump">' + escHtml(nextLine) + '</div>' +
+      '<div class="fmainstat">' + statHtml + '</div>' +
+      (jumpHtml ? '<div class="enhjump">' + escHtml(jumpHtml) + '</div>' : '') +
       (op ? '<div class="fopts">' + escHtml(op) + '</div>' : '') + '</div></div>' +
       '<div class="fbtns">' + btns + '</div></div>';
   }
@@ -17996,7 +18405,9 @@ function forgePetsHtml() {
   const eqUid = save.settings.pet | 0;
   const pc = petCollectionStats(save);
   const dex = pc.dex || {};
-  let h = '<div class="fhint">리니지식 <b>마법인형 컬렉션</b> — 48종(리니지·디아·와우)을 도감에 등록하면 <b>보유 효과</b>가 장착과 관계없이 영구 적용되고, <b>소환 효과</b>·전용 공격·★3 오라·★5 초월 패시브는 소환 중에 발동합니다. 성급 각성 ★1 1.0× → ★2 1.35× → ★3 오라 → ★4 1.9× → ★5 초월(2.4×). <b>종 등급 보상 배율 — 희귀 1.0× · 영웅 1.45× · 전설 2.2× · 신화 4.0× · 유일 6.0×</b> (소환 버프·오라·초월·보유 효과 공통). 같은 종·같은 성급 3마리 → [합성], 잉여는 [분해]. 골드 [뽑기]·보스의 마법인형 알로 획득.</div>';
+  const petHelpInner = '<div class="fhint phelp-body">' + '리니지식 <b>마법인형 컬렉션</b> — 48종(리니지·디아·와우)을 도감에 등록하면 <b>보유 효과</b>가 장착과 관계없이 영구 적용되고, <b>소환 효과</b>·전용 공격·★3 오라·★5 초월 패시브는 소환 중에 발동합니다. 성급 각성 ★1 1.0× → ★2 1.35× → ★3 오라 → ★4 1.9× → ★5 초월(2.4×). <b>종 등급 보상 배율 — 희귀 1.0× · 영웅 1.45× · 전설 2.2× · 신화 4.0× · 유일 6.0×</b> (소환 버프·오라·초월·보유 효과 공통). 같은 종·같은 성급 3마리 → [합성], 잉여는 [분해]. 골드 [뽑기]·보스의 마법인형 알로 획득.' + '</div>';
+  let h = '<div class="phelp-row"><button class="phelp-btn' + (petHelpOpen ? ' on' : '') + '" type="button" data-act="phelp" aria-expanded="' + (petHelpOpen ? 'true' : 'false') + '">? 안내</button><span class="phelp-sum">마법인형 컬렉션 — 도감 등록 시 보유 효과가 영구 적용돼요</span></div>';
+  if (petHelpOpen) h += petHelpInner;
   h += petCollectionBoardHtml(pc);
   h += '<div class="frow plx-draw"><span class="fhint">골드 뽑기 — 48종 중 1종 (' + escHtml(petGradeRateLine()) + ') · 첫 마법인형 자동 소환</span>' +
     '<button class="fbtn primary" data-act="psummon" type="button"' + (save.gold >= CFG.PET_SUMMON_COST ? '' : ' disabled') + '>뽑기 ' + fmtNum(CFG.PET_SUMMON_COST) + 'G</button>' +
@@ -18007,9 +18418,9 @@ function forgePetsHtml() {
     const gd = PET_GRADES[gi];
     h += '<button class="plx-pill' + (String(petFilterGrade) === String(gi) ? ' on' : '') + '" type="button" data-act="pgrade" data-grade="' + gi + '" style="--gc:' + gd.color + '">' + escHtml(gd.name) + ' <b>' + (PET_BY_GRADE[gi] ? PET_BY_GRADE[gi].length : 0) + '</b></button>';
   }
-  h += '<button class="plx-pill own' + (petOwnedOnly ? ' on' : '') + '" type="button" data-act="powned" aria-pressed="' + (petOwnedOnly ? 'true' : 'false') + '">보유만</button>';
   h += '</div>';
-  h += '<div class="fsec">📜 마법인형 도감 <span class="plx-fsec-r">도감 ' + petOwnedSpeciesCount(dex) + '/' + PET_ALL_ORDER.length + '종 · 보유 펫 ' + save.pets.length + '마리</span></div>';
+  h += '<div class="plx-head"><div class="fsec plx-head-t">📜 마법인형 도감 <span class="plx-fsec-r">' + petOwnedSpeciesCount(dex) + '/' + PET_ALL_ORDER.length + '종 · 보유 펫 ' + save.pets.length + '마리</span></div>' +
+    '<button class="plx-pill own' + (petOwnedOnly ? ' on' : '') + '" type="button" data-act="powned" aria-pressed="' + (petOwnedOnly ? 'true' : 'false') + '">보유만</button></div>';
   const list = petGridList(dex, petFilterGrade, petOwnedOnly);
   h += '<div class="plx-grid">';
   for (let i = 0; i < list.length; i++) h += petTileHtml(list[i], pc, eqUid);
@@ -18058,10 +18469,6 @@ function forgeEmblemHtml() {
   const remain = Math.max(0, needLv - minLv);
   const resPct = Math.min(100, Math.round(((minLv - resTier * 10) / 10) * 100));
   let h = '';
-  h += '<div class="emb-coinbar" aria-label="현재 재화">' +
-    '<span class="emb-coin gold">골드 <b>' + fmtNum(save.gold) + '</b> G</span>' +
-    '<span class="emb-coin dust">가루 <b>' + fmtNum(save.dust) + '</b></span>' +
-    '<span class="emb-coin shard">조각 <b>' + fmtNum(save.scrolls.shards) + '</b></span></div>';
   h += '<div class="emb-res" aria-label="수호 공명">' +
     '<div class="emb-res-h"><span class="emb-res-t">🛡 수호 공명</span><span class="emb-res-lv">' + resTier + '단계</span></div>' +
     '<div class="emb-res-now">' + (resTier > 0
@@ -18222,6 +18629,7 @@ function onForgeClick(ev) {
   /* 24차: 마법인형 컬렉션 탭 — 등급 필터 · 보유만 · 계단 보상 펼침 · 타일 선택 · 전체 합성 */
   else if (act === 'pgrade') { const gf = el.dataset.grade || 'all'; petFilterGrade = (gf === 'all' || PET_GRADES[Number(gf)]) ? gf : 'all'; forgeMsg = ''; renderForge(); sfx('click'); return; }
   else if (act === 'powned') { petOwnedOnly = !petOwnedOnly; forgeMsg = ''; renderForge(); sfx('click'); return; }
+  else if (act === 'phelp') { petHelpOpen = !petHelpOpen; forgeMsg = ''; renderForge(); sfx('click'); return; }   // 27.2차: 마법인형 ? 안내 접기/펼치기
   else if (act === 'pmiles') { petMileOpen = !petMileOpen; forgeMsg = ''; renderForge(); sfx('click'); return; }
   else if (act === 'ppick') { petSel = PETS[el.dataset.pet] ? el.dataset.pet : null; forgeMsg = ''; renderForge(); sfx('card'); return; }
   else if (act === 'pclose') { petSel = null; forgeMsg = ''; renderForge(); sfx('click'); return; }
@@ -18530,7 +18938,7 @@ function enterSleep() {
   run.hitstop = 0; run.punchT = 0;
   hideEl('hud'); hideEl('pauseScreen'); hideEl('levelScreen'); hideEl('clearScreen'); hideEl('deadScreen'); hideEl('codeScreen'); hideEl('forgeScreen'); hideEl('synthScreen'); hideEl('itemScreen'); hideEl('recipeScreen');
   const cv = $('game'); if (cv && cv.classList) cv.classList.add('hidden');
-  ['vignette', 'hurtFlash'].forEach(function (id) { const e = $(id); if (e && e.classList) e.classList.add('hidden'); });
+  ['vignette', 'hurtFlash', 'lowHpVignette'].forEach(function (id) { const e = $(id); if (e && e.classList) e.classList.add('hidden'); });
   // 2) OLED 검정 오버레이
   showEl('sleepOverlay');
   sleepBossSwap(true);
@@ -18558,7 +18966,7 @@ function exitSleep() {
   joy.inertT = 0; joy.ivx = 0; joy.ivy = 0;
   hideEl('sleepOverlay');
   const cv = $('game'); if (cv && cv.classList) cv.classList.remove('hidden');
-  ['vignette', 'hurtFlash'].forEach(function (id) { const e = $(id); if (e && e.classList) e.classList.remove('hidden'); });
+  ['vignette', 'hurtFlash', 'lowHpVignette'].forEach(function (id) { const e = $(id); if (e && e.classList) e.classList.remove('hidden'); });
   if (mode === 'game') showEl('hud');
   lastTs = 0;
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(frame);
@@ -18585,6 +18993,7 @@ function startRun(heroId) {
   joy.active = false; joy.id = null; joy.inertT = 0; joy.ivx = 0; joy.ivy = 0; run.input.x = 0; run.input.y = 0; keys = {};
   hideEl('titleScreen'); hideEl('levelScreen'); hideEl('pauseScreen'); hideEl('clearScreen'); hideEl('deadScreen'); hideEl('codeScreen'); hideEl('forgeScreen'); hideEl('synthScreen'); hideEl('recipeScreen');
   showEl('hud');
+  _skillBarSig = '';   // 27.2차: 새 판 시작 시 9칸 미니바 강제 갱신
   updateSpeedBtn(); updateHud();
   showBanner('저주의 시간이 시작된다', (run.diff && run.diff.id !== 'normal' ? '[' + run.diff.name + '] ' : '') + '1:00~12:00 매 분 보스 강림 → 19:00 최종 끝판왕 살게라스 격파!', 2.4);
 }
@@ -18597,6 +19006,7 @@ function goTitle() {
   showEl('titleScreen'); refreshTitle();
   clearShown = deadShown = levelShown = false;
   const hf = $('hurtFlash'); if (hf) { hf.classList.remove('low'); hf.style.opacity = '0'; }
+  const lvh = $('lowHpVignette'); if (lvh && lvh.classList) { lvh.classList.remove('warn'); lvh.classList.remove('danger'); lvh.classList.remove('on'); }
 }
 
 function togglePause() {
@@ -18613,28 +19023,18 @@ function togglePause() {
     }
     const pd = $('pauseDiff');
     if (pd) { const DD = difficultyOf(run); pd.textContent = '난이도: ' + DD.name + ' · ' + DD.hint; }
-    const bl = $('pauseBuild'); bl.innerHTML = '';
-    const fzA = run.fusedA || {};
-    for (const id in run.lv) {
-      if (!run.lv[id]) continue; const u = UPGRADES[id]; if (!u) continue;
-      if (u.fusion) continue;                       // 10차: 초월 융합 슬롯은 아래에서 따로 표시
-      if (fzA[id]) continue;                         // 10차: 융합으로 합쳐진 재료 스킬은 숨김
-      const gid = u.kind === 'evo' ? (SUBEVO_BASE[id] || run.hero.skill) : id;
-      const gIdx = (run.skillGrades && run.skillGrades[gid]) || 0;
-      const gd = SKILL_GRADES[gIdx] || SKILL_GRADES[0];
-      const sp = document.createElement('span'); sp.className = 'bchip' + (u.kind === 'evo' ? ' evo' : '');
-      if (gIdx > 0) { sp.style.borderColor = gd.color; sp.style.color = gd.color; }
-      sp.textContent = u.name + ' Lv.' + run.lv[id] + (gIdx > 0 ? ' · ' + gd.name : ''); bl.appendChild(sp);
+    /* 27.2차: 일시정지 '내 보유 스킬' 2열 콤팩트 카드 — 스킬 이름 · Lv.N / Max · 게이지 바 · 융합 완료 배지 · 다음 융합 힌트 1줄 */
+    const bl = $('pauseBuild');
+    if (bl) {
+      bl.innerHTML = '';
+      const grid = document.createElement('div'); grid.className = 'psk-grid';
+      grid.innerHTML = pauseSkillsHtml(run);
+      bl.appendChild(grid);
     }
-    for (const fid in (run.fusions || {})) {
-      const ff = FUSION_BY_ID[fid]; if (!ff) continue;
-      const sp = document.createElement('span'); sp.className = 'bchip evo fusion';
-      sp.textContent = '🌟 ' + ff.name + ' · 초월'; bl.appendChild(sp);
-    }
-    const sl = document.createElement('span'); sl.className = 'bchip slot';
-    sl.textContent = '액티브 슬롯 ' + activeSlotCount(run) + ' / ' + ACTIVE_SLOT_CAP; bl.appendChild(sl);
+    const psc = $('pauseSlotCount'); if (psc) psc.textContent = pauseSlotCountText(run);
     showEl('pauseScreen');
   }
+  updateLowHpVignette(run);
 }
 
 function openLevelScreen() {
@@ -18648,8 +19048,13 @@ function openLevelScreen() {
     const g = c.grade || 0, gd = SKILL_GRADES[g] || SKILL_GRADES[0];
     if (c.id !== 'heal' && !c.fusion && g > jackpot) jackpot = g;
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'card' + (c.fusion ? ' fusion' : '') + (c.paragon ? ' paragon' : '') + (!c.fusion && !c.paragon && g > 0 && c.id !== 'heal' ? ' g' + g : '');
-    let html = (c.jackpot ? '<span class="jbadge">' + escHtml(c.jackpot) + '</span>' : '') +
+    // 27.2차: 융합 짝꿍 배지 — 짝꿍 보유 재료면 하늘 테두리 · 지금 고르면 융합 조건 충족/직전이면 황금 배지 + 황금 테두리
+    const fbadges = fusionCardBadgesOf(run, c);
+    const fpair = fbadges.some(function (x) { return x.text.indexOf('융합 가능') >= 0; });
+    const fready = fbadges.some(function (x) { return x.text.indexOf('임박') >= 0; });
+    b.type = 'button'; b.className = 'card' + (c.fusion ? ' fusion' : '') + (c.paragon ? ' paragon' : '') + (!c.fusion && !c.paragon && g > 0 && c.id !== 'heal' ? ' g' + g : '') + (fpair ? ' fus-pair' : '') + (fready ? ' fus-ready' : '');
+    let html = (fbadges.length ? '<span class="cfus-wrap">' + fbadges.map(function (x) { return '<span class="cfus ' + x.cls + '">' + escHtml(x.text) + '</span>'; }).join('') + '</span>' : '') +
+      (c.jackpot ? '<span class="jbadge">' + escHtml(c.jackpot) + '</span>' : '') +
       (c.paragon ? '<span class="parglyph" style="color:' + c.color + '" aria-hidden="true">' + (c.glyph || '✦') + '</span>' : '<canvas class="sk-prev" width="104" height="104" aria-hidden="true"></canvas>') +
       '<span class="cbody"><span class="ctop">' +
       (c.paragon ? '<span class="gname" style="color:' + c.color + '">무한 성장' + (c.cur ? ' ×' + c.cur : '') + '</span>'
@@ -18706,6 +19111,34 @@ function openDeadScreen() {
   showEl('deadScreen');
 }
 
+/* ---------- 27.2차: 저체력(위기) 빨간 비네트 — HP ≤30% 은은한 경고 · ≤15% 더 선명한 맥동 · 중앙 시야 방해 0 ---------- */
+function lowHpVignetteBlocked(r) {
+  if (!r || !r.alive || !r.player) return true;
+  if (mode !== 'game') return true;
+  if (r.paused || r.phase) return true;
+  if (levelShown) return true;
+  if (typeof sleepState !== 'undefined' && sleepState && sleepState.active) return true;
+  if (typeof bgmMode === 'function' && bgmMode() === 'lullaby') return true;
+  return false;
+}
+function lowHpVignetteTier(r) {
+  if (lowHpVignetteBlocked(r)) return 0;
+  const p = r.player; const pct = p.maxHp > 0 ? (p.hp / p.maxHp) : 0;
+  if (pct <= 0.15) return 2;
+  if (pct <= 0.30) return 1;
+  return 0;
+}
+function updateLowHpVignette(r) {
+  const el = $('lowHpVignette'); if (!el) return 0;
+  const tier = lowHpVignetteTier(r);
+  if (el.classList) {
+    el.classList.toggle('warn', tier >= 1);
+    el.classList.toggle('danger', tier >= 2);
+    el.classList.toggle('on', tier >= 1);
+  }
+  return tier;
+}
+
 function updateHud() {
   if (!run) return;
   const p = run.player;
@@ -18745,8 +19178,11 @@ function updateHud() {
   const dc = $('diffChip');
   if (dc) { const DD = difficultyOf(run); dc.textContent = DD.name; dc.className = 'diffchip' + (DD.id !== 'normal' ? ' ' + DD.id : ''); }
   const hf = $('hurtFlash');
-  hf.classList.toggle('low', run.alive && hpPct < 0.3);
   hf.style.opacity = (run.hitFlash > 0 && run.alive) ? String(Math.min(1, run.hitFlash * 3.5)) : '0';
+  updateLowHpVignette(run);
+  renderSkillMiniBar(run);
+  const sb = $('skillMiniBar');
+  if (sb) sb.classList.toggle('hidden', (typeof sleepState !== 'undefined' && sleepState && sleepState.active) || (typeof bgmMode === 'function' && bgmMode() === 'lullaby'));
   if (run.banner) { const b = run.banner; run.banner = null; showBanner(b.text, b.sub || '', b.dur || 1.8); }
 }
 
@@ -20253,8 +20689,8 @@ const API = {
   petStarCounts: petStarCounts, petMilestoneState: petMilestoneState, petMileStatText: petMileStatText, petMileShortText: petMileShortText,
   petCollectionBoardHtml: petCollectionBoardHtml, petMileTableHtml: petMileTableHtml, petTileHtml: petTileHtml, petDetailSheetHtml: petDetailSheetHtml,
   petGridList: petGridList, petOwnedSpeciesCount: petOwnedSpeciesCount, petMpColVals: petMpColVals, mergeAllPets: mergeAllPets,
-  getPetUI: function () { return { grade: petFilterGrade, ownedOnly: petOwnedOnly, mileOpen: petMileOpen, sel: petSel }; },
-  setPetUI: function (o) { if (o) { if (o.grade !== undefined) petFilterGrade = o.grade; if (o.ownedOnly !== undefined) petOwnedOnly = !!o.ownedOnly; if (o.mileOpen !== undefined) petMileOpen = !!o.mileOpen; if (o.sel !== undefined) petSel = o.sel; } return { grade: petFilterGrade, ownedOnly: petOwnedOnly, mileOpen: petMileOpen, sel: petSel }; },
+  getPetUI: function () { return { grade: petFilterGrade, ownedOnly: petOwnedOnly, mileOpen: petMileOpen, sel: petSel, helpOpen: petHelpOpen }; },
+  setPetUI: function (o) { if (o) { if (o.grade !== undefined) petFilterGrade = o.grade; if (o.ownedOnly !== undefined) petOwnedOnly = !!o.ownedOnly; if (o.mileOpen !== undefined) petMileOpen = !!o.mileOpen; if (o.sel !== undefined) petSel = o.sel; if (o.helpOpen !== undefined) petHelpOpen = !!o.helpOpen; } return { grade: petFilterGrade, ownedOnly: petOwnedOnly, mileOpen: petMileOpen, sel: petSel, helpOpen: petHelpOpen }; },
   petDetailSheetHtmlFor: function (id) { return petDetailSheetHtml(id, petCollectionStats(save), save && save.settings ? (save.settings.pet | 0) : 0); },
   petStarMul: petStarMul, petAwakeStateText: petAwakeStateText, petStarStepsText: petStarStepsText, petStarBuffText: petStarBuffText, petStatSummaryText: petStatSummaryText,
   MAP_ORDER: MAP_ORDER, MAPS: MAPS, mapUnlocked: mapUnlocked, selectedMapId: selectedMapId, mapClearsOf: mapClearsOf, mapDropWeights: mapDropWeights, UNDEAD: UNDEAD,
@@ -20279,7 +20715,8 @@ const API = {
   rollGrade: rollGrade, rollOpt: rollOpt, makeItem: makeItem, cloneItem: cloneItem, validItem: validItem, dismantleValues: dismantleValues,
   spawnGround: spawnGround, rollDrops: rollDrops, pullAll: pullAll, applyMeringue: applyMeringue, collectGround: collectGround, updateGround: updateGround,
   spawnMinion: spawnMinion, minionTargetCount: minionTargetCount, corpseExplode: corpseExplode, updateMinions: updateMinions, applyBurn: applyBurn,
-  commitLoot: commitLoot, itemName: itemName, itemMainText: itemMainText, itemOptsText: itemOptsText, optText: optText,
+  commitLoot: commitLoot, itemName: itemName, itemMainText: itemMainText, itemMainStatShort: itemMainStatShort, itemMainStatVal: itemMainStatVal, itemShortStatAbbr: itemShortStatAbbr, itemOptsText: itemOptsText, optText: optText,
+  ENH_AWAKE_MUL: ENH_AWAKE_MUL, enhAwakeShort: enhAwakeShort, enhJumpAwakeLine: enhJumpAwakeLine,
   equipItem: equipItem, equipItemAsClass: equipItemAsClass, unequipSlot: unequipSlot, toggleLock: toggleLock, dismantleItem: dismantleItem, enhanceCost: enhanceCost, enhanceItem: enhanceItem,
   isEquippedUid: isEquippedUid, emptyEquippedWeapons: emptyEquippedWeapons, getEquippedWeapon: getEquippedWeapon, ensureEquippedWeapons: ensureEquippedWeapons,
   syncEquippedWeaponMirror: syncEquippedWeaponMirror, normalizeItem: normalizeItem, setEquipClass: setEquipClass, classPillHtml: classPillHtml, equippedSlotItem: equippedSlotItem, loadAssets: loadAssets,
@@ -20333,7 +20770,13 @@ const API = {
   startShieldTotems: startShieldTotems, breakShield: breakShield, onTotemDestroyed: onTotemDestroyed, updateGazeHazard: updateGazeHazard,
   drawRaidGround: drawRaidGround, drawRaidTop: drawRaidTop, drawCloneEnemy: drawCloneEnemy, drawTotem: drawTotem, sargerasRaidCast: sargerasRaidCast,
   /* 10차 패치 API: 스킬 대확장 · 6슬롯 제한 · 융합 12종 · 조합 힌트 · 52×52 미니 미리보기 */
-  ACTIVE_SLOT_CAP: ACTIVE_SLOT_CAP, P10_ACTIVES: P10_ACTIVES, P10_IDS: P10_IDS,
+  ACTIVE_SLOT_CAP: ACTIVE_SLOT_CAP, PASSIVE_SLOT_CAP: PASSIVE_SLOT_CAP, passiveSlotIds: passiveSlotIds, passiveSlotCount: passiveSlotCount, P10_ACTIVES: P10_ACTIVES, P10_IDS: P10_IDS,
+  /* 27.2차: 9칸 스킬 미니바 · 일시정지 보유 스킬 카드 · 융합 짝꿍 배지 · 저체력 비네트 · 난이도 물량 배율 */
+  fusionPairOf: fusionPairOf, weaponSlotEntries: weaponSlotEntries, passiveSlotEntries: passiveSlotEntries, smbChipHtml: smbChipHtml,
+  skillMiniBarHtml: skillMiniBarHtml, skillBarSignature: skillBarSignature, renderSkillMiniBar: renderSkillMiniBar,
+  pauseSkillCards: pauseSkillCards, pskCardHtml: pskCardHtml, pauseSkillsHtml: pauseSkillsHtml, pauseSlotCountText: pauseSlotCountText,
+  fusionCardBadgesOf: fusionCardBadgesOf, nameGwa: nameGwa, lowHpVignetteTier: lowHpVignetteTier, lowHpVignetteBlocked: lowHpVignetteBlocked, updateLowHpVignette: updateLowHpVignette,
+  spawnIntervalAt: spawnIntervalAt, swarmTargetAt: swarmTargetAt, swarmRush: swarmRush, mobCapOf: mobCapOf, updateSpawning: updateSpawning,
   FUSIONS: FUSIONS, FUSION_BY_ID: FUSION_BY_ID, FUSION_OF_MAT: FUSION_OF_MAT, fusionOfId: fusionOfId, fusionActive: fusionActive, materialFused: materialFused,
   /* 19차: 융합 12종 초월 상향 API */
   FUSION_P19: FUSION_P19, FUSION_PARTNER_DRAFT_MUL: FUSION_PARTNER_DRAFT_MUL, fusionBoostOf: fusionBoostOf, fusionCastFlare: fusionCastFlare, p10DraftWeight: p10DraftWeight,
