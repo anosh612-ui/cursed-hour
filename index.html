@@ -1108,6 +1108,30 @@ button{font-family:inherit;color:inherit}
   .psk-ic{width:15px;height:15px}
   .psk-ic .sico{width:15px;height:15px}
 }
+/* ================= 28차: 🍬 메이플·브롤 귀여운 PNG 스킬 아이콘 전 화면 통일 ================= */
+.sk-art{display:block;object-fit:contain;pointer-events:none;-webkit-user-drag:none;user-select:none;background:transparent}
+.smb-chip .smb-ic .sk-art{width:26px;height:26px;border-radius:6px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.95))}
+.smb-chip .smb-lv{right:2px;bottom:1px;padding:0 3px;border-radius:4px;background:rgba(3,8,6,.86);border:1px solid rgba(0,0,0,.8);color:#f4fff8;font:900 8px/1.3 var(--font-num);letter-spacing:-.02em;text-shadow:0 1px 1px #000}
+.smb-chip.fused .smb-star{left:1px;top:0;font-size:9px;line-height:1.1;text-shadow:0 0 3px #000,0 0 4px rgba(255,214,90,.9)}
+.psk-ic .sk-art{width:18px;height:18px;border-radius:5px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.85))}
+.sk-prev{position:relative;display:block;overflow:hidden;padding:0;background:#0d1511}
+.sk-prev .sk-art{width:100%;height:100%;object-fit:cover;border-radius:11px;pointer-events:none}
+.sk-ticks{position:absolute;left:7px;right:7px;bottom:4px;display:flex;gap:2px;pointer-events:none}
+.sk-ticks i{flex:1 1 0;height:3px;border-radius:1.5px;background:rgba(255,255,255,.26);box-shadow:0 0 2px rgba(0,0,0,.9)}
+.sk-ticks i.on{background:#9fe8b0}
+.sk-ticks i.now{background:#ffe08a}
+.rgly{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:26px;height:26px}
+.rgly .sk-art{width:26px;height:26px;border-radius:6px;object-fit:cover}
+.rpart{display:inline-flex;align-items:center;gap:4px}
+.rpart .sk-art{width:18px;height:18px;border-radius:4px;object-fit:cover;flex:0 0 auto}
+#banner .bnr-art{width:52px;height:52px;margin:0 auto 6px;border-radius:12px;object-fit:cover;filter:drop-shadow(0 2px 6px rgba(0,0,0,.9))}
+@media (max-width: 360px){
+  .smb-chip .smb-ic .sk-art{width:21px;height:21px}
+  .psk-ic .sk-art{width:15px;height:15px}
+  .smb-chip .smb-lv{font-size:7.5px;padding:0 2px}
+  .rgly,.rgly .sk-art{width:22px;height:22px}
+}
+
 </style>
 </head>
 <body>
@@ -9506,7 +9530,7 @@ function checkEvolution(run) {
     const ev = UPGRADES[h.evoId];
     run.player.evo = h.evoId; run.evolved[h.evoId] = true; run.lv[h.evoId] = 1;
     run.player.hp = Math.min(run.player.maxHp, run.player.hp + 25);
-    run.banner = { text: '진화! ' + ev.name, sub: UPGRADES[h.skill].name + ' → ' + ev.name, kind: 'evo', dur: 2.2 };
+    run.banner = { text: '진화! ' + ev.name, sub: UPGRADES[h.skill].name + ' → ' + ev.name, kind: 'evo', dur: 2.2, icon: ev.id };   // 28차: 배너 귀여운 PNG
     addParticlesBurst(run, run.player.x, run.player.y, 26, ev.color, 220);
     run.fx.push({ type: 'levelup', x: run.player.x, y: run.player.y, t: 0, dur: 0.7, color: ev.color });
     sfx('evolve');
@@ -9520,7 +9544,7 @@ function checkEvolution(run) {
     if ((run.lv[se.base] || 0) >= 5 && (run.lv[se.partner] || 0) >= 1) {
       const ev = UPGRADES[se.evo];
       run.evoSkills[se.base] = se.evo; run.evolved[se.evo] = true; run.lv[se.evo] = 1;
-      if (!any) run.banner = { text: '진화! ' + ev.name, sub: UPGRADES[se.base].name + ' → ' + ev.name, kind: 'evo', dur: 2.2 };
+      if (!any) run.banner = { text: '진화! ' + ev.name, sub: UPGRADES[se.base].name + ' → ' + ev.name, kind: 'evo', dur: 2.2, icon: ev.id };
       addParticlesBurst(run, run.player.x, run.player.y, 26, ev.color, 220);
       run.fx.push({ type: 'levelup', x: run.player.x, y: run.player.y, t: 0, dur: 0.7, color: ev.color });
       sfx('evolve');
@@ -10000,6 +10024,35 @@ function skillIconSvg(id, tone) {
   const t = tone || skillIconToneOf(id);
   return '<svg class="sico sico-tone-' + t + '" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + skillIconInner(id) + '</svg>';
 }
+
+/* ---------- 28차: 🍬 메이플·브롤 귀여운 PNG 스킬 아이콘 — 9칸바·일시정지·레벨업·조합표·배너 공용 ---------- */
+const SKILL_ART_DIR = 'assets/skills/';
+/* 개별 귀여운 PNG가 있는 고유 60종 (스킬 59종 + 범용 룬) */
+const SKILL_ART_UNIQUE = ['hero_knight', 'hammerdin', 'ironplate', 'luckyDie', 'whetstone', 'feather', 'magnet', 'spellbook', 'soulLantern', 'lifeAmulet', 'evo_deathblade', 'evo_arrowrain', 'f_stormJudgment', 'f_celestial', 'f_volcano', 'whirlwind', 'f_heavenRain', 'f_venomStorm', 'f_iceWind', 'hero_elf', 'f_thunderIce', 'f_hellHydra', 'f_nebula', 'hero_mage', 'f_plague', 'f_crimson', 'f_soulPierce', 'hero_necro', 'shockStun', 'chargeWave', 'earthquake', 'blessing', 'counterBarrier', 'holyCross', 'flameWave', 'swordRain', 'tripleArrow', 'strafe', 'guidedArrow', 'poisonArrow', 'earthBind', 'stormShot', 'naturesBlessing', 'evo_bonearmy', 'blizzard', 'frozenOrb', 'chainLightning', 'fireWall', 'disintegrate', 'hellfireNova', 'hydra', 'evo_meteor', 'corpseExplosion', 'boneSpear', 'bloodGolem', 'reaperScythe', 'poisonNova', 'vampiricTouch', 'soulHarvest', 'rune'];
+/* 개별 PNG가 없는 마이너 스킬 → 같은 직업/테마의 대표 귀여운 PNG 폴백 */
+const SKILL_ART_FALLBACK = {battleCry: 'hero_knight', thornsArmor: 'ironplate', titanSlam: 'earthquake', arrowRain: 'evo_arrowrain', frostArrow: 'f_iceWind', pierceLaser: 'stormShot', windBlades: 'f_iceWind', entangleRoot: 'earthBind', phoenixShot: 'hero_elf', immuneToHarm: 'counterBarrier', arcaneMissile: 'f_nebula', frostNova: 'frozenOrb', lightningStorm: 'chainLightning', timeWarp: 'f_nebula', manaShieldBurst: 'f_thunderIce', decrepify: 'f_plague', boneWall: 'boneSpear', bonePrison: 'f_soulPierce', deathCoil: 'soulHarvest', curseAmplify: 'f_plague', bloodMist: 'vampiricTouch', fireball: 'hero_mage', lightning: 'chainLightning', shield: 'counterBarrier', holyWeapon: 'holyCross', evo_glacier: 'blizzard', evo_thunder: 'chainLightning', evo_antaras: 'f_volcano', evo_bloodmoon: 'reaperScythe', evo_hellfire: 'hellfireNova', evo_sanctuary: 'blessing', heal: 'lifeAmulet'};
+function skillArtId(id) {
+  if (!id) return 'rune';
+  if (SKILL_ART_UNIQUE.indexOf(id) >= 0) return id;
+  if (SKILL_ART_FALLBACK[id]) return SKILL_ART_FALLBACK[id];
+  const u = UPGRADES[id] || {};
+  if (u.fusion) return 'f_stormJudgment';
+  if (u.kind === 'passive') return 'lifeAmulet';
+  return ({ knight: 'hero_knight', elf: 'hero_elf', mage: 'hero_mage', necro: 'hero_necro' })[u.cls || u.hero] || 'rune';
+}
+function skillArtSrc(id) { return SKILL_ART_DIR + skillArtId(id) + '.png'; }
+function skillArtImg(id, cls) {
+  return '<img class="sk-art' + (cls ? ' ' + cls : '') + '" src="' + skillArtSrc(id) + '" alt="" draggable="false">';
+}
+/* 레벨업 카드 52×52 미리보기 — 귀여운 PNG + Lv.1~5 성장 눈금 오버레이 */
+function skPrevHtml(id, lv) {
+  let t = '';
+  if (lv > 0) {
+    for (let i = 0; i < 5; i++) t += '<i class="' + (i < lv ? (i === lv - 1 ? 'now' : 'on') : '') + '"></i>';
+    t = '<span class="sk-ticks" aria-hidden="true">' + t + '</span>';
+  }
+  return '<span class="sk-prev" aria-hidden="true">' + skillArtImg(id) + t + '</span>';
+}
 /* ---------- 27.2차: 9칸 스킬 미니바 · 일시정지 보유 스킬 카드 · 레벨업 융합 짝꿍 배지 공용 모델 ---------- */
 /* 융합 레시피의 짝꿍 상태 — { fusion, partnerId, partnerName, partnerLv, owned } (레시피 없음/융합 완료/재료 소진/다른 직업이면 null) */
 function fusionPairOf(run, id) {
@@ -10060,8 +10113,7 @@ function smbChipHtml(e) {
   const st = (e.state === 'fused' || e.state === 'pair' || e.state === 'lonely') ? e.state : (e.evolved ? 'evolved' : 'normal');
   let inner = '';
   if (e.state === 'fused') inner += '<i class="smb-star">★</i>';
-  const icTone = e.state === 'fused' ? 'fusion' : (e.kind === 'passive' ? 'passive' : 'active');   // 27.4차: 은빛·브론즈·앤티크 골드 통일
-  inner += '<b class="smb-ic sico-tone-' + icTone + '" style="color:' + SKILL_ICON_TONE[icTone] + '">' + skillIconSvg(e.id, icTone) + '</b>';
+  inner += '<b class="smb-ic">' + skillArtImg(e.id) + '</b>';   // 28차: 귀여운 PNG 아이콘
   inner += '<em class="smb-lv">Lv' + e.lv + '</em>';
   if (e.state === 'lonely' || e.state === 'pair') inner += '<i class="smb-pd"></i>';
   return '<span class="' + cls + '" data-skill="' + e.id + '" data-state="' + st + '" data-lv="' + e.lv + '">' + inner + '</span>';
@@ -10163,7 +10215,7 @@ function pskCardHtml(c) {
   let h = '<div class="' + c.cls + '" data-skill="' + c.id + '">';
   const icTone = (c.cls.indexOf('psk-fused') >= 0) ? 'fusion' : (c.group === 'passive' ? 'passive' : 'active');   // 27.4차: 황동·은빛 톤 통일
   const icCol = SKILL_ICON_TONE[icTone];
-  h += '<div class="psk-top"><span class="psk-ic sico-tone-' + icTone + '" data-tone="' + icTone + '" style="color:' + icCol + '">' + skillIconSvg(c.id, icTone) + '</span><span class="psk-name" style="color:' + icCol + '">' + escHtml(c.name) + '</span><span class="psk-lv">Lv.' + c.lv + ' / ' + c.max + '</span></div>';
+  h += '<div class="psk-top"><span class="psk-ic sico-tone-' + icTone + '" data-tone="' + icTone + '" style="color:' + icCol + '">' + skillArtImg(c.id) + '</span><span class="psk-name" style="color:' + icCol + '">' + escHtml(c.name) + '</span><span class="psk-lv">Lv.' + c.lv + ' / ' + c.max + '</span></div>';
   h += '<div class="psk-bar"><i style="width:' + pct + '%;background:' + icCol + '"></i></div>';
   if (c.badge) h += '<span class="psk-badge ' + c.badgeCls + '">' + escHtml(c.badge) + '</span>';
   if (c.hint) h += '<div class="psk-hint' + (c.hintCls ? ' ' + c.hintCls : '') + '" title="' + escHtml(c.hint) + '">' + escHtml(c.hint) + '</div>';
@@ -10217,7 +10269,7 @@ function applyFusion(run, fid) {
   run.skillGrades[fid] = Math.max(run.skillGrades[f.a] || 0, run.skillGrades[f.b] || 0);
   if (run.subCd) { run.subCd[fid] = 0.6; run.subCd[f.a] = 0; run.subCd[f.b] = 0; }
   const ev = UPGRADES[fid];
-  run.banner = { text: '융합 진화! ' + f.name, sub: UPGRADES[f.a].name + ' + ' + UPGRADES[f.b].name + ' → 초월 슬롯 1', kind: 'evo', dur: 2.4 };
+  run.banner = { text: '융합 진화! ' + f.name, sub: UPGRADES[f.a].name + ' + ' + UPGRADES[f.b].name + ' → 초월 슬롯 1', kind: 'evo', dur: 2.4, icon: f.id };
   addParticlesBurst(run, run.player.x, run.player.y, 30, f.color, 240);
   run.fx.push({ type: 'levelup', x: run.player.x, y: run.player.y, t: 0, dur: 0.8, color: f.color });
   run.fx.push({ type: 'nova', x: run.player.x, y: run.player.y, r: 150, t: 0, dur: 0.5, color: f.color });
@@ -12416,11 +12468,11 @@ function renderRecipeList(runObj) {
     const pA = 'Lv.' + ra + '/5' + (la >= 5 ? ' ✓' : '');
     const pB = 'Lv.' + rb + '/5' + (lb >= 5 ? ' ✓' : '');
     h += '<div class="rcard ' + stCls + '">' +
-      '<div class="rhead"><span class="rgly" style="color:' + f.color + '">' + f.glyph + '</span>' +
+      '<div class="rhead"><span class="rgly">' + skillArtImg(f.id) + '</span>' +
       '<b class="rname">' + escHtml(f.name) + '</b><span class="rstate ' + stCls + '">' + state + '</span></div>' +
-      '<div class="rneed"><span class="rpart' + (la >= 5 ? ' ok' : '') + '">' + escHtml(UPGRADES[f.a].name) + ' <b>' + pA + '</b></span>' +
+      '<div class="rneed"><span class="rpart' + (la >= 5 ? ' ok' : '') + '">' + skillArtImg(f.a) + escHtml(UPGRADES[f.a].name) + ' <b>' + pA + '</b></span>' +
       '<span class="rplus">+</span>' +
-      '<span class="rpart' + (lb >= 5 ? ' ok' : '') + '">' + escHtml(UPGRADES[f.b].name) + ' <b>' + pB + '</b></span></div>' +
+      '<span class="rpart' + (lb >= 5 ? ' ok' : '') + '">' + skillArtImg(f.b) + escHtml(UPGRADES[f.b].name) + ' <b>' + pB + '</b></span></div>' +
       '<div class="rdesc">' + escHtml(f.desc) + '</div></div>';
   }
   return h;
@@ -13050,6 +13102,7 @@ function loadAssets() {
   srcs['assets/skill_phoenix.png'] = 1;   // 18차: 요정 불새 화살 원화
   srcs['assets/skill_deathcoil.png'] = 1;   // 18차: 네크로 죽음의 고리 원화
   srcs['assets/skill_holycross.png'] = 1;   // 18차: 기사 홀리 크로스 원화
+  for (let i = 0; i < SKILL_ART_UNIQUE.length; i++) srcs[SKILL_ART_DIR + SKILL_ART_UNIQUE[i] + '.png'] = 1;   // 28차: 🍬 귀여운 PNG 스킬 아이콘 60종 선탑재
   for (const k in SLOT_ICON) srcs[SLOT_ICON[k]] = 1;   // 11차: 부위 공용 아이콘 4종도 전수 등록 (assets/*.png 누락 0)
   for (const src in srcs) {
     (function (s) {
@@ -17263,9 +17316,9 @@ function flashNote(msg) {
   noteTimer = setTimeout(function () { el.textContent = el.dataset.orig; el.style.color = ''; }, 2000);
 }
 
-function showBanner(text, sub, dur) {
+function showBanner(text, sub, dur, iconId) {
   const el = $('banner'); if (!el) return;
-  el.innerHTML = escHtml(text) + (sub ? '<small>' + escHtml(sub) + '</small>' : '');
+  el.innerHTML = (iconId ? skillArtImg(iconId, 'bnr-art') : '') + escHtml(text) + (sub ? '<small>' + escHtml(sub) + '</small>' : '');
   el.classList.add('show');
   clearTimeout(bannerTimer);
   bannerTimer = setTimeout(function () { el.classList.remove('show'); }, (dur || 1.8) * 1000);
@@ -19305,7 +19358,7 @@ function openLevelScreen() {
     b.type = 'button'; b.className = 'card' + (c.fusion ? ' fusion' : '') + (c.paragon ? ' paragon' : '') + (!c.fusion && !c.paragon && g > 0 && c.id !== 'heal' ? ' g' + g : '') + (fpair ? ' fus-pair' : '') + (fready ? ' fus-ready' : '');
     let html = (fbadges.length ? '<span class="cfus-wrap">' + fbadges.map(function (x) { return '<span class="cfus ' + x.cls + '">' + escHtml(x.text) + '</span>'; }).join('') + '</span>' : '') +
       (c.jackpot ? '<span class="jbadge">' + escHtml(c.jackpot) + '</span>' : '') +
-      (c.paragon ? '<span class="parglyph" style="color:' + c.color + '" aria-hidden="true">' + (c.glyph || '✦') + '</span>' : '<canvas class="sk-prev" width="104" height="104" aria-hidden="true"></canvas>') +
+      (c.paragon ? '<span class="parglyph" style="color:' + c.color + '" aria-hidden="true">' + (c.glyph || '✦') + '</span>' : skPrevHtml(c.id, c.id !== 'heal' ? (c.next || 0) : 0)) +   // 28차: 귀여운 PNG 미리보기
       '<span class="cbody"><span class="ctop">' +
       (c.paragon ? '<span class="gname" style="color:' + c.color + '">무한 성장' + (c.cur ? ' ×' + c.cur : '') + '</span>'
                 : (c.fusion ? '<span class="gname fname">융합 진화</span>'
@@ -19320,8 +19373,6 @@ function openLevelScreen() {
     b.innerHTML = html;
     (function (idx) { b.addEventListener('click', function () { onPickCard(idx); }); })(i);
     list.appendChild(b);
-    const cvs = (b.querySelector && b.querySelector('canvas.sk-prev')) || null;
-    if (cvs && !c.paragon) drawSkillPreview(cvs, c.id, c.id !== 'heal' ? (c.next || 0) : 0);
   }
   showEl('levelScreen');
   // 전설(4) 이상 카드가 한 장이라도 뜨면 특별 잭팟 화음! (띵동-! Jackpot)
@@ -19433,7 +19484,7 @@ function updateHud() {
   renderSkillMiniBar(run);
   const sb = $('skillMiniBar');
   if (sb) sb.classList.toggle('hidden', (typeof sleepState !== 'undefined' && sleepState && sleepState.active) || (typeof bgmMode === 'function' && bgmMode() === 'lullaby'));
-  if (run.banner) { const b = run.banner; run.banner = null; showBanner(b.text, b.sub || '', b.dur || 1.8); }
+  if (run.banner) { const b = run.banner; run.banner = null; showBanner(b.text, b.sub || '', b.dur || 1.8, b.icon || null); }
 }
 
 function useDodgeRun() {
@@ -21066,6 +21117,8 @@ const API = {
   DIFF_ORDER: DIFF_ORDER, DIFFICULTIES: DIFFICULTIES, difficultyOf: difficultyOf, refreshDiffPills: refreshDiffPills,
   /* 27.4차: 극악 헬지옥 받피감 · 황동·은빛 고대 문양 SVG 아이콘 */
   enemyDamageMul: enemyDamageMul, skillIconSvg: skillIconSvg, skillIconInner: skillIconInner, skillIconToneOf: skillIconToneOf,
+  /* 28차: 🍬 메이플·브롤 귀여운 PNG 스킬 아이콘 API */
+  skillArtId: skillArtId, skillArtSrc: skillArtSrc, skillArtImg: skillArtImg, skPrevHtml: skPrevHtml, SKILL_ART_DIR: SKILL_ART_DIR, SKILL_ART_UNIQUE: SKILL_ART_UNIQUE, SKILL_ART_FALLBACK: SKILL_ART_FALLBACK,
   SKILL_ICON_PATHS: SKILL_ICON_PATHS, SKILL_ICON_TONE: SKILL_ICON_TONE, SKILL_ICON_FALLBACK: SKILL_ICON_FALLBACK, SKILL_ICON_ALIAS: SKILL_ICON_ALIAS,
   makeDodgeState: makeDodgeState, dodgeReady: dodgeReady, tryDodge: tryDodge, triggerPerfectDodge: triggerPerfectDodge, useDodgeRun: useDodgeRun,
   mobGoldMul: mobGoldMul, mobDropMul: mobDropMul, rollDrops: rollDrops, mapDropWeights: mapDropWeights, diffDropWeights: diffDropWeights,
