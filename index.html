@@ -1683,12 +1683,16 @@ const DIFF_ORDER = ['normal', 'hell', 'inferno'];
 const DIFFICULTIES = {
   /* 27.2차: 지옥·불지옥 몹 물량 대폭 상향 — spawnMul(스폰 간격 배율 · 작을수록 빠름) · swarmMul(떼거지 무리 배율) · mobCap(동시 몹 상한)
      · 보통은 100% 종전 그대로(spawnMul 1.0 · swarmMul 1.0 · mobCap 240) */
+  /* 31.2차: 보통(normal) 난이도 대폭 완화 — 노장비 무강화 입문 구간이 60~90초 첫 보스+중간보스+무리 습격 3중 첩화에 즉사하지 않도록
+     몹·보스 체력/공격력·패턴 쿨·스폰/무리량·필살기 비율·중간보스 첫 등장/간격/최대 동시 수를 모두 보통 전용으로 낮췄다.
+     ⚠ 지옥(hell)·불지옥(inferno)은 이 패치에서 손대지 않는다(각 맵·난이도 수치 100% 불변). */
   normal: { id: 'normal', name: '보통', en: 'NORMAL', color: '#8fd6a0',
-    mobHp: 1.0, mobAtk: 1.0, bossHp: 1.0, bossAtk: 1.0, gold: 1.0, drop: 1.0, bossCd: 1.0, mobDmgReduce: 0,
-    spawnMul: 1.0, swarmMul: 1.0, mobCap: 240,
-    raidMinPct: 0.14, raidPierce: 0.5,
-    pill: '몹×1.0 · 골드×1.0',
-    hint: '몹×1.0·공×1.0·보스×1.0·골드×1.0·물량×1.0' },
+    mobHp: 0.78, mobAtk: 0.68, bossHp: 0.68, bossAtk: 0.60, gold: 1.0, drop: 1.0, bossCd: 1.20, mobDmgReduce: 0,
+    spawnMul: 1.15, swarmMul: 0.66, mobCap: 240,
+    raidMinPct: 0.08, raidPierce: 0.5, raidDmgMul: 0.65,
+    midFirst: 140, midGapMul: 1.65, midMax: 1, midPair: false,
+    pill: '몹×0.78 · 골드×1.0',
+    hint: '몹×0.78·공×0.68·보스×0.68·골드×1.0·물량×0.66' },
   hell: { id: 'hell', name: '지옥', en: 'HELL', color: '#ff9a5c',
     mobHp: 2.6, mobAtk: 1.85, bossHp: 3.4, bossAtk: 1.65, gold: 1.85, drop: 1.45, bossCd: 1.0, mobDmgReduce: 0,
     spawnMul: 0.72, swarmMul: 1.45, mobCap: 280,
@@ -1757,7 +1761,7 @@ const HEROES = {
   },
   mage: {
     id: 'mage', name: '마법사', role: '원소의 지배자', sprite: 'assets/hero_mage.png', size: 72, r: 9.35,
-    maxHp: 105, atk: 21, def: 3, speed: 205, atkSpeed: 0.90, skill: 'hero_mage',
+    maxHp: 130, atk: 21, def: 6, speed: 205, atkSpeed: 0.90, skill: 'hero_mage',
     evoId: 'evo_meteor', evoPartner: 'spellbook', evoPartnerLv: 1, color: '#ff9a3c', locked: false,
     passiveName: '원소 공명', passiveLine: '원소 쿨-15% · 범위+25% · 공명',
     passiveFull: '원소 스킬(메테오·블리자드·체인·파이어 월·프로즌 오브·디스인티그레이트·헬파이어 노바·이뮨 투 함) 쿨타임 -15% · 장판·폭발 범위 +25% · 원소 적중 시 연쇄 비전 폭발(1.4초)',
@@ -1936,8 +1940,9 @@ function frozenOrbShardMul(lv) { return 0.30 + 0.05 * (lv - 1); }
 function frozenOrbShards(lv) { return [4, 6, 8, 10, 14][Math.max(0, Math.min(4, lv - 1))]; }   // 4 → 14발
 function frozenOrbShardCd(lv) { return lv >= 5 ? 0.07 : (lv >= 3 ? 0.09 : 0.11); }
 function disintegrateCd(lv) { return Math.max(2.44, 3.4 - 0.24 * (lv - 1)); }
-function disintegrateMul(lv) { return 1.8 + 0.42 * (lv - 1); }
-function disintegrateBeams(lv) { return 1 + (lv >= 3 ? 1 : 0) + (lv >= 5 ? 1 : 0); }  // 1·1·2·2·3줄기
+function disintegrateMul(lv) { return 2.8 + 0.7 * (lv - 1); }                     // 31.2차: 2.8 → 5.6× (초당)
+function disintegrateBeams(lv) { return [1, 2, 2, 3, 4][Math.max(0, Math.min(4, (lv | 0) - 1))]; }  // 31.2차: 1·2·2·3·4줄기
+const DISINTEGRATE_DUR = 1.10;                                                      // 31.2차: 지속 0.55 → 1.10초 (시원하게 지지는 손맛)
 function hellfireNovaCd(lv) { return Math.max(3.0, 4.4 - 0.3 * (lv - 1)); }
 function hellfireNovaMul(lv) { return 0.95 + 0.18 * (lv - 1); }
 function hellfireNovaCount(lv) { return 2 + 2 * lv; }                                 // 4 → 12발 링
@@ -2107,7 +2112,7 @@ const UPGRADES = {
   },
   disintegrate: {
     id: 'disintegrate', name: '디스인티그레이트', kind: 'sub', cls: 'mage', maxLv: 5, glyph: '💠', color: '#7ff0e0',
-    desc(lv) { return '순백+청록/보라 코어 에너지 광선 ' + disintegrateBeams(lv) + '줄기 직사(0.55초 추적) · 총 공격력 ' + Math.round(disintegrateMul(lv) * 100) + '% + ' + (10 * lv) + ' · 재사용 ' + disintegrateCd(lv).toFixed(1) + '초'; },
+    desc(lv) { return '청록·자수정 4중 나선 광선 ' + disintegrateBeams(lv) + '줄기 직사(' + DISINTEGRATE_DUR.toFixed(2) + '초 추적) · 초당 공격력 ' + Math.round(disintegrateMul(lv) * 100) + '% + ' + (10 * lv) + ' · 재사용 ' + disintegrateCd(lv).toFixed(1) + '초'; },
   },
   hellfireNova: {
     id: 'hellfireNova', name: '헬파이어 노바', kind: 'sub', cls: 'mage', maxLv: 5, glyph: '☄', color: '#ff7a3c',
@@ -4507,7 +4512,7 @@ function createRun(heroId, opts) {
     healCapPool: 0,          // 12차: 적중 시 회복·흡혈류가 공유하는 초당 회복 예산 버킷 (최대 체력 6%/s)
     boss: null, nextBossIdx: 0, nextBossAt: BOSS_SCHEDULE[0].t, bossLog: [],
     /* 7차 대격변: 중간 보스 · 거대 보스 컷인 · 할파스 특수기 · 새 스킬 오브젝트 */
-    nextMidAt: CFG.MIDBOSS_FIRST, midIdx: 0,
+    nextMidAt: (diffSel.midFirst != null ? diffSel.midFirst : CFG.MIDBOSS_FIRST), midIdx: 0,
     cutin: null, halFlash: 0, halpasKilled: false,
     beams: [], corpseMarks: [], golem: null,
     raid: [],   // 17차: 레이드 15대 기믹 활성 오브젝트 (장판·빔·감옥·폭탄·분신·구슬·블랙홀·피자)
@@ -5111,7 +5116,7 @@ function spawnMidBoss(run, id, x, y) {
   const mapM = mapOf(run);
   const e = {
     uid: run.uid++, kind: 'midboss', isBoss: false, isMidBoss: true, id: id, name: m.name, x: x, y: y, r: m.r,
-    hp: m.hp * hpMul * Dm.bossHp * mapM.bossHpMul, maxHp: m.hp * hpMul * Dm.bossHp * mapM.bossHpMul, atk: m.atk * CFG.MOB_ATK_MUL * mobAtkScale(run.time, 'normal') * Dm.bossAtk * mapM.mobAtkMul, speed: m.speed,
+    hp: m.hp * hpMul * Dm.bossHp * mapM.bossHpMul, maxHp: m.hp * hpMul * Dm.bossHp * mapM.bossHpMul, atk: m.atk * CFG.MOB_ATK_MUL * hardcoreCurve(run.time) * Dm.bossAtk * mapM.mobAtkMul, speed: m.speed,
     xp: m.xp * mobLevelDamp(run.level), gold: m.gold * mobGoldMul(run.time, run) * CFG.BOSS_GOLD_MUL, color: m.aura, aura: m.aura, aura2: m.aura2,
     kbx: 0, kby: 0, slowT: 0, slowF: 0, shieldCd: 0, flash: 0, dead: false, face: 1, aim: 0, burn: null, stunT: 0,
     rootT: 0, rootDps: 0, curseT: 0, curseAmp: 0, patternIdx: 0, attackCd: 1.4 * Dm.bossCd, winding: false, cast: null, spiral: null, contactCd: 0, atkCd: 0,
@@ -5122,21 +5127,23 @@ function spawnMidBoss(run, id, x, y) {
   return e;
 }
 function updateMidBossSpawns(run) {
-  if (run.nextMidAt == null) { run.nextMidAt = CFG.MIDBOSS_FIRST; run.midIdx = 0; }
+  const Dm = difficultyOf(run);
+  if (run.nextMidAt == null) { run.nextMidAt = (Dm.midFirst != null ? Dm.midFirst : CFG.MIDBOSS_FIRST); run.midIdx = 0; }
   if (run.time + 1e-9 < run.nextMidAt) return;
   // 최종 보스 살게라스전(3막 소환 포함)에는 중간 보스가 끼어들지 않는다
   if (run.boss && (run.boss.id === CFG.CLEAR_BOSS || run.boss.final)) { run.nextMidAt = run.time + 15; return; }
   let alive = 0; for (let i = 0; i < run.enemies.length; i++) if (run.enemies[i].isMidBoss && !run.enemies[i].dead) alive++;
-  const n = (run.midIdx % 3 === 1) ? 2 : 1;    // 1~2마리씩
+  const n = ((run.midIdx % 3 === 1) && Dm.midPair !== false) ? 2 : 1;    // 1~2마리씩 (31.2차: 보통은 1마리씩)
+  const midMax = (Dm.midMax != null) ? Dm.midMax : CFG.MIDBOSS_MAX;
   let made = 0;
   if (run.midSpawned == null) run.midSpawned = 0;
-  for (let k = 0; k < n && alive + made < CFG.MIDBOSS_MAX; k++) {
+  for (let k = 0; k < n && alive + made < midMax; k++) {
     const id = MIDBOSS_ORDER[run.midSpawned % MIDBOSS_ORDER.length];   // 15차: 6종을 엄격히 순환 (리니지→디아→와우 교차)
     spawnMidBoss(run, id);
     run.midSpawned++; made++;
   }
   run.midIdx++;
-  run.nextMidAt = run.time + CFG.MIDBOSS_EVERY_MIN + run.rng() * (CFG.MIDBOSS_EVERY_MAX - CFG.MIDBOSS_EVERY_MIN);
+  run.nextMidAt = run.time + (CFG.MIDBOSS_EVERY_MIN + run.rng() * (CFG.MIDBOSS_EVERY_MAX - CFG.MIDBOSS_EVERY_MIN)) * ((Dm.midGapMul != null) ? Dm.midGapMul : 1);
 }
 
 /* ---------- 보스 릴레이 ---------- */
@@ -5559,6 +5566,7 @@ function raidDamage(run, owner, mul, opts) {
   let pct = (opts && opts.pctAbs != null) ? opts.pctAbs : raidPctOf(owner) * (mul || 1);
   if (owner && owner.rageStacks) pct *= 1 + 0.06 * Math.min(3, owner.rageStacks);
   pct = Math.max(0.20, Math.min(0.42, pct));
+  if (difficultyOf(run).raidDmgMul != null && difficultyOf(run).raidDmgMul !== 1) pct *= difficultyOf(run).raidDmgMul;   // 31.2차: 보통 난이도 필살기 피해 완화(다른 난이도는 1배 그대로)
   const D = difficultyOf(run), sleepMul = sleepState.active ? CFG.RAID_SLEEP_DMG_MUL : 1;   // 절전 자동사냥: 화면 꺼짐 → 레이드 피해 45% 경감
   /* 22차: 보스 필살기 관통 — 기존처럼 방어력은 통째로 무시(방어로 못 막는다), 나머지 뎀감(받는 피해 감소·블레싱·이뮨)은
      damagePlayer 의 pierce 0.5 로 '절반만' 적용 + 최대 체력 기준 최소 관통 하한(보통 14% · 지옥 20% · 불지옥 32%).
@@ -5584,6 +5592,7 @@ function raidDamagePct(run, pct, opts) {
   if (p.hurtCd > 0) return 0;
   let pc = pct || 0.06;
   if (sleepState.active) pc *= CFG.RAID_SLEEP_DMG_MUL;
+  { const rdM = difficultyOf(run).raidDmgMul; if (rdM != null && rdM !== 1) pc *= rdM; }   // 31.2차: 보통 난이도 지속 장판·폭탄 피해 완화
   /* 22차: 지속 장판·폭탄도 뎀감을 50%만 적용(pierce 0.5). 최소 하한은 한 방 폭발(폭탄)에만 opts.trueHpPct 로 */
   const pierceDef2 = 1 - (1 - defenseMul(p.def)) * (1 - CFG.RAID_PIERCE);
   const raw = p.maxHp * pc / pierceDef2;
@@ -8462,16 +8471,29 @@ function updateBeams(run, dt) {
       const dx = b.x2 - b.x1, dy = b.y2 - b.y1, len2 = dx * dx + dy * dy || 1;
       const mx = (b.x1 + b.x2) / 2, my = (b.y1 + b.y2) / 2;
       const list = queryEnemies(run, mx, my, Math.hypot(dx, dy) / 2 + b.w + 20, []);
-      let hit = 0;
+      let hit = 0, hx = 0, hy = 0;
       for (let k = 0; k < list.length; k++) {
         const e = list[k]; if (e.dead) continue;
         const tt = clamp(((e.x - b.x1) * dx + (e.y - b.y1) * dy) / len2, 0, 1);
         const cx = b.x1 + dx * tt, cy = b.y1 + dy * tt;
-        if (Math.hypot(e.x - cx, e.y - cy) <= b.w * 0.5 + e.r) { hurtEnemy(run, e, b.dps * 0.1, Math.atan2(e.y - cy, e.x - cx), 12, b.elem ? 'elem' : null); hit++; }
+        if (Math.hypot(e.x - cx, e.y - cy) <= b.w * 0.5 + e.r) { hurtEnemy(run, e, b.dps * 0.1, Math.atan2(e.y - cy, e.x - cx), 12, b.elem ? 'elem' : null); hit++; hx = e.x; hy = e.y; }
       }
-      if (hit && run.rng() < 0.5) addParticle(run, b.x2 + (run.rng() - 0.5) * 26, b.y2 + (run.rng() - 0.5) * 26, (run.rng() - 0.5) * 160, (run.rng() - 0.5) * 160 - 40, 0.26, 4 + run.rng() * 4, b.color2);
+      if (hit) {
+        // 31.2차: 경로 위 몹 적중 시 청록/자수정 증발 스파크 + 소형 플레어 + 미세 셰이크
+        for (let hsi = 0; hsi < Math.min(3, hit); hsi++) {
+          const sa = run.rng() * TAU, sv = 30 + run.rng() * 110;
+          addParticle(run, hx + (run.rng() - 0.5) * 22, hy + (run.rng() - 0.5) * 22, Math.cos(sa) * sv, Math.sin(sa) * sv - 30, 0.26 + run.rng() * 0.1, 3 + run.rng() * 4, hsi % 2 ? '#b06bff' : '#7ff0e0');
+        }
+        if (run.rng() < 0.35) run.fx.push({ type: 'disintflare', x: hx, y: hy, r: b.w * 1.45, t: 0, dur: 0.22, spr: run.rng() < 0.5 ? 'chain' : 'nebula', seed: run.rng() * 6.28 });
+        run.camShake = Math.max(run.camShake || 0, 2.0);
+      }
     }
-    if (b.t >= b.dur) { run.fx.push({ type: 'explosion', x: b.x2, y: b.y2, r: 44, t: 0, dur: 0.28, color: b.color2 }); beams.splice(i, 1); }
+    if (b.t >= b.dur) {
+      // 31.2차: 만료 시에도 화염 폭발 대신 청록/자수정 증발 플레어(색상은 광선에 맞춰)
+      const purpleBeam = (b.color2 === '#b06bff');
+      run.fx.push({ type: 'disintflare', x: b.x2, y: b.y2, r: Math.max(32, b.w * 1.8), t: 0, dur: 0.30, spr: purpleBeam ? 'nebula' : 'chain', seed: b.x1 * 0.07 + i });
+      beams.splice(i, 1);
+    }
   }
 }
 
@@ -8816,10 +8838,17 @@ function updateClassSkills(run, dt) {
         const col2 = (lv % 2 === 0) ? '#4ff0d0' : '#b06bff';
         const bdmg = (p.atk * disintegrateMul(lv) + 10 * lv) * gm('disintegrate'), bcnt = disintegrateBeams(lv);
         const btg = pickNearestN(run, p, 560, bcnt);
-        for (let bi = 0; bi < btg.length; bi++) {
-          const bt = btg[bi], ba = Math.atan2(bt.y - p.y, bt.x - p.x);
-          run.beams.push({ x1: p.x + Math.cos(ba) * 18, y1: p.y + Math.sin(ba) * 18 - 6, x2: bt.x, y2: bt.y, target: bt, t: 0, dur: 0.55, w: (18 + 2 * lv) * em.area, dps: bdmg, tickCd: 0, color: '#f2ffff', color2: bi % 2 ? '#b06bff' : col2, elem: true });
+        const bw = (18 + 2 * lv) * em.area;
+        for (let bi = 0; bi < bcnt; bi++) {
+          const hasT = bi < btg.length;
+          const bt = hasT ? btg[bi] : null;
+          // 31.2차: 대상이 줄기 수보다 적으면 남는 광선은 주 조준선 좌우로 부채꼴 확사해 전장을 쏜다
+          const eI = bi - btg.length; const spread = hasT ? 0 : ((eI % 2 === 0 ? -1 : 1) * (0.28 + 0.28 * Math.floor(eI / 2)));
+          const ba = hasT ? Math.atan2(bt.y - p.y, bt.x - p.x) : (ang + spread);
+          const ex = hasT ? bt.x : p.x + Math.cos(ba) * 560, ey = hasT ? bt.y : p.y + Math.sin(ba) * 560;
+          run.beams.push({ x1: p.x + Math.cos(ba) * 18, y1: p.y + Math.sin(ba) * 18 - 6, x2: ex, y2: ey, target: bt, t: 0, dur: DISINTEGRATE_DUR, w: bw, dps: bdmg, tickCd: 0, color: '#f2ffff', color2: bi % 2 ? '#b06bff' : col2, elem: true, bi: bi });
         }
+        run.camShake = Math.max(run.camShake || 0, 2.4);
         sfx('holy');
         sc.disintegrate = disintegrateCd(lv) * p.cdrMul * em.cd;
       } else sc.disintegrate = 0.15;
@@ -14523,7 +14552,7 @@ function loadAssets() {
   srcs[SKILL_ART_ATLAS] = 1;   // 28차: 미니앱 80파일 상한 대비 10×8 아틀라스 폴백
   if (SKILL_ART_VER) { delete srcs[SKILL_ART_ATLAS]; srcs[SKILL_ART_ATLAS + SKILL_ART_VER] = 1; }   // 30.1차: 아틀라스도 ?v=301 로 선탑재
   srcs[VFX_ATLAS] = 1;   // 31차: VFX 아틀라스 선탑재 (화염·크레이터·블리자드·체인·프로즌·성운·오라 4종)
-  if (VFX_ATLAS_VER) { delete srcs[VFX_ATLAS]; srcs[VFX_ATLAS + VFX_ATLAS_VER] = 1; }   // 31차: github.io 캐시 버스팅 ?v=311
+  if (VFX_ATLAS_VER) { delete srcs[VFX_ATLAS]; srcs[VFX_ATLAS + VFX_ATLAS_VER] = 1; }   // 31.2차: github.io 캐시 버스팅 ?v=312
   for (const k in SLOT_ICON) srcs[SLOT_ICON[k]] = 1;   // 11차: 부위 공용 아이콘 4종도 전수 등록 (assets/*.png 누락 0)
   for (const src in srcs) {
     (function (s) {
@@ -14622,7 +14651,7 @@ function drawSprite(c, im, x, y, size, flip, alpha, anchor) {
    리얼 화염 기둥 · 메테오 용암 크레이터 · 블리자드 얼음 토네이도 · 서리 균열 ·
    체인 플라즈마 코어 · 프로즌 오브 룬 링 · 성운 소용돌이 · 화염 폭발 · 파스텔 오라 4종(+7/+8/+9/+10) */
 const VFX_ATLAS = 'assets/vfx_atlas.png';
-const VFX_ATLAS_VER = (typeof location !== 'undefined' && location && /(^|\.)github\.io$/.test(location.hostname || '')) ? '?v=311' : '';
+const VFX_ATLAS_VER = (typeof location !== 'undefined' && location && /(^|\.)github\.io$/.test(location.hostname || '')) ? '?v=312' : '';
 const VFX_COLS = 4, VFX_ROWS = 3, VFX_CELL = 320;
 const VFX_FRAMES = {
   fire:      { col: 0, row: 0 },   // 리얼 화염 기둥
@@ -14841,11 +14870,9 @@ function drawBlizzardSnow(c, run, q) {
         if (q.particles >= 0.5 && f.size > 3.2) { c.fillStyle = hexA('#ffffff', 0.5 * a); c.beginPath(); c.arc(px - f.size * 0.25, py - f.size * 0.25, f.size * 0.45, 0, TAU); c.fill(); }
       }
     }
-    // 31차: vfx_atlas 얼음 토네이도(회전·맥동) + 서리 균열 — 눈보라와 함께 장판을 채운다
-    const torS = z.r * (big ? 2.2 : 1.95) * (1 + 0.03 * Math.sin(z.t * 3.1));
-    drawVfxSprite(c, 'blizzard', z.x + Math.sin(z.t * 1.7) * z.r * 0.05, z.y - z.r * 0.16, torS, torS * 1.06, 0.10 * Math.sin(z.t * 2.3), lifeA * (big ? 0.94 : 0.86));
-    if (big) drawVfxSprite(c, 'blizzard', z.x - z.r * 0.30, z.y - z.r * 0.02, torS * 0.70, torS * 0.76, -0.14 + 0.10 * Math.sin(z.t * 1.9 + 1), lifeA * 0.58);
-    drawVfxSprite(c, 'frost', z.x, z.y + z.r * 0.22, z.r * 2.4, z.r * 1.5, 0.04 * Math.sin(z.t * 1.3), lifeA * 0.85);
+    // 31.2차: 블리자드 깔끔화 — 31차에 얹었던 토네이도/빙하 2겹 스프라이트 제거, 순정 눈보라(코드 눈송이·얼음 결정)만.
+    //          바닥 서리(frost)는 아주 은은하고 얇게만 남긴다.
+    drawVfxSprite(c, 'frost', z.x, z.y + z.r * 0.22, z.r * 2.15, z.r * 1.28, 0.04 * Math.sin(z.t * 1.3), lifeA * (big ? 0.40 : 0.32));
     c.restore();
   }
 }
@@ -17996,6 +18023,21 @@ function drawFxLayer(c, run, q) {
         c.beginPath(); c.moveTo(f.x2 + Math.cos(a) * r0, f.y2 + Math.sin(a) * r0); c.lineTo(f.x2 + Math.cos(a) * r1, f.y2 + Math.sin(a) * r1); c.stroke();
       }
       c.restore(); c.globalAlpha = 1;
+    } else if (f.type === 'disintflare') {
+      // 31.2차: 디스인티그레이트 적중·착탄 증발 플레어 — vfx_atlas chain/nebula 소형 + 청록·자수정 스파크 (원 테두리 없음)
+      const R = f.r || 26;
+      c.save(); c.translate(f.x, f.y);
+      drawVfxSprite(c, f.spr || 'chain', 0, 0, R * 3.4 * (0.55 + 0.65 * prog), R * 3.4 * (0.55 + 0.65 * prog), prog * 3.6 + (f.seed || 0), 0.72 * e);
+      const dg = c.createRadialGradient(0, 0, 0, 0, 0, R * 1.9);
+      dg.addColorStop(0, hexA('#ffffff', 0.80 * e)); dg.addColorStop(0.4, hexA('#7ff0e0', 0.44 * e)); dg.addColorStop(0.72, hexA('#b06bff', 0.22 * e)); dg.addColorStop(1, hexA('#b06bff', 0));
+      c.fillStyle = dg; c.beginPath(); c.arc(0, 0, R * 1.9, 0, TAU); c.fill();
+      for (let k = 0; k < 7; k++) {
+        const a = k * TAU / 7 + (f.seed || 0) + prog * 1.8; const r0 = R * 0.28, r1 = R * (0.85 + 0.95 * e);
+        c.strokeStyle = hexA(k % 2 ? '#b06bff' : '#9ffff0', 0.90 * e); c.lineWidth = 2.3;
+        c.beginPath(); c.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); c.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); c.stroke();
+      }
+      for (let k = 0; k < 5; k++) { const a = hash01(k * 4.1 + (f.seed || 0)) * TAU + prog * 2.2; const rr = R * (0.5 + 0.9 * hash01(k * 7.3 + 0.2)) * (0.7 + 0.5 * prog); c.fillStyle = hexA(k % 2 ? '#9ffff0' : '#ffffff', 0.85 * e); c.beginPath(); c.arc(Math.cos(a) * rr, Math.sin(a) * rr - 8 * prog, 2.2 * e + 0.6, 0, TAU); c.fill(); }
+      c.restore();
     } else if (f.type === 'explosion') {
       // 화염구 폭발 — 중심 백열섬광 + 다층 폭발 링 + 사방 불티 + 피어오르는 연기
       const col = f.color || '#ff9a3c';
@@ -18786,29 +18828,82 @@ function drawFxLayer(c, run, q) {
       c.restore();
     }
   }
-  // 7차: 디스인티그레이트 광선 빔 — 굵은 순백 코어 + 청록/보라 에너지 + 착탄 스파크 (원 테두리 없음)
+  // 31.2차: 디스인티그레이트 대개조 — ① 시전 마법진(캐스팅 코어) ② 4중 에너지 광선(아우라→에너지 외곽→굵은 순백 코어→이중 나선 리본) ③ 착탄 증발 (원 테두리 없음 · 블러 필터 0)
   const bms = run.beams || [];
   for (let i = 0; i < bms.length; i++) {
-    const b = bms[i]; const env = clamp(b.t / 0.06, 0, 1) * clamp((b.dur - b.t) / 0.12, 0, 1);
+    const b = bms[i]; const env = clamp(b.t / 0.05, 0, 1) * clamp((b.dur - b.t) / 0.16, 0, 1);
+    if (env <= 0.001) continue;
     const dx = b.x2 - b.x1, dy = b.y2 - b.y1, len = Math.hypot(dx, dy) || 1; const ang = Math.atan2(dy, dx);
-    c.save(); c.translate(b.x1, b.y1); c.rotate(ang); c.lineCap = 'round';
-    const w = b.w * (0.72 + 0.28 * env) * (0.86 + 0.14 * Math.sin(b.t * 60));
-    c.strokeStyle = hexA(b.color2, 0.28 * env); c.lineWidth = w * 1.75; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke();
-    c.strokeStyle = hexA(b.color2, 0.62 * env); c.lineWidth = w; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke();
-    c.strokeStyle = hexA(b.color, 0.98 * env); c.lineWidth = w * 0.5; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke();
-    for (let q2 = 0; q2 < 3; q2++) { const yy = (q2 - 1) * w * 0.36 + Math.sin(b.t * 40 + q2 * 2) * 2; c.strokeStyle = hexA('#ffffff', 0.55 * env); c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, yy); c.lineTo(len, yy * 0.5); c.stroke(); }
+    const col2 = b.color2 || '#4ff0d0', col1 = b.color || '#f2ffff';
+    const w = b.w * (0.78 + 0.22 * env) * (0.90 + 0.10 * Math.sin(b.t * 52 + i * 1.7));
+    // ① 시전자 발광 마법진(캐스팅 코어) — 회전 아케인 링 + 6각 별 문양 + 청록·순백 플래시
+    const ck = clamp(b.t / 0.07, 0, 1) * clamp((b.dur - b.t) / 0.26, 0, 1);
+    if (ck > 0) {
+      c.save(); c.translate(b.x1, b.y1);
+      const pulse = 0.84 + 0.16 * Math.sin(b.t * 22 + i * 1.3);
+      const fg = c.createRadialGradient(0, 0, 0, 0, 0, w * 3.1);
+      fg.addColorStop(0, hexA('#ffffff', 0.90 * ck * pulse)); fg.addColorStop(0.30, hexA('#9ffff0', 0.60 * ck)); fg.addColorStop(0.62, hexA(col2, 0.30 * ck)); fg.addColorStop(1, hexA(col2, 0));
+      c.fillStyle = fg; c.beginPath(); c.arc(0, 0, w * 3.1, 0, TAU); c.fill();
+      c.save(); c.rotate(b.t * 3.6 + i * 0.7);
+      c.strokeStyle = hexA('#c8fff8', 0.88 * ck); c.lineWidth = 2.0; c.setLineDash([w * 0.72, w * 0.42]); c.beginPath(); c.arc(0, 0, w * 1.95, 0, TAU); c.stroke(); c.setLineDash([]);
+      c.strokeStyle = hexA(col2, 0.80 * ck); c.lineWidth = 1.5; c.beginPath(); c.arc(0, 0, w * 1.32, 0, TAU); c.stroke();
+      c.strokeStyle = hexA('#ffffff', 0.72 * ck); c.lineWidth = 1.4; c.beginPath();
+      for (let k = 0; k < 6; k++) { const a0 = k * TAU / 6, x0 = Math.cos(a0) * w * 1.32, y0 = Math.sin(a0) * w * 1.32; if (k === 0) c.moveTo(x0, y0); else c.lineTo(x0, y0); }
+      c.closePath(); c.stroke();
+      for (let k = 0; k < 6; k++) { const a0 = k * TAU / 6 + TAU / 12, x0 = Math.cos(a0) * w * 1.32, y0 = Math.sin(a0) * w * 1.32; c.fillStyle = hexA(k % 2 ? '#ffffff' : '#b06bff', 0.92 * ck); c.beginPath(); c.arc(x0, y0, 2.1, 0, TAU); c.fill(); }
+      c.restore();
+      c.restore();
+    }
+    // ② 초굵은 4중 에너지 광선
+    c.save(); c.translate(b.x1, b.y1); c.rotate(ang); c.lineCap = 'round'; c.lineJoin = 'round';
+    // 1) 넓은 반투명 보라·청록 아우라
+    c.strokeStyle = hexA(i % 2 ? '#b06bff' : col2, 0.20 * env); c.lineWidth = w * 2.30; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke();
+    c.strokeStyle = hexA(col2, 0.30 * env); c.lineWidth = w * 1.62; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke();
+    // 2) 고채도 에너지 외곽 (보라 → 청록 수직 그라디언트)
+    const og = c.createLinearGradient(0, -w * 0.85, 0, w * 0.85);
+    og.addColorStop(0, hexA('#b06bff', 0.66 * env)); og.addColorStop(0.5, hexA('#7ff0e0', 0.88 * env)); og.addColorStop(1, hexA(col2, 0.70 * env));
+    c.strokeStyle = og; c.lineWidth = w * 1.10; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke();
+    // 3) 빔을 따라 물결치는 이중 나선형 에너지 리본 (위상 반대 2가닥이 코어를 감아 흐른다)
+    const helixSeg = Math.max(8, Math.min(48, Math.round(len / 12)));
+    const waveLen = 64, amp = w * 0.56, phase = b.t * 20 + i * 1.3;
+    for (let h = 0; h < 2; h++) {
+      const hc = h ? '#c084fc' : '#8ffff2';
+      c.strokeStyle = hexA(hc, (h ? 0.86 : 0.95) * env); c.lineWidth = Math.max(1.6, w * (h ? 0.095 : 0.11));
+      c.beginPath();
+      for (let s = 0; s <= helixSeg; s++) {
+        const u = s / helixSeg, px = u * len;
+        const taper = Math.sin(Math.PI * clamp(u, 0, 1)) * 0.85 + 0.15;
+        const py = Math.sin(u * len / waveLen * TAU + phase + h * Math.PI) * amp * taper;
+        if (s === 0) c.moveTo(px, py); else c.lineTo(px, py);
+      }
+      c.stroke();
+    }
+    // 4) 중심 백열 청록 + 굵은 순백 코어 + 맥동 백열 (리본 위에 올려 또렷하게)
+    c.strokeStyle = hexA('#c8fff8', 0.94 * env); c.lineWidth = w * 0.66; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke();
+    c.strokeStyle = hexA('#ffffff', 0.99 * env); c.lineWidth = w * 0.46; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke();
+    c.strokeStyle = hexA('#ffffff', 0.55 * env * (0.5 + 0.5 * Math.sin(b.t * 44 + i * 2.1))); c.lineWidth = w * 0.24; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke();
+    // 흐르는 에너지 입자 (빔 중심선 위)
+    const nPart = Math.min(10, Math.max(3, Math.round(len / 60)));
+    for (let k = 0; k < nPart; k++) {
+      const u = ((b.t * 1.9 + k / nPart + i * 0.13) % 1);
+      const px = u * len, py = Math.sin(u * len / 28 + b.t * 30 + k) * w * 0.18;
+      c.fillStyle = hexA(k % 2 ? '#ffffff' : '#9ffff0', 0.9 * env * (1 - Math.abs(u - 0.5) * 0.9));
+      c.beginPath(); c.arc(px, py, 1.6 + 1.8 * hash01(k * 3.3 + i), 0, TAU); c.fill();
+    }
     c.restore();
-    // 착탄 스파크
-    const sp = 0.6 + 0.4 * Math.sin(b.t * 50);
+    // ③ 착탄점 증발 — vfx_atlas 소형 플레어 + 청록/자수정 방사 플레어 + 비산 스파크
+    const sp = 0.6 + 0.4 * Math.sin(b.t * 50 + i);
     c.save(); c.translate(b.x2, b.y2);
-    const ig = c.createRadialGradient(0, 0, 0, 0, 0, b.w * 2.2);
-    ig.addColorStop(0, hexA('#ffffff', 0.85 * env * sp)); ig.addColorStop(0.5, hexA(b.color2, 0.4 * env)); ig.addColorStop(1, hexA(b.color2, 0));
-    c.fillStyle = ig; c.beginPath(); c.arc(0, 0, b.w * 2.2, 0, TAU); c.fill();
-    for (let q2 = 0; q2 < 6; q2++) {
-      const a = hash01(q2 * 3.1 + b.x1) * TAU + b.t * 4; const r0 = b.w * 0.4, r1 = b.w * (1.2 + 0.9 * hash01(q2 * 5.3));
-      c.strokeStyle = hexA(q2 % 2 ? '#ffffff' : b.color2, 0.9 * env); c.lineWidth = 2.4;
+    drawVfxSprite(c, i % 2 ? 'nebula' : 'chain', 0, 0, w * 3.3 * (0.8 + 0.2 * sp), w * 3.3 * (0.8 + 0.2 * sp), b.t * 2.2 + i, 0.55 * env);
+    const ig = c.createRadialGradient(0, 0, 0, 0, 0, w * 2.6);
+    ig.addColorStop(0, hexA('#ffffff', 0.90 * env * sp)); ig.addColorStop(0.42, hexA('#7ff0e0', 0.55 * env)); ig.addColorStop(0.72, hexA('#b06bff', 0.28 * env)); ig.addColorStop(1, hexA('#b06bff', 0));
+    c.fillStyle = ig; c.beginPath(); c.arc(0, 0, w * 2.6, 0, TAU); c.fill();
+    for (let q2 = 0; q2 < 8; q2++) {
+      const a = hash01(q2 * 3.1 + b.x1 + i) * TAU + b.t * 5; const r0 = w * 0.35, r1 = w * (1.3 + 1.1 * hash01(q2 * 5.3 + i));
+      c.strokeStyle = hexA(q2 % 3 === 0 ? '#b06bff' : (q2 % 2 ? '#ffffff' : '#7ff0e0'), 0.92 * env); c.lineWidth = 2.6;
       c.beginPath(); c.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); c.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); c.stroke();
     }
+    for (let q2 = 0; q2 < 4; q2++) { const a = hash01(q2 * 7.1 + b.x1) * TAU - b.t * 2.1; const rr = w * (0.7 + 0.9 * hash01(q2 * 9.7 + i)) * (0.8 + 0.2 * sp); c.fillStyle = hexA(q2 % 2 ? '#b06bff' : '#9ffff0', 0.85 * env); c.beginPath(); c.arc(Math.cos(a) * rr, Math.sin(a) * rr, 2.2, 0, TAU); c.fill(); }
     c.restore();
   }
   drawPatch10Top(c, run, q);   // 10차: 히드라 화염 머리 (엔티티 위)
@@ -23038,7 +23133,7 @@ const API = {
     earthBindCd: earthBindCd, earthBindDur: earthBindDur, earthBindMul: earthBindMul, stormShotCd: stormShotCd, stormShotMul: stormShotMul,
     naturesBlessingCd: naturesBlessingCd, naturesBlessingDur: naturesBlessingDur, naturesBlessingHeal: naturesBlessingHeal,
     frozenOrbCd: frozenOrbCd, frozenOrbMul: frozenOrbMul, frozenOrbShardMul: frozenOrbShardMul, frozenOrbShards: frozenOrbShards,
-    disintegrateCd: disintegrateCd, disintegrateMul: disintegrateMul, hellfireNovaCd: hellfireNovaCd, hellfireNovaMul: hellfireNovaMul, hellfireNovaCount: hellfireNovaCount,
+    disintegrateCd: disintegrateCd, disintegrateMul: disintegrateMul, disintegrateBeams: disintegrateBeams, DISINTEGRATE_DUR: DISINTEGRATE_DUR, hellfireNovaCd: hellfireNovaCd, hellfireNovaMul: hellfireNovaMul, hellfireNovaCount: hellfireNovaCount,
     immuneToHarmCd: immuneToHarmCd, immuneToHarmDur: immuneToHarmDur, immuneToHarmDr: immuneToHarmDr,
     corpseExplosionMul: corpseExplosionMul, corpseExplosionChance: corpseExplosionChance, corpseExplosionDelay: corpseExplosionDelay, corpseExplosionRadius: corpseExplosionRadius,
     boneSpearCd: boneSpearCd, boneSpearMul: boneSpearMul, bloodGolemMul: bloodGolemMul, bloodGolemHeal: bloodGolemHeal,
