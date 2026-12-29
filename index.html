@@ -1246,6 +1246,64 @@ button{font-family:inherit;color:inherit}
 .rk-genesis{display:inline-block;margin-right:3px;padding:0 4px;border-radius:6px;font:900 9px/1.55 var(--font-num);letter-spacing:.01em;color:#20160a;background:linear-gradient(90deg,#fde68a,#fef3c7,#fbbf24);border:1px solid #fff7c2;white-space:nowrap;box-shadow:0 0 8px rgba(253,224,71,.45);vertical-align:1px}
 .srvrow .nm .rk-genesis{font-size:8.5px;padding:0 3px}
 
+/* ============ 32차: 🔒 비밀 수련장 (?test=1 전용 GM 패널) — DOM 은 게이트 ON 일 때만 생성 ============ */
+.sbbtn{width:100%;min-height:40px;margin-top:1px;border-radius:12px;border:1px dashed #8a7a3a;background:rgba(26,22,8,.72);color:#ffe9a0;font:800 12.5px/1 var(--font-body);letter-spacing:.03em;cursor:pointer}
+.sbbtn:active{transform:scale(.98)}
+#sbRoot{position:absolute;inset:0;z-index:74;pointer-events:none}
+#sbToggleBtn{position:absolute;right:calc(var(--safe-r) + var(--hud-pad));top:calc(var(--safe-t) + 140px);width:var(--btn);height:var(--btn);border-radius:12px;border:1px solid #8a7a3a;background:rgba(22,18,6,.9);color:#ffe9a0;font:800 11px/1.1 var(--font-body);display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;padding:0;letter-spacing:-.02em}
+#sbToggleBtn.on{background:rgba(52,42,10,.95);border-color:#fde68a}
+#sbDpsChip{position:absolute;left:calc(var(--safe-l) + var(--hud-pad));top:calc(var(--safe-t) + 140px);height:var(--btn);display:flex;align-items:center;gap:6px;padding:0 10px;border-radius:12px;border:1px solid #3b5a4a;background:rgba(6,13,10,.86);font-family:var(--font-num);pointer-events:none;white-space:nowrap}
+#sbDpsChip span{font:800 10px/1 var(--font-body);color:#8fd6a8;letter-spacing:.04em}
+#sbDpsChip b{font:800 18px/1 var(--font-num);color:#ffd76a}
+#sbDpsChip i{font:600 9.5px/1 var(--font-num);font-style:normal;color:#9db3a2}
+#sbPanel{position:absolute;left:0;right:0;bottom:0;z-index:75;display:flex;flex-direction:column;max-height:min(66vh,620px);
+  background:linear-gradient(180deg,rgba(14,22,18,.98),rgba(5,10,8,.995));border-top:1.5px solid #4a6a58;border-radius:16px 16px 0 0;
+  box-shadow:0 -10px 30px rgba(0,0,0,.65);pointer-events:auto;padding-bottom:var(--safe-b)}
+.sb-head{display:flex;align-items:center;gap:6px;padding:8px 10px 4px;flex:0 0 auto}
+.sb-head b{font:900 13px/1.2 var(--font-display);color:#ffe9a0;letter-spacing:.02em;white-space:nowrap}
+.sb-head span{flex:1;min-width:0;font:700 10px/1.2 var(--font-body);color:#9db3a2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.sb-x{flex:0 0 auto;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:rgba(10,20,16,.9);color:#cfe0d2;font-size:14px;cursor:pointer}
+.sb-tabs{display:flex;gap:4px;padding:2px 8px 6px;flex:0 0 auto}
+.sb-tabs button{flex:1;min-height:36px;border-radius:10px;border:1px solid #2e4a3c;background:rgba(10,20,16,.85);color:#a8c0b0;font:800 11px/1.1 var(--font-body);cursor:pointer;padding:2px 2px;word-break:keep-all;min-width:0}
+.sb-tabs button.sel{background:linear-gradient(180deg,#2a5a44,#173325);border-color:#7fe6b6;color:#eafff2}
+.sb-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 10px 8px;display:flex;flex-direction:column;gap:8px}
+.sb-page{display:flex;flex-direction:column;gap:8px}
+.sb-page.hidden{display:none}
+.sb-sec{border:1px solid #2e4a3c;border-radius:12px;background:rgba(12,22,17,.78);padding:8px}
+.sb-lab{font:800 10.5px/1.25 var(--font-body);color:#8fd6a8;margin-bottom:6px;letter-spacing:.02em;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.sb-lab small{font-weight:600;color:#7e9488;font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-row{display:flex;flex-wrap:wrap;gap:5px}
+.sb-btn{flex:1 1 auto;min-width:52px;min-height:36px;padding:3px 6px;border-radius:9px;border:1px solid #35584a;background:rgba(12,24,19,.9);color:#cfe0d2;font:800 11px/1.15 var(--font-body);cursor:pointer;white-space:nowrap;word-break:keep-all}
+.sb-btn:active{transform:scale(.96)}
+.sb-btn.sel{background:linear-gradient(180deg,#2c6a4e,#143826);border-color:#8fe6b0;color:#effff5}
+.sb-btn.on{background:linear-gradient(180deg,#3d7a2c,#1d4014);border-color:#b8f5a0;color:#f2fff0}
+.sb-btn.warn{color:#ffd0a0;border-color:#7a5a2a}
+.sb-btn.dng{color:#ffb0a8;border-color:#7a3a32}
+.sb-btn.tiny{min-height:30px;min-width:30px;flex:0 0 auto;padding:2px 6px;font-size:12px}
+.sb-stat{font:700 11px/1.55 var(--font-body);color:#dce8d8;word-break:keep-all}
+.sb-stat b{color:#ffd76a}
+.sb-items{display:flex;flex-direction:column;gap:3px;font:600 10.5px/1.4 var(--font-body);color:#cfe0d2}
+.sb-items span{display:flex;justify-content:space-between;gap:6px;min-width:0}
+.sb-items em{font-style:normal;color:#8fd6a8;flex:0 0 auto}
+.sb-items i{font-style:normal;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sb-sk{display:grid;grid-template-columns:20px minmax(0,1fr) 44px auto;align-items:center;gap:4px;min-height:36px;border-bottom:1px solid rgba(60,90,76,.35);padding:2px 0}
+.sb-sk:last-child{border-bottom:0}
+.sb-skg{font-size:14px;text-align:center;line-height:1;overflow:hidden}
+.sb-skg img{width:18px;height:18px;object-fit:contain;display:block;margin:0 auto}
+.sb-skn{font:800 11.5px/1.2 var(--font-body);color:#e6efe2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-skl{font:700 10.5px/1 var(--font-num);color:#ffd76a;text-align:right;white-space:nowrap}
+.sb-skc{display:flex;gap:3px}
+.sb-skc .sb-btn{flex:0 0 auto;min-width:30px;min-height:30px;padding:0 5px;font-size:11.5px}
+.sb-tag{font:800 8px/1.5 var(--font-body);padding:0 4px;border-radius:5px;border:1px solid #4a6a58;color:#9fd6b8;margin-left:3px;vertical-align:1px;white-space:nowrap}
+.sb-dpsbig{display:flex;align-items:baseline;gap:8px;font-family:var(--font-num);flex-wrap:wrap}
+.sb-dpsbig b{font:800 30px/1 var(--font-num);color:#ffd76a}
+.sb-dpsbig span{font:700 11px/1.2 var(--font-body);color:#9db3a2}
+.sb-sel{width:100%;min-height:38px;border-radius:9px;border:1px solid #35584a;background:#0b1611;color:#dce8d8;font:700 12px/1.2 var(--font-body);padding:4px 8px}
+.sb-foot{flex:0 0 auto;display:flex;gap:5px;padding:6px 10px 8px;border-top:1px solid rgba(60,90,76,.5)}
+.sb-foot .sb-btn{min-height:42px;font-size:11.5px}
+@media (max-height:700px){ #sbPanel{max-height:76vh} .sb-sk{min-height:32px} .sb-btn{min-height:32px} .sb-body{gap:6px} }
+@media (max-width:360px){ #sbDpsChip i{display:none} #sbDpsChip{padding:0 7px;gap:4px} .sb-btn{font-size:10.5px} }
+
 </style>
 </head>
 <body>
@@ -3690,7 +3748,7 @@ function strikeGenesis(run, e) {
   if (!run || !e || e.dead || e.diving) return 0;
   if (e.isBoss && e.shielded) { e.flash = 0.05; return 0; }   // 무적 토템 쉴드는 그대로 존중
   const frac = genesisAuraFrac(e);
-  const dmg = e.maxHp * frac;
+  const dmg = (e.isDummy ? (e.sbPctHp || 10000) : e.maxHp) * frac;   // 32차: 수련장 허수아비는 최대 HP 비율 피해를 기준 HP(1만)로 계산 — DPS 미터기가 무한대로 튀지 않게
   e.hp -= dmg; e.flash = 0.18; run.damageDealt += dmg;
   const cols = GENESIS.aura.colors;
   /* 29차 연출: 각진 번개 선 대신 — 하늘에서 내려꽂히는 성광 기둥(holy) + 부드러운 폭발(explosion) (천국에서 벼린 심판 느낌) */
@@ -4470,12 +4528,14 @@ function createRun(heroId, opts) {
   const hero = HEROES[heroId];
   if (!hero || hero.locked) throw new Error('선택할 수 없는 직업입니다: ' + heroId);
   const seed = (opts && opts.seed != null) ? (opts.seed >>> 0) : ((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0);
+  const sandbox = !!(opts && opts.sandbox);   // 32차: 🔒 비밀 수련장 — save 무변 · 잠금 무시 · 펫 없음
   const wantMap = (opts && opts.map) || (save && save.settings && save.settings.map) || 'normal';
-  const mapId = (MAPS[wantMap] && mapUnlocked(save, wantMap)) ? wantMap : ((opts && opts.map && MAPS[opts.map]) ? opts.map : 'normal');
-  const eqPet = (opts && opts.pet !== undefined) ? opts.pet : getEquippedPet(save);
+  const mapId = sandbox ? ((opts && opts.map && MAPS[opts.map]) ? opts.map : 'normal') : ((MAPS[wantMap] && mapUnlocked(save, wantMap)) ? wantMap : ((opts && opts.map && MAPS[opts.map]) ? opts.map : 'normal'));
+  const eqPet = sandbox ? null : ((opts && opts.pet !== undefined) ? opts.pet : getEquippedPet(save));
   const diffSel = difficultyOf((opts && opts.difficulty) ? opts.difficulty : ((save && save.difficulty) || 'normal'));
   const run = {
     heroId: heroId, hero: hero, mapId: mapId, map: MAPS[mapId],
+    isSandbox: sandbox, sbRefTime: 0, sbView: (opts && opts.sbView) || null,   // 32차: 수련장 판 여부 · 기준 시간(0초) · 수련장 전용 장비 뷰
     difficulty: diffSel.id, diff: diffSel,   // 22차: 이번 판 난이도(보통/지옥/불지옥)
     dodge: makeDodgeState(),                 // 22차: 회피(구르기) 상태
     rng: mulberry32(seed), uid: 1,
@@ -4547,7 +4607,7 @@ function createRun(heroId, opts) {
 
 function recalc(run) {
   const p = run.player, h = run.hero, L = run.lv;
-  const eq = aggregateEquip(save, run.heroId || (h && h.id));   // 9차: 이 판의 직업으로 직업 일치 무기 보너스 판정
+  const eq = run.isSandbox ? aggregateEquip(run.sbView, run.heroId || (h && h.id)) : aggregateEquip(save, run.heroId || (h && h.id));   // 9차: 이 판의 직업으로 직업 일치 무기 보너스 판정 · 32차: 수련장은 sbView 장비
   const prevMax = p.maxHp || 0;
   const pg = function (id) { return SKILL_GRADE_MULT[(run.skillGrades && run.skillGrades[id]) || 0] || 1; };
   const pb = petStats(run.pet);
@@ -4584,7 +4644,7 @@ function recalc(run) {
   p.regen = 0.5 * (L.lifeAmulet || 0) * pg('lifeAmulet');
   p.bossDmg = 1 + pb.bossDmgPct / 100 + em.bossDmgPct / 100;
   p.lootMul = 1 + 0.05 * luckyLv * pg('luckyDie') + em.dropPct / 100;
-  p.genesis = genesisActive(save);   // 29차: 👑 태초 · 창세의 신검 공용 착용 → 천상 헤일로 + 패시브 심판
+  p.genesis = run.isSandbox ? !!(run.sbView && run.sbView.genesis && run.sbView.genesis.owned && run.sbView.genesis.equipped) : genesisActive(save);   // 29차: 👑 태초 · 창세의 신검 공용 착용 → 천상 헤일로 + 패시브 심판 · 32차: 수련장 sbView
   p.potionHealPct = em.potionHealPct;   // 25차 생명의 문양 — 물약 회복량(최대 60%)
   p.evadeDurBonus = em.evadeDur;        // 25차 광기의 문양 — EVADE(저스트 회피) 버프 지속 +(최대 3.0초)
   p.emblemHighGrade = em.highGradeMul;  // 25차 탐욕의 문양 — 고등급(전설·신화·유일) 가중치 배율(최대 ×2)
@@ -4949,13 +5009,13 @@ function mapOf(o) {
   if (o.settings && MAPS[o.settings.map]) return MAPS[o.settings.map];
   return MAPS.normal;
 }
-function mobAtkScale(t, D) { return hardcoreCurve(t) * difficultyOf(D).mobAtk * mapOf(D).mobAtkMul; }
-function bossAtkScale(t, D) { return (1 + (hardcoreCurve(t) - 1) * CFG.BOSS_ATK_CURVE) * difficultyOf(D).bossAtk * mapOf(D).mobAtkMul; }
-function mobHpScale(t, D) { return CFG.MOB_HP_MUL * (1 + (hardcoreCurve(t) - 1) * CFG.MOB_HP_CURVE) * difficultyOf(D).mobHp * mapOf(D).mobHpMul; }
+function mobAtkScale(t, D) { const rt = sbRefOf(t, D); return hardcoreCurve(rt) * difficultyOf(D).mobAtk * mapOf(D).mobAtkMul; }   // 32차: 수련장 판은 기준 시간(0초)으로 실제 난이도·맵 배율 그대로
+function bossAtkScale(t, D) { const rt = sbRefOf(t, D); return (1 + (hardcoreCurve(rt) - 1) * CFG.BOSS_ATK_CURVE) * difficultyOf(D).bossAtk * mapOf(D).mobAtkMul; }
+function mobHpScale(t, D) { const rt = sbRefOf(t, D); return CFG.MOB_HP_MUL * (1 + (hardcoreCurve(rt) - 1) * CFG.MOB_HP_CURVE) * difficultyOf(D).mobHp * mapOf(D).mobHpMul; }
 /* 27.4차: 극악 헬지옥 — 적이 받는 피해 감소(불지옥 0.45 → ×0.55). 일반·정예·중보·보스 공통 단일 배율
    29차: 맵 방어(말하는 섬 +15% · 오만의 탑 +25%)와 곱연산 — 예: 불지옥×오만의 탑 = 0.55 × 0.75 = 0.4125 */
 function enemyDamageMul(run) { const dr = difficultyOf(run).mobDmgReduce || 0; const mr = mapOf(run).defReduce || 0; return Math.max(0, (1 - dr) * (1 - mr)); }
-function bossHpScale(t, D) { return (1 + (hardcoreCurve(t) - 1) * CFG.BOSS_HP_CURVE) * difficultyOf(D).bossHp * mapOf(D).bossHpMul; }
+function bossHpScale(t, D) { const rt = sbRefOf(t, D); return (1 + (hardcoreCurve(rt) - 1) * CFG.BOSS_HP_CURVE) * difficultyOf(D).bossHp * mapOf(D).bossHpMul; }
 /* 매운맛 물량 보정: 초반은 정상 성장(1.0), 중반부터 서서히 낮춰 12분 Lv 45~52·골드 10,000~20,000G 유지 */
 function mobKillCurve(t) {
   if (t < 60) return 0.82;
@@ -5073,6 +5133,7 @@ function swarmRush(run) {
   return made;
 }
 function updateSpawning(run, dt) {
+  if (run.isSandbox) return;   // 32차: 수련장은 자동 스폰·무리 습격 없음(소환은 GM 패널로만)
   // 정기 무리 습격 — 45초부터 45~60초 간격 (보스전 중에는 보류 → 보스 격파 직후 바로 몰려온다)
   if (run.swarmAt == null) { run.swarmIdx = 0; run.swarmAt = SWARM_SCHEDULE[0]; }
   if (!run.boss && run.time >= run.swarmAt) {
@@ -5111,12 +5172,12 @@ function spawnMidBoss(run, id, x, y) {
   const m = MIDBOSSES[id]; if (!m) return null;
   const p = run.player;
   if (x == null || y == null) { const a = run.rng() * TAU, R = 300 + run.rng() * 80; x = p.x + Math.cos(a) * R; y = p.y + Math.sin(a) * R; }
-  const hpMul = 1 + Math.max(0, run.time - 300) * 0.0045;
+  const hpMul = 1 + Math.max(0, sbRefOf(run.time, run) - 300) * 0.0045;
   const Dm = difficultyOf(run);
   const mapM = mapOf(run);
   const e = {
     uid: run.uid++, kind: 'midboss', isBoss: false, isMidBoss: true, id: id, name: m.name, x: x, y: y, r: m.r,
-    hp: m.hp * hpMul * Dm.bossHp * mapM.bossHpMul, maxHp: m.hp * hpMul * Dm.bossHp * mapM.bossHpMul, atk: m.atk * CFG.MOB_ATK_MUL * hardcoreCurve(run.time) * Dm.bossAtk * mapM.mobAtkMul, speed: m.speed,
+    hp: m.hp * hpMul * Dm.bossHp * mapM.bossHpMul, maxHp: m.hp * hpMul * Dm.bossHp * mapM.bossHpMul, atk: m.atk * CFG.MOB_ATK_MUL * hardcoreCurve(sbRefOf(run.time, run)) * Dm.bossAtk * mapM.mobAtkMul, speed: m.speed,
     xp: m.xp * mobLevelDamp(run.level), gold: m.gold * mobGoldMul(run.time, run) * CFG.BOSS_GOLD_MUL, color: m.aura, aura: m.aura, aura2: m.aura2,
     kbx: 0, kby: 0, slowT: 0, slowF: 0, shieldCd: 0, flash: 0, dead: false, face: 1, aim: 0, burn: null, stunT: 0,
     rootT: 0, rootDps: 0, curseT: 0, curseAmp: 0, patternIdx: 0, attackCd: 1.4 * Dm.bossCd, winding: false, cast: null, spiral: null, contactCd: 0, atkCd: 0,
@@ -5127,6 +5188,7 @@ function spawnMidBoss(run, id, x, y) {
   return e;
 }
 function updateMidBossSpawns(run) {
+  if (run.isSandbox) return;   // 32차: 수련장은 중간보스 자동 스폰 없음
   const Dm = difficultyOf(run);
   if (run.nextMidAt == null) { run.nextMidAt = (Dm.midFirst != null ? Dm.midFirst : CFG.MIDBOSS_FIRST); run.midIdx = 0; }
   if (run.time + 1e-9 < run.nextMidAt) return;
@@ -5206,6 +5268,7 @@ function spawnBossAdd(run, id, hpAbs) {
 }
 
 function updateBossSpawns(run) {
+  if (run.isSandbox) return;   // 32차: 수련장은 보스 타임라인 자동 스폰 없음
   if (run.boss) return;
   if (run.time + 1e-9 < run.nextBossAt) return;
   let id, hpMul = 1;
@@ -5458,6 +5521,7 @@ function updateEnemies(run, dt) {
       if (e.rootDps > 0) { const rdt = e.rootDps * edmDot * dt; e.hp -= rdt; run.damageDealt += rdt; if (e.hp <= 0) { killEnemy(run, e); continue; } }
     }
     if (e.shieldCd > 0) e.shieldCd -= dt;
+    if (e.isDummy) { e.kbx = 0; e.kby = 0; continue; }   // 32차: 수련장 허수아비 — 제자리 고정·무행동 (도트 피해는 위에서 계속 적용)
     if (e.rootT > 0) {
       /* 30차 완전 속박 — rootT 동안 이동 · 넉백(kbx/kby) · 돌진(dash) 전부 차단 (보스·중보도 동일) */
       e.kbx = 0; e.kby = 0; e.dash = null;
@@ -5522,12 +5586,12 @@ function updateEnemies(run, dt) {
 function separateEnemies(run, dt) {
   const m = run.hash, enemies = run.enemies;
   for (let i = 0; i < enemies.length; i++) {
-    const e = enemies[i]; if (e.dead || e.isBoss || e.isMidBoss || e.isTotem || e.isClone || e.rootT > 0) continue;   // 30차: 속박된 적은 밀려나지 않는다
+    const e = enemies[i]; if (e.dead || e.isBoss || e.isMidBoss || e.isTotem || e.isClone || e.isDummy || e.rootT > 0) continue;   // 30차: 속박된 적은 밀려나지 않는다 · 32차: 허수아비 제외
     const cx = Math.floor(e.x / CELL), cy = Math.floor(e.y / CELL);
     for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) {
       const a = m.get(cellKey(cx + ox, cy + oy)); if (!a) continue;
       for (let j = 0; j < a.length; j++) {
-        const o = a[j]; if (o === e || o.dead || o.isBoss || o.isMidBoss || o.isTotem || o.isClone || o.rootT > 0) continue;
+        const o = a[j]; if (o === e || o.dead || o.isBoss || o.isMidBoss || o.isTotem || o.isClone || o.isDummy || o.rootT > 0) continue;
         const dx = e.x - o.x, dy = e.y - o.y; const min = (e.r + o.r) * 0.82; const d2 = dx * dx + dy * dy;
         if (d2 < min * min && d2 > 0.0001) {
           const d = Math.sqrt(d2); const push = (min - d) * 0.5 * Math.min(1, dt * 12);
@@ -7802,6 +7866,7 @@ function killEnemy(run, e) {
   if (e.isClone) { e.dead = true; addParticlesBurst(run, e.x, e.y, 14, '#b48cff', 200); if (e.cloneBoss) checkClones(run, e.cloneBoss); return; }   // 17차: 분신 (보상 없음)
   if (e.isTotem) { e.dead = true; addParticlesBurst(run, e.x, e.y, 16, '#ffb347', 210); if (e.totemOf) onTotemDestroyed(run, e); return; }        // 17차: 수호 토템 · 21차 불꽃 토템
   if (e.isFlameSpirit) { e.dead = true; addParticlesBurst(run, e.x, e.y, 12, '#ff9a3c', 190); return; }   // 21차: 화염 감옥의 화염 정령 (보상 없음)
+  if (e.isDummy) { e.hp = e.maxHp; return; }   // 32차: 수련장 허수아비 — 무한 HP(절대 죽지 않음·보상 없음)
   e.dead = true; run.kills++;
   addParticlesBurst(run, e.x, e.y, e.isBoss ? 46 : (e.isMidBoss ? 26 : 5), e.aura || e.color || '#a8d8b0', e.isBoss ? 300 : (e.isMidBoss ? 220 : 120));
   if (e.isBoss && e.isAdd) {
@@ -10148,6 +10213,7 @@ function updateMinions(run, dt) {
 
 /* ---------- 레벨업 · 진화 ---------- */
 function addXp(run, amount) {
+  if (run.isSandbox) return;   // 32차: 수련장은 레벨업 드래프트 없음(스킬은 GM 패널로 켜고 끔)
   run.xp += amount * ((run.player && run.player.xpMul) || 1);
   while (run.xp >= run.xpNext) {
     run.xp -= run.xpNext; run.level++; run.pendingLevels++; run.xpNext = xpToNext(run.level);
@@ -10475,6 +10541,7 @@ function applyUpgrade(run, id) {
 
 /* ---------- 클리어 / 계속 도전 ---------- */
 function checkClear(run) {
+  if (run.isSandbox) return false;   // 32차: 수련장은 19:00 클리어/페이즈 전환 없음
   if (run.cleared) return false;
   // 15차 대격변: 19:00 최종 끝판왕 `살게라스` 격파 = 완전 클리어 (생존 클리어는 22:00 안전장치)
   if (run.time >= CFG.CLEAR_TIME || run.halpasKilled) {
@@ -14287,7 +14354,7 @@ function bgmMode() {
 function bgmLabel() { const m = bgmMode(); return m === 'lullaby' ? '자장가' : (m === 'off' ? 'OFF' : 'ON'); }
 function bgmSetMode(modeName) {
   if (BGM_MODES.indexOf(modeName) < 0) modeName = 'on';
-  try { const st = (typeof safeStorage === 'function') ? safeStorage() : null; if (st) st.setItem(BGM_MODE_KEY, modeName); } catch (e) {}
+  try { const st = (typeof safeStorage === 'function') ? safeStorage() : null; if (st && !sbActive()) st.setItem(BGM_MODE_KEY, modeName); } catch (e) {}
   _bgmModeCache = modeName === 'lullaby' ? 'lullaby' : 'on';
   if (settings) settings.bgm = modeName !== 'off';
   return modeName;
@@ -15851,6 +15918,26 @@ function drawCurseSigil(c, e, t) {
 function drawEnemy(c, run, e, q) {
   if (e.isClone) { drawCloneEnemy(c, run, e, q); return; }
   if (e.isTotem) { drawTotem(c, run, e, q); return; }
+  if (e.isDummy) {   // 32차: 수련장 허수아비 — 나무 기둥·짚 십자팔·과녁 표적·무한 HP 표식
+    const t = run.time || 0;
+    const sw = 1 + 0.06 * Math.sin(t * 2.2 + e.uid);
+    if (q && q.shadows) { c.fillStyle = 'rgba(0,0,0,.36)'; c.beginPath(); c.ellipse(e.x, e.y + e.r * 0.92, e.r * 1.15, e.r * 0.45, 0, 0, TAU); c.fill(); }
+    c.fillStyle = '#6b4a2a'; c.fillRect(e.x - 5, e.y - 8, 10, 34);
+    c.fillStyle = '#8a6238'; c.fillRect(e.x - 3, e.y - 8, 3, 34);
+    c.fillStyle = '#7a5530'; c.fillRect(e.x - 26 * sw, e.y - 4, 52 * sw, 8);
+    c.fillStyle = '#c9a05a'; c.beginPath(); c.ellipse(e.x, e.y - 2, 13, 17, 0, 0, TAU); c.fill();
+    c.fillStyle = '#e0b872'; c.beginPath(); c.ellipse(e.x - 3, e.y - 6, 8, 11, 0, 0, TAU); c.fill();
+    c.fillStyle = '#d8b06a'; c.beginPath(); c.arc(e.x, e.y - 26, 11, 0, TAU); c.fill();
+    c.fillStyle = '#7a5530'; c.fillRect(e.x - 11, e.y - 30, 22, 3);
+    c.strokeStyle = '#b0342c'; c.lineWidth = 2.4; c.beginPath(); c.arc(e.x, e.y - 2, 8, 0, TAU); c.stroke();
+    c.strokeStyle = '#f2e6c8'; c.lineWidth = 1.8; c.beginPath(); c.arc(e.x, e.y - 2, 4.2, 0, TAU); c.stroke();
+    c.fillStyle = '#b0342c'; c.beginPath(); c.arc(e.x, e.y - 2, 1.8, 0, TAU); c.fill();
+    c.font = '800 10px "Pretendard", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    c.fillStyle = 'rgba(0,0,0,.7)'; c.fillText('허수아비 · 무한 HP', e.x + 1, e.y - 42 + 1);
+    c.fillStyle = '#ffe9a0'; c.fillText('허수아비 · 무한 HP', e.x, e.y - 42);
+    if (e.flash > 0) { c.fillStyle = 'rgba(255,255,255,' + (clamp(e.flash / 0.14, 0, 1) * 0.45).toFixed(3) + ')'; c.beginPath(); c.ellipse(e.x, e.y - 4, 22, 34, 0, 0, TAU); c.fill(); }
+    return;
+  }
   const isBoss = e.isBoss, isMid = !!e.isMidBoss;
   const def = isBoss ? BOSSES[e.id] : (isMid ? MIDBOSSES[e.id] : MOBS[e.id]);
   if (!def) return;
@@ -16061,7 +16148,7 @@ function equipAuraOf(saveObj) {
 }
 function drawEquipAura(c, run, q, phase) {
   const p = run.player, t = run.time || 0;
-  const au = equipAuraOf(save);
+  const au = equipAuraOf((run && run.isSandbox && run.sbView) ? run.sbView : save);   // 32차: 수련장 판은 sbView 장비로 오라 표시
   if (phase === 'back') {
     // 1) 방어구·반지 오라 — 투구·갑옷·반지 중 최고 등급 색으로 발밑에 얇은 회전 룬 링 (은은하게)
     if (au.armorGrade >= 1) {
@@ -16294,7 +16381,7 @@ const ENH_RUNES = {
 function weaponEnhAuraSpec(e) { e = e | 0; return (e >= 7 && e <= 10) ? WEAPON_ENH_AURA[e] : null; }
 function drawWeaponEnhAura(c, run, q, layer) {
   const p = run && run.player; if (!p || !c) return false;
-  const au = equipAuraOf(save); const e = au.weaponEnh | 0; const sp = weaponEnhAuraSpec(e); if (!sp) return false;
+  const au = equipAuraOf((run && run.isSandbox && run.sbView) ? run.sbView : save); const e = au.weaponEnh | 0; const sp = weaponEnhAuraSpec(e); if (!sp) return false;   // 32차: 수련장 sbView
   if (layer !== 'back' && layer !== 'front') return false;
   const t = run.time || 0;
   const cx = p.x, cy = p.y - 4, R = sp.ring;
@@ -19201,6 +19288,7 @@ function safeStorage() {
 }
 
 function persistSave() {
+  if (sbActive()) return false;   // 32차: 수련장(run.isSandbox) 중에는 실제 세이브 절대 쓰기 0건
   if (!save) return false;
   const res = atomicSave(safeStorage(), save, Date.now());
   if (res && res.ok && res.save) { save.updatedAt = res.save.updatedAt; return true; }
@@ -19342,6 +19430,7 @@ function updateSpeedBtn() {
 /* 전리품 정산 — 판 도중에 획득한 장비·주문서·가루·조각을 영구 저장소로 옮긴다.
    pending 배열을 비우며 옮기므로 여러 번 호출해도 중복 지급은 0. */
 function commitLoot(r) {
+  if (r && r.isSandbox) return 0;   // 32차: 수련장 전리품은 실제 저장소로 절대 이동하지 않는다
   if (!r || !r.loot || !save) return 0;
   let moved = 0;
   if (r.loot.items && r.loot.items.length) {
@@ -19380,6 +19469,7 @@ function commitLoot(r) {
 }
 
 function commitRun(r, opts) {
+  if (r && r.isSandbox) return { added: 0, total: 0, sandbox: true };   // 32차: 수련장 판은 정산하지 않는다(골드·기록·클리어 0)
   if (!r || !save) return { added: 0, total: 0 };
   const o = opts || {};
   if (r.runCommitted) return { added: 0, total: r.committedGold || 0, already: true };
@@ -21385,6 +21475,7 @@ function sleepReleaseWakeLock() {
   sleepState.wakeLock = null;
 }
 function enterSleep() {
+  if (sbActive()) return { ok: false, msg: '수련장에서는 절전 자동사냥을 쓸 수 없습니다' };   // 32차: 수련장은 절전 자동화 불가
   if (sleepState.active) return { ok: true, already: true };
   if (mode !== 'game' || !run) return { ok: false, msg: '전투 중에만 절전 자동사냥을 켤 수 있습니다' };
   if (run.phase === 'dead' || !run.alive) return { ok: false, msg: '쓰러진 상태에서는 절전을 켤 수 없습니다' };
@@ -21446,6 +21537,7 @@ function exitSleep() {
 
 function startRun(heroId) {
   if (!save) return;
+  if (SB.active) sbExit();   // 32차: 수련장 중 새 일반 판 요청 → 수련장 종료 후 정상 시작
   if (sleepState.active) exitSleep();
   // 어떤 경로로든 새 판을 시작하기 전에, 남아 있는 이전 판이 있으면 반드시 정산한다.
   // (일시정지→새로 시작, 다시 도전, 타이틀→시작 … 모든 길을 여기서 한 번에 막아 둔다)
@@ -21468,6 +21560,7 @@ function startRun(heroId) {
 }
 
 function goTitle() {
+  if (SB.active) { sbExit(); return; }   // 32차: 수련장 종료 요청은 sbExit 로
   if (sleepState.active) exitSleep();
   if (run) { commitRun(run); onlineOnRunEnd(run); }   // 27차: 중도 이탈도 딜 합산
   run = null; mode = 'title'; resetConfirm(); synthResult = null;
@@ -21480,6 +21573,7 @@ function goTitle() {
 
 function togglePause() {
   if (!run || mode !== 'game' || run.phase || run.levelUpPending) return;
+  if (run.isSandbox) { showToast('수련장에서는 🧪 GM 패널을 사용하세요'); return; }   // 32차: 수련장 전용 일시정지 없음
   if (run.paused) {
     run.paused = false; hideEl('pauseScreen'); resetConfirm();
   } else {
@@ -21556,6 +21650,7 @@ function onPickCard(idx) {
 }
 
 function openClearScreen() {
+  if (run && run.isSandbox) return;   // 32차: 수련장은 클리어 정산 없음
   clearShown = true;
   commitRun(run, { end: true });
   onlineOnRunEnd(run);   // 27차: 보스 딜 합산 · 랭킹 동기화
@@ -21568,6 +21663,7 @@ function openClearScreen() {
 }
 
 function openDeadScreen() {
+  if (run && run.isSandbox) { sbRevive(run); return; }   // 32차: 수련장은 사망 대신 즉시 부활
   deadShown = true;
   commitRun(run, { end: true });
   onlineOnRunEnd(run);   // 27차: 보스 딜 합산 · 랭킹 동기화
@@ -21965,14 +22061,15 @@ function frame(ts) {
     if (run.camShake > 0) run.camShake = Math.max(0, run.camShake - dt * 42);
     if (run.punchT > 0) run.punchT = Math.max(0, run.punchT - dt);
     decayJoyInertia(dt);   // 18차: 손을 뗀 직후 0.12초 부드러운 관성 감쇠
-    if (run.phase === 'clear' && !clearShown) openClearScreen();
-    else if (run.phase === 'dead' && !deadShown) openDeadScreen();
+    if (run.phase === 'clear' && !clearShown) { if (run.isSandbox) run.phase = null; else openClearScreen(); }
+    else if (run.phase === 'dead' && !deadShown) { if (run.isSandbox) sbRevive(run); else openDeadScreen(); }
     else if (run.levelUpPending && !levelShown) openLevelScreen();
     if (!run.phase && !run.paused && !run.levelUpPending) {
       run.viewR = viewRadius();
       advance(run, dt, run.speedMult || 1);
     }
     updateHud();
+    if (run.isSandbox) sbFrame(ts);   // 32차: 수련장 DPS 미터기 샘플링
   }
   // 3단계: BGM 테마 자동 전환 (타이틀 → 전투 → 보스전), 일시정지/클리어/사망 시 정지
   if (mode === 'title') Bgm.setTheme('title');
@@ -22006,6 +22103,7 @@ function initUI() {
   document.addEventListener('touchstart', function () { Bgm.unlock(); }, true);
   refreshTitle();
   onlineInit();   // 27차: 서버 모달 · 닉네임 · 전 서버 알림 폴링
+  sbInit();       // 32차: ?test=1 게이트 — 통과할 때만 비밀 수련장 DOM 생성
   requestAnimationFrame(frame);
 }
 
@@ -22302,6 +22400,7 @@ function onlineScheduleSync() {
   onlineState.syncTimer = setTimeout(function () { onlineState.syncTimer = 0; onlineSyncRanking(false); }, wait);
 }
 function onlineSyncRanking(force) {
+  if (sbActive()) return Promise.resolve({ ok: false, sandbox: true });   // 32차: 수련장은 실서버(랭킹) 쓰기 0건
   if (!save) return Promise.resolve({ ok: false, error: '저장 데이터 없음' });
   let o;
   try { o = onlineEnsureProfile(save); } catch (e) { return Promise.resolve({ ok: false, error: String(e) }); }
@@ -22374,6 +22473,7 @@ function onlineFeedRowHtml(it) {
 }
 function onlinePublishFeed(type, text) {
   try {
+    if (sbActive()) return Promise.resolve({ ok: false, sandbox: true });   // 32차: 수련장은 알림 피드 쓰기 0건
     if (typeof fetch !== 'function') { onlineState.offline = true; return Promise.resolve({ ok: false, offline: true }); }
     if (!save) return Promise.resolve({ ok: false });
     const o = onlineEnsureProfile(save);
@@ -22408,6 +22508,7 @@ function onlineIngestFeed(raw, first) {
   return out;
 }
 function onlinePollFeed() {
+  if (sbActive()) return Promise.resolve({ ok: false, sandbox: true });   // 32차: 수련장은 피드 폴링 중지
   if (typeof document !== 'undefined' && document.hidden) return Promise.resolve({ ok: false, hidden: true });
   if (!save) return Promise.resolve({ ok: false });
   const o = onlineEnsureProfile(save);
@@ -22431,6 +22532,7 @@ function onlineAnyModalOpen() {
   return false;
 }
 function onlineTickerBlocked() {
+  if (sbActive()) return true;   // 32차: 수련장 중 전서버 알림 띠 숨김
   if (!save || !save.online || save.online.feedOn === false) return true;
   if (typeof sleepState !== 'undefined' && sleepState && sleepState.active) return true;
   if (typeof bgmMode === 'function' && bgmMode() === 'lullaby') return true;
@@ -22559,6 +22661,7 @@ function onlineFetchContrib() {
   }, function (e) { return { ok: false, error: String(e) }; });
 }
 function onlineFetchRaidSilent() {
+  if (sbActive()) return Promise.resolve(null);   // 32차: 수련장은 raid/current 초기화 쓰기까지 차단
   return onlineGet('raid/current').then(function (res) {
     if (!res.ok) return null;
     const raid = onlineSanitizeRaid(res.data);
@@ -22613,6 +22716,7 @@ function onlineBankRunDamage(r) {
 }
 function onlinePushRunDamage(r, immediate) {
   try {
+    if (sbActive() || (r && r.isSandbox)) return 0;   // 32차: 수련장 피해는 협동 보스 기여도 0
     if (!save || !r) return 0;
     onlineBankRunDamage(r);
     const dmg = Math.min(ONLINE.DMG_CAP, Math.floor(r.raidDmg || 0));
@@ -22628,6 +22732,7 @@ function onlinePushRunDamage(r, immediate) {
 }
 function onlineFlushRaid() {
   try {
+    if (sbActive()) return Promise.resolve({ ok: false, sandbox: true });   // 32차: 수련장은 협동 보스 전송 0건
     if (!save) return Promise.resolve({ ok: false });
     const o = onlineEnsureProfile(save);
     if (!o.nick || !o.uid) return Promise.resolve({ ok: false, error: '닉네임 미설정' });
@@ -22772,6 +22877,7 @@ function onlineAfterEmblem(res) {
 function onlineOnBossKill(run, e) {
   try {
     if (!run || !e) return;
+    if (run.isSandbox || sbActive()) return;   // 32차: 수련장 보스 처치 → 협동 보스 딜 합산 0건
     if (!(e.isBoss || e.isMidBoss)) return;
     if (typeof sleepState !== 'undefined' && sleepState && sleepState.active) onlinePushRunDamage(run, false);
     else onlinePushRunDamage(run, true);
@@ -22780,6 +22886,7 @@ function onlineOnBossKill(run, e) {
 function onlineOnRunEnd(r) {
   try {
     if (!r || r.onlineEnded) return;
+    if (r.isSandbox || sbActive()) { r.onlineEnded = true; return; }   // 32차: 수련장 종료 → 랭킹·기여도 전송 0건
     r.onlineEnded = true;
     if (!save || !save.online || !save.online.nick) return;
     onlinePushRunDamage(r, true);
@@ -22831,6 +22938,7 @@ function switchServerTab(tab) {
   onlineRefreshServer();
 }
 function onlineRefreshServer() {
+  if (sbActive()) return;   // 32차: 수련장 중 서버 모달 동기화 차단
   if (!serverOpen || !save) return;
   const o = onlineEnsureProfile(save);
   if (serverTab === 'rank') {
@@ -23100,6 +23208,691 @@ function onlineInit() {
 /* =========================================================================
    테스트 · 디버그 API
    ========================================================================= */
+/* =========================================================================
+   32차: 🔒 비밀 수련장 (?test=1) — 윤현규님 전용 전 직업 테스트 샌드박스 (GM 룸)
+   · new URLSearchParams(location.search).get('test') === '1' 일 때만 활성 (기본 URL 은 DOM·버튼 0개)
+   · run.isSandbox === true 인 동안 localStorage 3키 · 실서버 쓰기 0건 (persistSave/commitRun/online* 가드)
+   · 수련장 종료 시 실제 save 는 단 1바이트도 바뀌지 않는다 (sbView 장비·기준 시간 0초·자동 스폰/레벨업/정산 없음)
+   ========================================================================= */
+const SB_GRADES = [
+  { v: 0, label: '일반' }, { v: 2, label: '희귀' }, { v: 3, label: '영웅' }, { v: 4, label: '전설' },
+  { v: 5, label: '신화' }, { v: 6, label: '유일' }, { v: 7, label: '창세의 신검' }
+];
+const SB_ENHS = [0, 7, 8, 9, 10];
+const SB_SLOTS = ['weapon', 'helmet', 'armor', 'ring'];
+const SB_PASSIVES = ['whetstone', 'feather', 'spellbook', 'ironplate', 'soulLantern', 'magnet', 'lifeAmulet', 'luckyDie'];
+const SB_BOSS_IDS = Object.keys(BOSSES);
+const SB_MID_IDS = MIDBOSS_ORDER.slice();
+const SB_MOB_PACK = ['goblin', 'orc', 'skeleton', 'fallen', 'murloc', 'kobold', 'spatoi', 'bugbear', 'lycan', 'zombie', 'ghoul', 'felhound', 'darkelf', 'succubus', 'troll'];
+var SB = {
+  allowed: false, active: false, panelOpen: false, tab: 'basic',
+  hero: 'knight', difficulty: 'normal', map: 'normal', enh: 0, grade: 0, genesis: false,
+  slotsOn: { weapon: true, helmet: true, armor: true, ring: true },
+  god: true, items: { weapon: null, helmet: null, armor: null, ring: null }, view: null,
+  skillsByHero: {}, dpsQ: [], lastDmg: 0, dpsStart: 0, dps5: 0, dps: 0, dpsPeak: 0,
+  domBuilt: false, chipAt: -1, frameN: 0
+};
+
+function sbGateOn() {
+  try {
+    const q = (typeof location !== 'undefined' && location && location.search) ? String(location.search) : '';
+    if (typeof URLSearchParams === 'function') return new URLSearchParams(q).get('test') === '1';
+    if (q.length < 2) return false;
+    const parts = q.replace(/^\?/, '').split('&');
+    for (let i = 0; i < parts.length; i++) {
+      const kv = parts[i].split('=');
+      if (decodeURIComponent(kv[0] || '') === 'test' && decodeURIComponent(kv[1] || '') === '1') return true;
+    }
+  } catch (e) {}
+  return false;
+}
+function sbActive() { return !!(SB.active || (run && run.isSandbox)); }
+function sbRefOf(t, D) { return (D && typeof D === 'object' && D.isSandbox) ? (D.sbRefTime || 0) : t; }
+
+function sbInit() {
+  try {
+    SB.allowed = sbGateOn();
+    if (!SB.allowed) return;
+    sbMountDom();
+  } catch (e) {}
+}
+
+function sbRootHtml() {
+  return '' +
+    '<button id="sbToggleBtn" type="button" aria-label="GM 패널 열기/닫기">🧪 GM</button>' +
+    '<div id="sbDpsChip" aria-live="off"><span>DPS</span><b id="sbDpsVal">0</b><i id="sbDpsSum">5초 0</i></div>' +
+    '<section id="sbPanel" class="hidden" role="dialog" aria-label="비밀 수련장 GM 패널">' +
+      '<div class="sb-head"><b>🧪 비밀 수련장</b><span id="sbHeadInfo"></span><button class="sb-x" type="button" data-sbact="closePanel" aria-label="패널 접기">✕</button></div>' +
+      '<div class="sb-tabs">' +
+        '<button type="button" class="sel" data-sbact="tab" data-tab="basic">직업·난이도</button>' +
+        '<button type="button" data-sbact="tab" data-tab="gear">장비</button>' +
+        '<button type="button" data-sbact="tab" data-tab="skill">스킬·융합</button>' +
+        '<button type="button" data-sbact="tab" data-tab="spawn">소환·DPS</button>' +
+      '</div>' +
+      '<div class="sb-body">' +
+        '<div class="sb-page" data-sbpage="basic">' +
+          '<div class="sb-sec"><div class="sb-lab">직업 <small>즉시 전환 (새 수련장)</small></div><div class="sb-row" id="sbHeroRow"></div></div>' +
+          '<div class="sb-sec"><div class="sb-lab">난이도 <small>실제 몹·보스 HP·공격력·뎀감 배율 100%</small></div><div class="sb-row" id="sbDiffRow"></div><div class="sb-stat" id="sbDiffHint" style="margin-top:5px"></div></div>' +
+          '<div class="sb-sec"><div class="sb-lab">맵 <small>실제 몹·보스 배율 100%</small></div><div class="sb-row" id="sbMapRow"></div><div class="sb-stat" id="sbMapHint" style="margin-top:5px"></div></div>' +
+          '<div class="sb-sec"><div class="sb-lab">현재 스탯</div><div class="sb-stat" id="sbStatLine"></div></div>' +
+        '</div>' +
+        '<div class="sb-page hidden" data-sbpage="gear">' +
+          '<div class="sb-sec"><div class="sb-lab">강화 단계 <small>+7~+10 파스텔 오라 1.00~1.58×</small></div><div class="sb-row" id="sbEnhRow"></div></div>' +
+          '<div class="sb-sec"><div class="sb-lab">등급 <small>창세의 신검 = 천상 심판</small></div><div class="sb-row" id="sbGradeRow"></div></div>' +
+          '<div class="sb-sec"><div class="sb-lab">부위 착용/해제 <small id="sbAuraHint"></small></div><div class="sb-row" id="sbSlotRow"></div>' +
+            '<div class="sb-row" style="margin-top:5px"><button class="sb-btn" type="button" data-sbact="gearAll">전체 착용</button><button class="sb-btn warn" type="button" data-sbact="gearClear">전체 해제(노장비)</button></div>' +
+            '<div class="sb-items" id="sbGearInfo" style="margin-top:6px"></div></div>' +
+        '</div>' +
+        '<div class="sb-page hidden" data-sbpage="skill">' +
+          '<div class="sb-row"><button class="sb-btn on" type="button" data-sbact="skillsAllOn">스킬 전체 ON (만렙)</button><button class="sb-btn" type="button" data-sbact="skillsAllOff">스킬 전체 OFF</button></div>' +
+          '<div class="sb-sec"><div class="sb-lab">스킬 · 진화 · 융합 · 패시브 <small>Lv1 ↔ maxLv · ON/OFF</small></div><div id="sbSkillList"></div></div>' +
+        '</div>' +
+        '<div class="sb-page hidden" data-sbpage="spawn">' +
+          '<div class="sb-sec"><div class="sb-lab">실시간 DPS <small>최근 5초 누적 / 초당</small></div>' +
+            '<div class="sb-dpsbig"><b id="sbDpsBig">0</b><span id="sbDpsBigSub">초당 · 최근 5초 누적 0</span></div></div>' +
+          '<div class="sb-sec"><div class="sb-lab">소환</div>' +
+            '<div class="sb-row"><button class="sb-btn" type="button" data-sbact="spawnDummy">🎯 허수아비 1기 (무한 HP)</button><button class="sb-btn" type="button" data-sbact="spawnPack">👥 일반 몹 15마리</button></div>' +
+            '<div class="sb-row" style="margin-top:5px"><button class="sb-btn warn" type="button" data-sbact="clearAll">🧹 전부 초기화</button><button class="sb-btn" type="button" data-sbact="dpsReset">DPS 초기화</button></div></div>' +
+          '<div class="sb-sec"><div class="sb-lab">보스 18종 즉시 소환</div>' +
+            '<select id="sbBossSel" class="sb-sel" aria-label="보스 선택"></select>' +
+            '<div class="sb-row" style="margin-top:5px"><button class="sb-btn on" type="button" data-sbact="spawnBossSel">👑 선택 보스 소환</button></div></div>' +
+          '<div class="sb-sec"><div class="sb-lab">중간보스 6종 즉시 소환</div>' +
+            '<select id="sbMidSel" class="sb-sel" aria-label="중간보스 선택"></select>' +
+            '<div class="sb-row" style="margin-top:5px"><button class="sb-btn on" type="button" data-sbact="spawnMidSel">⚔️ 선택 중간보스 소환</button></div></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="sb-foot">' +
+        '<button class="sb-btn" type="button" data-sbact="heal" id="sbHealBtn">❤ 체력 100%</button>' +
+        '<button class="sb-btn on" type="button" data-sbact="god" id="sbGodBtn">🛡 무적 ON</button>' +
+        '<button class="sb-btn dng" type="button" data-sbact="exit" id="sbExitBtn">나가기</button>' +
+      '</div>' +
+    '</section>';
+}
+
+function sbMountDom() {
+  if (SB.domBuilt) return;
+  if (typeof document === 'undefined' || !document.createElement) return;
+  const app = document.getElementById('app'); if (!app) return;
+  const startBtn = document.getElementById('startBtn');
+  if (startBtn && startBtn.parentNode && startBtn.parentNode.insertBefore) {
+    const lb = document.createElement('button');
+    lb.id = 'sbLaunchBtn'; lb.type = 'button'; lb.className = 'sbbtn'; lb.textContent = '🧪 비밀 수련장';
+    lb.setAttribute('aria-label', '비밀 수련장 열기');
+    lb.addEventListener('click', function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); sbEnter(); });
+    startBtn.parentNode.insertBefore(lb, startBtn.nextSibling);
+  }
+  const root = document.createElement('div');
+  root.id = 'sbRoot'; root.className = 'hidden';
+  root.innerHTML = sbRootHtml();
+  if (app.appendChild) app.appendChild(root);
+  SB.domBuilt = true;
+  root.addEventListener('click', sbOnClick);
+  try {
+    const bs = root.querySelector('#sbBossSel');
+    if (bs) bs.innerHTML = SB_BOSS_IDS.map(function (id) { return '<option value="' + id + '">' + escHtml(BOSSES[id].name + ' · ' + (BOSSES[id].title || '')) + '</option>'; }).join('');
+    const ms = root.querySelector('#sbMidSel');
+    if (ms) ms.innerHTML = SB_MID_IDS.map(function (id) { return '<option value="' + id + '">' + escHtml(MIDBOSSES[id].name + ' · ' + (MIDBOSSES[id].title || '')) + '</option>'; }).join('');
+    const tg = root.querySelector('#sbToggleBtn');
+    if (tg) tg.addEventListener('click', function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); SB.panelOpen = !SB.panelOpen; sbRender(); sfx('click'); });
+  } catch (e) {}
+}
+
+/* ---------- 진입 / 종료 ---------- */
+function sbEnter() {
+  if (!SB.allowed || !sbGateOn()) return false;
+  if (SB.active) return true;
+  if (run || mode !== 'title') return false;
+  if (sleepState.active) exitSleep();
+  SB.active = true;
+  SB.hero = (settings && isWeaponClass(settings.hero)) ? settings.hero : 'knight';
+  SB.difficulty = (save && DIFFICULTIES[save.difficulty]) ? save.difficulty : 'normal';
+  SB.map = (save && save.settings && MAPS[save.settings.map]) ? save.settings.map : 'normal';
+  SB.enh = 0; SB.grade = 0; SB.genesis = false;
+  SB.slotsOn = { weapon: true, helmet: true, armor: true, ring: true };
+  SB.god = true; SB.skillsByHero = {}; SB.panelOpen = true; SB.tab = 'basic';
+  sbBuildEquip(SB.hero);
+  sbStartRun(SB.hero);
+  const root = document.getElementById('sbRoot'); if (root && root.classList) root.classList.remove('hidden');
+  sbRender();
+  return true;
+}
+
+function sbExit() {
+  if (!SB.active) return false;
+  SB.active = false; SB.panelOpen = false;
+  run = null; mode = 'title'; resetConfirm(); synthResult = null;
+  const root = document.getElementById('sbRoot'); if (root && root.classList) root.classList.add('hidden');
+  hideEl('hud'); hideEl('levelScreen'); hideEl('pauseScreen'); hideEl('clearScreen'); hideEl('deadScreen'); hideEl('codeScreen');
+  hideEl('forgeScreen'); hideEl('synthScreen'); hideEl('recipeScreen'); hideEl('itemScreen'); hideEl('sleepOverlay');
+  showEl('titleScreen');
+  clearShown = deadShown = levelShown = false;
+  joy.active = false; joy.id = null; joy.inertT = 0; joy.ivx = 0; joy.ivy = 0; keys = {};
+  const hf = document.getElementById('hurtFlash'); if (hf && hf.classList) { hf.classList.remove('low'); hf.style.opacity = '0'; }
+  const lvh = document.getElementById('lowHpVignette'); if (lvh && lvh.classList) { lvh.classList.remove('warn'); lvh.classList.remove('danger'); lvh.classList.remove('on'); }
+  lastTs = 0;
+  refreshTitle();
+  return true;
+}
+
+function sbStartRun(heroId) {
+  const seed = ((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0);
+  const r = createRun(heroId, { seed: seed, sandbox: true, difficulty: SB.difficulty, map: SB.map, pet: null, sbView: SB.view });
+  r.isSandbox = true; r.sbRefTime = 0;
+  r.speedMult = 1; speedIdx = 0;
+  r.viewR = viewRadius();
+  r.camera.x = r.player.x - VW / (2 * CFG.WORLD_ZOOM); r.camera.y = r.player.y - VH / (2 * CFG.WORLD_ZOOM);
+  run = r; mode = 'game';
+  SB.hero = heroId;
+  r.god = !!SB.god;
+  resetConfirm();
+  ['titleScreen', 'levelScreen', 'pauseScreen', 'clearScreen', 'deadScreen', 'codeScreen', 'forgeScreen', 'synthScreen', 'recipeScreen', 'itemScreen', 'serverScreen', 'nickScreen', 'sleepOverlay'].forEach(function (id) { hideEl(id); });
+  showEl('hud');
+  _skillBarSig = '';
+  updateSpeedBtn(); updateHud();
+  sbResetDps();
+  return r;
+}
+
+function sbSetHero(heroId) {
+  if (!run || !run.isSandbox || !HEROES[heroId] || SB.hero === heroId) return;
+  sbSnapshotSkills();
+  SB.hero = heroId;
+  sbBuildEquip(heroId);
+  sbStartRun(heroId);
+  sbRestoreSkills();
+  sbRender();
+}
+function sbSetDifficulty(id) {
+  if (!DIFFICULTIES[id]) return;
+  SB.difficulty = id;
+  if (run && run.isSandbox) {
+    run.difficulty = id; run.diff = DIFFICULTIES[id];
+    recalc(run);
+    sbClearEnemies();
+    addText(run, run.player.x, run.player.y - 46, '난이도: ' + DIFFICULTIES[id].name, '#ffe9a0', 16, true);
+    updateHud();
+  }
+  sbRender();
+}
+function sbSetMap(id) {
+  if (!MAPS[id]) return;
+  SB.map = id;
+  if (run && run.isSandbox) {
+    run.mapId = id; run.map = MAPS[id];
+    recalc(run);
+    sbClearEnemies();
+    addText(run, run.player.x, run.player.y - 46, '맵: ' + MAPS[id].name, '#ffe9a0', 16, true);
+    updateHud();
+  }
+  sbRender();
+}
+
+/* ---------- 수련장 장비 (실제 save 무변 · run.sbView 만 사용) ---------- */
+function sbBuildEquip(heroId) {
+  const cls = isWeaponClass(heroId) ? heroId : 'knight';
+  const rng = mulberry32(0x5b32a1);
+  const isGen = !!SB.genesis && !!SB.slotsOn.weapon;
+  const grade = SB.genesis ? 6 : (SB.grade | 0);
+  const enh = SB.enh | 0;
+  const items = { weapon: null, helmet: null, armor: null, ring: null };
+  let n = 0;
+  for (let i = 0; i < SB_SLOTS.length; i++) {
+    const sl = SB_SLOTS[i]; n++;
+    if (!SB.slotsOn[sl]) { items[sl] = null; continue; }
+    if (sl === 'weapon' && isGen) { items[sl] = genesisWeaponFor(cls); continue; }
+    const it = makeItem(rng, sl, grade, sl === 'weapon' ? cls : undefined);
+    it.enh = enh; it.uid = 9000 + n; it.locked = true;
+    items[sl] = it;
+  }
+  SB.items = items;
+  const view = {
+    settings: { hero: cls },
+    equipped: { helmet: items.helmet, armor: items.armor, ring: items.ring },
+    equippedWeapons: emptyEquippedWeapons(),
+    genesis: { owned: isGen, equipped: isGen }
+  };
+  if (items.weapon && !isGen) view.equippedWeapons[cls] = items.weapon;
+  SB.view = view;
+  return view;
+}
+function sbApplyGear() {
+  if (!run || !run.isSandbox) return;
+  sbBuildEquip(run.hero.id);
+  run.sbView = SB.view;
+  recalc(run);
+  run.player.hp = run.player.maxHp;
+  sbRender();
+}
+function sbSetEnh(e) { SB.enh = e | 0; sbApplyGear(); }
+function sbSetGrade(g) {
+  if (g === 7) { SB.genesis = true; SB.grade = 6; } else { SB.genesis = false; SB.grade = g | 0; }
+  sbApplyGear();
+}
+function sbToggleSlot(slot) {
+  if (SB_SLOTS.indexOf(slot) < 0) return;
+  SB.slotsOn[slot] = !SB.slotsOn[slot];
+  sbApplyGear();
+}
+function sbSetAllSlots(on) {
+  for (let i = 0; i < SB_SLOTS.length; i++) SB.slotsOn[SB_SLOTS[i]] = !!on;
+  sbApplyGear();
+}
+
+/* ---------- 스킬 · 진화 · 비밀 융합 ---------- */
+function sbSkillMaxLv(id) { const u = UPGRADES[id]; return u ? (u.maxLv || 1) : 1; }
+function sbEvoActive(evoId) {
+  if (!run) return false;
+  const he = HEROES[run.hero.id];
+  if (he && he.evoId === evoId) return run.player.evo === evoId;
+  for (let i = 0; i < SUB_EVOS.length; i++) if (SUB_EVOS[i].evo === evoId) return !!(run.evoSkills && run.evoSkills[SUB_EVOS[i].base] === evoId);
+  return !!(run.lv && run.lv[evoId]);
+}
+function sbSetSkillLv(id, lv) {
+  if (!run || !run.isSandbox) return;
+  const u = UPGRADES[id]; if (!u) return;
+  const max = u.maxLv || 1;
+  lv = Math.max(0, Math.min(max, lv | 0));
+  if (lv > 0) run.lv[id] = lv; else delete run.lv[id];
+  if (lv === 0) {
+    const se = subEvoOfBase(id);
+    if (se && run.evoSkills && run.evoSkills[id] === se.evo) { delete run.evoSkills[id]; delete run.lv[se.evo]; if (run.evolved) delete run.evolved[se.evo]; }
+    const he = HEROES[run.hero.id];
+    if (he && he.skill === id && run.player.evo === he.evoId) { run.player.evo = null; delete run.lv[he.evoId]; if (run.evolved) delete run.evolved[he.evoId]; }
+  }
+  recalc(run);
+  if (lv > 0) checkEvolution(run);
+  sbRender();
+}
+function sbToggleEvo(evoId, base, kind) {
+  if (!run || !run.isSandbox) return;
+  if (!UPGRADES[evoId]) return;
+  let se = null; for (let i = 0; i < SUB_EVOS.length; i++) if (SUB_EVOS[i].evo === evoId) se = SUB_EVOS[i];
+  if (sbEvoActive(evoId)) {
+    if (kind === 'main' || (HEROES[run.hero.id] && HEROES[run.hero.id].evoId === evoId)) { if (run.player.evo === evoId) run.player.evo = null; }
+    else if (se && run.evoSkills && run.evoSkills[se.base] === evoId) delete run.evoSkills[se.base];
+    if (run.evolved) delete run.evolved[evoId];
+    delete run.lv[evoId];
+  } else {
+    let b = base || (se ? se.base : null), p = se ? se.partner : null, reqP = 1;
+    if (kind === 'main' || (HEROES[run.hero.id] && HEROES[run.hero.id].evoId === evoId)) { const h = HEROES[run.hero.id]; b = h.skill; p = h.evoPartner; reqP = h.evoPartnerLv || 1; }
+    if (!b || !UPGRADES[b]) return;
+    run.lv[b] = sbSkillMaxLv(b);
+    if (p) run.lv[p] = Math.max(run.lv[p] || 0, reqP);
+    checkEvolution(run);
+  }
+  recalc(run);
+  sbRender();
+}
+function sbToggleFusionOff(fid) {
+  if (!run || !fusionActive(run, fid)) return;
+  const rec = run.fusions[fid];
+  delete run.fusions[fid];
+  if (run.fusedA && rec) { if (run.fusedA[rec.a] === fid) delete run.fusedA[rec.a]; if (run.fusedA[rec.b] === fid) delete run.fusedA[rec.b]; }
+  delete run.lv[fid]; if (run.evolved) delete run.evolved[fid];
+  for (let i = 0; i < FUSIONS.length; i++) { const g = FUSIONS[i]; if ((g.tier || 1) >= 2 && (g.a === fid || g.b === fid) && fusionActive(run, g.id)) sbToggleFusionOff(g.id); }
+}
+function sbToggleFusion(fid) {
+  if (!run || !run.isSandbox) return;
+  const f = FUSION_BY_ID[fid]; if (!f) return;
+  if (fusionActive(run, fid)) { sbToggleFusionOff(fid); recalc(run); sbRender(); return; }
+  const combos = fusionCombosOf(f);
+  let c = combos[0];
+  for (let i = 0; i < combos.length; i++) {
+    const ua = UPGRADES[combos[i].a], ub = UPGRADES[combos[i].b];
+    const okA = ua && ua.fusion ? fusionActive(run, combos[i].a) : true;
+    const okB = ub && ub.fusion ? fusionActive(run, combos[i].b) : true;
+    if (okA && okB) { c = combos[i]; break; }
+  }
+  const ensureMat = function (mid) {
+    const u = UPGRADES[mid]; if (!u) return;
+    if (u.fusion) { if (!fusionActive(run, mid)) sbToggleFusion(mid); return; }
+    run.lv[mid] = Math.max(run.lv[mid] || 0, u.maxLv || 5);
+  };
+  ensureMat(c.a); ensureMat(c.b);
+  if (run.fusedA) {
+    if (run.fusedA[c.a] && run.fusedA[c.a] !== fid) sbToggleFusionOff(run.fusedA[c.a]);
+    if (run.fusedA[c.b] && run.fusedA[c.b] !== fid) sbToggleFusionOff(run.fusedA[c.b]);
+  }
+  applyFusion(run, fid, { a: c.a, b: c.b });
+  recalc(run);
+  sbRender();
+}
+function sbSkillsAllOn() {
+  if (!run || !run.isSandbox) return;
+  const gs = sbSkillListOf(run.hero.id);
+  for (let gi = 0; gi < gs.length; gi++) for (let i = 0; i < gs[gi].items.length; i++) {
+    const it = gs[gi].items[i];
+    if (it.fusion || it.evo) continue;
+    const u = UPGRADES[it.id]; if (u) run.lv[it.id] = u.maxLv || 1;
+  }
+  recalc(run);
+  checkEvolution(run);
+  sbRender();
+}
+function sbSkillsAllOff() {
+  if (!run || !run.isSandbox) return;
+  const h = HEROES[run.hero.id];
+  run.lv = {}; run.lv[h.skill] = 1;
+  run.fusions = {}; run.fusedA = {}; run.evoSkills = {}; run.evolved = {};
+  run.player.evo = null;
+  recalc(run);
+  sbRender();
+}
+function sbSnapshotSkills() {
+  if (!run || !run.isSandbox) return;
+  try { SB.skillsByHero[run.hero.id] = JSON.stringify({ lv: run.lv, fusions: run.fusions, fusedA: run.fusedA, evoSkills: run.evoSkills, evolved: run.evolved, playerEvo: run.player.evo }); } catch (e) {}
+}
+function sbRestoreSkills() {
+  if (!run || !run.isSandbox) return;
+  const raw = SB.skillsByHero[run.hero.id]; if (!raw) return;
+  try {
+    const s = JSON.parse(raw);
+    run.lv = s.lv || {}; run.fusions = s.fusions || {}; run.fusedA = s.fusedA || {}; run.evoSkills = s.evoSkills || {}; run.evolved = s.evolved || {};
+    run.player.evo = s.playerEvo || null;
+    recalc(run);
+  } catch (e) {}
+}
+function sbSkillListOf(heroId) {
+  const h = HEROES[heroId];
+  const groups = [];
+  groups.push({ title: '주력기', items: [{ id: h.skill }] });
+  const subs = [];
+  for (let i = 0; i < UPGRADE_ORDER.length; i++) {
+    const id = UPGRADE_ORDER[i], u = UPGRADES[id];
+    if (u && u.kind === 'sub' && !u.legacy && u.cls === heroId) subs.push({ id: id });
+  }
+  groups.push({ title: '직업 스킬', items: subs });
+  const evos = [];
+  evos.push({ evo: true, evoKind: 'main', id: h.evoId, base: h.skill, partner: h.evoPartner });
+  for (let i = 0; i < SUB_EVOS.length; i++) { const se = SUB_EVOS[i]; const bu = UPGRADES[se.base]; if (bu && bu.cls === heroId) evos.push({ evo: true, evoKind: 'sub', id: se.evo, base: se.base, partner: se.partner }); }
+  groups.push({ title: '진화', items: evos });
+  const fus = [];
+  const hf = heroFusions(heroId);
+  for (let i = 0; i < hf.length; i++) fus.push({ fusion: true, id: hf[i].id, f: hf[i] });
+  groups.push({ title: '비밀 융합', items: fus });
+  const ps = [];
+  for (let i = 0; i < SB_PASSIVES.length; i++) ps.push({ id: SB_PASSIVES[i] });
+  groups.push({ title: '패시브', items: ps });
+  return groups;
+}
+
+/* ---------- 소환 · DPS ---------- */
+function sbResetDps() {
+  SB.dpsQ = [];
+  SB.lastDmg = run ? (run.damageDealt || 0) : 0;
+  SB.dpsStart = run ? (run.time || 0) : 0;
+  SB.dps5 = 0; SB.dps = 0; SB.dpsPeak = 0;
+  SB.chipAt = -1;
+  sbDpsDom();
+}
+function sbDpsTick() {
+  if (!run || !run.isSandbox) return;
+  const t = run.time || 0;
+  const total = run.damageDealt || 0;
+  let d = total - SB.lastDmg; SB.lastDmg = total;
+  if (d < 0) { d = 0; SB.dpsQ = []; }
+  if (d > 0) SB.dpsQ.push([t, d]);
+  const cutoff = t - 5;
+  while (SB.dpsQ.length && SB.dpsQ[0][0] < cutoff) SB.dpsQ.shift();
+  let sum = 0; for (let i = 0; i < SB.dpsQ.length; i++) sum += SB.dpsQ[i][1];
+  const span = Math.max(0.1, Math.min(5, t - SB.dpsStart));
+  SB.dps5 = sum; SB.dps = sum / span;
+  if (SB.dps > SB.dpsPeak) SB.dpsPeak = SB.dps;
+}
+function sbDpsDom() {
+  if (!SB.active) return;
+  const root = (typeof document !== 'undefined' && document.getElementById) ? document.getElementById('sbRoot') : null; if (!root) return;
+  const v = Math.round(SB.dps || 0), s5 = Math.round(SB.dps5 || 0);
+  const el = root.querySelector('#sbDpsVal'); if (el) el.textContent = fmtNum(v);
+  const es = root.querySelector('#sbDpsSum'); if (es) es.textContent = '5초 ' + fmtNum(s5);
+  const eb = root.querySelector('#sbDpsBig'); if (eb) eb.textContent = fmtNum(v);
+  const ebs = root.querySelector('#sbDpsBigSub'); if (ebs) ebs.textContent = '초당 · 최근 5초 누적 ' + fmtNum(s5);
+}
+function sbFrame(ts) {
+  if (!SB.active || !run || !run.isSandbox) return;
+  sbDpsTick();
+  SB.frameN++;
+  if (SB.chipAt < 0 || (ts - SB.chipAt) >= 120) { SB.chipAt = ts; sbDpsDom(); }
+}
+function sbSpawnDummy() {
+  if (!run || !run.isSandbox) return null;
+  const p = run.player;
+  const e = {
+    uid: run.uid++, kind: 'mob', isBoss: false, isDummy: true, id: 'dummy', name: '허수아비', x: p.x + 92, y: p.y - 6, r: 20,
+    hp: 1e15, maxHp: 1e15, sbPctHp: 10000, atk: 0, speed: 0, xp: 0, gold: 0, color: '#c9b38a',
+    kbx: 0, kby: 0, atkCd: 9999, shootCd: 0, slowT: 0, slowF: 0, shieldCd: 0, flash: 0, dead: false, face: 1, aim: 0,
+    burn: null, stunT: 0, chargeCd: 0, dash: null, rootT: 0, rootDps: 0, curseT: 0, curseAmp: 0
+  };
+  run.enemies.push(e);
+  sbResetDps();
+  addText(run, e.x, e.y - 50, '허수아비 소환', '#ffe9a0', 14, true);
+  sfx('warn');
+  updateHud();
+  return e;
+}
+function sbSpawnPack() {
+  if (!run || !run.isSandbox) return 0;
+  const p = run.player; const n = SB_MOB_PACK.length;
+  let made = 0;
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + (i - (n - 1) / 2) * (Math.PI * 1.55 / (n - 1));
+    const R = 118 + (i % 3) * 15;
+    const e = spawnMob(run, SB_MOB_PACK[i], p.x + Math.cos(a) * R, p.y + Math.sin(a) * R, null);
+    if (e) made++;
+  }
+  sbResetDps();
+  addText(run, p.x, p.y - 56, '일반 몹 ' + made + '마리 소환', '#ffe9a0', 15, true);
+  sfx('warn');
+  updateHud();
+  return made;
+}
+function sbSpawnBoss(id) {
+  if (!run || !run.isSandbox || !BOSSES[id]) return null;
+  const e = spawnBoss(run, id, 1);
+  run.cutin = null;   // 컷인 1.6초 정지 없이 바로 전투
+  e.x = run.player.x; e.y = run.player.y - 230;
+  sbResetDps();
+  updateHud();
+  return e;
+}
+function sbSpawnMid(id) {
+  if (!run || !run.isSandbox || !MIDBOSSES[id]) return null;
+  const p = run.player;
+  const a = run.rng() * TAU; const R = 185;
+  const e = spawnMidBoss(run, id, p.x + Math.cos(a) * R, p.y + Math.sin(a) * R);
+  if (e) sbResetDps();
+  updateHud();
+  return e;
+}
+function sbClearEnemies() {
+  if (!run || !run.isSandbox) return;
+  run.enemies.length = 0; run.pProj.length = 0; run.eProj.length = 0; run.hazards.length = 0; run.zones.length = 0;
+  run.burnZones.length = 0; run.fx.length = 0; run.texts.length = 0; run.orbs.length = 0; run.coins.length = 0;
+  run.ground.length = 0; run.beams.length = 0; run.scheduled.length = 0; run.raid.length = 0; run.corpseMarks.length = 0;
+  run.boss = null; run.cutin = null;
+  if (run.hash && run.hash.clear) run.hash.clear();
+  sbResetDps();
+}
+function sbClearAll() {
+  if (!run || !run.isSandbox) return;
+  sbClearEnemies();
+  if (run.scythes) run.scythes.length = 0;
+  if (run.minions) run.minions.length = 0;
+  if (run.hydras) run.hydras.length = 0;
+  if (run.boneWalls) run.boneWalls.length = 0;
+  if (run.prisons) run.prisons.length = 0;
+  run.sanctuary = null; run.timeWarp = null; run.golem = null;
+  if (run.bossLog) run.bossLog.length = 0;
+  run.player.hp = run.player.maxHp; run.alive = true; run.phase = null; run.player.hurtCd = 0;
+  addText(run, run.player.x, run.player.y - 46, '전부 초기화', '#ffe9a0', 15, true);
+  updateHud();
+  sbRender();
+}
+function sbHeal() {
+  if (!run) return;
+  run.player.hp = run.player.maxHp; run.alive = true; run.phase = null; run.player.hurtCd = 0.6;
+  addText(run, run.player.x, run.player.y - 46, 'HP 100%', '#8dffb0', 15, true);
+  updateHud();
+}
+function sbToggleGod() {
+  SB.god = !SB.god;
+  if (run && run.isSandbox) run.god = !!SB.god;
+  sbRender();
+}
+function sbRevive(r) {
+  if (!r) return;
+  r.alive = true; r.phase = null; r.player.hp = r.player.maxHp; r.player.hurtCd = 0.6; r.acc = 0;
+  addText(r, r.player.x, r.player.y - 46, '수련장 부활 · HP 100%', '#8dffb0', 15, true);
+  updateHud();
+}
+
+/* ---------- 패널 렌더 ---------- */
+function sbSkillRowHtml(id) {
+  const u = UPGRADES[id] || {};
+  const lv = (run.lv && run.lv[id]) || 0;
+  const max = u.maxLv || 1;
+  const on = lv > 0;
+  const tag = materialFused(run, id) ? '<span class="sb-tag">융합 재료</span>' : (u.kind === 'passive' ? '<span class="sb-tag" style="border-color:#7a652c;color:#ffd98a">패시브</span>' : '');
+  let btns = '';
+  if (max > 1) btns += '<button class="sb-btn tiny" type="button" data-sbact="skdec" data-id="' + id + '" aria-label="레벨 -1">−</button>' +
+                      '<button class="sb-btn tiny" type="button" data-sbact="skinc" data-id="' + id + '" aria-label="레벨 +1">+</button>';
+  btns += '<button class="sb-btn tiny' + (on ? ' on' : '') + '" type="button" data-sbact="sktog" data-id="' + id + '">' + (on ? 'ON' : 'OFF') + '</button>';
+  return '<div class="sb-sk" data-sbid="' + id + '"><span class="sb-skg">' + (u.glyph || '✦') + '</span>' +
+    '<span class="sb-skn">' + escHtml(u.name || id) + tag + '</span>' +
+    '<span class="sb-skl">' + (max > 1 ? ('Lv ' + lv + '/' + max) : (on ? 'ON' : 'OFF')) + '</span>' +
+    '<span class="sb-skc">' + btns + '</span></div>';
+}
+function sbEvoRowHtml(it) {
+  const u = UPGRADES[it.id] || {};
+  const on = sbEvoActive(it.id);
+  const bu = UPGRADES[it.base], pu = UPGRADES[it.partner];
+  return '<div class="sb-sk" data-sbevo="' + it.id + '"><span class="sb-skg">' + (u.glyph || '✦') + '</span>' +
+    '<span class="sb-skn" title="' + escHtml((bu ? bu.name : it.base) + ' + ' + (pu ? pu.name : it.partner)) + '">' + escHtml(u.name || it.id) + '<span class="sb-tag" style="border-color:#7a652c;color:#ffd98a">진화</span></span>' +
+    '<span class="sb-skl">' + (on ? 'ON' : 'OFF') + '</span>' +
+    '<span class="sb-skc"><button class="sb-btn tiny' + (on ? ' on' : '') + '" type="button" data-sbact="evotog" data-id="' + it.id + '" data-base="' + it.base + '" data-kind="' + it.evoKind + '">' + (on ? 'ON' : 'OFF') + '</button></span></div>';
+}
+function sbFusionRowHtml(it) {
+  const f = it.f; const on = fusionActive(run, f.id);
+  const mats = (UPGRADES[f.a] ? UPGRADES[f.a].name : f.a) + ' + ' + (UPGRADES[f.b] ? UPGRADES[f.b].name : f.b);
+  return '<div class="sb-sk" data-sbfus="' + f.id + '"><span class="sb-skg">' + (f.glyph || '✦') + '</span>' +
+    '<span class="sb-skn" title="' + escHtml(mats + ' — ' + (f.desc || '')) + '">' + escHtml(f.name) + '<span class="sb-tag" style="border-color:#7a652c;color:#ffd98a">' + ((f.tier || 1) >= 2 ? '2차' : '융합') + '</span></span>' +
+    '<span class="sb-skl">' + (on ? 'ON' : 'OFF') + '</span>' +
+    '<span class="sb-skc"><button class="sb-btn tiny' + (on ? ' on' : '') + '" type="button" data-sbact="fustog" data-id="' + f.id + '">' + (on ? 'ON' : 'OFF') + '</button></span></div>';
+}
+function sbSkillListHtml() {
+  const gs = sbSkillListOf(run.hero.id);
+  let html = '';
+  for (let gi = 0; gi < gs.length; gi++) {
+    const g = gs[gi];
+    html += '<div class="sb-lab" style="margin:' + (gi ? '8px' : '0') + ' 0 2px"><span>' + g.title + '</span><small>' + g.items.length + '종</small></div>';
+    for (let i = 0; i < g.items.length; i++) {
+      const it = g.items[i];
+      if (it.fusion) html += sbFusionRowHtml(it); else if (it.evo) html += sbEvoRowHtml(it); else html += sbSkillRowHtml(it.id);
+    }
+  }
+  return html;
+}
+function sbGearInfoHtml() {
+  if (!run || !run.sbView) return '';
+  const cls = run.hero.id, v = run.sbView;
+  const lines = [];
+  if (v.genesis && v.genesis.equipped) lines.push(['무기', GENESIS.name + ' (+10 초월 · 천상 심판)']);
+  else if (v.equippedWeapons[cls]) { const it = v.equippedWeapons[cls]; lines.push(['무기', itemDisplayName(it, cls) + ' · ATK +' + itemBaseStats(it).atkFlat]); }
+  else lines.push(['무기', '미착용']);
+  for (let i = 1; i < SB_SLOTS.length; i++) {
+    const sl = SB_SLOTS[i], it = v.equipped[sl];
+    if (it) lines.push([SLOT_DEFS[sl].name, itemDisplayName(it, cls) + ' · ' + itemShortStatAbbr(it)]);
+    else lines.push([SLOT_DEFS[sl].name, '미착용']);
+  }
+  return lines.map(function (L) { return '<span><em>' + L[0] + '</em><i>' + escHtml(L[1]) + '</i></span>'; }).join('');
+}
+function sbRender() {
+  if (!SB.active || !SB.domBuilt) return;
+  if (!run || !run.isSandbox) return;
+  const root = (typeof document !== 'undefined' && document.getElementById) ? document.getElementById('sbRoot') : null; if (!root) return;
+  if (root.classList) root.classList.remove('hidden');
+  const panel = root.querySelector('#sbPanel'); if (panel && panel.classList) panel.classList.toggle('hidden', !SB.panelOpen);
+  const tb = root.querySelector('#sbToggleBtn'); if (tb && tb.classList) tb.classList.toggle('on', SB.panelOpen);
+  const tabBtns = root.querySelectorAll('[data-sbact="tab"]');
+  for (let i = 0; i < tabBtns.length; i++) tabBtns[i].classList.toggle('sel', tabBtns[i].getAttribute('data-tab') === SB.tab);
+  const pages = root.querySelectorAll('[data-sbpage]');
+  for (let i = 0; i < pages.length; i++) pages[i].classList.toggle('hidden', pages[i].getAttribute('data-sbpage') !== SB.tab);
+  const hi = root.querySelector('#sbHeadInfo');
+  if (hi) hi.textContent = HEROES[SB.hero].name + ' · ' + DIFFICULTIES[SB.difficulty].name + ' · ' + MAPS[SB.map].short + ' · ' + (SB.genesis ? '창세의 신검' : (function () { for (let i = 0; i < SB_GRADES.length; i++) if (SB_GRADES[i].v === SB.grade) return SB_GRADES[i].label; return '일반'; })()) + ' +' + SB.enh;
+  const heroRow = root.querySelector('#sbHeroRow');
+  if (heroRow) heroRow.innerHTML = WEAPON_CLASSES.map(function (c) { return '<button class="sb-btn' + (SB.hero === c ? ' sel' : '') + '" type="button" data-sbact="hero" data-hero="' + c + '">' + HEROES[c].name + '</button>'; }).join('');
+  const diffRow = root.querySelector('#sbDiffRow');
+  if (diffRow) diffRow.innerHTML = DIFF_ORDER.map(function (d) { return '<button class="sb-btn' + (SB.difficulty === d ? ' sel' : '') + '" type="button" data-sbact="diff" data-diff="' + d + '">' + DIFFICULTIES[d].name + '</button>'; }).join('');
+  const dh = root.querySelector('#sbDiffHint');
+  if (dh) { const D = DIFFICULTIES[SB.difficulty]; dh.innerHTML = '<b>' + D.name + '</b> — ' + escHtml(D.hint) + ' · 적 받는 피해 <b>×' + roundTo(enemyDamageMul(run), 3) + '</b>'; }
+  const mapRow = root.querySelector('#sbMapRow');
+  if (mapRow) mapRow.innerHTML = MAP_ORDER.map(function (m) { return '<button class="sb-btn' + (SB.map === m ? ' sel' : '') + '" type="button" data-sbact="map" data-map="' + m + '">' + MAPS[m].name + '</button>'; }).join('');
+  const mh = root.querySelector('#sbMapHint');
+  if (mh) mh.innerHTML = '<b>' + MAPS[SB.map].name + '</b> — ' + escHtml(MAPS[SB.map].desc);
+  const st = root.querySelector('#sbStatLine');
+  if (st && run.player) {
+    const p = run.player;
+    st.innerHTML = 'HP <b>' + Math.round(p.maxHp) + '</b> · ATK <b>' + p.atk.toFixed(1) + '</b> · DEF <b>' + p.def.toFixed(1) + '</b> · 뎀감 <b>' + Math.round((p.dmgReduce || 0) * 100) + '%</b><br>공속 <b>' + p.atkSpeed.toFixed(2) + '</b> · 치명 <b>' + Math.round(p.critChance * 100) + '%</b> ×' + p.critMult.toFixed(2) + ' · 쿨감 <b>' + Math.round((1 - p.cdrMul) * 100) + '%</b> · 이속 <b>' + Math.round(p.speed) + '</b>' + (p.genesis ? ' · 👑 천상 심판' : '');
+  }
+  const enhRow = root.querySelector('#sbEnhRow');
+  if (enhRow) enhRow.innerHTML = SB_ENHS.map(function (e) { return '<button class="sb-btn' + (SB.enh === e ? ' sel' : '') + '" type="button" data-sbact="enh" data-enh="' + e + '">+' + e + '</button>'; }).join('');
+  const gradeRow = root.querySelector('#sbGradeRow');
+  if (gradeRow) gradeRow.innerHTML = SB_GRADES.map(function (G) {
+    const sel = G.v === 7 ? SB.genesis : (!SB.genesis && SB.grade === G.v);
+    return '<button class="sb-btn' + (sel ? ' sel' : '') + '" type="button" data-sbact="grade" data-grade="' + G.v + '">' + G.label + '</button>';
+  }).join('');
+  const slotRow = root.querySelector('#sbSlotRow');
+  if (slotRow) slotRow.innerHTML = SB_SLOTS.map(function (sl) { return '<button class="sb-btn' + (SB.slotsOn[sl] ? ' on' : '') + '" type="button" data-sbact="slot" data-slot="' + sl + '">' + SLOT_DEFS[sl].name + ' ' + (SB.slotsOn[sl] ? 'ON' : 'OFF') + '</button>'; }).join('');
+  const ah = root.querySelector('#sbAuraHint');
+  if (ah) { const sp = weaponEnhAuraSpec(SB.enh); ah.textContent = SB.genesis ? '천상 심판 발동' : (sp ? (sp.name + ' 아우라 ' + sp.scale.toFixed(2) + '×') : '오라 없음 (+0)'); }
+  const gi = root.querySelector('#sbGearInfo'); if (gi) gi.innerHTML = sbGearInfoHtml();
+  const skl = root.querySelector('#sbSkillList'); if (skl) skl.innerHTML = sbSkillListHtml();
+  const gb = root.querySelector('#sbGodBtn'); if (gb) { gb.textContent = SB.god ? '🛡 무적 ON' : '🛡 무적 OFF'; gb.classList.toggle('on', !!SB.god); }
+  sbDpsDom();
+}
+
+/* ---------- 클릭 처리 ---------- */
+function sbOnClick(ev) {
+  const root = (typeof document !== 'undefined' && document.getElementById) ? document.getElementById('sbRoot') : null; if (!root) return;
+  let el = ev && ev.target;
+  while (el && el !== root) {
+    if (el.getAttribute && el.getAttribute('data-sbact') != null) break;
+    el = el.parentNode;
+  }
+  if (!el || el === root) return;
+  const a = el.getAttribute('data-sbact');
+  const gv = function (k) { return el.getAttribute(k); };
+  if (ev.preventDefault) { try { ev.preventDefault(); } catch (e) {} }
+  try {
+    if (a === 'tab') { SB.tab = gv('data-tab') || 'basic'; sbRender(); sfx('click'); }
+    else if (a === 'closePanel') { SB.panelOpen = false; sbRender(); }
+    else if (a === 'hero') sbSetHero(gv('data-hero'));
+    else if (a === 'diff') sbSetDifficulty(gv('data-diff'));
+    else if (a === 'map') sbSetMap(gv('data-map'));
+    else if (a === 'enh') sbSetEnh(parseInt(gv('data-enh'), 10) || 0);
+    else if (a === 'grade') sbSetGrade(parseInt(gv('data-grade'), 10) || 0);
+    else if (a === 'slot') sbToggleSlot(gv('data-slot'));
+    else if (a === 'gearAll') sbSetAllSlots(true);
+    else if (a === 'gearClear') sbSetAllSlots(false);
+    else if (a === 'skinc') sbSetSkillLv(gv('data-id'), ((run.lv && run.lv[gv('data-id')]) || 0) + 1);
+    else if (a === 'skdec') sbSetSkillLv(gv('data-id'), ((run.lv && run.lv[gv('data-id')]) || 0) - 1);
+    else if (a === 'sktog') { const id = gv('data-id'); const cur = (run.lv && run.lv[id]) || 0; sbSetSkillLv(id, cur > 0 ? 0 : 1); }
+    else if (a === 'evotog') sbToggleEvo(gv('data-id'), gv('data-base'), gv('data-kind'));
+    else if (a === 'fustog') sbToggleFusion(gv('data-id'));
+    else if (a === 'skillsAllOn') sbSkillsAllOn();
+    else if (a === 'skillsAllOff') sbSkillsAllOff();
+    else if (a === 'spawnDummy') sbSpawnDummy();
+    else if (a === 'spawnPack') sbSpawnPack();
+    else if (a === 'clearAll') sbClearAll();
+    else if (a === 'dpsReset') { sbResetDps(); sbRender(); }
+    else if (a === 'spawnBossSel') { const sel = root.querySelector('#sbBossSel'); if (sel) sbSpawnBoss(sel.value); }
+    else if (a === 'spawnMidSel') { const sel = root.querySelector('#sbMidSel'); if (sel) sbSpawnMid(sel.value); }
+    else if (a === 'heal') sbHeal();
+    else if (a === 'god') { sbToggleGod(); sfx('click'); }
+    else if (a === 'exit') sbExit();
+  } catch (e) {}
+}
+
 const API = {
   CFG: CFG, HEROES: HEROES, UPGRADES: UPGRADES, UPGRADE_ORDER: UPGRADE_ORDER, MOBS: MOBS, MOB_POOLS: MOB_POOLS,
   BOSSES: BOSSES, BOSS_SCHEDULE: BOSS_SCHEDULE, INFINITE_CYCLE: INFINITE_CYCLE, PATTERN_WINDUP: PATTERN_WINDUP,
@@ -23379,6 +24172,17 @@ Object.assign(API, {
   VFX_COLS: VFX_COLS, VFX_ROWS: VFX_ROWS, VFX_CELL: VFX_CELL, vfxFrame: vfxFrame, drawVfxSprite: drawVfxSprite, vfxAtlasImg: vfxAtlasImg,
   METEOR_TIERS: METEOR_TIERS, METEOR_FALL: METEOR_FALL, meteorPlan: meteorPlan, meteorRadius: meteorRadius,
   ENH_AURA_BASE: ENH_AURA_BASE, enhAuraSize: enhAuraSize, addElfTrailZone: addElfTrailZone,
+});
+/* 32차: 🔒 비밀 수련장 (?test=1) API */
+Object.assign(API, {
+  SB: SB, SB_GRADES: SB_GRADES, SB_ENHS: SB_ENHS, SB_SLOTS: SB_SLOTS, SB_PASSIVES: SB_PASSIVES, SB_BOSS_IDS: SB_BOSS_IDS, SB_MID_IDS: SB_MID_IDS, SB_MOB_PACK: SB_MOB_PACK,
+  sbGateOn: sbGateOn, sbActive: sbActive, sbRefOf: sbRefOf, sbInit: sbInit, sbMountDom: sbMountDom,
+  sbEnter: sbEnter, sbExit: sbExit, sbStartRun: sbStartRun, sbSetHero: sbSetHero, sbSetDifficulty: sbSetDifficulty, sbSetMap: sbSetMap,
+  sbBuildEquip: sbBuildEquip, sbApplyGear: sbApplyGear, sbSetEnh: sbSetEnh, sbSetGrade: sbSetGrade, sbToggleSlot: sbToggleSlot, sbSetAllSlots: sbSetAllSlots,
+  sbSkillListOf: sbSkillListOf, sbSetSkillLv: sbSetSkillLv, sbToggleEvo: sbToggleEvo, sbToggleFusion: sbToggleFusion, sbToggleFusionOff: sbToggleFusionOff,
+  sbSkillsAllOn: sbSkillsAllOn, sbSkillsAllOff: sbSkillsAllOff, sbEvoActive: sbEvoActive, sbSnapshotSkills: sbSnapshotSkills, sbRestoreSkills: sbRestoreSkills,
+  sbSpawnDummy: sbSpawnDummy, sbSpawnPack: sbSpawnPack, sbSpawnBoss: sbSpawnBoss, sbSpawnMid: sbSpawnMid, sbClearEnemies: sbClearEnemies, sbClearAll: sbClearAll,
+  sbHeal: sbHeal, sbToggleGod: sbToggleGod, sbRevive: sbRevive, sbResetDps: sbResetDps, sbDpsTick: sbDpsTick, sbDpsDom: sbDpsDom, sbFrame: sbFrame, sbRender: sbRender, sbOnClick: sbOnClick
 });
 if (typeof window !== 'undefined') window.__CH = API;
 
