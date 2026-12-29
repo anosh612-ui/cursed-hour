@@ -9868,6 +9868,7 @@ function updateMinions(run, dt) {
         const col = made.kind === 'emperor' ? '#c084fc' : '#ffe27a';
         run.fx.push({ type: 'levelup', x: p.x, y: p.y, t: 0, dur: 0.7, color: col });
         run.fx.push({ type: 'nova', x: p.x, y: p.y, r: 130, t: 0, dur: 0.5, color: col });
+        if (made.kind === 'emperor') run.fx.push({ type: 'emperorrise', p10: 1, x: p.x, y: p.y, r: 150, t: 0, dur: 0.9, color: '#5fe0e8', seed: hash01(run.time * 0.7 + 3.1) * 8 });   // 30.1차: 황제 강림 — 칠흑+청록 기둥
         run.camShake = Math.max(run.camShake || 0, 4);
         sfx('evolve');
       } else sfx('summon');
@@ -11004,17 +11005,18 @@ function skillIconSvg(id, tone) {
 
 /* ---------- 28차: 🍬 메이플·브롤 귀여운 PNG 스킬 아이콘 — 9칸바·일시정지·레벨업·조합표·배너 공용 ---------- */
 const SKILL_ART_DIR = 'assets/skills/';
-/* 28.1차: 교체된 쌍둥이 아이콘 4종 즉시 반영 — GitHub Pages 호스팅에서만 ?v=281 캐시 무효화 (미니앱·헤드리스 테스트는 기본 경로) */
-const SKILL_ART_VER = (typeof location !== 'undefined' && location && /(^|\.)github\.io$/.test(location.hostname || '')) ? '?v=281' : '';
-/* 미니앱 파일 상한(80개) 대응 — 60종을 10×6 아틀라스 한 장으로도 보유 (개별 PNG 로드 실패 시 폴백) */
+/* 30.1차: 네크로 전용 아이콘 12종(교체 1 + 신규 11) 반영 — GitHub Pages 호스팅에서만 ?v=301 캐시 무효화 (미니앱·헤드리스 테스트는 기본 경로) */
+const SKILL_ART_VER = (typeof location !== 'undefined' && location && /(^|\.)github\.io$/.test(location.hostname || '')) ? '?v=301' : '';
+/* 미니앱 파일 상한(80개) 대응 — 71종을 10×8 아틀라스 한 장으로도 보유 (개별 PNG 로드 실패 시 폴백) */
 const SKILL_ART_ATLAS = 'assets/skills_atlas.png';
-const SKILL_ART_COLS = 10, SKILL_ART_ROWS = 6;
-/* 개별 귀여운 PNG가 있는 고유 60종 (스킬 59종 + 범용 룬) */
-const SKILL_ART_UNIQUE = ['hero_knight', 'hammerdin', 'ironplate', 'luckyDie', 'whetstone', 'feather', 'magnet', 'spellbook', 'soulLantern', 'lifeAmulet', 'evo_deathblade', 'evo_arrowrain', 'f_stormJudgment', 'f_celestial', 'f_volcano', 'whirlwind', 'f_heavenRain', 'f_venomStorm', 'f_iceWind', 'hero_elf', 'f_thunderIce', 'f_hellHydra', 'f_nebula', 'hero_mage', 'f_plague', 'f_crimson', 'f_soulPierce', 'hero_necro', 'shockStun', 'chargeWave', 'earthquake', 'blessing', 'counterBarrier', 'holyCross', 'flameWave', 'swordRain', 'tripleArrow', 'strafe', 'guidedArrow', 'poisonArrow', 'earthBind', 'stormShot', 'naturesBlessing', 'evo_bonearmy', 'blizzard', 'frozenOrb', 'chainLightning', 'fireWall', 'disintegrate', 'hellfireNova', 'hydra', 'evo_meteor', 'corpseExplosion', 'boneSpear', 'bloodGolem', 'reaperScythe', 'poisonNova', 'vampiricTouch', 'soulHarvest', 'rune'];
+const SKILL_ART_COLS = 10, SKILL_ART_ROWS = 8;
+/* 개별 귀여운 PNG가 있는 고유 71종 (스킬 70종 + 범용 룬) — 30.1차: 네크로 전용 11종 추가(bloodGolem은 교체) */
+const SKILL_ART_UNIQUE = ['hero_knight', 'hammerdin', 'ironplate', 'luckyDie', 'whetstone', 'feather', 'magnet', 'spellbook', 'soulLantern', 'lifeAmulet', 'evo_deathblade', 'evo_arrowrain', 'f_stormJudgment', 'f_celestial', 'f_volcano', 'whirlwind', 'f_heavenRain', 'f_venomStorm', 'f_iceWind', 'hero_elf', 'f_thunderIce', 'f_hellHydra', 'f_nebula', 'hero_mage', 'f_plague', 'f_crimson', 'f_soulPierce', 'hero_necro', 'shockStun', 'chargeWave', 'earthquake', 'blessing', 'counterBarrier', 'holyCross', 'flameWave', 'swordRain', 'tripleArrow', 'strafe', 'guidedArrow', 'poisonArrow', 'earthBind', 'stormShot', 'naturesBlessing', 'evo_bonearmy', 'blizzard', 'frozenOrb', 'chainLightning', 'fireWall', 'disintegrate', 'hellfireNova', 'hydra', 'evo_meteor', 'corpseExplosion', 'boneSpear', 'bloodGolem', 'reaperScythe', 'poisonNova', 'vampiricTouch', 'soulHarvest', 'rune',
+  /* 30.1차: 네크로맨서 전용 — 신규 소환·합체 4 + 폴백 해소 6 + 혈월의 낫(기본 스킬 진화) */
+  'skelMage', 'wraithKnight', 'f_skelGeneral', 'f_undeadEmperor', 'bonePrison', 'boneWall', 'decrepify', 'deathCoil', 'curseAmplify', 'bloodMist', 'evo_bloodmoon'];
 /* 개별 PNG가 없는 마이너 스킬 → 같은 직업/테마의 대표 귀여운 PNG 폴백 */
-const SKILL_ART_FALLBACK = {battleCry: 'hero_knight', thornsArmor: 'ironplate', titanSlam: 'earthquake', arrowRain: 'evo_arrowrain', frostArrow: 'f_iceWind', pierceLaser: 'stormShot', windBlades: 'f_iceWind', entangleRoot: 'earthBind', phoenixShot: 'hero_elf', immuneToHarm: 'counterBarrier', arcaneMissile: 'f_nebula', frostNova: 'frozenOrb', lightningStorm: 'chainLightning', timeWarp: 'f_nebula', manaShieldBurst: 'f_thunderIce', decrepify: 'f_plague', boneWall: 'boneSpear', bonePrison: 'f_soulPierce', deathCoil: 'soulHarvest', curseAmplify: 'f_plague', bloodMist: 'vampiricTouch', fireball: 'hero_mage', lightning: 'chainLightning', shield: 'counterBarrier', holyWeapon: 'holyCross', evo_glacier: 'blizzard', evo_thunder: 'chainLightning', evo_antaras: 'f_volcano', evo_bloodmoon: 'reaperScythe', evo_hellfire: 'hellfireNova', evo_sanctuary: 'blessing', heal: 'lifeAmulet',
-  /* 30차: 디아2 조폭 네크 — 신규 소환 스킬·2단계 합체 아이콘 (기존 귀여운 PNG 폴백 · 파일 추가 0) */
-  skelMage: 'corpseExplosion', wraithKnight: 'soulHarvest', f_skelGeneral: 'evo_bonearmy', f_undeadEmperor: 'f_crimson'};
+const SKILL_ART_FALLBACK = {battleCry: 'hero_knight', thornsArmor: 'ironplate', titanSlam: 'earthquake', arrowRain: 'evo_arrowrain', frostArrow: 'f_iceWind', pierceLaser: 'stormShot', windBlades: 'f_iceWind', entangleRoot: 'earthBind', phoenixShot: 'hero_elf', immuneToHarm: 'counterBarrier', arcaneMissile: 'f_nebula', frostNova: 'frozenOrb', lightningStorm: 'chainLightning', timeWarp: 'f_nebula', manaShieldBurst: 'f_thunderIce', fireball: 'hero_mage', lightning: 'chainLightning', shield: 'counterBarrier', holyWeapon: 'holyCross', evo_glacier: 'blizzard', evo_thunder: 'chainLightning', evo_antaras: 'f_volcano', evo_hellfire: 'hellfireNova', evo_sanctuary: 'blessing', heal: 'lifeAmulet'};
+/* 30.1차: 네크로맨서 스킬은 전용 아이콘 보유 — SKILL_ART_FALLBACK 네크로 항목 0건 */
 function skillArtId(id) {
   if (!id) return 'rune';
   if (SKILL_ART_UNIQUE.indexOf(id) >= 0) return id;
@@ -12340,7 +12342,7 @@ function updatePatch10Projectiles(run, dt) {
     if (T === 'deathcoil') {
       if (pr.phase === 0) {
         pr.x += pr.vx * dt; pr.y += pr.vy * dt;
-        if (pr.life <= 0) { pr.phase = 1; pr.life = 1.1; }
+        if (pr.life <= 0) { pr.phase = 1; pr.life = 1.1; run.fx.push({ type: 'deathcoilturn', p10: 1, x: pr.x, y: pr.y, r: 24, t: 0, dur: 0.26, color: '#ff5ad0', seed: 2.3 }); }   // 30.1차: 회귀 전환 섬광
       } else {
         const dx = p.x - pr.x, dy = p.y - pr.y, d = Math.hypot(dx, dy) || 1;
         pr.vx = dx / d * pr.spdBack; pr.vy = dy / d * pr.spdBack;
@@ -12358,6 +12360,7 @@ function updatePatch10Projectiles(run, dt) {
         hset.add(e.uid);
         const dealt = hurtEnemy(run, e, pr.dmg, Math.atan2(pr.vy, pr.vx), 30, 'bloodfire');
         if (dealt > 0) p10Heal(run, dealt * (pr.heal || 0.15));
+        run.fx.push({ type: 'deathcoilhit', p10: 1, x: pr.x, y: pr.y, r: 30, t: 0, dur: 0.28, color: pr.phase === 0 ? '#c85aff' : '#ff5ad0', seed: hash01(e.uid * 1.13 + run.time) * 6 });   // 30.1차: 데스 코일 타격 섬광
         if (pr.phase === 0) { pr.pierce--; if (pr.pierce <= 0) { pr.phase = 1; pr.life = 1.1; } }
       }
       if (pr.life <= 0) { arr.splice(i, 1); continue; }
@@ -12395,7 +12398,10 @@ function updatePatch10Projectiles(run, dt) {
     if (T === 'phoenix' && run.rng() < 0.9) addParticle(run, pr.x, pr.y, -pr.vx * 0.06 + (run.rng() - 0.5) * 46, -pr.vy * 0.06 + (run.rng() - 0.5) * 46, 0.34, 6 + run.rng() * 6, run.rng() < 0.5 ? '#ff8a3c' : '#ffd166');
     if (T === 'frostarrow' && run.rng() < 0.85) addParticle(run, pr.x, pr.y, -pr.vx * 0.05 + (run.rng() - 0.5) * 26, -pr.vy * 0.05 + (run.rng() - 0.5) * 26, 0.3, 5 + run.rng() * 4, run.rng() < 0.5 ? '#bfefff' : '#ffffff');
     if (T === 'soulspear' && run.rng() < 0.85) addParticle(run, pr.x, pr.y, -pr.vx * 0.05 + (run.rng() - 0.5) * 30, -pr.vy * 0.05 + (run.rng() - 0.5) * 30, 0.3, 5 + run.rng() * 4, run.rng() < 0.5 ? '#7dffd0' : '#ffffff');
-    if (T === 'elembolt' && run.rng() < 0.8) addParticle(run, pr.x, pr.y, -pr.vx * 0.05 + (run.rng() - 0.5) * 26, -pr.vy * 0.05 + (run.rng() - 0.5) * 26, 0.26, 4 + run.rng() * 3, pr.color);   // 30차: 해골 마법사 3원소 볼트 꼬리
+    if (T === 'elembolt') {   // 30.1차: 3원소 볼트 꼬리 강화 — 속성색 불티 + 밝은 불씨 이중 발사
+      if (run.rng() < 0.96) addParticle(run, pr.x, pr.y, -pr.vx * 0.05 + (run.rng() - 0.5) * 30, -pr.vy * 0.05 + (run.rng() - 0.5) * 30, 0.3, 5 + run.rng() * 3.6, pr.color);
+      if (run.rng() < 0.62) { const kc = pr.elemKind === 'fire' ? '#ffe27a' : (pr.elemKind === 'ice' ? '#e8fbff' : '#e2ff9a'); addParticle(run, pr.x - pr.vx * 0.02, pr.y - pr.vy * 0.02, -pr.vx * 0.035 + (run.rng() - 0.5) * 44, -pr.vy * 0.035 + (run.rng() - 0.5) * 44 - 12, 0.34, 3 + run.rng() * 2.4, kc); }
+    }
     const list = queryEnemies(run, pr.x, pr.y, pr.r + 30, []);
     let removed = false;
     for (let j = 0; j < list.length; j++) {
@@ -12441,6 +12447,7 @@ function updatePatch10Projectiles(run, dt) {
           if (pr.slow) { e.slowT = Math.max(e.slowT || 0, pr.slow.t); e.slowF = Math.max(e.slowF || 0, pr.slow.f); }
           if (pr.poison) applyPoison(e, pr.poison.dps, pr.poison.t);
         }
+        run.fx.push({ type: 'elemspark', p10: 1, x: pr.x, y: pr.y, r: 30, t: 0, dur: 0.3, color: pr.color, elemKind: pr.elemKind, seed: hash01(e.uid * 1.37 + run.time * 3) * 8 });   // 30.1차: 3원소 볼트 착탄 스파크
         pr.hit.add(e.uid); pr.pierce--;
         if (pr.pierce <= 0) { arr.splice(i, 1); removed = true; break; }
       } else if (T === 'soulspear') {
@@ -12861,6 +12868,20 @@ function drawPatch10Fx(c, f, e, prog, q) {
       c.restore();
     }
     c.restore();
+  } else if (f.type === 'deathcoilhit' || f.type === 'deathcoilturn') {
+    // 30.1차: 데스 코일 타격·회귀 섬광 — 보라·자홍 해골 불꽃 + 사방으로 터지는 불티
+    const dc = f.color || '#c85aff';
+    c.save(); c.translate(f.x, f.y);
+    const dr = f.r * (0.5 + 0.75 * prog);
+    const dg = c.createRadialGradient(0, 0, 1, 0, 0, dr);
+    dg.addColorStop(0, hexA('#ffffff', 0.85 * e * e)); dg.addColorStop(0.42, hexA(dc, 0.6 * e)); dg.addColorStop(1, hexA(dc, 0));
+    c.fillStyle = dg; c.beginPath(); c.arc(0, 0, dr, 0, TAU); c.fill();
+    for (let k = 0; k < 10; k++) {
+      const a = k * TAU / 10 + (f.seed || 1) + prog * 0.4, r0 = dr * 0.34, r1 = dr * (0.78 + 0.34 * hash01(k * 2.9 + (f.seed || 1)));
+      c.fillStyle = hexA(k % 2 ? '#ff9ae6' : dc, 0.9 * e);
+      c.beginPath(); c.moveTo(Math.cos(a + 0.14) * r0, Math.sin(a + 0.14) * r0); c.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); c.lineTo(Math.cos(a - 0.14) * r0, Math.sin(a - 0.14) * r0); c.closePath(); c.fill();
+    }
+    c.restore();
   } else if (f.type === 'wraithraise') {
     // 유령 기사 소환 — 솟아오르는 청록 영혼 기둥
     c.save(); c.translate(f.x, f.y);
@@ -12873,27 +12894,99 @@ function drawPatch10Fx(c, f, e, prog, q) {
     c.fillStyle = rg; c.beginPath(); c.ellipse(0, 4, f.r, f.r * 0.5, 0, 0, TAU); c.fill();
     for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + f.t * 3, d = 8 + 20 * prog; c.fillStyle = hexA(k % 2 ? '#ffffff' : '#9fe8ff', 0.9 * e); c.beginPath(); c.arc(Math.cos(a) * d, 4 - prog * 40 + Math.sin(a) * d * 0.4, 2.6 - prog, 0, TAU); c.fill(); }
     c.restore();
+  } else if (f.type === 'emperorrise') {
+    // 30.1차: 망자의 황제 강림 — 솟구치는 칠흑 기둥 + 청록 영혼 기둥 + 퍼지는 칠흑·청록 파편 (원 테두리 없음)
+    c.save(); c.translate(f.x, f.y);
+    const h = 150 * (0.25 + 0.75 * prog);
+    const pg = c.createLinearGradient(0, 12, 0, -h);
+    pg.addColorStop(0, 'rgba(8,6,14,0)'); pg.addColorStop(0.35, hexA('#1a0f2a', 0.55 * e)); pg.addColorStop(0.8, hexA('#5fe0e8', 0.34 * e)); pg.addColorStop(1, hexA('#d8fbff', 0.7 * e));
+    c.fillStyle = pg;
+    c.beginPath(); c.moveTo(-44, 12); c.quadraticCurveTo(-16, -h * 0.55, -4, -h); c.lineTo(4, -h); c.quadraticCurveTo(16, -h * 0.55, 44, 12); c.closePath(); c.fill();
+    for (let k = 0; k < 7; k++) {
+      const a = k * TAU / 7 + (f.seed || 1) + prog * 0.7, d = f.r * (0.3 + 0.62 * prog), px = Math.cos(a) * d, py = Math.sin(a) * d * 0.5 + 8;
+      c.fillStyle = hexA(k % 2 ? '#5fe0e8' : '#110b1c', 0.78 * e);
+      c.beginPath(); c.moveTo(px, py - 16 * e - 3); c.lineTo(px + 7 * e + 2, py + 5); c.lineTo(px, py + 12); c.lineTo(px - 7 * e - 2, py + 5); c.closePath(); c.fill();
+    }
+    for (let k = 0; k < 10; k++) { const cyc = ((prog * 1.4 + k * 0.11) % 1), a = k * TAU / 10 + 0.3; c.fillStyle = hexA(k % 2 ? '#d8fbff' : '#7f6bff', (1 - cyc) * 0.85 * e); c.beginPath(); c.arc(Math.cos(a) * f.r * (0.2 + 0.6 * prog), Math.sin(a) * f.r * (0.1 + 0.3 * prog) - cyc * 60, 3 - cyc * 1.6, 0, TAU); c.fill(); }
+    c.restore();
   } else if (f.type === 'emperorCurse') {
-    // 망자의 황제 — 저주 파동: 검보랏빛 안개가 퍼지며 해골 문양이 스친다
+    // 30.1차: 망자의 황제 — 저주 파동 확장 링: 칠흑+보라 안개가 퍼지며 밝은 확장 띠·방사 조각·해골 불티가 밀려난다
     c.save(); c.translate(f.x, f.y);
     const cr = f.r * (0.3 + 0.7 * prog);
     const cg = c.createRadialGradient(0, 0, cr * 0.15, 0, 0, cr);
-    cg.addColorStop(0, hexA('#c084fc', 0.08 * e)); cg.addColorStop(0.55, hexA('#7a3ad0', 0.26 * e)); cg.addColorStop(0.85, hexA('#c084fc', 0.32 * e * e)); cg.addColorStop(1, 'rgba(140,80,220,0)');
+    cg.addColorStop(0, hexA('#c084fc', 0.07 * e)); cg.addColorStop(0.5, hexA('#5a2ab0', 0.22 * e)); cg.addColorStop(0.8, hexA('#c084fc', 0.34 * e * e)); cg.addColorStop(0.93, hexA('#9fe8ff', 0.46 * e * e)); cg.addColorStop(1, 'rgba(140,80,220,0)');
     c.fillStyle = cg; c.beginPath(); c.arc(0, 0, cr, 0, TAU); c.fill();
+    // 확장 파동 띠 — 밖으로 밀려나는 두께 있는 밝은 보라·청록 띠 (얇은 원 테두리 아님)
+    const bw = 30 * (0.4 + 0.6 * e);
+    const bg2 = c.createRadialGradient(0, 0, Math.max(0, cr - bw), 0, 0, cr + 6);
+    bg2.addColorStop(0, 'rgba(192,132,252,0)'); bg2.addColorStop(0.5, hexA('#c084fc', 0.4 * e)); bg2.addColorStop(0.8, hexA('#e9d0ff', 0.68 * e * e)); bg2.addColorStop(1, 'rgba(140,80,220,0)');
+    c.fillStyle = bg2; c.beginPath(); c.arc(0, 0, cr + 6, 0, TAU); c.fill();
+    // 밖으로 튀는 방사 조각 16개
+    for (let k = 0; k < 16; k++) {
+      const a = k * TAU / 16 + (f.seed || 1) + prog * 0.5, r0 = cr * 0.84, r1 = cr * (0.97 + 0.1 * hash01(k * 3.1 + (f.seed || 1)));
+      c.strokeStyle = hexA(k % 2 ? '#e9d0ff' : '#9fe8ff', 0.82 * e); c.lineWidth = 3; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); c.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); c.stroke();
+    }
+    c.lineCap = 'butt';
     for (let k = 0; k < 12; k++) {
       const a = k * TAU / 12 + (f.seed || 1) + prog * 0.6, d = cr * 0.78;
-      c.fillStyle = hexA(k % 2 ? '#e9d0ff' : '#b06bff', 0.8 * e);
-      c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d * 0.8, 3.6 * e + 1, 0, TAU); c.fill();
-      c.fillStyle = hexA('#2a0a4a', 0.9 * e); c.beginPath(); c.arc(Math.cos(a) * d - 1, Math.sin(a) * d * 0.8, 1.3 * e, 0, TAU); c.fill();
+      c.fillStyle = hexA(k % 2 ? '#e9d0ff' : '#b06bff', 0.88 * e);
+      c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d * 0.8, 4.4 * e + 1.4, 0, TAU); c.fill();
+      c.fillStyle = hexA('#2a0a4a', 0.95 * e); c.beginPath(); c.arc(Math.cos(a) * d - 1.2, Math.sin(a) * d * 0.8 - 0.6, 1.5 * e + 0.4, 0, TAU); c.fill();
+      c.fillStyle = hexA(k % 2 ? '#5fe0e8' : '#ff7ad8', 0.8 * e); c.beginPath(); c.arc(Math.cos(a) * d + 1.4, Math.sin(a) * d * 0.8 + 0.4, 0.9 * e + 0.3, 0, TAU); c.fill();
+    }
+    c.restore();
+  } else if (f.type === 'elemspark') {
+    // 30.1차: 해골 마법사 3원소 볼트 착탄 스파크 — 속성별 불꽃·얼음 파편·독성 거품
+    const ek = f.elemKind || 'fire', col2 = f.color || '#ff8a3c';
+    const hot = ek === 'fire' ? '#ffe27a' : (ek === 'ice' ? '#e8fbff' : '#e2ff9a');
+    c.save(); c.translate(f.x, f.y);
+    const sr = f.r * (0.42 + 0.7 * prog);
+    const sg2 = c.createRadialGradient(0, 0, 1, 0, 0, sr);
+    sg2.addColorStop(0, hexA('#ffffff', 0.85 * e * e)); sg2.addColorStop(0.42, hexA(col2, 0.55 * e)); sg2.addColorStop(1, hexA(col2, 0));
+    c.fillStyle = sg2; c.beginPath(); c.arc(0, 0, sr, 0, TAU); c.fill();
+    for (let k = 0; k < 8; k++) {
+      const a = k * TAU / 8 + hash01(k * 2.3 + (f.seed || 1)) * 0.5, r0 = sr * 0.42, r1 = sr * (0.82 + 0.4 * hash01(k * 3.7 + (f.seed || 1)));
+      c.strokeStyle = hexA(k % 2 ? hot : col2, 0.92 * e); c.lineWidth = 2.6; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); c.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); c.stroke();
+    }
+    c.lineCap = 'butt';
+    if (ek === 'ice') {
+      for (let k = 0; k < 4; k++) { const a = k * TAU / 4 + 0.5 + prog * 0.6, d = sr * 0.72; c.save(); c.translate(Math.cos(a) * d, Math.sin(a) * d); c.rotate(a); c.fillStyle = hexA('#e8fbff', 0.92 * e); c.beginPath(); c.moveTo(6, 0); c.lineTo(0, -3.4); c.lineTo(-5, 0); c.lineTo(0, 3.4); c.closePath(); c.fill(); c.restore(); }
+    } else if (ek === 'poison') {
+      for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + 0.3 + prog * 1.3, d = sr * (0.5 + 0.4 * hash01(k * 1.9 + (f.seed || 3))); c.fillStyle = hexA('#e2ff9a', 0.85 * e); c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d - prog * 8, 2.4 + 1.6 * hash01(k * 4.3), 0, TAU); c.fill(); }
+    } else {
+      for (let k = 0; k < 4; k++) { const a = k * TAU / 4 + 0.35 + (f.seed || 1), d = sr * (0.62 + 0.3 * prog); c.fillStyle = hexA(k % 2 ? '#ffd27a' : '#ff7a2a', 0.88 * e); c.beginPath(); c.ellipse(Math.cos(a) * d, Math.sin(a) * d - prog * 6, 3.4 + 1.4 * hash01(k * 2.7), 2.4 + prog * 2.4, a, 0, TAU); c.fill(); }
     }
     c.restore();
   } else if (f.type === 'wraithdash') {
-    // 유령 기사 돌진 잔상 — 청록 일섬 궤적
+    // 30.1차: 유령 기사 돌진 잔상 — 청록 영혼 잔상 3겹 + 영혼 불꽃 궤적 + 창끝 섬광
+    const wc = f.color || '#9fe8ff';
     c.save(); c.translate(f.x, f.y); c.rotate(f.ang || 0);
     const L2 = (f.len || 135) * (0.4 + 0.6 * prog);
+    // 1) 바깥 넓은 잔영
     const dg = c.createLinearGradient(0, 0, L2, 0);
-    dg.addColorStop(0, hexA(f.color || '#9fe8ff', 0.06)); dg.addColorStop(0.7, hexA(f.color || '#9fe8ff', 0.4 * e)); dg.addColorStop(1, hexA('#ffffff', 0.7 * e));
-    c.fillStyle = dg; c.beginPath(); c.moveTo(0, -12 * (1 - prog * 0.5)); c.lineTo(L2, 0); c.lineTo(0, 12 * (1 - prog * 0.5)); c.closePath(); c.fill();
+    dg.addColorStop(0, hexA(wc, 0.04)); dg.addColorStop(0.55, hexA(wc, 0.26 * e)); dg.addColorStop(1, hexA('#ffffff', 0.55 * e));
+    c.fillStyle = dg; c.beginPath(); c.moveTo(0, -20 * (1 - prog * 0.45)); c.lineTo(L2 * 1.08, 0); c.lineTo(0, 20 * (1 - prog * 0.45)); c.closePath(); c.fill();
+    // 2) 안쪽 밝은 일섬 궤적
+    const dg2 = c.createLinearGradient(0, 0, L2, 0);
+    dg2.addColorStop(0, hexA(wc, 0.06)); dg2.addColorStop(0.7, hexA(wc, 0.55 * e)); dg2.addColorStop(1, hexA('#ffffff', 0.9 * e));
+    c.fillStyle = dg2; c.beginPath(); c.moveTo(0, -8 * (1 - prog * 0.5)); c.lineTo(L2, 0); c.lineTo(0, 8 * (1 - prog * 0.5)); c.closePath(); c.fill();
+    // 3) 뒤따라오는 영혼 잔상 3겹 (점점 옅게)
+    for (let k = 1; k <= 3; k++) {
+      const u = clamp(1 - k * 0.22 - prog * 0.35, 0, 1), gx = L2 * u, w2 = 15 * u + 3;
+      c.fillStyle = hexA(k % 2 ? '#e8fbff' : wc, 0.34 * e * (1 - k * 0.22));
+      c.beginPath(); c.moveTo(Math.max(0, gx - 42), -w2 * 0.25); c.lineTo(gx, -w2); c.lineTo(gx + 24, 0); c.lineTo(gx, w2); c.lineTo(Math.max(0, gx - 42), w2 * 0.25); c.closePath(); c.fill();
+    }
+    // 4) 궤적을 따라 흩어지는 영혼 불꽃 (청록↔흰)
+    for (let k = 0; k < 7; k++) {
+      const u = hash01(k * 2.3 + 1.7), px = L2 * (0.15 + 0.8 * u), py = (hash01(k * 3.9 + 0.4) - 0.5) * 26 * (1 - prog * 0.5) + Math.sin(f.t * 22 + k * 1.7) * 3;
+      c.fillStyle = hexA(k % 2 ? '#e8fbff' : wc, (1 - prog) * 0.85);
+      c.beginPath(); c.arc(px, py, 3.2 * (1 - prog * 0.5) + 0.6, 0, TAU); c.fill();
+    }
+    // 5) 창끝 섬광
+    c.fillStyle = hexA('#ffffff', 0.75 * e * e);
+    c.beginPath(); c.moveTo(L2 + 14, 0); c.lineTo(L2 - 6, -4.5); c.lineTo(L2 - 2, 0); c.lineTo(L2 - 6, 4.5); c.closePath(); c.fill();
     c.restore();
   } else if (f.type === 'wraithslash' || f.type === 'generalSlash' || f.type === 'emperorSlash') {
     // 베기 호(弧) — 유령 기사(청록) · 군단 대장(황금) · 황제(보라) 광역 참격
@@ -12975,14 +13068,23 @@ function drawPatch10Ground(c, run, q) {
     c.save(); c.translate(z.x, z.y);
     if (z.kind === 'bloodmist') {
       const gg = c.createRadialGradient(0, 0, 0, 0, 0, z.r * 1.08);
-      gg.addColorStop(0, hexA('#a0182a', 0.38 * fade)); gg.addColorStop(0.55, hexA('#7a1020', 0.22 * fade)); gg.addColorStop(1, hexA('#7a1020', 0));
+      gg.addColorStop(0, hexA('#3a0610', 0.34 * fade)); gg.addColorStop(0.5, hexA('#7a1020', 0.26 * fade)); gg.addColorStop(0.86, hexA('#c0203a', 0.3 * fade)); gg.addColorStop(1, hexA('#7a1020', 0));
       c.fillStyle = gg; c.beginPath(); c.arc(0, 0, z.r * 1.08, 0, TAU); c.fill();
+      // 30.1차: 소용돌이 치는 피안개 줄기 4개
+      for (let n = 0; n < 4; n++) {
+        const a0 = n * TAU / 4 + z.x * 0.01 + Math.sin(z.t * 0.9 + n) * 0.25, rr = z.r * (0.3 + 0.12 * n);
+        c.strokeStyle = hexA(n % 2 ? '#ff5a6a' : '#8a1626', 0.42 * fade); c.lineWidth = 5.5 - n; c.lineCap = 'round'; c.beginPath();
+        for (let k = 0; k <= 10; k++) { const u = k / 10, aa = a0 + u * 1.7 + z.t * 0.5, rd = rr * (0.55 + 0.45 * u); const px = Math.cos(aa) * rd, py = Math.sin(aa) * rd * 0.78; if (k === 0) c.moveTo(px, py); else c.lineTo(px, py); }
+        c.stroke(); c.lineCap = 'butt';
+      }
       for (let n = 0; n < 7; n++) {
         const a = hash01(n * 3.3 + z.x * 0.01) * TAU + Math.sin(z.t * 0.7 + n) * 0.5, d = Math.sqrt(hash01(n * 5.1 + 1.3)) * z.r * 0.78;
         const bob = Math.sin(z.t * 2 + n * 1.7) * 5;
         c.fillStyle = hexA(n % 2 ? '#c0203a' : '#5a0a18', 0.3 * fade);
         c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d * 0.8 + bob, (8 + 9 * hash01(n * 2.7)) * (0.75 + 0.25 * Math.sin(z.t * 3 + n)), 0, TAU); c.fill();
       }
+      // 가장자리 핏방울 — 원 테두리 대신 맥동하는 점선 방울로 범위를 읽게
+      for (let n = 0; n < 12; n++) { const a = n * TAU / 12 + z.x * 0.02 + z.t * 0.6, d = z.r * (0.96 + 0.05 * Math.sin(z.t * 3 + n)); c.fillStyle = hexA(n % 2 ? '#ff5a6a' : '#c0203a', 0.72 * fade); c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d * 0.8, 2.4 + 1.2 * Math.sin(z.t * 4 + n), 0, TAU); c.fill(); }
       for (let n = 0; n < 5; n++) { const cyc = ((z.t * 0.8 + n * 0.2) % 1); c.fillStyle = hexA('#ff4a5a', (1 - cyc) * 0.7 * fade); c.beginPath(); c.arc(Math.cos(n * 1.7 + 0.4) * z.r * 0.4, -cyc * 26, 2.4 - cyc * 1.2, 0, TAU); c.fill(); }
     } else if (z.kind === 'lava') {
       const gg = c.createRadialGradient(0, 0, 0, 0, 0, z.r * 1.05);
@@ -13263,6 +13365,12 @@ function drawPatch10Proj(c, pr) {
       gl.addColorStop(0, pr.phase === 1 ? 'rgba(255,90,220,.36)' : 'rgba(190,110,255,.4)');
       gl.addColorStop(0.6, 'rgba(140,60,220,.14)'); gl.addColorStop(1, 'rgba(140,60,220,0)');
       c.fillStyle = gl; c.beginPath(); c.arc(2, 0, 32, 0, TAU); c.fill();
+      // 30.1차: 꼬리 잔상 리본 — 진행 반대쪽으로 사라지는 보라·자홍 궤적 + 궤적 불티
+      const tcol = pr.phase === 1 ? '#ff5ad0' : '#b06bff';
+      const tg = c.createLinearGradient(0, 0, -46, 0);
+      tg.addColorStop(0, hexA(tcol, 0.55)); tg.addColorStop(1, hexA(tcol, 0));
+      c.fillStyle = tg; c.beginPath(); c.moveTo(-6, -13); c.quadraticCurveTo(-26, -9, -46, 0); c.quadraticCurveTo(-26, 9, -6, 13); c.closePath(); c.fill();
+      for (let k = 0; k < 4; k++) { const cyc = ((pr.life * 3 + k * 0.25) % 1); c.fillStyle = hexA(k % 2 ? '#ff9ae6' : '#c85aff', (1 - cyc) * 0.85); c.beginPath(); c.arc(-10 - cyc * 34, Math.sin(pr.life * 30 + k * 1.9) * 9, 3.2 - cyc * 1.8, 0, TAU); c.fill(); }
       c.drawImage(dcImg, -W * 0.48, -H / 2, W, H);
       c.restore();
     } else {
@@ -13282,16 +13390,29 @@ function drawPatch10Proj(c, pr) {
       c.restore();
     }
   } else if (pr.type === 'elembolt') {
-    // 30차: 해골 마법사 3원소 볼트 — 화염(주황)·냉기(청록)·독(연둣빛) 구체 + 꼬리
+    // 30.1차: 해골 마법사 3원소 볼트 — 화염(주황)·냉기(청록)·독(연둣빛) 구체 + 길어진 이중 꼬리 + 속성별 불티
     const a = pr.ang || Math.atan2(pr.vy, pr.vx);
     const col = pr.color || '#ff8a3c';
+    const ek = pr.elemKind || 'fire';
+    const hot = ek === 'fire' ? '#ffe27a' : (ek === 'ice' ? '#e8fbff' : '#e2ff9a');
     c.save(); c.translate(pr.x, pr.y); c.rotate(a);
-    const gl = c.createRadialGradient(0, 0, 1, 0, 0, pr.r + 10);
-    gl.addColorStop(0, hexA('#ffffff', 0.85)); gl.addColorStop(0.45, hexA(col, 0.6)); gl.addColorStop(1, hexA(col, 0));
-    c.fillStyle = gl; c.beginPath(); c.arc(0, 0, pr.r + 10, 0, TAU); c.fill();
-    c.fillStyle = hexA(col, 0.55); c.beginPath(); c.moveTo(pr.r * 0.5, -pr.r * 0.7); c.lineTo(-pr.r * 2.8, 0); c.lineTo(pr.r * 0.5, pr.r * 0.7); c.closePath(); c.fill();
-    c.fillStyle = hexA(col, 0.95); c.beginPath(); c.moveTo(pr.r * 1.4, 0); c.lineTo(0, -pr.r * 0.85); c.lineTo(-pr.r * 0.6, 0); c.lineTo(0, pr.r * 0.85); c.closePath(); c.fill();
-    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(pr.r * 0.25, 0, pr.r * 0.4, 0, TAU); c.fill();
+    const gl = c.createRadialGradient(0, 0, 1, 0, 0, pr.r + 12);
+    gl.addColorStop(0, hexA('#ffffff', 0.9)); gl.addColorStop(0.4, hexA(col, 0.62)); gl.addColorStop(1, hexA(col, 0));
+    c.fillStyle = gl; c.beginPath(); c.arc(0, 0, pr.r + 12, 0, TAU); c.fill();
+    // 이중 꼬리: 바깥 긴 꼬리 + 안쪽 밝은 꼬리
+    c.fillStyle = hexA(col, 0.42); c.beginPath(); c.moveTo(pr.r * 0.4, -pr.r * 0.9); c.quadraticCurveTo(-pr.r * 2.2, -pr.r * 0.5, -pr.r * 4.4, 0); c.quadraticCurveTo(-pr.r * 2.2, pr.r * 0.5, pr.r * 0.4, pr.r * 0.9); c.closePath(); c.fill();
+    c.fillStyle = hexA(hot, 0.8); c.beginPath(); c.moveTo(pr.r * 0.5, -pr.r * 0.55); c.lineTo(-pr.r * 2.4, 0); c.lineTo(pr.r * 0.5, pr.r * 0.55); c.closePath(); c.fill();
+    if (ek === 'fire') {
+      for (let k = 0; k < 3; k++) { const tx = -pr.r * (1.3 + k * 1.05), ty = Math.sin(pr.life * 30 + k * 2.1) * pr.r * 0.55; c.fillStyle = hexA(k % 2 ? '#ffd27a' : '#ff7a2a', 0.85 - k * 0.2); c.beginPath(); c.arc(tx, ty, pr.r * (0.42 - k * 0.08), 0, TAU); c.fill(); }
+    } else if (ek === 'ice') {
+      for (let k = 0; k < 3; k++) { const tx = -pr.r * (1.15 + k * 0.95), ty = Math.sin(pr.life * 24 + k * 2.4) * pr.r * 0.7; c.save(); c.translate(tx, ty); c.rotate(pr.life * 8 + k); c.fillStyle = hexA('#e8fbff', 0.85 - k * 0.2); c.beginPath(); c.moveTo(4.4, 0); c.lineTo(0, -2.6); c.lineTo(-3.6, 0); c.lineTo(0, 2.6); c.closePath(); c.fill(); c.restore(); }
+    } else {
+      for (let k = 0; k < 3; k++) { const cyc = ((pr.life * 2.4 + k * 0.33) % 1); c.fillStyle = hexA('#e2ff9a', (1 - cyc) * 0.85); c.beginPath(); c.arc(-pr.r * (0.9 + k * 0.8) + Math.sin(pr.life * 22 + k) * 3, Math.sin(pr.life * 26 + k * 1.9) * pr.r * 0.6, 3 - cyc * 1.6, 0, TAU); c.fill(); }
+    }
+    // 코어: 다이아몬드형 화살촉 + 밝은 핵
+    c.fillStyle = hexA(col, 0.95); c.beginPath(); c.moveTo(pr.r * 1.5, 0); c.lineTo(0, -pr.r * 0.85); c.lineTo(-pr.r * 0.7, 0); c.lineTo(0, pr.r * 0.85); c.closePath(); c.fill();
+    c.fillStyle = hexA(hot, 0.95); c.beginPath(); c.moveTo(pr.r * 1.05, 0); c.lineTo(0, -pr.r * 0.45); c.lineTo(-pr.r * 0.3, 0); c.lineTo(0, pr.r * 0.45); c.closePath(); c.fill();
+    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(pr.r * 0.3, 0, pr.r * 0.34, 0, TAU); c.fill();
     c.restore();
   } else if (pr.type === 'soulspear') {
     const a = pr.ang || Math.atan2(pr.vy, pr.vx);
@@ -13309,12 +13430,17 @@ function drawPatch10Proj(c, pr) {
 /* 10차: 증폭 저주 — 머리 위 해골 표식 (18차: 입체 음영 · 뼈 균열 · 붉은/푸른 저주 불꽃 그라데이션) */
 function drawSkullMark(c, e, t) {
   const x = e.x, y = e.y - e.r - 30 - Math.sin(t * 3.4 + e.uid) * 2.4;
-  const a = clamp(e.skullT || 0, 0, 0.7) / 0.7;
+  const a = clamp(e.skullT || 0, 0, 0.6) / 0.6;
   c.save(); c.translate(x, y); c.scale(1, 0.96);
+  // 30.1차: 밝은 바닥·다른 이펙트 위에서도 또렷하게 — 짙은 받침 + 회전하는 붉은 표식 조각
+  c.fillStyle = hexA('#14040a', 0.55 * a); c.beginPath(); c.ellipse(0, 0, 16, 15, 0, 0, TAU); c.fill();
+  c.save(); c.rotate(t * 1.5 + e.uid);
+  for (let k = 0; k < 6; k++) { const a0 = k * TAU / 6; c.fillStyle = hexA(k % 2 ? '#ff5a6a' : '#ffd0c0', 0.9 * a); c.beginPath(); c.moveTo(Math.cos(a0) * 15, Math.sin(a0) * 13); c.lineTo(Math.cos(a0 + 0.34) * 21, Math.sin(a0 + 0.34) * 18); c.lineTo(Math.cos(a0 + 0.68) * 15, Math.sin(a0 + 0.68) * 13); c.closePath(); c.fill(); }
+  c.restore();
   // 저주 불꽃 후광 (붉은 중심 → 푸른 테두리 그라데이션)
-  const hg = c.createRadialGradient(0, 0, 1, 0, 0, 20);
+  const hg = c.createRadialGradient(0, 0, 1, 0, 0, 22);
   hg.addColorStop(0, hexA('#ff3a4a', 0.36 * a)); hg.addColorStop(0.55, hexA('#b03a8a', 0.2 * a)); hg.addColorStop(1, hexA('#5a8aff', 0));
-  c.fillStyle = hg; c.beginPath(); c.arc(0, 0, 20, 0, TAU); c.fill();
+  c.fillStyle = hg; c.beginPath(); c.arc(0, 0, 22, 0, TAU); c.fill();
   // 위로 타오르는 불꽃 혀 (붉은 ↔ 푸른)
   for (let k = 0; k < 4; k++) {
     const fx = -10 + k * 6.6, fl = 8 + 4 * Math.sin(t * 9 + k * 1.7 + e.uid);
@@ -14262,9 +14388,9 @@ function loadAssets() {
   srcs['assets/skill_phoenix.png'] = 1;   // 18차: 요정 불새 화살 원화
   srcs['assets/skill_deathcoil.png'] = 1;   // 18차: 네크로 죽음의 고리 원화
   srcs['assets/skill_holycross.png'] = 1;   // 18차: 기사 홀리 크로스 원화
-  for (let i = 0; i < SKILL_ART_UNIQUE.length; i++) srcs[SKILL_ART_DIR + SKILL_ART_UNIQUE[i] + '.png' + SKILL_ART_VER] = 1;   // 28차: 🍬 귀여운 PNG 스킬 아이콘 60종 선탑재 (+28.1차 ?v=281)
-  srcs[SKILL_ART_ATLAS] = 1;   // 28차: 미니앱 80파일 상한 대비 10×6 아틀라스 폴백
-  if (SKILL_ART_VER) { delete srcs[SKILL_ART_ATLAS]; srcs[SKILL_ART_ATLAS + SKILL_ART_VER] = 1; }   // 28.1차: 아틀라스도 ?v=281 로 선탑재
+  for (let i = 0; i < SKILL_ART_UNIQUE.length; i++) srcs[SKILL_ART_DIR + SKILL_ART_UNIQUE[i] + '.png' + SKILL_ART_VER] = 1;   // 28차: 🍬 귀여운 PNG 스킬 아이콘 71종 선탑재 (+30.1차 ?v=301)
+  srcs[SKILL_ART_ATLAS] = 1;   // 28차: 미니앱 80파일 상한 대비 10×8 아틀라스 폴백
+  if (SKILL_ART_VER) { delete srcs[SKILL_ART_ATLAS]; srcs[SKILL_ART_ATLAS + SKILL_ART_VER] = 1; }   // 30.1차: 아틀라스도 ?v=301 로 선탑재
   for (const k in SLOT_ICON) srcs[SLOT_ICON[k]] = 1;   // 11차: 부위 공용 아이콘 4종도 전수 등록 (assets/*.png 누락 0)
   for (const src in srcs) {
     (function (s) {
@@ -15540,7 +15666,7 @@ function drawEnemy(c, run, e, q) {
     if (wi) drawSprite(c, wi, e.x, e.y, def.size * (e.elite ? 1.28 : 1), e.face < 0, clamp(e.flash / 0.14, 0, 1) * (isBoss ? 0.5 : 0.8), 0.8);
   }
   if (e.rootT > 0 && !e.prisoned) drawRootVines(c, e, run.time);   // 30차: 갈비뼈 감옥에 갇힌 적은 초록 덩굴 없이 흰 뼈 창살만
-  if (e.curseT > 0) drawCurseSigil(c, e, run.time);
+  if (e.curseT > 0 && !(e.skullT > 0)) drawCurseSigil(c, e, run.time);   // 30.1차: 증폭 저주의 붉은 해골 표식과 겹칠 때는 해골 표식만
   if (e.skullT > 0) drawSkullMark(c, e, run.time);
   if (e.burn && e.burn.t > 0) {
     c.fillStyle = 'rgba(255,138,60,.22)'; c.beginPath(); c.ellipse(e.x, e.y + e.r * 0.55, e.r * 1.05, e.r * 0.46, 0, 0, TAU); c.fill();
@@ -15558,8 +15684,24 @@ function drawMinion(c, run, m, q) {
   const t = run.time || 0;
   const bob = Math.sin(t * 4 + m.uid * 1.3) * 1.4;
   if (k === 'emperor') {
-    /* 망자의 황제 — 칠흑 왕관 초대형 언데드 (리치 킹 원화 + 보랏빛 군주 오라 + 칠흑 왕관) */
+    /* 망자의 황제 — 칠흑 왕관 초대형 언데드 (리치 킹 원화 + 칠흑·청록 황제 오라 + 칠흑 왕관) */
     if (q.shadows) { c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(m.x, m.y + 20, 30, 10, 0, 0, TAU); c.fill(); }
+    /* 30.1차: 칠흑+청록 황제 오라 — 검은 안개 원반 → 청록 테두리 빛 → 회전하는 칠흑 첨탑 → 피어오르는 청록 영혼 불꽃 */
+    const em = c.createRadialGradient(m.x, m.y + 4, 4, m.x, m.y + 4, 72);
+    em.addColorStop(0, 'rgba(10,6,18,0.62)'); em.addColorStop(0.55, hexA('#2a1048', 0.42)); em.addColorStop(0.86, hexA('#2fb6c9', 0.24)); em.addColorStop(1, 'rgba(60,200,220,0)');
+    c.fillStyle = em; c.beginPath(); c.ellipse(m.x, m.y + 10, 72, 40, 0, 0, TAU); c.fill();
+    c.save(); c.translate(m.x, m.y + 12); c.rotate(t * 0.7);
+    for (let j = 0; j < 10; j++) {
+      const a = j * TAU / 10, rx2 = Math.cos(a) * 40, ry2 = Math.sin(a) * 17;
+      c.fillStyle = hexA(j % 2 ? '#9fe8ff' : '#0b0812', 0.72);
+      c.beginPath(); c.moveTo(rx2 - Math.sin(a) * 3.4, ry2 + Math.cos(a) * 1.5); c.lineTo(rx2 + Math.cos(a) * 12, ry2 + Math.sin(a) * 5.4); c.lineTo(rx2 + Math.sin(a) * 3.4, ry2 - Math.cos(a) * 1.5); c.closePath(); c.fill();
+    }
+    c.restore();
+    for (let j = 0; j < 5; j++) {
+      const cyc = ((t * 0.8 + j * 0.2 + m.uid * 0.07) % 1), a = j * TAU / 5 + t * 0.5, bx = m.x + Math.cos(a) * 46, by = m.y + 12 + Math.sin(a) * 20 - cyc * 46;
+      c.fillStyle = hexA(j % 2 ? '#9fe8ff' : '#5fe0e8', (1 - cyc) * 0.7);
+      c.beginPath(); c.moveTo(bx - 3.2, by + 2); c.quadraticCurveTo(bx - 1.4, by - 5, bx + Math.sin(t * 6 + j) * 1.4, by - 10 - 4 * (1 - cyc)); c.quadraticCurveTo(bx + 2, by - 4, bx + 3.2, by + 2); c.closePath(); c.fill();
+    }
     const gg = c.createRadialGradient(m.x, m.y - 12, 6, m.x, m.y - 12, 84);
     gg.addColorStop(0, hexA('#c084fc', 0.4)); gg.addColorStop(0.5, hexA('#6a2ab0', 0.2)); gg.addColorStop(1, 'rgba(90,40,160,0)');
     c.fillStyle = gg; c.beginPath(); c.arc(m.x, m.y - 12, 84, 0, TAU); c.fill();
@@ -15598,6 +15740,8 @@ function drawMinion(c, run, m, q) {
     /* 방패 해골 전사 (불사 근위대) */
     if (q.shadows) { c.fillStyle = 'rgba(0,0,0,.32)'; c.beginPath(); c.ellipse(m.x, m.y + 8, 10, 3.8, 0, 0, TAU); c.fill(); }
     c.fillStyle = hexA('#ffe27a', 0.14); c.beginPath(); c.ellipse(m.x, m.y + 2, 13, 8, 0, 0, TAU); c.fill();
+    // 30.1차: 불사 근위대 표식 — 발밑을 도는 청록·황금 불꽃 조각 4개
+    for (let j = 0; j < 4; j++) { const a = j * TAU / 4 + t * 1.4 + m.uid; c.fillStyle = hexA(j % 2 ? '#ffe27a' : '#9fe8ff', 0.72 + 0.2 * Math.sin(t * 4 + j)); c.beginPath(); c.arc(m.x + Math.cos(a) * 13, m.y + 6 + Math.sin(a) * 5, 2.2, 0, TAU); c.fill(); }
     const baseIm = allyTint('assets/mob_skeleton.png') || IMG['assets/mob_skeleton.png'];
     if (m.spawnT > 0) c.globalAlpha = clamp(1 - m.spawnT / 0.35, 0.2, 1);
     drawSprite(c, baseIm, m.x, m.y, 34, m.face < 0, 1, 0.8);
