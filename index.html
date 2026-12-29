@@ -529,8 +529,47 @@ button{font-family:inherit;color:inherit}
 .plx-cell.lock .plx-n{color:#6c7684}
 .plx-cell.lock .plx-x{color:#5d6673;font-weight:700}
 .plx-cell.lock .plx-g{color:#5f6874;border-color:#3a434e;background:rgba(0,0,0,.5)}
-.plx-draw{align-items:center}
-.plx-draw .fbtn{flex:0 0 auto;min-width:78px}
+/* ===== 29.1차: 마법인형 10연 소환 — 스크롤 없는 한 화면 5×2 결과 팝업 ===== */
+.plx-draw{display:flex;flex-direction:column;align-items:stretch;gap:5px}
+.plx-draw .fhint{white-space:normal;line-height:1.35}
+.plx-drawbtns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr) minmax(0,.85fr);gap:5px;min-width:0}
+.plx-drawbtns .fbtn{min-width:0;width:100%;min-height:44px;padding:0 3px;font-size:10.5px}
+.fbtn.gold10{border-color:#e6c27a;color:#ffe6ae;background:linear-gradient(180deg,rgba(96,70,18,.9),rgba(40,28,8,.78))}
+.fbtn.gold10:active{transform:scale(.97)}
+#pet10Fx{position:fixed;inset:0;z-index:62;display:none;align-items:center;justify-content:center;padding:calc(var(--safe-t) + 8px) 8px calc(var(--safe-b) + 8px);background:radial-gradient(90% 70% at 50% 30%, rgba(60,42,12,.6), rgba(0,0,0,.88) 72%);overflow:hidden}
+#pet10Fx.on{display:flex}
+.p10-wrap{width:min(100%,460px);max-height:100%;display:flex;flex-direction:column;gap:6px;padding:8px 8px 10px;border-radius:16px;border:1.5px solid #b08a43;background:radial-gradient(120% 90% at 50% 0%, rgba(255,209,102,.16), transparent 58%), linear-gradient(180deg, #1d1a12 0%, #120f0a 58%, #080705 100%);box-shadow:0 0 34px rgba(255,196,80,.24),0 16px 44px rgba(0,0,0,.75);min-width:0;min-height:0}
+.p10-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0;padding:0 2px}
+.p10-title{font-family:var(--font-display);font-weight:900;font-size:14px;letter-spacing:.01em;color:#ffe6ae;white-space:nowrap}
+.p10-sub{font-size:10px;font-weight:800;color:#c9b68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p10-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:5px;min-width:0;min-height:0;overflow:hidden}
+.p10-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;min-width:0;min-height:0;aspect-ratio:.76;padding:13px 1px 4px;border-radius:9px;border:1.5px solid var(--gc,#557a66);background:radial-gradient(100% 70% at 50% 8%, rgba(255,255,255,.10), rgba(8,10,14,.84) 72%);overflow:hidden;animation:p10in .28s cubic-bezier(.2,1.3,.4,1) both;animation-delay:var(--d,0ms)}
+.p10-card.g0{--gc:#3b82f6}
+.p10-card.g1{--gc:#ef4444}
+.p10-card.g2{--gc:#a855f7}
+.p10-card.g3{--gc:#f59e0b}
+.p10-card.g4{--gc:#f5c542}
+.p10-card.hot{box-shadow:0 0 10px var(--gc,#a855f7),0 0 18px rgba(255,255,255,.12), inset 0 0 12px rgba(0,0,0,.45);animation:p10in .28s cubic-bezier(.2,1.3,.4,1) both, p10glow 1.3s ease-in-out infinite alternate;animation-delay:var(--d,0ms), var(--d,0ms)}
+.p10-card.hot::after{content:'';position:absolute;top:-60%;bottom:-60%;left:-40%;width:60%;background:linear-gradient(105deg, transparent 0%, rgba(255,255,255,.42) 50%, transparent 100%);transform:translateX(-140%) rotate(12deg);animation:p10shine 1.6s ease-in-out infinite;animation-delay:var(--d,0ms);pointer-events:none}
+.p10-g{position:absolute;left:3px;top:3px;max-width:calc(100% - 6px);font-size:7.5px;line-height:1.35;font-weight:900;color:var(--gc,#dfe9d8);border:1px solid var(--gc,#557a66);border-radius:999px;padding:0 3px;background:rgba(8,12,18,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p10-new{position:absolute;right:2px;top:3px;font-size:7.5px;line-height:1.35;font-weight:900;color:#241604;background:linear-gradient(180deg,#ffe08a,#f2b53c);border-radius:4px;padding:0 3px;letter-spacing:.02em;white-space:nowrap;box-shadow:0 0 6px rgba(255,210,110,.7);z-index:2}
+.p10-img{width:78%;max-width:58px;aspect-ratio:1/1;object-fit:contain;display:block;flex:0 0 auto;margin-top:2px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));pointer-events:none;user-select:none}
+.p10-name{display:block;max-width:100%;font-size:8.5px;line-height:1.2;font-weight:800;color:#f2ead6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;padding:0 1px}
+.p10-tally{display:flex;align-items:center;justify-content:center;gap:4px;min-height:20px;padding:2px 6px;border-radius:8px;border:1px solid rgba(138,111,54,.65);background:rgba(8,10,14,.68);font-size:11px;font-weight:800;color:#e9dfc4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p10-tally i{font-style:normal;font-weight:900}
+.p10-tally i.g0{color:#7cb3ff}.p10-tally i.g1{color:#ff7a7a}.p10-tally i.g2{color:#c084fc}.p10-tally i.g3{color:#ffb347}.p10-tally i.g4{color:#ffe27a}
+.p10-tally .sep{color:#6c6250;font-weight:800}
+.p10-msg{min-height:13px;font-size:10px;line-height:13px;font-weight:800;text-align:center;color:#ffd98a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p10-btns{display:grid;grid-template-columns:1fr 1.35fr;gap:6px;min-width:0}
+.p10-btn{min-height:44px;border-radius:11px;border:1px solid var(--line,#557a66);background:rgba(18,36,28,.92);color:#dfe9d8;font-family:inherit;font-weight:900;font-size:13px;letter-spacing:.01em;cursor:pointer;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p10-btn.primary{background:linear-gradient(180deg,#f0d08a,#a8823f);color:#1b1206;border-color:#a4823f}
+.p10-btn:disabled{opacity:.42}
+.p10-btn:active{transform:scale(.98)}
+@keyframes p10in{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes p10glow{from{box-shadow:0 0 6px var(--gc,#a855f7), inset 0 0 10px rgba(0,0,0,.45)}to{box-shadow:0 0 14px var(--gc,#a855f7),0 0 26px var(--gc,#a855f7), inset 0 0 12px rgba(255,255,255,.06)}}
+@keyframes p10shine{0%{transform:translateX(-140%) rotate(12deg)}55%,100%{transform:translateX(360%) rotate(12deg)}}
+@media (max-height:620px){.p10-wrap{gap:4px;padding:6px 6px 8px}.p10-card{padding-top:11px}.p10-img{max-width:46px}.p10-name{font-size:8px}}
+@media (max-width:340px){.p10-name{font-size:7.5px}.p10-g,.p10-new{font-size:7px}.p10-grid{gap:4px}}
 .plx-sheet{position:sticky;bottom:0;z-index:5;display:flex;flex-direction:column;gap:4px;padding:8px 9px 8px;border-radius:12px 12px 10px 10px;border:1px solid var(--gc,#8a6f36);background:linear-gradient(180deg,#1e232b 0%,#0d1015 100%);box-shadow:0 -8px 22px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,226,160,.2);min-width:0}
 .plx-sheet-x{position:absolute;right:6px;top:6px;width:26px;height:26px;min-height:26px;border-radius:8px;border:1px solid #4c5663;background:rgba(10,14,20,.9);color:#cfd8e3;font-size:12px;font-weight:800;cursor:pointer;padding:0}
 .plx-sh-top{display:flex;align-items:center;gap:8px;min-width:0}
@@ -1436,6 +1475,8 @@ button{font-family:inherit;color:inherit}
 
   <!-- 6차 패치: 강화 성공·축복·실패 드라마틱 연출 오버레이 -->
   <div id="enhFx" class="hidden" role="status" aria-live="assertive"></div>
+  <!-- 29.1차: 마법인형 10연 소환 — 한 화면 5×2 결과 팝업 -->
+  <div id="pet10Fx" class="hidden" role="dialog" aria-modal="true" aria-label="마법인형 10연 소환 결과"></div>
 
   <!-- 6차 패치: 절전 모드 자동사냥 (순수 검정 OLED 오버레이) -->
   <section id="sleepOverlay" class="hidden" aria-label="절전 자동사냥">
@@ -1587,7 +1628,8 @@ const CFG = {
   BURN_TICK: 0.4,         // 화염 장판 피해 간격
   BURN_DUR: 3,            // 메테오 화염 장판 지속
   /* --- 3단계: 스킬 등급 뽑기 · 펫 · 맵 --- */
-  PET_SUMMON_COST: 800,   // 골드 소환 1회 비용
+  PET_SUMMON_COST: 3000,  // 29.1차: 골드 소환 1회 비용 (800 → 3,000)
+  PET_SUMMON10_COST: 30000, // 29.1차: 10연 소환 비용 (3,000 × 10)
   PET_MAX_GRADE: 4,       // 펫 등급 상한(8차 5등급: 0 희귀 ~ 4 유일)
   PET_MERGE_N: 3,         // 같은 종·같은 등급 3마리 → 상급 1마리
   BOSS_EGG_CHANCE: 0.20,  // 16차: 보스 처치 시 펫 알 드랍 확률 (0.35 → 0.20)
@@ -3047,12 +3089,14 @@ function emblemGateBaseChance(tier) {
   if (tier === 3) return 0.35;
   return 0.28;
 }
-/* 무한 비용 곡선 — 골드: 800·1.085^lv + 450·lv · 가루(Lv.4+): 5 + 1.1·lv^1.35 · 조각(관문): 10 + 12·tier */
+/* 무한 비용 곡선 — 골드: (800·1.085^lv + 450·lv) × 2.5 · 가루(Lv.4+): 5 + 1.1·lv^1.35 · 조각(관문): 10 + 12·tier
+   29.1차: 골드 소모처 현실화 — 기본 골드 비용 ×2.5 (가루·조각 비용은 현행 유지) */
+const EMBLEM_GOLD_MUL = 2.5;
 function emblemCost(lv) {
   lv = Math.max(0, Math.floor(isFiniteNum(lv) ? lv : 0));
   const gate = emblemIsGate(lv);
   const tier = gate ? emblemGateTier(lv) : Math.floor(lv / 10);
-  const goldRaw = 800 * Math.pow(1.085, lv) + lv * 450;
+  const goldRaw = (800 * Math.pow(1.085, lv) + lv * 450) * EMBLEM_GOLD_MUL;
   const gold = Math.min(9007199254740991, Math.round(goldRaw));
   const dust = lv >= 4 ? Math.min(1000000000, Math.round(5 + Math.pow(lv, 1.35) * 1.1)) : 0;
   const shards = gate ? Math.min(999999, Math.round(10 + tier * 12)) : 0;
@@ -3514,7 +3558,7 @@ function aggregateEquip(saveObj, hc) {
    · 해금: 4직업 전용 무기(기사·요정·마법사·사령) 전부 '+9 유일' 달성 → 인벤토리(장비창)에 업적 축하 배너 + 수령 버튼
    · 계정 공용: 1자루만 얻어도 4직업 전원이 동시에 착용(직업별 equippedWeapons 는 그대로 보존 — 해제 시 원래 무기로 즉시 복귀)
    · 1회 획득 시 거래·분해·파괴 불가(가방 장비가 아닌 계정 공용 슬롯)
-   · 패시브 '천상의 심판': 착용 중 가만히 있어도 주변 적에게 신성 낙뢰 — 불지옥 기준 중간보스 ~3초 · 보스 ~5초 · 최종보스 ~10초
+   · 패시브 '천상의 심판': 주기적으로 주변 적에게 성광 기둥이 강림하는 성스러운 심판
    ========================================================================= */
 const GENESIS = {
   uid: 0,
@@ -3596,7 +3640,7 @@ function genesisStatusLine(saveObj) {
   if (genesisReady(s)) return '👑 태초 · 창세의 신검 해금! — 장비창에서 수령';
   return '';
 }
-/* 29차: 패시브 신성 심판 낙뢰 — 난이도·방어와 무관한 '최대 체력 비율' 피해(불지옥 기준 중보 ~3초 · 보스 ~5초 · 최종보스 ~10초) */
+/* 29차: 패시브 천상의 심판 — 난이도·방어와 무관한 '최대 체력 비율' 피해(성광 기둥 강림, 위력 무변) */
 function genesisAuraFrac(e) {
   if (!e) return GENESIS.aura.fracMob;
   if (e.isBoss) return e.final ? GENESIS.aura.fracFinal : GENESIS.aura.fracBoss;
@@ -3616,7 +3660,7 @@ function strikeGenesis(run, e) {
   run.fx.push({ type: 'explosion', x: e.x, y: e.y, r: 20 + e.r * 0.55, t: 0.04, dur: 0.26, color: cols[1] });
   if (!(typeof sleepState !== 'undefined' && sleepState && sleepState.active) && (e.isBoss || e.isMidBoss || e.elite || (run.genesisTextT || 0) <= run.time)) {
     if (!e.isBoss && !e.isMidBoss && !e.elite) run.genesisTextT = run.time + 0.9;
-    addText(run, e.x, e.y - e.r - 16, GENESIS.aura.label, cols[3], e.isBoss ? 17 : 13, true);
+    addDamageText(run, e.x, e.y - e.r - 16, Math.round(dmg), false, true);   // 29.1차: 창세의 신검 낙뢰 = 특수 강타(파랑 19 · 콤마)
   }
   if (e.hp <= e.maxHp * 1e-9) { e.hp = 0; killEnemy(run, e); }   // 부동소수점 잔차 허용(정확히 N회 타격에 처치)
   return dmg;
@@ -4819,7 +4863,7 @@ function knightCounterWave(run) {
   for (let i = 0; i < list.length; i++) {
     const e = list[i]; if (e.dead) continue;
     if (Math.hypot(e.x - p.x, e.y - p.y) > r + e.r) continue;
-    hurtEnemy(run, e, dmg, Math.atan2(e.y - p.y, e.x - p.x), hpv.counterKb);
+    hurtEnemy(run, e, dmg, Math.atan2(e.y - p.y, e.x - p.x), hpv.counterKb, null, true);
     hit++;
   }
   if (hit > 0) {
@@ -7501,7 +7545,36 @@ function addText(run, x, y, text, color, size, crit) {
   run.texts.push({ x: x + (run.rng() - 0.5) * 10, y: y, vy: -46 - run.rng() * 18, text: String(text), t: 0, dur: crit ? 0.8 : 0.62, color: color || '#ffffff', size: size || 12, crit: !!crit });
 }
 
-function hurtEnemy(run, e, dmg, ang, kb, tag) {
+/* ===== 29.1차: 디아블로4 4색 데미지 숫자 — 크기(일반 12 / 강조 19)는 29차 그대로 유지! =====
+   ① 일반 타격 #f2f2f0 · 12 · 콤마(1,240)
+   ② 크리티컬 #ffe03e · 19 · 콤마(4,350) · 황금 스파크
+   ③ 특수 강타( EVADE 반격 · 창세의 신검 낙뢰 · 반격 스킬 ) #60d0ff · 19 · 콤마(9,820) · 하늘빛 스파크
+   ④ 극대 크리!(크리 + 특수 강타 동시) #ff8420 · 19 · '!' 느낌표(38,400!) · 오렌지 글로우 & 스파크 */
+const DMG_TEXT = {
+  COLORS: { normal: '#f2f2f0', crit: '#ffe03e', special: '#60d0ff', extreme: '#ff8420' },
+  SIZES: { normal: 12, crit: 19, special: 19, extreme: 19 },
+  SPARKS: { crit: '#ffe27a', special: '#9fe4ff', extreme: '#ffb066' },
+};
+function fmtDmgNum(d) { return fmtNum(d); }
+function dmgTextKind(crit, special) { return (crit && special) ? 'extreme' : (special ? 'special' : (crit ? 'crit' : 'normal')); }
+function dmgTextSpec(dmg, crit, special) {
+  const kind = dmgTextKind(!!crit, !!special);
+  return { kind: kind, text: fmtNum(dmg) + (kind === 'extreme' ? '!' : ''), color: DMG_TEXT.COLORS[kind], size: DMG_TEXT.SIZES[kind], crit: kind !== 'normal' };
+}
+/* 데미지 전용 텍스트 — addText 와 난수 소비 동일(rng 2회: x 지터 · vy) · 절전 모드 생략 · MAX_TEXTS 상한 유지 */
+function addDamageText(run, x, y, dmg, crit, special) {
+  if (sleepState.active) return null;
+  if (run.texts.length >= CFG.MAX_TEXTS) run.texts.shift();
+  const spec = dmgTextSpec(dmg, crit, special);
+  const t = {
+    x: x + (run.rng() - 0.5) * 10, y: y, vy: -46 - run.rng() * 18, text: spec.text, t: 0,
+    dur: spec.crit ? 0.8 : 0.62, color: spec.color, size: spec.size, crit: spec.crit, dkind: spec.kind,
+  };
+  run.texts.push(t);
+  return t;
+}
+
+function hurtEnemy(run, e, dmg, ang, kb, tag, special) {
   if (!e || e.dead) return 0;
   if (e.diving) return 0;   // 23차: meteor_dive — 하늘로 솟구친 보스는 잠시 무적
   const pl = run.player;
@@ -7516,6 +7589,7 @@ function hurtEnemy(run, e, dmg, ang, kb, tag) {
   const ccNow = (pl.critChance != null ? pl.critChance : CFG.CRIT_CHANCE) + (pl.natureT > 0 ? naturesBlessingCrit(pl.natureLv || 1) : 0);
   const critRoll = run.rng();   // 난수 소비량 유지(기존과 동일)
   const justBuff = !!(run.dodge && run.dodge.justT > 0);   // 22차: 저스트 회피 — 치명타 100% + 공격력 +45%
+  const specialHit = !!special || justBuff;   // 29.1차: 특수 강타 — EVADE 반격 · 반격 스킬 · 창세의 신검 낙뢰 등
   if (justBuff || critRoll < ccNow) { crit = true; dmg *= (pl.critMult != null ? pl.critMult : CFG.CRIT_MULT); }
   if (justBuff) dmg *= 1 + CFG.DODGE_PERFECT_ATK;
   if ((e.isBoss || e.elite) && pl.bossDmg && pl.bossDmg !== 1) dmg *= pl.bossDmg;   // 서큐버스 펫: 보스/정예 추가 피해
@@ -7530,17 +7604,22 @@ function hurtEnemy(run, e, dmg, ang, kb, tag) {
   e.hp -= d; e.flash = 0.14; run.damageDealt += d;
   if (e.isBoss && e.cloning > 0) collapseClones(run, e);   // 17차: 분신술 — 진짜(본체)를 타격하면 분신 전체 소멸
   if (kb) { const k = e.isBoss ? kb * 0.12 : kb; e.kbx += Math.cos(ang) * k; e.kby += Math.sin(ang) * k; }
-  addText(run, e.x, e.y - e.r - 14, d, crit ? '#ffd94a' : '#fff6e0', crit ? 19 : 12, crit);
+  addDamageText(run, e.x, e.y - e.r - 14, d, crit, specialHit);   // 29.1차: 4색 데미지 숫자 (크기 12/19 불변 · 콤마 · 극대 크리 '!')
   // 마법사 원소 공명 — 원소 스킬 적중/치명 시(내부 쿨타임 1.4초) 주변 적에게 연쇄 비전 폭발
   if (tag === 'elem' && run.hero && run.hero.id === 'mage' && (pl.resonanceCd || 0) <= 0) {
     pl.resonanceCd = HERO_PASSIVES.mage.resonanceCd;
     mageResonance(run, e.x, e.y);
   }
   if (crit) {
-    addParticlesBurst(run, e.x, e.y, 4, '#ffe27a', 90);   // 기존과 동일한 난수 소비(게임플레이 RNG 불변)
-    for (let k = 0; k < 5; k++) addParticle(run, e.x, e.y, Math.cos(k * 1.257) * (80 + k * 22), Math.sin(k * 1.257) * (80 + k * 22) - 20, 0.26, 3.6, k % 2 ? '#fff8e0' : '#ffd27a');
-    addParticle(run, e.x, e.y, 0, -24, 0.2, 11, '#ffffff');
-    run.camShake = Math.max(run.camShake || 0, 2.6);   // 치명타 마이크로 히트 흔들림(큰 흔들림은 유지, 어지러움 방지 상한 4px 이내)
+    const spCol = specialHit ? '#ffb066' : '#ffe27a';   // 29.1차: 극대 크리는 오렌지 스파크
+    addParticlesBurst(run, e.x, e.y, 4, spCol, 90);   // 기존과 동일한 난수 소비(게임플레이 RNG 불변)
+    for (let k = 0; k < 5; k++) addParticle(run, e.x, e.y, Math.cos(k * 1.257) * (80 + k * 22), Math.sin(k * 1.257) * (80 + k * 22) - 20, 0.26, specialHit ? 4.2 : 3.6, k % 2 ? (specialHit ? '#fff0d8' : '#fff8e0') : spCol);
+    addParticle(run, e.x, e.y, 0, -24, 0.2, 11, specialHit ? '#ffe0b0' : '#ffffff');
+    run.camShake = Math.max(run.camShake || 0, specialHit ? 3.4 : 2.6);   // 치명타 마이크로 히트 흔들림(큰 흔들림은 유지, 어지러움 방지 상한 4px 이내)
+  } else if (specialHit) {
+    // 29.1차: 특수 강타 하늘빛 스파크 — 난수 소비 0 (hash01 결정론적)
+    for (let k = 0; k < 5; k++) { const sa = k * 1.257 + hash01(e.uid * 2.7) * TAU; addParticle(run, e.x, e.y, Math.cos(sa) * (70 + k * 18), Math.sin(sa) * (70 + k * 18) - 24, 0.24, 3.2, k % 2 ? '#e8f8ff' : '#60d0ff'); }
+    run.camShake = Math.max(run.camShake || 0, 2.0);
   } else if (hash01(e.uid * 3.1 + run.time * 11.3) < 0.28) addParticle(run, e.x + (hash01(e.uid * 1.7) - 0.5) * e.r, e.y + (hash01(e.uid * 2.3) - 0.5) * e.r, (hash01(e.uid * 4.9) - 0.5) * 70, -46, 0.2, 3.2, '#fff8e0');
   if (pl.healOnHit > 0 && pl.hp < pl.maxHp && pl.hp > 0) spendHealPool(run, pl.healOnHit);
   run.lastCrit = crit;   // 21차: 기사 타격감 — 치명타일 때만 미세 펀치
@@ -8254,7 +8333,7 @@ function counterReflect(run, lv, target, scale) {
     const e = list[i]; if (e.dead) continue;
     if (Math.hypot(e.x - p.x, e.y - p.y) > r + e.r) continue;
     const ang = Math.atan2(e.y - p.y, e.x - p.x);
-    hurtEnemy(run, e, dmg, ang, 170, 'melee');
+    hurtEnemy(run, e, dmg, ang, 170, 'melee', true);
     run.fx.push({ type: 'slash', x: p.x, y: p.y, ang: ang, half: 0.5, r: r * 0.9, t: 0, dur: 0.16, color: '#fff0b0' });
     hit++;
   }
@@ -8400,7 +8479,7 @@ function updateClassSkills(run, dt) {
           for (let k2 = 0; k2 < list2.length; k2++) {
             const e2 = list2[k2]; if (e2.dead) continue;
             if (Math.hypot(e2.x - p2.x, e2.y - p2.y) > r2 + e2.r) continue;
-            hurtEnemy(run, e2, d2, Math.atan2(e2.y - p2.y, e2.x - p2.x), 120, 'melee');
+            hurtEnemy(run, e2, d2, Math.atan2(e2.y - p2.y, e2.x - p2.x), 120, 'melee', true);
           }
           run.fx.push({ type: 'slash', x: p2.x, y: p2.y, ang: ang0 + Math.PI * 0.5, half: 0.7, r: r2 * 0.95, t: 0, dur: 0.18, color: '#fff6c0' });
         }
@@ -10750,7 +10829,7 @@ function thornsBurst(run, lv) {
   for (let i = 0; i < list.length; i++) {
     const e = list[i]; if (e.dead) continue;
     if (Math.hypot(e.x - p.x, e.y - p.y) > R + e.r) continue;
-    hurtEnemy(run, e, dmg, Math.atan2(e.y - p.y, e.x - p.x), 190, 'melee'); hit++;
+    hurtEnemy(run, e, dmg, Math.atan2(e.y - p.y, e.x - p.x), 190, 'melee', true); hit++;
   }
   run.fx.push({ type: 'thorns', p10: 1, x: p.x, y: p.y, r: R, t: 0, dur: 0.36, color: '#ff6a5a', seed: hash01(run.time * 1.7) * 9 });
   addParticlesBurst(run, p.x, p.y, 12, '#ff8a7a', 230);
@@ -17574,9 +17653,39 @@ function drawTexts(c, run, q) {
     const popSz = t.size * (1 + 0.5 * popK * popK) * invZ;
     const wobX = t.crit ? Math.sin(t.t * 42) * 2.2 * popK * invZ : 0;
     c.font = (t.crit ? '900 ' : '700 ') + popSz.toFixed(1) + 'px "Barlow Condensed", "Pretendard", sans-serif';
+    /* 29.1차: 4색 데미지 — 강조(크리·특수·극대)는 색 글로우(넓은 반투명 외곽선) + 스파크로 구분 (블러 필터 없이) */
+    const dk = t.dkind && t.dkind !== 'normal' ? t.dkind : null;
+    if (dk) {
+      const spk0 = DMG_TEXT.SPARKS[dk] || '#ffe27a';
+      const pulse0 = 0.65 + 0.35 * Math.sin(t.t * 30 + i * 1.9);
+      c.globalAlpha = a * (dk === 'extreme' ? 0.62 : 0.42) * pulse0;
+      c.strokeStyle = spk0; c.lineWidth = (dk === 'extreme' ? 10 : 7.5) * invZ;
+      c.strokeText(t.text, t.x + wobX, t.y);
+      c.globalAlpha = a;
+    }
     c.lineWidth = (t.crit ? 4 : 3) * invZ; c.strokeStyle = 'rgba(0,0,0,.85)';
     c.strokeText(t.text, t.x + wobX, t.y);
     c.fillStyle = t.color; c.fillText(t.text, t.x + wobX, t.y);
+    if (dk) {
+      const spk = DMG_TEXT.SPARKS[dk] || '#ffe27a';
+      const nSp = dk === 'extreme' ? 6 : (dk === 'crit' ? 4 : 5);
+      const tw = 0.55 + 0.45 * Math.sin(t.t * 34 + i * 1.3);
+      const cy = t.y - t.size * 0.34 * invZ;
+      const spin = t.t * (dk === 'extreme' ? 2.4 : 1.3);
+      const halfW = Math.max(t.size * 0.95, String(t.text).length * 0.52 * t.size) * invZ;
+      for (let k = 0; k < nSp; k++) {
+        const ang = k * (TAU / nSp) + spin + (dk === 'extreme' ? 0.4 : 0) + i * 0.7;
+        const rx = halfW * 1.1 + 3 * Math.sin(t.t * 16 + k * 1.7) * invZ;
+        const ry = (t.size * 0.82 + 2 * Math.sin(t.t * 18 + k)) * invZ;
+        const sx2 = t.x + wobX + Math.cos(ang) * rx, sy2 = cy + Math.sin(ang) * ry;
+        const ss = (dk === 'extreme' ? 2.8 : 2.1) * (0.55 + 0.6 * hash01(k * 3.7 + i * 1.3 + 0.11)) * invZ;
+        c.globalAlpha = a * (0.45 + 0.55 * tw);
+        c.fillStyle = k % 2 ? '#ffffff' : spk;
+        c.beginPath(); c.moveTo(sx2, sy2 - ss * 1.9); c.lineTo(sx2 + ss * 0.72, sy2); c.lineTo(sx2, sy2 + ss * 1.9); c.lineTo(sx2 - ss * 0.72, sy2); c.closePath(); c.fill();
+        c.beginPath(); c.moveTo(sx2 - ss * 1.9, sy2); c.lineTo(sx2, sy2 - ss * 0.72); c.lineTo(sx2 + ss * 1.9, sy2); c.lineTo(sx2, sy2 + ss * 0.72); c.closePath(); c.fill();
+      }
+      c.globalAlpha = a;
+    }
     if (t.sub) {
       // 23차: 저스트 회피 — 거대 황금 '!' 아래 아주 작게 'EVADE · 반격 +45%'
       const subSz = 11 * invZ;
@@ -18154,13 +18263,23 @@ function dismantleItem(uid) {
   return { ok: true, gold: d.gold, dust: d.dust, shards: d.shards };
 }
 /* 28.2차: 고강화(+7~+10) 골드 비용 현실화 — +6→+7까지는 완만, +7부터 계단식 상승.
-   +9→+10 기준: 전설 14,560G · 신화 16,900G · 유일 19,240G (기존 594G → 체감 비용). 65만 G로 약 9~10회 도전 가능한 수준. */
-const ENH_COST_BASE = [60, 90, 130, 190, 280, 420, 620, 1400, 2600, 5200];   // +0→+1 … +9→+10
+   29.1차: 고강화 비용 현실화 — 전설/신화/유일 전용 표 (축복 1.5배 유지 · +0→+6 및 일반~영웅은 현행 완만 유지)
+     +7→+8: 15,000 / 20,000 / 25,000 G
+     +8→+9: 40,000 / 52,000 / 65,000 G
+     +9→+10: 100,000 / 130,000 / 160,000 G */
+const ENH_COST_BASE = [60, 90, 130, 190, 280, 420, 620, 1400, 2600, 5200];   // +0→+1 … +9→+10 (일반~영웅 · +0→+6)
+const ENH_HIGH_COST = {
+  7: { 4: 15000, 5: 20000, 6: 25000 },
+  8: { 4: 40000, 5: 52000, 6: 65000 },
+  9: { 4: 100000, 5: 130000, 6: 160000 },
+};
 function enhanceCost(enh, grade, blessed) {
   const e = Math.max(0, Math.min(ENH_MAX - 1, enh | 0));
   const g = Math.max(0, Math.min(GRADES.length - 1, grade | 0));
-  const base = ENH_COST_BASE[e] != null ? ENH_COST_BASE[e] : (60 + 30 * e);
-  return Math.round(base * (1 + 0.45 * g) * (blessed ? 1.5 : 1));
+  let base;
+  if (e >= 7 && g >= 4 && ENH_HIGH_COST[e] && ENH_HIGH_COST[e][g] != null) base = ENH_HIGH_COST[e][g];
+  else { const b = ENH_COST_BASE[e] != null ? ENH_COST_BASE[e] : (60 + 30 * e); base = Math.round(b * (1 + 0.45 * g)); }
+  return Math.round(base * (blessed ? 1.5 : 1));
 }
 /* 일반 강화: +0→+6 실패 시 유지, +7 이상 실패 시 -1 (파괴 없음).
    축복 주문서: +7 이하에서만, 성공 시 +1(60%)/+2(30%)/+3(10%) 점프, 실패는 일반과 동일. */
@@ -18312,6 +18431,93 @@ function summonPet(rngFn) {
   if (typeof renderForge === 'function') renderForge(); refreshTitle();
   return { ok: true, pet: pet, cost: cost, autoEquipped: auto, grade: rolled.grade, isNew: !!pet.isNew };
 }
+
+/* ===== 29.1차: 펫 10연 소환 (30,000 G) — 한 화면 5×2 결과 팝업 ===== */
+function pet10TallyText(counts) {
+  const parts = [];
+  for (let g = 0; g < PET_GRADES.length; g++) if (counts && counts[g] > 0) parts.push(PET_GRADES[g].name + ' ' + counts[g]);
+  return parts.join(' · ');
+}
+function pet10TallyHtml(counts) {
+  const parts = [];
+  for (let g = 0; g < PET_GRADES.length; g++) if (counts && counts[g] > 0) parts.push('<i class="g' + g + '">' + escHtml(PET_GRADES[g].name) + ' ' + counts[g] + '</i>');
+  return parts.join('<span class="sep"> · </span>');
+}
+function summonPet10(rngFn) {
+  if (!save) return { ok: false, msg: '저장 데이터가 없습니다' };
+  const cost = CFG.PET_SUMMON10_COST;
+  if (save.gold < cost) return { ok: false, msg: '골드가 부족합니다 (' + fmtNum(cost) + 'G 필요)' };
+  const rng = rngFn || Math.random;
+  const results = [], counts = [0, 0, 0, 0, 0];
+  let auto = false, best = 0;
+  save.gold -= cost;
+  for (let i = 0; i < 10; i++) {
+    const rolled = rollPetDrop(rng);
+    const pet = addPetToSave(rolled.id, rolled.grade);
+    if (!save.settings.pet) { save.settings.pet = pet.uid; auto = true; }   // 첫 펫은 자동 장착
+    counts[pet.grade]++;
+    if (pet.grade > best) best = pet.grade;
+    results.push({ pet: pet, id: pet.id, grade: pet.grade, isNew: !!pet.isNew });
+  }
+  persistSave();
+  sfx(best >= 4 ? 'petUnique' : (best >= 3 ? 'petMythic' : (best >= 2 ? 'petLegend' : 'pet')));
+  if (typeof renderForge === 'function') renderForge(); refreshTitle();
+  return { ok: true, ten: true, results: results, pets: results.map(function (r) { return r.pet; }), counts: counts, cost: cost, autoEquipped: auto, best: best, pet: results[0].pet, isNew: results.some(function (r) { return r.isNew; }) };
+}
+function pet10CardHtml(r, idx) {
+  const d = PETS[migratePetId(r.id)]; if (!d) return '';
+  const g = clamp(r.grade | 0, 0, PET_GRADES.length - 1), gd = PET_GRADES[g];
+  const isNew = !!(r.isNew || (r.pet && r.pet.isNew));
+  const hot = g >= 2 ? ' hot' : '';   // 전설·신화·유일 반짝 글로우
+  return '<div class="p10-card g' + g + hot + '" style="--d:' + (idx * 45) + 'ms">' +
+    '<span class="p10-g">' + escHtml(gd.name) + '</span>' +
+    (isNew ? '<span class="p10-new">NEW!</span>' : '') +
+    '<img class="p10-img" src="' + d.sprite + '" alt="" draggable="false">' +
+    '<span class="p10-name">' + escHtml(d.name) + '</span></div>';
+}
+function pet10PopupHtml(res) {
+  const results = (res && res.results) || [];
+  let cards = '';
+  for (let i = 0; i < results.length; i++) cards += pet10CardHtml(results[i], i);
+  const canAgain = !!save && save.gold >= CFG.PET_SUMMON10_COST;
+  return '<div class="p10-wrap" role="document">' +
+    '<div class="p10-head"><span class="p10-title">✦ 마법인형 10연 소환</span><span class="p10-sub">' + results.length + '마리 획득 · -' + fmtNum((res && res.cost) || CFG.PET_SUMMON10_COST) + ' G</span></div>' +
+    '<div class="p10-grid">' + cards + '</div>' +
+    '<div class="p10-tally" aria-label="등급 집계">' + pet10TallyHtml((res && res.counts) || []) + '</div>' +
+    '<div class="p10-msg" id="pet10Msg"></div>' +
+    '<div class="p10-btns"><button class="p10-btn" type="button" data-p10="close">확인</button>' +
+    '<button class="p10-btn primary" type="button" data-p10="again"' + (canAgain ? '' : ' disabled') + '>다시 10연</button></div></div>';
+}
+function openPet10Popup(res) {
+  if (res) pet10Last = res;
+  const el = $('pet10Fx'); if (!el) return null;
+  el.innerHTML = pet10PopupHtml(pet10Last);
+  el.className = 'on';
+  return el;
+}
+function closePet10Popup() {
+  const el = $('pet10Fx'); if (el) { el.className = 'hidden'; el.innerHTML = ''; }
+  return true;
+}
+function onPet10Click(ev) {
+  let el = ev && ev.target;
+  const stop = (ev && ev.currentTarget) || null;
+  while (el && el !== stop && !(el.dataset && el.dataset.p10)) el = el.parentNode;
+  if (!el || !el.dataset || !el.dataset.p10) return;
+  const act = el.dataset.p10;
+  if (act === 'close') { closePet10Popup(); sfx('click'); return; }
+  if (act === 'again') {
+    const res = summonPet10();
+    if (!res || !res.ok) {
+      const m = $('pet10Msg'); if (m) m.textContent = (res && res.msg) || '골드를 확인해 주세요';
+      return;
+    }
+    forgeMsg = forgeMsgFor(res); renderForge(); refreshTitle();
+    openPet10Popup(res);
+    return;
+  }
+}
+let pet10Last = null;
 function equipPet(uid) {
   if (!save) return { ok: false, msg: '저장 데이터가 없습니다' };
   let p = null; for (let i = 0; i < save.pets.length; i++) if (save.pets[i].uid === uid) { p = save.pets[i]; break; }
@@ -18469,7 +18675,7 @@ function renderGenesisModal() {
     '<div class="im-main">' + escHtml(itemMainText(w, true)) + '</div></div></div>';
   h += '<div class="im-awake on">✦ ' + escHtml(enhAwakeText(w)) + '</div>';
   h += '<div class="im-opts">' + synthOptsHtml(w) + '</div>';
-  h += '<div class="genesis-aura-line">⚡ <b>패시브 · 천상의 심판</b> — 착용 중 가만히 있어도 주변 적에게 신성 낙뢰가 내립니다. 불지옥 기준 중간보스 ~3초 · 보스 ~5초 · 최종보스 ~10초 컷.</div>';
+  h += '<div class="genesis-aura-line">⚡ <b>패시브 · 천상의 심판</b> — 주기적으로 주변 적에게 성광 기둥이 강림합니다.</div>';
   h += '<div class="genesis-aura-line">👑 <b>4직업 공용</b> — 1자루로 기사·요정·마법사·사령 전원이 동시에 착용. 해제하면 직업별 전용 무기로 그대로 복귀합니다.</div>';
   h += '<div class="im-actions"><button type="button" class="' + (on ? 'on' : 'primary') + '" data-iact="genesisToggle">' + (on ? '✓ 4직업 공용 착용 중 — 해제' : '4직업 공용 착용') + '</button></div>';
   h += '<button type="button" class="im-close" data-iact="close">닫기</button>';
@@ -19378,9 +19584,11 @@ function forgePetsHtml() {
   let h = petCompanionHtml(getEquippedPet(save)) + '<div class="phelp-row"><button class="phelp-btn' + (petHelpOpen ? ' on' : '') + '" type="button" data-act="phelp" aria-expanded="' + (petHelpOpen ? 'true' : 'false') + '">? 안내</button><span class="phelp-sum">마법인형 컬렉션 — 도감 등록 시 보유 효과가 영구 적용돼요</span></div>';
   if (petHelpOpen) h += petHelpInner;
   h += petCollectionBoardHtml(pc);
-  h += '<div class="frow plx-draw"><span class="fhint">골드 뽑기 — 48종 중 1종 (' + escHtml(petGradeRateLine()) + ') · 첫 마법인형 자동 소환</span>' +
+  h += '<div class="plx-draw"><span class="fhint">골드 뽑기 — 48종 중 1종 (' + escHtml(petGradeRateLine()) + ') · 10연은 한 화면 5×2 결과 팝업 · 첫 마법인형 자동 소환</span>' +
+    '<div class="plx-drawbtns">' +
     '<button class="fbtn primary" data-act="psummon" type="button"' + (save.gold >= CFG.PET_SUMMON_COST ? '' : ' disabled') + '>뽑기 ' + fmtNum(CFG.PET_SUMMON_COST) + 'G</button>' +
-    '<button class="fbtn" data-act="pmergeall" type="button">전체 합성</button></div>';
+    '<button class="fbtn gold10" data-act="psummon10" type="button"' + (save.gold >= CFG.PET_SUMMON10_COST ? '' : ' disabled') + '>10연 소환 · ' + fmtNum(CFG.PET_SUMMON10_COST) + ' G</button>' +
+    '<button class="fbtn" data-act="pmergeall" type="button">전체 합성</button></div></div>';
   h += '<div class="plx-filters" role="tablist">';
   h += '<button class="plx-pill' + (petFilterGrade === 'all' ? ' on' : '') + '" type="button" data-act="pgrade" data-grade="all">전체 <b>' + PET_ALL_ORDER.length + '</b></button>';
   for (let gi = 0; gi < PET_GRADES.length; gi++) {
@@ -19548,6 +19756,7 @@ function forgeMsgFor(res) {
   }
   if (res.normal !== undefined) return '교환 완료: 일반 주문서 +1장';
   if (res.blessed !== undefined && !res.pet) return '교환 완료: 축복받은 주문서 +1장';
+  if (res.ten && res.counts) return '마법인형 10연 소환 완료 — ' + pet10TallyText(res.counts);
   if (res.cost !== undefined && res.pet) return '펫 소환! ' + petDisplayName(res.pet) + ' 획득' + (res.autoEquipped ? ' · 자동 장착' : '');
   if (res.from !== undefined && res.to !== undefined && res.pet) return '펫 합성 성공! ' + (res.from + 1) + '성 → ' + (res.to + 1) + '성 ' + PETS[res.pet.id].name;
   if (res.pet && res.cost) return '마법인형 소환! ' + petDisplayName(res.pet) + ((res.pet.grade >= 3) ? ' — 대박!!' : '');
@@ -19600,6 +19809,7 @@ function onForgeClick(ev) {
   else if (act === 'exdust') res = exchangeDust();
   else if (act === 'autodis') { cycleAutoDismantle(); forgeMsg = '자동 분해: ' + autoDismantleLabel(save.settings.autoDismantle); renderForge(); return; }
   else if (act === 'psummon') { res = summonPet(); forgeMsg = forgeMsgFor(res); renderForge(); refreshTitle(); if (res && res.ok) showPetSummonDrama(res); return; }
+  else if (act === 'psummon10') { res = summonPet10(); forgeMsg = forgeMsgFor(res); renderForge(); refreshTitle(); if (res && res.ok) openPet10Popup(res); return; }
   else if (act === 'pequip') res = equipPet(uid);
   else if (act === 'punequip') res = unequipPet();
   else if (act === 'pmerge') { res = mergePets(el.dataset.pet, Number(el.dataset.grade || 0)); forgeMsg = forgeMsgFor(res); renderForge(); refreshTitle(); if (res && res.ok) showPetSummonDrama(res); return; }
@@ -20351,6 +20561,7 @@ function wireScreens() {
   const ipnl = $('itemPanel'); if (ipnl) ipnl.addEventListener('click', onItemModalClick);
   const iscr = $('itemScreen'); if (iscr) iscr.addEventListener('click', onItemScreenClick);
   const efx = $('enhFx'); if (efx) efx.addEventListener('click', function () { hideEnhanceDrama(); });
+  const p10x = $('pet10Fx'); if (p10x) p10x.addEventListener('click', onPet10Click);
   const psb = $('pauseSleepBtn'); if (psb) psb.addEventListener('click', function () { sfx('click'); enterSleep(); });
   const swb = $('sleepWakeBtn'); if (swb) swb.addEventListener('click', function () { exitSleep(); });
   const prb = $('pauseRecipeBtn'); if (prb) prb.addEventListener('click', function () { sfx('click'); openRecipeModal(); });
@@ -21725,7 +21936,7 @@ const API = {
   GRADES: GRADES, SLOT_IDS: SLOT_IDS, SLOT_DEFS: SLOT_DEFS, OPT_DEFS: OPT_DEFS, OPT_KEYS: OPT_KEYS, UNIQUE_OPTS: UNIQUE_OPTS, STAT_CAPS: STAT_CAPS,
   /* 28.2차 API: 등급 밴드 · 부위 핵심 옵션 · 기존 장비 보정 · 고강화 비용표 */
   OPT_BANDS: OPT_BANDS, UNIQUE_LABELS: UNIQUE_LABELS, SLOT_CORE_OPTS: SLOT_CORE_OPTS, SLOT_UNIQUE_EXTRA: SLOT_UNIQUE_EXTRA,
-  optBandOf: optBandOf, optFloorVal: optFloorVal, optCeilVal: optCeilVal, uniqueStatsOf: uniqueStatsOf, migrateItemTier: migrateItemTier, ENH_COST_BASE: ENH_COST_BASE,
+  optBandOf: optBandOf, optFloorVal: optFloorVal, optCeilVal: optCeilVal, uniqueStatsOf: uniqueStatsOf, migrateItemTier: migrateItemTier, ENH_COST_BASE: ENH_COST_BASE, ENH_HIGH_COST: ENH_HIGH_COST,
   GRADE_WEIGHTS: GRADE_WEIGHTS, DROP_RATES: DROP_RATES, ELITE_CHANCE: ELITE_CHANCE, ENH_SUCCESS: ENH_SUCCESS, ENH_BLESSED_JUMP: ENH_BLESSED_JUMP, ENH_MAX: ENH_MAX,
   SYNTH_RATE: SYNTH_RATE, SYNTH_PITY: SYNTH_PITY, DISMANTLE: DISMANTLE, EXCHANGE: EXCHANGE, AUTO_DISMANTLE_LABELS: AUTO_DISMANTLE_LABELS,
   roundTo: roundTo, enhMul: enhMul, itemBaseStats: itemBaseStats, zeroStats: zeroStats, addItemStats: addItemStats, aggregateEquip: aggregateEquip,
@@ -21832,6 +22043,10 @@ const API = {
   genesisClassProgress: genesisClassProgress, genesisReady: genesisReady, genesisOwned: genesisOwned, genesisActive: genesisActive, effectiveWeapon: effectiveWeapon,
   claimGenesis: claimGenesis, setGenesisEquipped: setGenesisEquipped, genesisStatusLine: genesisStatusLine, genesisAuraFrac: genesisAuraFrac,
   strikeGenesis: strikeGenesis, updateGenesisAura: updateGenesisAura, drawGenesisHalo: drawGenesisHalo,
+  /* 29.1차 API: 4색 데미지 숫자 · 펫 10연 소환/팝업 · 문양 골드 배율 */
+  DMG_TEXT: DMG_TEXT, fmtDmgNum: fmtDmgNum, dmgTextKind: dmgTextKind, dmgTextSpec: dmgTextSpec, addDamageText: addDamageText,
+  EMBLEM_GOLD_MUL: EMBLEM_GOLD_MUL, summonPet10: summonPet10, pet10TallyText: pet10TallyText, pet10TallyHtml: pet10TallyHtml,
+  pet10CardHtml: pet10CardHtml, pet10PopupHtml: pet10PopupHtml, openPet10Popup: openPet10Popup, closePet10Popup: closePet10Popup, onPet10Click: onPet10Click,
   genesisForgeHtml: genesisForgeHtml, openGenesisModal: openGenesisModal, renderGenesisModal: renderGenesisModal,
   MAP_LEGACY_ORDER: MAP_LEGACY_ORDER, MAP_LEGACY_TO_NEW: MAP_LEGACY_TO_NEW, legacyMapClearsMerge: legacyMapClearsMerge, isLegacyMapClears: isLegacyMapClears, mapOf: mapOf,
   persistSave: persistSave, atomicSave: atomicSave,
