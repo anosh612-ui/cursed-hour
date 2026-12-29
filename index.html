@@ -654,10 +654,28 @@ button{font-family:inherit;color:inherit}
 @keyframes awakeGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
 .awtag{font-size:9px;font-weight:800;color:#ffe6ae;border:1px solid rgba(230,194,122,.55);border-radius:7px;padding:0 4px;line-height:1.35;white-space:nowrap;flex:0 0 auto}
 .awtag.max{color:#3a2200;background:linear-gradient(180deg,#fff3b8,#ffcf4a);border-color:#fff0b0}
-.fitem[data-awake="7"]{border-color:rgba(230,194,122,.6)}
-.fitem[data-awake="10"],.fitem.tap[data-awake="10"]{border-color:#ffd166;box-shadow:0 0 0 1px #ffd166, 0 0 14px -1px rgba(255,209,102,.75);animation:p10pulse 1.6s ease-in-out infinite}
-.fitem[data-awake="10"] .fic,.fitem.tap[data-awake="10"] .fic{box-shadow:0 0 10px rgba(255,209,102,.85)}
-@keyframes p10pulse{0%,100%{box-shadow:0 0 0 1px #ffd166, 0 0 10px -2px rgba(255,209,102,.7)}50%{box-shadow:0 0 0 1.5px #fff2b0, 0 0 18px 0 rgba(255,209,102,.95)}}
+/* ============ 26차: +7 청옥 · +8 화염 · +9 자색 번개 · +10 황금 신화 맥동 (CSS 애니메이션 · 캔버스 블러 없음) ============ */
+.enhb.e7{background:linear-gradient(180deg,#e0f7ff,#38bdf8 55%,#0e7490);color:#03212e;border:1px solid #7dd3fc;box-shadow:0 1px 4px rgba(0,0,0,.6),0 0 8px rgba(56,189,248,.78)}
+.enhb.e8{background:linear-gradient(180deg,#ffe4d0,#fb923c 48%,#f43f5e);color:#3b0b05;border:1px solid #fdba74;box-shadow:0 1px 4px rgba(0,0,0,.6),0 0 9px rgba(244,63,94,.85);animation:enhB8 .9s ease-in-out infinite}
+.enhb.e9{background:linear-gradient(180deg,#f5e8ff,#c084fc 50%,#a21caf);color:#26042f;border:1px solid #e879f9;box-shadow:0 1px 4px rgba(0,0,0,.6),0 0 10px rgba(192,132,252,.92);animation:enhB9 .72s ease-in-out infinite}
+.enhb.e10{background:linear-gradient(90deg,#fffbeb,#fde047 28%,#fff7ed 50%,#f59e0b 72%,#fde047);background-size:200% 100%;color:#3a1a00;border:1px solid #fff7ed;box-shadow:0 1px 4px rgba(0,0,0,.6),0 0 12px rgba(253,224,71,1);animation:enhB10 .85s ease-in-out infinite,enhB10bg 1.2s linear infinite}
+@keyframes enhB8{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3)}}
+@keyframes enhB9{0%,100%{filter:brightness(1)}50%{filter:brightness(1.38)}}
+@keyframes enhB10{0%,100%{filter:brightness(1.05)}50%{filter:brightness(1.45)}}
+@keyframes enhB10bg{0%{background-position:0% 0}100%{background-position:200% 0}}
+.fitem.enh-glow-7,.fitem.tap.enh-glow-7,.eslot.enh-glow-7{border-color:#38bdf8;border-left-color:#38bdf8;box-shadow:0 0 0 1px rgba(56,189,248,.52),0 0 11px -3px rgba(56,189,248,.75);animation:enhBreath7 2.4s ease-in-out infinite}
+.fitem.enh-glow-8,.fitem.tap.enh-glow-8,.eslot.enh-glow-8{border-color:#fb923c;border-left-color:#f43f5e;box-shadow:0 0 0 1px rgba(244,63,94,.65),0 0 14px -2px rgba(251,146,60,.85);animation:enhPulse8 1.12s ease-in-out infinite}
+.fitem.enh-glow-9,.fitem.tap.enh-glow-9,.eslot.enh-glow-9{border-color:#c084fc;border-left-color:#e879f9;box-shadow:0 0 0 1px rgba(192,132,252,.82),0 0 15px -1px rgba(232,121,249,.82),0 0 24px -4px rgba(168,85,247,.55);animation:enhPulse9 .78s ease-in-out infinite}
+.fitem.enh-glow-10,.fitem.tap.enh-glow-10,.eslot.enh-glow-10{border-color:#fde047;border-left-color:#fff7ed;background-image:linear-gradient(100deg,rgba(253,224,71,.16),rgba(244,63,94,.1),rgba(168,85,247,.1),rgba(56,189,248,.1),rgba(253,224,71,.16));background-size:220% 100%;box-shadow:0 0 0 1.5px #fde047,0 0 16px -1px rgba(253,224,71,.95),0 0 28px -4px rgba(245,158,11,.7);animation:enhMythic10 .88s ease-in-out infinite,enhMythicBG 2.4s linear infinite}
+.fitem.enh-glow-7 .fic,.fitem.tap[data-hi="1"].enh-glow-7 .fic,.eslot.enh-glow-7 .fic{box-shadow:0 0 9px rgba(56,189,248,.72)}
+.fitem.enh-glow-8 .fic,.fitem.tap[data-hi="1"].enh-glow-8 .fic,.eslot.enh-glow-8 .fic{box-shadow:0 0 10px rgba(244,63,94,.82)}
+.fitem.enh-glow-9 .fic,.fitem.tap[data-hi="1"].enh-glow-9 .fic,.eslot.enh-glow-9 .fic{box-shadow:0 0 12px rgba(192,132,252,.92)}
+.fitem.enh-glow-10 .fic,.fitem.tap[data-hi="1"].enh-glow-10 .fic,.eslot.enh-glow-10 .fic{box-shadow:0 0 13px rgba(253,224,71,.98),0 0 22px rgba(245,158,11,.55)}
+@keyframes enhBreath7{0%,100%{box-shadow:0 0 0 1px rgba(56,189,248,.45),0 0 9px -3px rgba(56,189,248,.58)}50%{box-shadow:0 0 0 1.5px rgba(125,211,252,.78),0 0 14px -2px rgba(56,189,248,.9)}}
+@keyframes enhPulse8{0%,100%{box-shadow:0 0 0 1px rgba(244,63,94,.62),0 0 11px -2px rgba(251,146,60,.72)}50%{box-shadow:0 0 0 1.5px #fb923c,0 0 17px -1px rgba(244,63,94,.96)}}
+@keyframes enhPulse9{0%,100%{box-shadow:0 0 0 1px rgba(192,132,252,.72),0 0 12px -1px rgba(232,121,249,.66)}50%{box-shadow:0 0 0 2px #e879f9,0 0 19px 0 rgba(192,132,252,.96),0 0 27px -2px rgba(168,85,247,.72)}}
+@keyframes enhMythic10{0%,100%{box-shadow:0 0 0 1px #fde047,0 0 12px -2px rgba(253,224,71,.82)}50%{box-shadow:0 0 0 2px #fff7ed,0 0 20px 0 rgba(253,224,71,1),0 0 30px -2px rgba(245,158,11,.78)}}
+@keyframes enhMythicBG{0%{background-position:0% 0}100%{background-position:220% 0}}
 .enhjump{font-size:9.5px;line-height:1.35;color:#e8c98a;word-break:keep-all}
 .im-awake{font-size:11px;line-height:1.4;color:#e8c98a;text-align:center;word-break:keep-all;padding:4px 8px;border-radius:9px;border:1px dashed rgba(230,194,122,.45);background:rgba(50,36,10,.32)}
 .im-awake.on{color:#ffe6ae;border-style:solid;border-color:rgba(230,194,122,.7);background:linear-gradient(180deg,rgba(70,52,16,.55),rgba(30,22,8,.45));font-weight:800}
@@ -730,23 +748,37 @@ button{font-family:inherit;color:inherit}
 #enhFx.fail .enf-title{color:#ffc7bb;text-shadow:0 2px 0 #2a0503,0 0 18px rgba(255,70,50,.6);font-size:25px}
 #enhFx.fail .enf-lv{color:#ffb0a0}
 #enhFx.fail .enf-sub{color:#ffc9bf}
-/* 8차: 마법인형 전설·신화·유일 소환 연출 — 등급색 빛기둥 + 띵! */
-#enhFx.petLegend .enf-flash{background:radial-gradient(circle at 50% 45%, rgba(255,214,170,.85), rgba(251,146,60,.4) 30%, rgba(0,0,0,0) 72%);animation:enfFlash .6s ease-out}
-#enhFx.petLegend .enf-beam{width:44vmin;margin-left:-22vmin;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,170,90,.5) 20%,rgba(251,146,60,.95) 40%,#fff 50%,rgba(251,146,60,.95) 60%,rgba(255,170,90,.5) 80%,rgba(255,255,255,0));animation:enfBeam 1.05s ease-out}
-#enhFx.petLegend .enf-rays i{background:linear-gradient(180deg,#fff1d0,rgba(251,146,60,0));animation:enfRay .95s cubic-bezier(.2,.7,.3,1) forwards}
-#enhFx.petLegend .enf-card{border-color:#fb923c;box-shadow:0 0 56px rgba(251,146,60,.6),0 18px 50px rgba(0,0,0,.7)}
-#enhFx.petMythic .enf-flash{background:radial-gradient(circle at 50% 45%, rgba(255,220,228,.88), rgba(244,63,94,.45) 30%, rgba(0,0,0,0) 72%);animation:enfFlash .7s ease-out}
-#enhFx.petMythic .enf-beam{width:48vmin;margin-left:-24vmin;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(244,63,94,.55) 18%,rgba(255,120,150,.95) 36%,#fff 50%,rgba(244,63,94,.95) 64%,rgba(120,180,255,.5) 82%,rgba(255,255,255,0));animation:enfBeam 1.15s ease-out}
-#enhFx.petMythic .enf-rays i{height:54vmin;width:4px;background:linear-gradient(180deg,#ffe0e8,#f43f5e 40%,rgba(168,85,247,0));animation:enfRay 1.05s cubic-bezier(.2,.7,.3,1) forwards}
-#enhFx.petMythic .enf-card{border-color:#f43f5e;box-shadow:0 0 60px rgba(244,63,94,.65),0 0 90px rgba(168,85,247,.35),0 18px 50px rgba(0,0,0,.7);animation:enfPop .55s cubic-bezier(.16,1.35,.4,1) both}
-#enhFx.petMythic .enf-title{font-size:28px}
-#enhFx.petUnique .enf-flash{background:radial-gradient(circle at 50% 45%, rgba(255,255,255,.92), rgba(253,224,71,.55) 28%, rgba(244,63,94,.35) 52%, rgba(0,0,0,0) 76%);animation:enfFlash .8s ease-out}
-#enhFx.petUnique .enf-beam{width:56vmin;margin-left:-28vmin;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(253,224,71,.55) 16%,rgba(255,170,60,.95) 34%,#fff 50%,rgba(244,63,94,.9) 66%,rgba(253,224,71,.55) 84%,rgba(255,255,255,0));animation:enfBeam 1.3s ease-out}
-#enhFx.petUnique .enf-rays i{height:58vmin;width:5px;background:linear-gradient(180deg,#ffffff,#fde047 30%,rgba(244,63,94,.6) 62%,rgba(244,63,94,0));animation:enfRay 1.2s cubic-bezier(.2,.7,.3,1) forwards}
-#enhFx.petUnique .enf-card{border-color:#fde047;background:radial-gradient(120% 90% at 50% 0%, rgba(253,224,71,.4), rgba(244,63,94,.18) 55%, transparent 75%), linear-gradient(180deg, rgba(40,22,8,.97), rgba(18,5,8,.98));box-shadow:0 0 70px rgba(253,224,71,.7),0 0 110px rgba(244,63,94,.45),0 18px 50px rgba(0,0,0,.7);animation:enfPop .6s cubic-bezier(.16,1.35,.4,1) both}
-#enhFx.petUnique .enf-title{font-size:30px;color:#fffbe0;text-shadow:0 2px 0 #3a1408,0 0 26px rgba(253,224,71,.95)}
+/* 26차 정통 리니지급 마법인형 소환 연출 — 전설 보라빛 · 신화 주황/황금 번개 · 유일 황금/무지개 신화 각성 */
+#enhFx.petLegend .enf-flash{background:radial-gradient(circle at 50% 45%, rgba(243,232,255,.94), rgba(168,85,247,.55) 28%, rgba(88,28,135,.26) 52%, rgba(0,0,0,0) 76%);animation:enfFlash .7s ease-out}
+#enhFx.petLegend .enf-beam{width:46vmin;margin-left:-23vmin;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(168,85,247,.55) 18%,rgba(192,132,252,.95) 36%,#fff 50%,rgba(168,85,247,.95) 64%,rgba(125,211,252,.5) 82%,rgba(255,255,255,0));animation:enfBeam 1.15s ease-out}
+#enhFx.petLegend .enf-rays i{height:54vmin;width:4px;background:linear-gradient(180deg,#f3e8ff,#c084fc 36%,rgba(168,85,247,.5) 64%,rgba(168,85,247,0));animation:enfRay 1.05s cubic-bezier(.2,.7,.3,1) forwards}
+#enhFx.petLegend .enf-card{border-color:#c084fc;background:radial-gradient(120% 90% at 50% 0%, rgba(168,85,247,.38), rgba(88,28,135,.18) 55%, transparent 75%), linear-gradient(180deg, rgba(28,12,44,.97), rgba(10,4,18,.98));box-shadow:0 0 62px rgba(168,85,247,.65),0 0 96px rgba(192,132,252,.32),0 18px 50px rgba(0,0,0,.7);animation:enfPop .55s cubic-bezier(.16,1.35,.4,1) both}
+#enhFx.petLegend .enf-title{font-size:28px;color:#f5e8ff;text-shadow:0 2px 0 #24083a,0 0 22px rgba(192,132,252,.95)}
+#enhFx.petLegend .enf-lv{color:#e9d5ff}
+#enhFx.petLegend .enf-sub{color:#efe0ff}
+#enhFx.petMythic .enf-flash{background:radial-gradient(circle at 50% 45%, rgba(255,247,224,.96), rgba(251,146,60,.55) 28%, rgba(245,158,11,.32) 52%, rgba(0,0,0,0) 76%);animation:enfFlash .75s ease-out}
+#enhFx.petMythic .enf-beam{width:50vmin;margin-left:-25vmin;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(251,146,60,.58) 16%,rgba(253,224,71,.97) 34%,#fff 50%,rgba(251,146,60,.95) 64%,rgba(255,247,208,.55) 82%,rgba(255,255,255,0));animation:enfBeam 1.2s ease-out}
+#enhFx.petMythic .enf-rays i{height:56vmin;width:4px;background:linear-gradient(180deg,#fff7d6,#fde047 34%,rgba(251,146,60,.6) 64%,rgba(251,146,60,0));animation:enfRay 1.1s cubic-bezier(.2,.7,.3,1) forwards}
+#enhFx.petMythic .enf-card{border-color:#fbbf24;background:radial-gradient(120% 90% at 50% 0%, rgba(251,146,60,.44), rgba(245,158,11,.22) 55%, transparent 75%), linear-gradient(180deg, rgba(44,24,8,.97), rgba(18,7,4,.98));box-shadow:0 0 66px rgba(251,146,60,.7),0 0 98px rgba(253,224,71,.42),0 18px 50px rgba(0,0,0,.7);animation:enfPop .58s cubic-bezier(.16,1.35,.4,1) both}
+#enhFx.petMythic .enf-title{font-size:29px;color:#fff7d6;text-shadow:0 2px 0 #3a1406,0 0 24px rgba(253,224,71,.95)}
+#enhFx.petMythic .enf-lv{color:#fde047}
+#enhFx.petMythic .enf-sub{color:#ffeed0}
+#enhFx.petUnique .enf-flash{background:radial-gradient(circle at 50% 45%, rgba(255,255,255,.96), rgba(253,224,71,.6) 24%, rgba(251,146,60,.42) 42%, rgba(168,85,247,.3) 58%, rgba(56,189,248,.2) 70%, rgba(0,0,0,0) 84%);animation:enfFlash .85s ease-out}
+#enhFx.petUnique .enf-beam{width:60vmin;margin-left:-30vmin;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(253,224,71,.6) 12%,rgba(251,146,60,.95) 28%,#fff 40%,rgba(253,224,71,.95) 50%,#fff 60%,rgba(168,85,247,.88) 72%,rgba(56,189,248,.72) 84%,rgba(255,255,255,0));animation:enfBeam 1.35s ease-out}
+#enhFx.petUnique .enf-rays i{height:60vmin;width:5px;background:linear-gradient(180deg,#ffffff,#fde047 26%,#fb923c 50%,#c084fc 72%,rgba(56,189,248,0));animation:enfRay 1.25s cubic-bezier(.2,.7,.3,1) forwards}
+#enhFx.petUnique .enf-card{border-color:#fde047;background:radial-gradient(120% 90% at 50% 0%, rgba(253,224,71,.46), rgba(244,63,94,.22) 40%, rgba(168,85,247,.18) 62%, transparent 80%), linear-gradient(180deg, rgba(44,24,8,.97), rgba(18,5,8,.98));box-shadow:0 0 76px rgba(253,224,71,.78),0 0 116px rgba(244,63,94,.42),0 0 140px rgba(56,189,248,.26),0 18px 50px rgba(0,0,0,.7);animation:enfPop .62s cubic-bezier(.16,1.35,.4,1) both}
+#enhFx.petUnique .enf-title{font-size:31px;color:#fffbe0;text-shadow:0 2px 0 #3a1408,0 0 28px rgba(253,224,71,1)}
 #enhFx.petUnique .enf-lv{color:#fde047}
 #enhFx.petUnique .enf-sub{color:#ffe9d0}
+#enhFx .enf-awake-banner{display:block;font-family:var(--font-num);font-size:11px;font-weight:900;letter-spacing:.1em;text-align:center;color:#ffe9b0;margin-bottom:2px;text-shadow:0 0 10px rgba(253,224,71,.8)}
+#enhFx .enf-awake-banner.legend{color:#e9d5ff;text-shadow:0 0 10px rgba(192,132,252,.9)}
+#enhFx .enf-awake-banner.mythic{color:#fde047;text-shadow:0 0 10px rgba(251,146,60,.95)}
+#enhFx .enf-awake-banner:not(.legend):not(.mythic){color:#fffbe0;text-shadow:0 0 12px rgba(253,224,71,1),0 0 20px rgba(244,63,94,.75)}
+#enhFx .enf-thunder{position:absolute;inset:0;opacity:0;pointer-events:none;background:linear-gradient(106deg,transparent 46%,rgba(255,247,208,.98) 47.4%,rgba(253,224,71,.92) 48.2%,transparent 49.4%),linear-gradient(68deg,transparent 57%,rgba(255,255,255,.95) 58.2%,rgba(251,146,60,.86) 59%,transparent 60.3%),linear-gradient(128deg,transparent 70%,rgba(253,224,71,.82) 71.2%,rgba(255,255,255,.9) 71.9%,transparent 73%);animation:enfThunder .7s steps(2,end) 1}
+#enhFx.petUnique .enf-thunder{animation-duration:1.05s;animation-iteration-count:2}
+@keyframes enfThunder{0%,100%{opacity:0}6%{opacity:1}14%{opacity:.12}24%{opacity:.98}34%{opacity:.22}48%{opacity:.9}62%{opacity:.16}80%{opacity:.72}100%{opacity:0}}
+#enhFx .enf-rainbow{position:absolute;left:-20%;right:-20%;bottom:8%;height:11vmin;opacity:0;pointer-events:none;background:linear-gradient(90deg,#fde047,#fb923c,#f43f5e,#c084fc,#38bdf8,#fde047);animation:enfRainbow 1.3s ease-out}
+@keyframes enfRainbow{0%{opacity:0;transform:scaleX(.45) translateY(24px)}25%{opacity:.92}70%{opacity:.65}100%{opacity:0;transform:scaleX(1.15) translateY(-26px)}}
 @keyframes enfFlash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
 @keyframes enfFailFlash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
 @keyframes enfRay{0%{opacity:0;transform:rotate(var(--a)) scaleY(.15)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) scaleY(1)}}
@@ -952,8 +984,8 @@ button{font-family:inherit;color:inherit}
       <p class="maphint" id="mapHint">말하는 섬 · 표준 골드·드랍</p>
       <div class="diffs" id="diffRow" role="radiogroup" aria-label="난이도 선택">
         <button class="dpill sel" type="button" data-diff="normal" aria-label="보통 난이도 선택"><b>보통</b><i>몹×1.0 · 골드×1.0</i></button>
-        <button class="dpill" type="button" data-diff="hell" aria-label="지옥 난이도 선택"><b>지옥</b><i>몹×2.2 · 골드×1.6</i></button>
-        <button class="dpill" type="button" data-diff="inferno" aria-label="불지옥 난이도 선택"><b>불지옥</b><i>몹×4.8 · 골드×2.6</i></button>
+        <button class="dpill" type="button" data-diff="hell" aria-label="지옥 난이도 선택"><b>지옥</b><i>몹×2.6 · 골드×1.85</i></button>
+        <button class="dpill" type="button" data-diff="inferno" aria-label="불지옥 난이도 선택"><b>불지옥</b><i>몹×5.8 · 골드×3.1</i></button>
       </div>
       <p class="diffhint" id="diffHint">보통 — 몹×1.0 · 공격×1.0 · 보스×1.0/1.0 · 골드×1.0 · 드랍×1.0</p>
       <button id="startBtn" class="startbtn" type="button">모험 시작</button>
@@ -1192,8 +1224,8 @@ const CFG = {
   PET_MAX_GRADE: 4,       // 펫 등급 상한(8차 5등급: 0 희귀 ~ 4 유일)
   PET_MERGE_N: 3,         // 같은 종·같은 등급 3마리 → 상급 1마리
   BOSS_EGG_CHANCE: 0.20,  // 16차: 보스 처치 시 펫 알 드랍 확률 (0.35 → 0.20)
-  // 16차 매운맛 확률(소환·보스 펫 알 공통, 합 100%): 희귀 78.23 · 영웅 17.5 · 전설 4 · 신화 0.25 · 유일 0.02 (유일 25배 희귀)
-  PET_GRADE_RATES: [0.7823, 0.175, 0.04, 0.0025, 0.0002],
+  // 26차 정통 리니지급 확률(소환·보스 펫 알 공통, 합 1.00000): 희귀 83.415% · 영웅 15.0% · 전설 1.5% · 신화 0.08% · 유일 0.005%
+  PET_GRADE_RATES: [0.83415, 0.15, 0.015, 0.0008, 0.00005],
   /* 17차 대격변: 레이드 15대 기믹 — 안 피하면 아픈 정직한 피격(최대 체력 22~42%) · 50% 광폭화 · 절전 경감 */
   RAID_ENRAGE_HP: 0.50,          // HP 50% 이하 광폭화
   RAID_ENRAGE_CD_MUL: 0.72,      // 광폭화 패턴 쿨타임 ×0.72
@@ -1224,7 +1256,7 @@ const CFG = {
 /* 22차: 난이도 3단계 — 보통 / 지옥 / 불지옥. save.difficulty 에 영구 저장(기본 'normal' · 기존 세이브 하위 호환)
    · 보통  = 21차 기준 그대로(신규 유저·지인 친화)
    · 지옥  = +6~+7 강화 + 고성급 펫 유저용
-   · 불지옥 = 전 슬롯 +9 풀셋(ENH_MUL_TABLE[9]=×2.42 + 각성 보너스) 기준 '간신히 버틸' 극한 — 회피·물약 필수
+   · 불지옥 = 전 슬롯 +9 풀셋(ENH_MUL_TABLE[9]=×2.72 + 각성 보너스) 기준 '간신히 버틸' 극한 — 회피·물약 필수 (26차: hell/inferno 상향)
    · raidMinPct = 보스 필살기(레이드 기믹) 직격 시 최대 체력 기준 최소 관통 하한(진 체력 %) */
 const DIFF_ORDER = ['normal', 'hell', 'inferno'];
 const DIFFICULTIES = {
@@ -1234,15 +1266,15 @@ const DIFFICULTIES = {
     pill: '몹×1.0 · 골드×1.0',
     hint: '몹×1.0 · 공격×1.0 · 보스×1.0/1.0 · 골드×1.0 · 드랍×1.0' },
   hell: { id: 'hell', name: '지옥', en: 'HELL', color: '#ff9a5c',
-    mobHp: 2.2, mobAtk: 1.65, bossHp: 2.8, bossAtk: 1.45, gold: 1.6, drop: 1.35, bossCd: 1.0,
+    mobHp: 2.6, mobAtk: 1.85, bossHp: 3.4, bossAtk: 1.65, gold: 1.85, drop: 1.45, bossCd: 1.0,
     raidMinPct: 0.20, raidPierce: 0.5,
-    pill: '몹×2.2 · 골드×1.6',
-    hint: '몹×2.2 · 공격×1.65 · 보스×2.8/1.45 · 골드×1.6 · 드랍×1.35' },
+    pill: '몹×2.6 · 골드×1.85',
+    hint: '몹×2.6 · 공격×1.85 · 보스×3.4/1.65 · 골드×1.85 · 드랍×1.45' },
   inferno: { id: 'inferno', name: '불지옥', en: 'INFERNO', color: '#ff5544',
-    mobHp: 4.8, mobAtk: 2.6, bossHp: 6.5, bossAtk: 2.1, gold: 2.6, drop: 1.8, bossCd: 0.78,
+    mobHp: 5.8, mobAtk: 2.95, bossHp: 8.2, bossAtk: 2.35, gold: 3.1, drop: 2.0, bossCd: 0.78,
     raidMinPct: 0.32, raidPierce: 0.5,
-    pill: '몹×4.8 · 골드×2.6',
-    hint: '몹×4.8 · 공격×2.6 · 보스×6.5/2.1 · 골드×2.6 · 드랍×1.8 · 패턴쿨×0.78' }
+    pill: '몹×5.8 · 골드×3.1',
+    hint: '몹×5.8 · 공격×2.95 · 보스×8.2/2.35 · 골드×3.1 · 드랍×2.0 · 패턴쿨×0.78' }
 };
 /* 문자열 id · 세이브 객체 · 런(run) 어디를 넘겨도 해당 난이도 정의를 돌려준다 (없으면 보통) */
 function difficultyOf(o) {
@@ -1902,8 +1934,11 @@ const PET_MP_ORDER = [
   'mp_deathwing', 'mp_halpas', 'mp_sargeras',
 ];
 const PET_ALL_ORDER = PET_ORDER.concat(PET_MP_ORDER);
-/* 종 등급(baseGrade) 배율 — ★1 기준값에 곱한다 (희귀 1.0 → 유일 3.6) */
-const PET_GRADE_SCALE = [1.0, 1.4, 2.0, 2.7, 3.6];
+/* 26차 정통 리니지급 등급 배율 — ★1 기준값에 곱한다: 희귀 ×1.0 · 영웅 ×1.45 · 전설 ×2.2 · 신화 ×4.0 · 유일 ×6.0
+   소환 버프(기본·전용 오라·초월 패시브)와 개별 보유 패시브 모두 이 배율을 받는다. 기존 9종·신규 39종 공통. */
+const PET_GRADE_SCALE = [1.0, 1.45, 2.2, 4.0, 6.0];
+function petGradeScaleOf(baseGrade) { return PET_GRADE_SCALE[clamp(baseGrade | 0, 0, PET_GRADE_SCALE.length - 1)] || 1; }
+function petScaleStats(st, f) { const o = {}; for (const k in st) o[k] = roundTo(st[k] * f, 2); return o; }
 /* 역할 키(rk)별 ★1 기초 스탯·★3 오라·★5 초월 패시브 템플릿 (모두 petStatSummaryText가 읽는 % 스탯) */
 const PET_MP_RK = {
   '공격': { stats: { atkPct: 3 }, aura: { atkPct: 4 }, tr: { atkPct: 8 }, atkName: '미니 강타탄(3성 2연사 · 5성 3연사)', auraName: '투지의 오라', trName: '분노의 폭발', glyph: '⚔️' },
@@ -2034,6 +2069,16 @@ for (let i = 0; i < PET_MP_ORDER.length; i++) {
   PET_AURA_UNLOCK[id] = { name: d.special3.replace(' 해금', ''), color: d.color, stats: Object.assign({}, d.auraStats), desc: petStatSummaryText(d.auraStats) };
   PET_TRANSCEND_PASSIVE[id] = { name: d.special5.replace(' 파동', ''), desc: petStatSummaryText(d.trStats), stats: Object.assign({}, d.trStats) };
 }
+/* 26차: 기존 9종 전용 오라·초월 패시브에도 등급 배율 적용 (소환 버프와 같은 [1.0, 1.45, 2.2, 4.0, 6.0]) */
+(function scaleLegacyPetAurasAndPassives() {
+  for (let i = 0; i < PET_ORDER.length; i++) {
+    const id = PET_ORDER[i], d = PETS[id]; if (!d) continue;
+    const gs = petGradeScaleOf(d.baseGrade); if (gs === 1) continue;
+    const au = PET_AURA_UNLOCK[id], tr = PET_TRANSCEND_PASSIVE[id];
+    if (au) { au.stats = petScaleStats(au.stats, gs); au.desc = petStatSummaryText(au.stats); }
+    if (tr) { tr.stats = petScaleStats(tr.stats, gs); tr.desc = petStatSummaryText(tr.stats); }
+  }
+})();
 const PET_ALL5_BONUS = { name: '9종 초월 각성', desc: '공격력 +15 · 최대 체력 +80 · 골드 +10%', stats: { atkFlat: 15, maxHpFlat: 80, goldPct: 10 } };
 function petStarMul(star) { return PET_STAR_MUL[clamp((star | 0), 1, 5) - 1]; }
 function petAwakeStateText(petId, star) {
@@ -2068,7 +2113,14 @@ function petSizeOf(pet) {
 function petStarGuide(petId) { const d = PETS[petId]; return d ? ('3성: ' + d.special3 + ' / 5성: ' + d.special5) : ''; }
 function petAttackLine(petId) { const d = PETS[petId]; return d ? ('전용 공격: ' + d.atkName) : ''; }
 function petWorldOf(petId) { const d = PETS[petId]; return d ? (d.world || '') : ''; }
-function petRatePctText(g) { const r = (CFG.PET_GRADE_RATES && CFG.PET_GRADE_RATES[g]) || 0; const pct = Math.round(r * 10000) / 100; return (Math.round(pct) === pct ? String(pct) : (Math.round(pct * 10) / 10 === pct ? pct.toFixed(1) : pct.toFixed(2))) + '%'; }
+function petRatePctText(g) {
+  const r = (CFG.PET_GRADE_RATES && CFG.PET_GRADE_RATES[g]) || 0;
+  const pct = r * 100;   // 26차: 유일 0.005% 가 반올림으로 0.01%/0% 로 깨지지 않게 소수점 셋째 자리까지 정확 표기
+  if (Math.abs(pct - Math.round(pct)) < 1e-9) return Math.round(pct) + '%';
+  if (Math.abs(pct * 10 - Math.round(pct * 10)) < 1e-9) return pct.toFixed(1) + '%';
+  if (Math.abs(pct * 100 - Math.round(pct * 100)) < 1e-9) return pct.toFixed(2) + '%';
+  return pct.toFixed(3) + '%';
+}
 function petGradeRateLine() {
   let s = '';
   for (let i = 0; i < PET_GRADES.length; i++) s += (i ? ' · ' : '') + PET_GRADES[i].name + ' ' + petRatePctText(i);
@@ -2100,8 +2152,12 @@ function petStats(pet) {
   const out = zeroPetStats();
   if (!pet || !PETS[pet.id]) return out;
   const star = petStars(pet), mul = petStarMul(star);
+  const pdef = PETS[pet.id];
   // 21차: ★1 기준값 × 성급 배율 (★2 1.35× · ★3 1.65× · ★4 1.9× · ★5 2.4×) + ★3 전용 오라 + ★5 초월 패시브
-  const m = function (v) { return roundTo(v * mul, 2); };
+  // 26차: 기존 9종은 종 등급 배율(희귀 1.0 · 영웅 1.45 · 전설 2.2 · 신화 4.0 · 유일 6.0)을 ★1 기준값에 함께 곱한다.
+  //      신규 39종은 buildMonsterPets에서 이미 등급 배율을 구워 두었으므로 여기서는 1을 곱한다(이중 배율 없음).
+  const gs = (pdef && !pdef.mp) ? petGradeScaleOf(pdef.baseGrade) : 1;
+  const m = function (v) { return roundTo(v * mul * gs, 2); };
   if (pet.id === 'cockatrice') { out.pickupPct = m(15); out.goldPct = m(5); out.xpPct = m(5); }          // 자석·파밍
   else if (pet.id === 'fallen') out.atkSpeedPct = m(13);                                                 // 공속
   else if (pet.id === 'murloc') out.auraSlowPct = m(12);                                                 // 독·슬로우 (독안개 오라)
@@ -2138,6 +2194,12 @@ for (let i = 0; i < PET_MP_ORDER.length; i++) {
   const id = PET_MP_ORDER[i], d = PETS[id]; if (!d || !d.mp) continue;
   const meta = PET_COL_META[d.colStat] || ['공격력', false];
   PET_COLLECTION[id] = { stat: d.colStat, label: meta[0], pct: meta[1], neg: d.colStat === 'cdrPct', vals: petMpColVals(d.colStat, d.baseGrade) };
+}
+/* 26차: 개별 보유 패시브(도감 보유 효과)에도 종 등급 배율을 적용 — 기존 9종·신규 39종 모두 */
+for (let i = 0; i < PET_ALL_ORDER.length; i++) {
+  const id = PET_ALL_ORDER[i], d = PETS[id], def = PET_COLLECTION[id]; if (!d || !def) continue;
+  const gs = petGradeScaleOf(d.baseGrade);
+  if (gs !== 1) def.vals = def.vals.map(function (v) { return roundTo(v * gs, 2); });
 }
 const PET_COLLECTION_SETS = [
   { id: 'lineage', name: '리니지', world: '리니지', color: '#e8c06a', pets: ['cockatrice', 'icequeen', 'deathknight'], desc: '최대 체력 +40 · 골드 +5%', stats: { maxHpFlat: 40, goldPct: 5 } },
@@ -2803,9 +2865,13 @@ function swarmTimeAt(i) { const L = SWARM_SCHEDULE.length; return i < L ? SWARM_
    전리품 아이템 계산 (장비 스탯 · 옵션 · 분해 가치)
    ========================================================================= */
 function roundTo(v, dec) { const m = Math.pow(10, dec || 0); return Math.round(v * m) / m; }
-/* 19차: 고강화(+7~+10) 계단식 폭발 배율 — 기존 평면 +15%p 탈피 (저장 스키마 변경 0) */
-const ENH_MUL_TABLE = [1.00, 1.08, 1.16, 1.24, 1.32, 1.40, 1.48, 1.72, 2.02, 2.42, 3.00];
-const ENH_JUMP_PCT = [8, 8, 8, 8, 8, 8, 24, 30, 40, 58];          // +0→+1 … +9→+10 배율 점프(%p)
+/* 19차: 고강화(+7~+10) 계단식 폭발 배율 — 26차: +7 +28%p · +8 +40%p · +9 +54%p · +10 +78%p 폭발 (저장 스키마 변경 0) */
+const ENH_MUL_TABLE = [1.00, 1.08, 1.16, 1.24, 1.32, 1.40, 1.50, 1.78, 2.18, 2.72, 3.50];
+const ENH_JUMP_PCT = [8, 8, 8, 8, 8, 10, 28, 40, 54, 78];          // +0→+1 … +9→+10 배율 점프(%p)
+/* 26차: +7~+10 시각 오라/배지 헬퍼 — CSS 클래스 .enh-glow-7~10 · 배지 .enhb.e7~e10 */
+function enhGlowLevel(e) { e = Math.max(0, Math.min(ENH_MAX, e | 0)); return e >= 7 ? Math.min(10, e) : 0; }
+function enhGlowClass(e) { const lv = enhGlowLevel(e); return lv ? (' enh-glow-' + lv) : ''; }
+function enhBadgeClass(e) { const lv = enhGlowLevel(e); return 'enhb' + (lv ? (' e' + lv) : ''); }
 const ENH_AWAKE_MUL = [0, 0, 0, 0, 0, 0, 0, 1.0, 1.6, 2.2, 3.0];  // +7~+10 각성 배율 (+7 기준 ×1.0)
 function enhMul(e) { e = Math.max(0, Math.min(ENH_MAX, e | 0)); return ENH_MUL_TABLE[e]; }
 function enhJumpPct(e) { e = Math.max(0, Math.min(ENH_MAX - 1, e | 0)); return ENH_JUMP_PCT[e]; }
@@ -4036,8 +4102,8 @@ function mobKillCurve(t) {
 /* 레벨 보정(역주행 방지): 이미 앞선 레벨은 개체 XP를 줄여 4직업 성장 격차를 줄인다 */
 function mobLevelDamp(level) { return level <= 18 ? 1 : Math.max(0.50, 1 - (level - 18) * 0.025); }
 function mobXpMul(t, level) { return CFG.MOB_XP_MUL * mobKillCurve(t) * mobLevelDamp(level != null ? level : 1); }
-function mobGoldMul(t, D) { return CFG.MOB_GOLD_MUL * mobKillCurve(t) * difficultyOf(D).gold; }     // 22차: 난이도 골드 ×1.0/1.6/2.6
-function mobDropMul(t, D) { return CFG.MOB_DROP_MUL * mobKillCurve(t) * difficultyOf(D).drop; }     // 22차: 난이도 드랍 ×1.0/1.35/1.8
+function mobGoldMul(t, D) { return CFG.MOB_GOLD_MUL * mobKillCurve(t) * difficultyOf(D).gold; }     // 22차: 난이도 골드 ×1.0/1.85/3.1 (26차)
+function mobDropMul(t, D) { return CFG.MOB_DROP_MUL * mobKillCurve(t) * difficultyOf(D).drop; }     // 22차: 난이도 드랍 ×1.0/1.45/2.0 (26차)
 /* 매운맛 스폰 간격: 0~60s 0.55→0.48 · 60~180s 0.45→0.32 · 180~300s 0.30→0.22 · 300s+ 0.20→0.12 */
 function spawnIntervalAt(t) {
   if (t < 60) return 0.55 - t * (0.07 / 60);
@@ -8520,7 +8586,7 @@ function rollDrops(run, e, scale) {
   const r = run.lootRng;
   const map = run.map || MAPS.island;
   const diffD = difficultyOf(run);
-  const lootMul = ((run.player && run.player.lootMul) || 1) * diffD.drop;   // 22차: 난이도 드랍 ×1.0/1.35/1.8
+  const lootMul = ((run.player && run.player.lootMul) || 1) * diffD.drop;   // 22차: 난이도 드랍 ×1.0/1.45/2.0 (26차)
   const scl = (e.isBoss || scale == null) ? 1 : Math.max(0, scale);   // 매운맛: 일반 몹 킬 수 증가분만큼 드랍 확률 보정(기본표 불변)
   const itemChanceMul = (map.itemMul || 1) * lootMul * scl;
   const scrollChanceMul = (map.scrollMul || 1) * lootMul * scl;
@@ -8627,6 +8693,10 @@ function collectGround(run, g) {
     addParticlesBurst(run, g.x, g.y, 12, big ? gd.color : '#ffd76a', big ? 220 : 150);
     if (big) run.fx.push({ type: 'petsummonbeam', x: g.x, y: g.y, r: 130, t: 0, dur: 0.95, color: gd.color, big: true });
     sfx(grade >= 4 ? 'petUnique' : (grade >= 3 ? 'petMythic' : (grade >= 2 ? 'petLegend' : 'bless')));
+    // 26차: 보스 알에서도 전설/신화/유일 등장 시 #enhFx 전용 번쩍임·빛기둥·번개/무지개 연출 (절전 자동사냥 중에는 방해하지 않음)
+    if (grade >= 2 && typeof showPetSummonDrama === 'function' && !(typeof sleepState !== 'undefined' && sleepState && sleepState.active)) {
+      showPetSummonDrama({ ok: true, pet: { id: sp, grade: grade }, isNew: false });
+    }
   }
 }
 
@@ -13556,6 +13626,93 @@ function drawEquipAura(c, run, q, phase) {
   }
 }
 
+/* ================= 26차: 장착 무기 +7~+10 검기/강화 오라 — 전투 중 실시간 표시 (캔버스 블러 없음) ================= */
+const WEAPON_ENH_AURA = {
+  7:  { name: '청옥', colors: ['#38bdf8', '#7dd3fc', '#e0f2fe'], spark: '#bae6fd', dash: [10, 7], lw: 1.6, speed: 1.9, ring: 29, sparks: 5 },
+  8:  { name: '화염', colors: ['#f43f5e', '#fb923c', '#fdba74'], spark: '#ffe4c4', dash: [7, 5], lw: 1.9, speed: 2.5, ring: 30, sparks: 7 },
+  9:  { name: '자색번개', colors: ['#c084fc', '#e879f9', '#f5d0fe'], spark: '#fff0ff', dash: [4, 5], lw: 2.2, speed: 3.1, ring: 31, sparks: 9 },
+  10: { name: '황금신화', colors: ['#fde047', '#f59e0b', '#fff7ed'], spark: '#fffbe6', dash: [3, 4], lw: 2.6, speed: 3.8, ring: 33, sparks: 12 },
+};
+function weaponEnhAuraSpec(e) { e = e | 0; return (e >= 7 && e <= 10) ? WEAPON_ENH_AURA[e] : null; }
+function drawWeaponEnhAura(c, run, q, layer) {
+  const p = run && run.player; if (!p || !c) return false;
+  const au = equipAuraOf(save); const e = au.weaponEnh | 0; const sp = weaponEnhAuraSpec(e); if (!sp) return false;
+  const t = run.time || 0;
+  const pulse = e >= 10 ? (0.55 + 0.45 * Math.abs(Math.sin(t * 5.2))) : (e === 9 ? (0.5 + 0.5 * Math.abs(Math.sin(t * 4.4))) : (e === 8 ? (0.58 + 0.34 * Math.sin(t * 5.4)) : (0.56 + 0.3 * Math.sin(t * 3.0))));
+  const R = sp.ring;
+  if (layer === 'back') {
+    // 1) 캐릭터를 감싸는 은은한 검기 광채 (채운 그라데이션 — 원형 테두리 금지 규칙은 스킬 범위에만 해당)
+    const glowR = R + 10;
+    const g = c.createRadialGradient(p.x, p.y - 4, 2, p.x, p.y - 4, glowR);
+    g.addColorStop(0, hexA(sp.colors[0], 0.20 + pulse * 0.14));
+    g.addColorStop(0.55, hexA(sp.colors[1], 0.09 + pulse * 0.07));
+    g.addColorStop(1, hexA(sp.colors[0], 0));
+    c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y - 4, glowR, 0, TAU); c.fill();
+    // 2) 얇고 세련된 검기/강화 오라 링 — +10은 이중 황금 링
+    c.save(); c.translate(p.x, p.y - 4); c.rotate(t * sp.speed);
+    c.strokeStyle = hexA(sp.colors[1], 0.48 + pulse * 0.38); c.lineWidth = sp.lw; c.setLineDash(sp.dash);
+    c.beginPath(); c.arc(0, 0, R, 0, TAU); c.stroke(); c.setLineDash([]);
+    if (e >= 9) {
+      c.rotate(-t * sp.speed * 1.8);
+      c.strokeStyle = hexA(sp.colors[2], 0.32 + pulse * 0.34); c.lineWidth = e >= 10 ? 1.9 : 1.5;
+      c.beginPath(); c.arc(0, 0, R + 4.5, 0.2, 2.35); c.stroke();
+      c.beginPath(); c.arc(0, 0, R + 4.5, 3.35, 5.5); c.stroke();
+    }
+    if (e === 10) {
+      c.rotate(t * 2.6 + 0.8);
+      c.strokeStyle = hexA('#fff7ed', 0.55 + 0.35 * Math.abs(Math.sin(t * 6.1))); c.lineWidth = 1.4;
+      c.setLineDash([2, 6]); c.beginPath(); c.arc(0, 0, R + 9, 0, TAU); c.stroke(); c.setLineDash([]);
+    }
+    c.restore();
+  } else {
+    // 3) 미세 스파크 — 무기별 색의 작은 마름모/불티가 링 주변을 상승
+    for (let i = 0; i < sp.sparks; i++) {
+      const cyc = ((t * (0.62 + e * 0.035) + i * 0.137) % 1);
+      const a = i * TAU / sp.sparks + t * (0.55 + e * 0.06);
+      const rr = R + 2 + (i % 3) * 3 + Math.sin(t * 2.1 + i * 1.7) * 1.6;
+      const x = p.x + Math.cos(a) * rr;
+      const y = p.y - 4 + Math.sin(a) * rr * 0.85 - cyc * 22;
+      const al = Math.sin(Math.PI * cyc) * (e >= 10 ? 0.95 : 0.82);
+      const sz = (e >= 9 ? 2.4 : 2.0) - cyc * 0.8 + (e >= 10 ? 0.3 : 0);
+      c.fillStyle = hexA(i % 3 === 0 ? '#ffffff' : sp.spark, al);
+      if (i % 2 === 0) {
+        c.beginPath(); c.moveTo(x, y - sz * 1.9); c.lineTo(x + sz * 0.7, y); c.lineTo(x, y + sz * 1.9); c.lineTo(x - sz * 0.7, y); c.closePath(); c.fill();
+      } else {
+        c.beginPath(); c.arc(x, y, sz * 0.85, 0, TAU); c.fill();
+      }
+    }
+    // 4) +9 자색 번개 · +10 황금 번개 — 링 밖으로 짧은 지그재그 스파크 2~3줄기
+    if (e >= 9) {
+      c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+      const bolts = e >= 10 ? 4 : 3;
+      for (let k = 0; k < bolts; k++) {
+        const base = t * (e >= 10 ? 6.2 : 5.2) + k * TAU / bolts;
+        let bx = p.x + Math.cos(base) * (R - 2), by = p.y - 4 + Math.sin(base) * (R - 2);
+        c.strokeStyle = hexA(k % 2 ? '#ffffff' : sp.colors[1], 0.52 + 0.4 * Math.abs(Math.sin(t * 8.3 + k * 2.1))); c.lineWidth = e >= 10 ? 1.7 : 1.4;
+        c.beginPath(); c.moveTo(bx, by);
+        for (let sg = 1; sg <= 2; sg++) {
+          const aa = base + Math.sin(t * 9.3 + k * 3.1 + sg * 1.7) * 0.9;
+          bx += Math.cos(aa) * (5 + sg * 2.2); by += Math.sin(aa) * (5 + sg * 2.2) - 2.2;
+          c.lineTo(bx, by);
+        }
+        c.stroke();
+      }
+      c.restore();
+    }
+    // 5) +8 붉은 화염 잔열 — 링 아래쪽에 작은 삼각 불티가 맥동
+    if (e === 8) {
+      for (let k = 0; k < 4; k++) {
+        const a = t * 1.7 + k * TAU / 4 + 0.4;
+        const fx = p.x + Math.cos(a) * (R - 1), fy = p.y - 2 + Math.sin(a) * (R * 0.7);
+        const fh = 4 + 2.2 * Math.abs(Math.sin(t * 6 + k * 1.3));
+        c.fillStyle = hexA(k % 2 ? '#fdba74' : '#fb923c', 0.62 + 0.25 * Math.abs(Math.sin(t * 5 + k)));
+        c.beginPath(); c.moveTo(fx, fy - fh); c.lineTo(fx + 2.4, fy); c.lineTo(fx, fy + 2.2); c.lineTo(fx - 2.4, fy); c.closePath(); c.fill();
+      }
+    }
+  }
+  return true;
+}
+
 /* 7차: 회전 육각 방패 룬 문양 + 빛가루 (카운터 배리어 · 이뮨 투 함) — 둥근 테두리 원 없음 */
 function drawBarrierGlyphs(c, p, t, col, alpha, bigHex) {
   const R = bigHex ? 30 : 25;
@@ -13594,6 +13751,7 @@ function drawPlayer(c, run, q) {
     c.restore();
   }
   drawEquipAura(c, run, q, 'back');
+  drawWeaponEnhAura(c, run, q, 'back');
   if (p.evo) {
     // 진화 오라 — 영웅 발밑에 은은하게 번지는 색 기운 + 떠오르는 불티 (둥근 테두리 없음)
     const evCol = UPGRADES[p.evo].color, tt = run.time * 1.5;
@@ -13618,6 +13776,7 @@ function drawPlayer(c, run, q) {
   const blink = p.hurtCd > 0 && Math.floor(p.hurtCd * 30) % 2 === 0;
   drawSprite(c, IMG[hero.sprite], p.x, p.y, hero.size, p.facing < 0, blink ? 0.5 : 1, 0.8);
   drawEquipAura(c, run, q, 'front');
+  drawWeaponEnhAura(c, run, q, 'front');
   // 7차: 직업 버프 시각 — 블레싱 금빛 불티 / 네이처스 블레싱 잎사귀 / 카운터 배리어 · 이뮨 투 함 육각 룬 방패
   const tt = run.time || 0;
   if (p.whirlT > 0) {
@@ -16732,8 +16891,8 @@ function forgeEquipHtml() {
     const sl = SLOT_IDS[i]; const it = equippedSlotItem(sl, activeCls);
     if (it) {
       const gc = GRADES[it.grade].color;
-      h += '<button class="eslot" type="button" data-act="open" data-uid="' + it.uid + '" style="--gc:' + gc + '" aria-label="' + escHtml(itemName(it)) + ' 상세">' +
-        '<span class="fic" style="color:' + gc + '">' + itemIconHtml(it) + '</span>' +
+      h += '<button class="eslot' + enhGlowClass(it.enh) + '" type="button" data-act="open" data-uid="' + it.uid + '" style="--gc:' + gc + '" aria-label="' + escHtml(itemName(it)) + ' 상세">' +
+        '<span class="fic" style="color:' + gc + '">' + itemIconHtml(it) + (it.enh >= 7 ? '<span class="' + enhBadgeClass(it.enh) + '">+' + it.enh + '</span>' : '') + '</span>' +
         '<span class="eslot-m"><span class="eslot-n" style="color:' + gc + '">' + escHtml(itemName(it)) + '</span><span class="eslot-s">' + weaponBadgeHtml(it, activeCls) + (weaponBadgeHtml(it, activeCls) ? ' ' : '') + escHtml(itemMainText(it)) + '</span></span></button>';
     } else {
       const nm = sl === 'weapon' ? (WEAPON_CLASS_NAME[activeCls] + ' 전용 무기') : SLOT_DEFS[sl].name;
@@ -16760,10 +16919,10 @@ function forgeEquipHtml() {
     const eqLabel = offClass ? (WEAPON_CLASS_NAME[wc] + ' 장착') : '장착';
     const upi = itemUpgradeInfo(it);
     const hi = it.grade >= 4;   // 전설·신화·유일 등급 빛 테두리
-    const awakeAttr = it.enh >= 10 ? ' data-awake="10"' : (it.enh >= 7 ? ' data-awake="7"' : '');   // 19차: +7~+9 각성 표식 · +10 황금 맥동 테두리
-    h += '<div class="fitem tap" data-slim="1"' + (hi ? ' data-hi="1"' : '') + awakeAttr + ' style="--gc:' + gc + '" data-act="open" data-uid="' + it.uid + '" role="button" tabindex="0" aria-label="' + escHtml(itemName(it)) + ' 상세 비교">' +
+    const awakeAttr = it.enh >= 7 ? (' data-awake="' + enhGlowLevel(it.enh) + '"') : '';   // 26차: +7~+10 오라 클래스(.enh-glow-N) + 배지
+    h += '<div class="fitem tap' + enhGlowClass(it.enh) + '" data-slim="1"' + (hi ? ' data-hi="1"' : '') + awakeAttr + ' style="--gc:' + gc + '" data-act="open" data-uid="' + it.uid + '" role="button" tabindex="0" aria-label="' + escHtml(itemName(it)) + ' 상세 비교">' +
       '<div class="frow2">' +
-        '<div class="fic" style="color:' + gc + '">' + itemIconHtml(it) + (upi.up ? '<span class="upb" title="착용 중보다 주스탯 상승">▲</span>' : '') + (it.enh >= 7 ? '<span class="enhb' + (it.enh >= 10 ? ' max' : '') + '">+' + it.enh + '</span>' : '') + '</div>' +
+        '<div class="fic" style="color:' + gc + '">' + itemIconHtml(it) + (upi.up ? '<span class="upb" title="착용 중보다 주스탯 상승">▲</span>' : '') + (it.enh >= 7 ? '<span class="' + enhBadgeClass(it.enh) + '">+' + it.enh + '</span>' : '') + '</div>' +
         '<div class="fmain">' +
           '<div class="ftop"><span class="fname" style="color:' + gc + '">' + escHtml(itemName(it)) + '</span>' + weaponBadgeHtml(it, activeCls) + (it.enh >= 10 ? '<span class="awtag max">✦ 신화</span>' : '') + (it.locked ? '<span class="feqtag">🔒</span>' : '') + '</div>' +
           '<div class="fstat"><span class="fmainstat">' + escHtml(itemMainText(it)) + '</span>' + (op ? '<span class="fopts-inline"> · ' + escHtml(op) + '</span>' : '') + '</div>' +
@@ -16784,7 +16943,7 @@ function forgeEnhanceHtml() {
   for (let c = 0; c < WEAPON_CLASSES.length; c++) { const w = getEquippedWeapon(save, WEAPON_CLASSES[c]); if (w && !seen[w.uid]) { seen[w.uid] = 1; list.push(w); } }
   for (let i = 0; i < SLOT_IDS.length; i++) { if (SLOT_IDS[i] === 'weapon') continue; const it = save.equipped && save.equipped[SLOT_IDS[i]]; if (it && !seen[it.uid]) { seen[it.uid] = 1; list.push(it); } }
   for (let i = 0; i < save.inventory.length; i++) list.push(save.inventory[i]);   // 6차 패치: 먹은 순서 그대로 (자동 등급 정렬 없음)
-  let h = '<div class="fhint">일반 주문서 1장 + 골드로 강화. +0→+6 실패 시 유지, +7 이상 실패 시 -1 (파괴 없음). 주 스탯 +6까지 단계당 +8% → <b>+7 +24%p · +8 +30%p · +9 +40%p · +10 +58%p (최대 ×3.00)</b> + 고강화 각성 보너스!</div>';
+  let h = '<div class="fhint">일반 주문서 1장 + 골드로 강화. +0→+6 실패 시 유지, +7 이상 실패 시 -1 (파괴 없음). 주 스탯 +6까지 단계당 +8% → <b>+7 +28%p · +8 +40%p · +9 +54%p · +10 +78%p (최대 ×3.50)</b> + 고강화 각성 보너스!</div>';
   h += '<div class="fsec">보유 — 일반 주문서 ' + save.scrolls.normal + '장 · 축복 주문서 ' + save.scrolls.blessed + '장</div>';
   if (!list.length) { h += '<div class="fempty">강화할 장비가 없습니다. 사냥에서 장비를 줍거나 합성 탭에서 만드세요.</div>'; return h; }
   for (let i = 0; i < list.length; i++) {
@@ -16802,7 +16961,7 @@ function forgeEnhanceHtml() {
       if (it.enh <= 7) btns += '<button class="fbtn on" data-act="enh" data-uid="' + it.uid + '" data-blessed="1" type="button">축복 +1~3 · ' + fmtNum(cB) + 'G</button>';
       else btns += '<span class="fhint">축복은 +7 이하에서만</span>';
     }
-    h += '<div class="fitem"' + (it.enh >= 10 ? ' data-awake="10"' : (it.enh >= 7 ? ' data-awake="7"' : '')) + ' style="--gc:' + gc + '"><div class="frow2"><div class="fic" style="color:' + gc + '">' + itemIconHtml(it) + (it.enh >= 7 ? '<span class="enhb' + (it.enh >= 10 ? ' max' : '') + '">+' + it.enh + '</span>' : '') + '</div>' +
+    h += '<div class="fitem' + enhGlowClass(it.enh) + '"' + (it.enh >= 7 ? ' data-awake="' + enhGlowLevel(it.enh) + '"' : '') + ' style="--gc:' + gc + '"><div class="frow2"><div class="fic" style="color:' + gc + '">' + itemIconHtml(it) + (it.enh >= 7 ? '<span class="' + enhBadgeClass(it.enh) + '">+' + it.enh + '</span>' : '') + '</div>' +
       '<div class="fmain"><div class="ftop"><span class="fname" style="color:' + gc + '">' + escHtml(itemName(it)) + '</span>' + weaponBadgeHtml(it) + (eqd ? '<span class="feqtag">착용 중</span>' : '') + (it.enh >= 10 ? '<span class="awtag max">✦ 신화 초월 각성</span>' : (it.enh >= 7 ? '<span class="awtag">✦ 각성</span>' : '')) + '</div>' +
       '<div class="fmainstat">' + escHtml(itemMainText(it)) + (it.enh < ENH_MAX ? ' → ' + escHtml(nextTxt) : '') + '</div>' +
       '<div class="enhjump">' + escHtml(nextLine) + '</div>' +
@@ -17340,19 +17499,23 @@ function petSummonDramaOf(res) {
   const kind = g >= 4 ? 'petUnique' : (g >= 3 ? 'petMythic' : 'petLegend');
   // 12차: 합성 승급은 '종 이름 + N성 승급!' (등급 접두어 제거) · 소환/알 획득의 종 등급(baseGrade) 연출은 그대로 유지
   const title = merged ? (d.name + ' ' + lv + '성 승급!')
-    : (bgIdx >= 4 ? '👑 유일 마법인형 강림!' : (bgIdx >= 3 ? '✦ 신화 마법인형 강림!' : '✦ 전설 마법인형 소환!'));
-  const sub = (merged ? ('[' + bg.name + '] ') : (bgIdx >= 4 ? '최상위 0.02%의 왕좌 — ' : '')) + d.role + ' · ' + d.buff(lv);
+    : (bgIdx >= 4 ? '👑 유일 마법인형 강림!' : (bgIdx >= 3 ? '⚡ 신화 마법인형 강림!' : '✦ 전설 마법인형 소환!'));
+  const sub = (merged ? ('[' + bg.name + '] ') : (bgIdx >= 4 ? ('최상위 ' + petRatePctText(4) + '의 왕좌 — ') : (bgIdx >= 3 ? '황금 번개 — ' : '보랏빛 강림 — '))) + d.role + ' · ' + d.buff(lv);
   return { kind: kind, grade: g, title: title, lvText: petDisplayName(res.pet), sub: sub, tip: '탭하면 닫힙니다', isNew: !!res.isNew };
 }
 function showPetSummonDrama(res) {
   const spec = petSummonDramaOf(res);
   if (!spec) return null;
   const el = $('enhFx'); if (!el) return spec;
-  const n = spec.grade >= 4 ? 18 : (spec.grade >= 3 ? 14 : 10);
+  const n = spec.grade >= 4 ? 20 : (spec.grade >= 3 ? 16 : 12);
   let rays = '';
   for (let i = 0; i < n; i++) rays += '<i style="--a:' + Math.round(i * 360 / n) + 'deg"></i>';
-  el.innerHTML = '<div class="enf-flash"></div><div class="enf-beam"></div><div class="enf-rays">' + rays + '</div>' +
-    '<div class="enf-card"><div class="enf-title">' + spec.title + '</div><div class="enf-lv">' + escHtml(spec.lvText) + '</div><div class="enf-sub">' + escHtml(spec.sub) + '</div>' + (spec.isNew ? '<div class="enf-new">NEW · 도감 등록!</div>' : '') + '<div class="enf-tip">' + spec.tip + '</div></div>';
+  // 26차: 신화=황금 번개 · 유일=황금/무지개 신화 각성 배너 · 전설=보랏빛 빛기둥
+  const thunder = spec.grade >= 3 ? '<div class="enf-thunder" aria-hidden="true"></div>' : '';
+  const rainbow = spec.grade >= 4 ? '<div class="enf-rainbow" aria-hidden="true"></div>' : '';
+  const awBanner = spec.grade >= 4 ? '<div class="enf-awake-banner">✦ 황금 신화 각성 ✦</div>' : (spec.grade >= 3 ? '<div class="enf-awake-banner mythic">⚡ 황금 번개 강림 ⚡</div>' : '<div class="enf-awake-banner legend">✦ 전설의 계약 ✦</div>');
+  el.innerHTML = '<div class="enf-flash"></div>' + thunder + rainbow + '<div class="enf-beam"></div><div class="enf-rays">' + rays + '</div>' +
+    '<div class="enf-card">' + awBanner + '<div class="enf-title">' + spec.title + '</div><div class="enf-lv">' + escHtml(spec.lvText) + '</div><div class="enf-sub">' + escHtml(spec.sub) + '</div>' + (spec.isNew ? '<div class="enf-new">NEW · 도감 등록!</div>' : '') + '<div class="enf-tip">' + spec.tip + '</div></div>';
   el.className = spec.kind;
   if (spec.grade >= 4) sfx('petUnique'); else if (spec.grade >= 3) sfx('petMythic'); else sfx('petLegend');
   if (typeof clearTimeout === 'function') clearTimeout(enhFxTimer);
@@ -17550,7 +17713,7 @@ function forgePetsHtml() {
   const eqUid = save.settings.pet | 0;
   const pc = petCollectionStats(save);
   const dex = pc.dex || {};
-  let h = '<div class="fhint">리니지식 <b>마법인형 컬렉션</b> — 48종(리니지·디아·와우)을 도감에 등록하면 <b>보유 효과</b>가 장착과 관계없이 영구 적용되고, <b>소환 효과</b>·전용 공격·★3 오라·★5 초월 패시브는 소환 중에 발동합니다. 성급 각성 ★1 1.0× → ★2 1.35× → ★3 오라 → ★4 1.9× → ★5 초월(2.4×). 같은 종·같은 성급 3마리 → [합성], 잉여는 [분해]. 골드 [뽑기]·보스의 마법인형 알로 획득.</div>';
+  let h = '<div class="fhint">리니지식 <b>마법인형 컬렉션</b> — 48종(리니지·디아·와우)을 도감에 등록하면 <b>보유 효과</b>가 장착과 관계없이 영구 적용되고, <b>소환 효과</b>·전용 공격·★3 오라·★5 초월 패시브는 소환 중에 발동합니다. 성급 각성 ★1 1.0× → ★2 1.35× → ★3 오라 → ★4 1.9× → ★5 초월(2.4×). <b>종 등급 보상 배율 — 희귀 1.0× · 영웅 1.45× · 전설 2.2× · 신화 4.0× · 유일 6.0×</b> (소환 버프·오라·초월·보유 효과 공통). 같은 종·같은 성급 3마리 → [합성], 잉여는 [분해]. 골드 [뽑기]·보스의 마법인형 알로 획득.</div>';
   h += petCollectionBoardHtml(pc);
   h += '<div class="frow plx-draw"><span class="fhint">골드 뽑기 — 48종 중 1종 (' + escHtml(petGradeRateLine()) + ') · 첫 마법인형 자동 소환</span>' +
     '<button class="fbtn primary" data-act="psummon" type="button"' + (save.gold >= CFG.PET_SUMMON_COST ? '' : ' disabled') + '>뽑기 ' + fmtNum(CFG.PET_SUMMON_COST) + 'G</button>' +
@@ -18745,6 +18908,10 @@ const API = {
   petDismantleBlockReason: petDismantleBlockReason, dismantlePet: dismantlePet,
   /* 21차: 펫 2~5성 계단 각성 API */
   PET_STAR_MUL: PET_STAR_MUL, PET_STAR_STEPS: PET_STAR_STEPS, PET_AURA_UNLOCK: PET_AURA_UNLOCK, PET_TRANSCEND_PASSIVE: PET_TRANSCEND_PASSIVE, PET_ALL5_BONUS: PET_ALL5_BONUS,
+  /* 26차 API: 등급 배율 헬퍼 · +7~+10 오라/배지 · 인게임 무기 강화 오라 */
+  petGradeScaleOf: petGradeScaleOf, petScaleStats: petScaleStats, petRatePctText: petRatePctText,
+  enhGlowLevel: enhGlowLevel, enhGlowClass: enhGlowClass, enhBadgeClass: enhBadgeClass,
+  WEAPON_ENH_AURA: WEAPON_ENH_AURA, weaponEnhAuraSpec: weaponEnhAuraSpec, drawWeaponEnhAura: drawWeaponEnhAura,
   /* 24차: 몬스터 마법인형 39종 · 성급 컬렉션 계단 보상 · 4열 격자 도감 API */
   PET_MP_ORDER: PET_MP_ORDER, PET_ALL_ORDER: PET_ALL_ORDER, PET_GRADE_SCALE: PET_GRADE_SCALE, PET_MP_RK: PET_MP_RK, PET_MP_TABLE: PET_MP_TABLE, PET_COL_META: PET_COL_META, petNewMark: petNewMark,
   PET_STAR_MILESTONES: PET_STAR_MILESTONES, PET_MILE_COUNTS: PET_MILE_COUNTS, PET_MILE_FMT: PET_MILE_FMT,
