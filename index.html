@@ -678,8 +678,8 @@ button{font-family:inherit;color:inherit}
 .enhjump{font-size:9.5px;line-height:1.35;color:#e8c98a;word-break:keep-all}
 .im-awake{font-size:11px;line-height:1.4;color:#e8c98a;text-align:center;word-break:keep-all;padding:4px 8px;border-radius:9px;border:1px dashed rgba(230,194,122,.45);background:rgba(50,36,10,.32)}
 .im-awake.on{color:#ffe6ae;border-style:solid;border-color:rgba(230,194,122,.7);background:linear-gradient(180deg,rgba(70,52,16,.55),rgba(30,22,8,.45));font-weight:800}
-#itemScreen{background:rgba(2,6,4,.86);z-index:36;align-items:center}
-.imodal{width:100%;max-width:390px;margin:auto;padding:13px 12px 12px;border-radius:18px;border:1.5px solid var(--gc,#e6c27a);background:radial-gradient(120% 70% at 50% 0%, var(--glow,rgba(230,194,122,.22)), transparent 62%), linear-gradient(180deg,rgba(20,32,25,.98),rgba(6,11,9,.99));box-shadow:0 20px 60px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:8px;animation:synthPop .22s ease-out}
+#itemScreen{background:rgba(2,6,4,.86);z-index:36;align-items:center;padding:10px 0 30px;scroll-padding-bottom:30px}
+.imodal{width:100%;max-width:390px;margin:auto;padding:13px 12px 20px;border-radius:18px;border:1.5px solid var(--gc,#e6c27a);background:radial-gradient(120% 70% at 50% 0%, var(--glow,rgba(230,194,122,.22)), transparent 62%), linear-gradient(180deg,rgba(20,32,25,.98),rgba(6,11,9,.99));box-shadow:0 20px 60px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:8px;animation:synthPop .22s ease-out}
 .im-top{display:flex;align-items:center;gap:10px;text-align:left}
 .im-ic{flex:0 0 68px;height:68px;border-radius:14px;border:1.5px solid var(--gc,#e6c27a);background:radial-gradient(circle at 50% 38%, rgba(255,255,255,.12), rgba(0,0,0,.46));padding:4px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px var(--glow,rgba(230,194,122,.25))}
 .im-name{font-family:var(--font-display);font-weight:900;font-size:19px;line-height:1.2;color:var(--gc,#f6ead0);word-break:keep-all}
@@ -2858,28 +2858,49 @@ function weaponBonusHtml(it, hc) {
   if (!weaponClassMatches(it, hc)) return '';
   return '<span class="wbonus">⚔️ 직업 일치! 공격력 +' + WEAPON_CLASS_BONUS_PCT + '%</span>';
 }
-const OPT_DEFS = {
-  atkPct:      { name: '공격력',      lo: 3,   hi: 6,   dec: 1, unit: '%' },
-  atkSpeedPct: { name: '공격 속도',   lo: 3,   hi: 6,   dec: 1, unit: '%' },
-  critPct:     { name: '치명타',      lo: 2,   hi: 4,   dec: 1, unit: '%' },
-  critDmgPct:  { name: '치명타 피해', lo: 6,   hi: 12,  dec: 1, unit: '%' },
-  maxHpPct:    { name: '최대 체력',   lo: 4,   hi: 8,   dec: 1, unit: '%' },
-  defFlat:     { name: '방어력',      lo: 3,   hi: 6,   dec: 0, unit: '' },
-  speedPct:    { name: '이동 속도',   lo: 2,   hi: 4,   dec: 1, unit: '%' },
-  cdrPct:      { name: '쿨타임 감소', lo: 2,   hi: 4,   dec: 1, unit: '%' },
-  xpPct:       { name: '경험치 획득', lo: 3,   hi: 6,   dec: 1, unit: '%' },
-  goldPct:     { name: '골드 획득',   lo: 3,   hi: 6,   dec: 1, unit: '%' },
-  healOnHit:   { name: '적중 시 회복', lo: 0.4, hi: 0.9, dec: 1, unit: '' },
-};
-const OPT_KEYS = ['atkPct', 'atkSpeedPct', 'critPct', 'critDmgPct', 'maxHpPct', 'defFlat', 'speedPct', 'cdrPct', 'xpPct', 'goldPct', 'healOnHit'];
-const UNIQUE_OPTS = [
-  { stat: 'atkPct', val: 12, label: '유일 · 파괴의 인장' },
-  { stat: 'cdrPct', val: 8, label: '유일 · 시간의 가호' },
-  { stat: 'critPct', val: 8, label: '유일 · 필연의 일격' },
-  { stat: 'healOnHit', val: 2, label: '유일 · 생명의 갈증' },
-  { stat: 'goldPct', val: 20, label: '유일 · 황금의 손' },
-  { stat: 'atkSpeedPct', val: 7, label: '유일 · 폭풍의 손놀림' },
+/* 28.2차: 등급 서열 절대 보장 — 부가 옵션은 `base × 등급 밴드`로 롤한다.
+   밴드는 등급 사이에 빈틈이 있어 `하위 등급 최고 롤 < 상위 등급 최소 롤`이 항상 성립(역전 0건).
+   밴드 중심은 기존 등급 배율(1.00 / 1.25 / 1.55 / 1.90 / 2.30 / 2.80 / 3.40) 그대로 → 등급별 기대값은 유지하고 편차만 ±5%로 조인다. */
+const OPT_BANDS = [
+  [0.95, 1.05],       // 일반
+  [1.1875, 1.3125],   // 고급
+  [1.4725, 1.6275],   // 희귀
+  [1.805, 1.995],     // 영웅
+  [2.185, 2.415],     // 전설
+  [2.66, 2.94],       // 신화
+  [3.23, 3.57],       // 유일
 ];
+const OPT_DEFS = {
+  atkPct:      { name: '공격력',      base: 4.5,  dec: 1, unit: '%' },
+  atkSpeedPct: { name: '공격 속도',   base: 4.5,  dec: 1, unit: '%' },
+  critPct:     { name: '치명타',      base: 3.0,  dec: 1, unit: '%' },
+  critDmgPct:  { name: '치명타 피해', base: 9.0,  dec: 1, unit: '%' },
+  maxHpPct:    { name: '최대 체력',   base: 6.0,  dec: 1, unit: '%' },
+  defFlat:     { name: '방어력',      base: 4.5,  dec: 1, unit: '' },
+  speedPct:    { name: '이동 속도',   base: 3.0,  dec: 1, unit: '%' },
+  cdrPct:      { name: '쿨타임 감소', base: 3.0,  dec: 1, unit: '%' },
+  xpPct:       { name: '경험치 획득', base: 4.5,  dec: 1, unit: '%' },
+  goldPct:     { name: '골드 획득',   base: 4.5,  dec: 1, unit: '%' },
+  healOnHit:   { name: '적중 시 회복', base: 0.65, dec: 1, unit: '' },
+  dmgReducePct:{ name: '받는 피해 감소', base: 1.4, dec: 1, unit: '%' },
+};
+for (const ok in OPT_DEFS) { const od = OPT_DEFS[ok]; od.lo = roundTo(od.base * OPT_BANDS[0][0], od.dec); od.hi = roundTo(od.base * OPT_BANDS[0][1], od.dec); }
+const OPT_KEYS = ['atkPct', 'atkSpeedPct', 'critPct', 'critDmgPct', 'maxHpPct', 'defFlat', 'speedPct', 'cdrPct', 'xpPct', 'goldPct', 'healOnHit', 'dmgReducePct'];   // 28.2차: 받피감(dmgReducePct)을 맨 뒤에 추가 — 기존 CH2 옵션 인덱스 0~10 무변
+/* 28.2차: 유일 등급 전용 금색 각인 라벨 — 유일은 부위 핵심 옵션 전량(5종)을 최상위 고정 수치 + 각인으로 탑재 */
+const UNIQUE_LABELS = {
+  atkPct: '유일 각인 · 공격력', atkSpeedPct: '유일 각인 · 공격 속도', critPct: '유일 각인 · 치명타', critDmgPct: '유일 각인 · 치명타 피해',
+  maxHpPct: '유일 각인 · 최대 체력', defFlat: '유일 각인 · 방어력', speedPct: '유일 각인 · 이동 속도', cdrPct: '유일 각인 · 쿨타임 감소',
+  xpPct: '유일 각인 · 경험치 획득', goldPct: '유일 각인 · 골드 획득', healOnHit: '유일 각인 · 적중 시 회복', dmgReducePct: '유일 각인 · 받는 피해 감소',
+};
+const UNIQUE_OPTS = OPT_KEYS.map(function (k) { const d = OPT_DEFS[k], b = OPT_BANDS[6]; return { stat: k, val: roundTo(d.base * b[1], d.dec), label: UNIQUE_LABELS[k] }; });
+/* 28.2차: 부위 핵심 옵션 — 전설(tier 4)은 이 중 2종 이상 보장 · 신화(tier 5)는 전량 고정 탑재 · 유일(tier 6)은 + 보조 1종까지 5종 최상위 고정 */
+const SLOT_CORE_OPTS = {
+  weapon: ['atkPct', 'atkSpeedPct', 'cdrPct', 'critPct'],
+  helmet: ['maxHpPct', 'defFlat', 'dmgReducePct', 'cdrPct'],
+  armor:  ['maxHpPct', 'defFlat', 'dmgReducePct', 'cdrPct'],
+  ring:   ['critPct', 'critDmgPct', 'atkPct', 'goldPct', 'xpPct'],
+};
+const SLOT_UNIQUE_EXTRA = { weapon: 'critDmgPct', helmet: 'speedPct', armor: 'speedPct', ring: null };
 const STAT_CAPS = { cdrPct: 45, healOnHit: 6 };
 
 /* =========================================================================
@@ -3211,7 +3232,7 @@ function enhBadgeClass(e) { const lv = enhGlowLevel(e); return 'enhb' + (lv ? ('
 const ENH_AWAKE_MUL = [0, 0, 0, 0, 0, 0, 0, 1.0, 1.6, 2.2, 3.0];  // +7~+10 각성 배율 (+7 기준 ×1.0)
 function enhMul(e) { e = Math.max(0, Math.min(ENH_MAX, e | 0)); return ENH_MUL_TABLE[e]; }
 function enhJumpPct(e) { e = Math.max(0, Math.min(ENH_MAX - 1, e | 0)); return ENH_JUMP_PCT[e]; }
-/* 19차: 고강화 각성 보너스 — +7 부위별 고유 각성, +8 ×1.6, +9 ×2.2(+치명타 피해 +15%·쿨감 -5%), +10 ×3.0 신화 초월 각성 */
+/* 19차: 고강화 각성 보너스 — +7 부위별 고유 각성, +8 ×1.6, +9 ×2.2(+치명타 피해 +15%·쿨감 -5%), +10 ×3.0 +10 초월 각성 */
 function enhBonusStats(it) {
   const e = (it && it.enh != null) ? Math.max(0, Math.min(ENH_MAX, it.enh | 0)) : 0;
   const out = {};
@@ -3222,7 +3243,7 @@ function enhBonusStats(it) {
   else if (it.slot === 'armor') out.dmgReducePct = roundTo(6 * m, 1);   // 받는 피해 감소(방어) +6% → +10에서 +18%
   else out.critPct = roundTo(4 * m, 1);
   if (e >= 9) {
-    const xm = e >= 10 ? 2 : 1;   // +9 각성 보너스 → +10 신화 초월 각성에서 ×2
+    const xm = e >= 10 ? 2 : 1;   // +9 각성 보너스 → +10 초월 각성에서 ×2
     out.cdrPct = 5 * xm;
     if (it.slot === 'weapon') out.critDmgPct = 15 * xm;
   }
@@ -3237,7 +3258,7 @@ function enhAwakeText(it) {
   else if (it.slot === 'armor') parts.push('받는 피해 감소 +' + roundTo(6 * m, 1) + '%');
   else parts.push('치명타 +' + roundTo(4 * m, 1) + '%');
   if (e >= 9) { if (it.slot === 'weapon') parts.push('치명타 피해 +' + (15 * xm) + '%'); parts.push('쿨타임 감소 -' + (5 * xm) + '%'); }
-  return (e >= 10 ? '신화 초월 각성: ' : '각성: ') + parts.join(' · ');
+  return (e >= 10 ? '+10 초월 각성: ' : '각성: ') + parts.join(' · ');
 }
 /* 다음 강화 미리보기 한 줄 — 점프폭(%p) + 배율 + 새로 붙는 각성 보너스 */
 function enhNextLine(it) {
@@ -3265,7 +3286,7 @@ function enhAwakeShort(it) {
 }
 function enhJumpAwakeLine(it) {
   const cur = Math.max(0, Math.min(ENH_MAX, (it && it.enh) | 0));
-  if (cur >= ENH_MAX) return '✦ 신화 초월 각성: ' + enhAwakeShort(it);
+  if (cur >= ENH_MAX) return '✦ +10 초월 각성: ' + enhAwakeShort(it);
   const nxt = cur + 1;
   const nowS = enhAwakeShort(it), nextS = enhAwakeShort({ slot: it.slot, grade: it.grade, enh: nxt });
   if (nextS && nextS !== nowS) return '✦ +' + nxt + ' 각성: ' + nextS;
@@ -3295,7 +3316,7 @@ function itemShortStatAbbr(it) {
   else if (it.slot === 'helmet') s = 'HP +' + Math.round(b.hpFlat);
   else if (it.slot === 'armor') s = 'DEF +' + b.defFlat;
   else s = 'CRIT +' + b.critPct + '%';
-  if (it.enh >= 10) s += ' · 신화';
+  if (it.enh >= 10) s += ' · +10 초월';
   else if (it.enh >= 7) s += ' · 각성';
   return s;
 }
@@ -3392,27 +3413,53 @@ function rollGrade(rng, weights) {
   for (let i = 0; i < weights.length; i++) { r -= weights[i]; if (r < 0) return i; }
   return weights.length - 1;
 }
-function rollOpt(rng, stat, mul) {
-  const d = OPT_DEFS[stat]; const v = (d.lo + rng() * (d.hi - d.lo)) * mul;
+function optBandOf(grade) { return OPT_BANDS[Math.max(0, Math.min(OPT_BANDS.length - 1, grade | 0))]; }
+function optFloorVal(stat, grade) { const d = OPT_DEFS[stat]; return d ? roundTo(d.base * optBandOf(grade)[0], d.dec) : 0; }
+function optCeilVal(stat, grade) { const d = OPT_DEFS[stat]; return d ? roundTo(d.base * optBandOf(grade)[1], d.dec) : 0; }
+function rollOpt(rng, stat, grade) {
+  const d = OPT_DEFS[stat]; const b = optBandOf(grade);
+  const r = Math.max(0, Math.min(0.999999, rng ? rng() : Math.random()));
+  const v = d.base * (b[0] + r * (b[1] - b[0]));
   return { stat: stat, val: roundTo(v, d.dec) };
 }
-/* 장비 1개 생성 — 등급별 옵션 수(일반 0~1 → 5개) + 유일은 고유 옵션 1개 추가, 수치에 등급 배율.
+/* 유일(tier 6) 5종 고정 세트 — 부위 핵심 옵션 + 보조 핵심 1종 */
+function uniqueStatsOf(slot) {
+  const core = (SLOT_CORE_OPTS[slot] || SLOT_CORE_OPTS.weapon).slice();
+  const ex = SLOT_UNIQUE_EXTRA[slot];
+  if (ex && core.indexOf(ex) < 0 && core.length < 5) core.push(ex);
+  return core.slice(0, 5);
+}
+/* 장비 1개 생성 — 28.2차 등급 서열 보장:
+   · 일반~영웅: 등급별 옵션 수(0~1 → 3) 랜덤 · 모두 그 등급 밴드 안
+   · 전설(tier 4): 부위 핵심 옵션 2종 이상 보장 + 나머지 랜덤(총 4) · 전설 밴드
+   · 신화(tier 5): 부위 핵심 옵션 전량 고정 탑재 + 남는 칸 랜덤(총 5) · 신화 밴드(전설 상한 초과)
+   · 유일(tier 6): 부위 핵심 5종 전량 최상위 고정 + 금색 각인(unique) · 유일 밴드(신화 상한 초과)
    11차: 모든 무기(slot 'weapon')는 단일 직업 고정 weaponClass 필수 — 지정 없으면 기사 검('knight'),
    드랍 경로는 rollWeaponClass(run.weaponRng, run.heroId)로 25%×4 를 뽑아 넘긴다. */
 function makeItem(rng, slot, grade, weaponClass) {
-  const g = GRADES[grade] || GRADES[0];
-  let count = g.opts[0];
-  if (g.opts[1] > g.opts[0] && rng() < 0.5) count = g.opts[1];
-  const pool = OPT_KEYS.slice();
+  const gi = Math.max(0, Math.min(GRADES.length - 1, grade | 0));
+  const g = GRADES[gi];
   const opts = [];
-  for (let i = 0; i < count && pool.length; i++) {
-    const idx = Math.floor(rng() * pool.length);
-    const stat = pool.splice(idx, 1)[0];
-    opts.push(rollOpt(rng, stat, g.mul));
-  }
-  if (g.unique) {
-    const u = UNIQUE_OPTS[Math.floor(rng() * UNIQUE_OPTS.length)];
-    opts.push({ stat: u.stat, val: u.val, unique: true, label: u.label });
+  if (gi === 6) {
+    const us = uniqueStatsOf(slot);
+    for (let i = 0; i < us.length; i++) opts.push({ stat: us[i], val: optCeilVal(us[i], 6), unique: true, label: UNIQUE_LABELS[us[i]] || ('유일 각인 · ' + OPT_DEFS[us[i]].name) });
+  } else {
+    let count = g.opts[0];
+    if (g.opts[1] > g.opts[0] && rng() < 0.5) count = g.opts[1];
+    const picked = [];
+    const core = SLOT_CORE_OPTS[slot] || SLOT_CORE_OPTS.weapon;
+    if (gi === 4) {
+      const c2 = core.slice();
+      for (let k = 0; k < 2 && c2.length; k++) { const ci = Math.floor(rng() * c2.length); picked.push(c2.splice(ci, 1)[0]); }
+    } else if (gi === 5) {
+      for (let k = 0; k < core.length && picked.length < count; k++) picked.push(core[k]);
+    }
+    const pool = OPT_KEYS.filter(function (k) { return picked.indexOf(k) < 0; });
+    while (picked.length < count && pool.length) {
+      const idx = Math.floor(rng() * pool.length);
+      picked.push(pool.splice(idx, 1)[0]);
+    }
+    for (let i = 0; i < picked.length; i++) opts.push(rollOpt(rng, picked[i], gi));
   }
   const it = { uid: 0, slot: slot, grade: grade, enh: 0, locked: false, opts: opts };
   if (slot === 'weapon') {
@@ -3427,9 +3474,42 @@ function cloneItem(it) {
   return c;
 }
 /* 11차: 레거시 무기(weaponClass 없음)는 현재 직업과 무관하게 단 한 번 'knight'로 고정 */
+/* 28.2차: 기존 보유 장비 등급 서열 자동 보정 — 세이브 로드(localStorage · CH2 압축 코드 가져오기) 때 normalizeItem 이 1회 실행.
+   · 부가 옵션 값: 새 등급 밴드 하한 미만 → 하한으로 상향(유저 손해 0), 상한 초과 → 상한으로 보정(밴드 밖 역전 차단)
+   · 전설: 핵심 옵션 2종 미만이면 모자란 만큼 하한값으로 보충 · 신화: 핵심 옵션 누락분 하한값으로 보충
+   · 유일: 핵심 5종을 최상위 고정 + 금색 각인으로 통일(기존 옵션은 밴드 안으로 보정해 유지)
+   · +N 강화 · 잠금 · 착용 상태 · uid 는 건드리지 않는다 (유저 손해 0) */
+function migrateItemTier(it) {
+  const gi = Math.max(0, Math.min(GRADES.length - 1, it.grade | 0));
+  for (let i = 0; i < it.opts.length; i++) {
+    const o = it.opts[i], d = OPT_DEFS[o.stat]; if (!d) continue;
+    const lo = optFloorVal(o.stat, gi), hi = optCeilVal(o.stat, gi);
+    o.val = Math.max(lo, Math.min(hi, roundTo(o.val, d.dec)));
+  }
+  const hasStat = function (st) { for (let i = 0; i < it.opts.length; i++) if (it.opts[i].stat === st) return i; return -1; };
+  if (gi === 6) {
+    const us = uniqueStatsOf(it.slot);
+    for (let k = 0; k < us.length; k++) {
+      const st = us[k], top = optCeilVal(st, 6), lab = UNIQUE_LABELS[st] || ('유일 각인 · ' + OPT_DEFS[st].name);
+      const fi = hasStat(st);
+      if (fi >= 0) { it.opts[fi].val = top; it.opts[fi].unique = true; it.opts[fi].label = lab; }
+      else it.opts.push({ stat: st, val: top, unique: true, label: lab });
+    }
+  } else if (gi === 5) {
+    const core = SLOT_CORE_OPTS[it.slot] || SLOT_CORE_OPTS.weapon;
+    for (let k = 0; k < core.length; k++) if (hasStat(core[k]) < 0) it.opts.push({ stat: core[k], val: optFloorVal(core[k], 5) });
+  } else if (gi === 4) {
+    const core = SLOT_CORE_OPTS[it.slot] || SLOT_CORE_OPTS.weapon;
+    let have = 0;
+    for (let k = 0; k < core.length; k++) if (hasStat(core[k]) >= 0) have++;
+    for (let k = 0; k < core.length && have < 2; k++) if (hasStat(core[k]) < 0) { it.opts.push({ stat: core[k], val: optFloorVal(core[k], 4) }); have++; }
+  }
+  return it;
+}
 function normalizeItem(it) {
   const c = cloneItem(it);
   if (c.slot === 'weapon' && !isWeaponClass(c.weaponClass)) c.weaponClass = 'knight';
+  migrateItemTier(c);
   return c;
 }
 function validItem(it) {
@@ -17461,14 +17541,14 @@ function itemDisplayName(it, hc) {
   return pre + GRADES[it.grade].name + ' ' + SLOT_DEFS[it.slot].name;
 }
 function itemName(it, hc) { return itemDisplayName(it, hc); }
-function itemMainText(it) {
+function itemMainText(it, noAwake) {
   const b = itemBaseStats(it);
   let s;
   if (it.slot === 'weapon') s = '공격력 +' + b.atkFlat;
   else if (it.slot === 'helmet') s = '최대 체력 +' + b.hpFlat;
   else if (it.slot === 'armor') s = '방어력 +' + b.defFlat;
   else s = '치명타 +' + b.critPct + '% · 줍기 +' + b.pickupPct + '%';
-  const aw = enhAwakeText(it);   // 19차: +7~+10 각성 보너스 한눈에 표시
+  const aw = noAwake ? '' : enhAwakeText(it);   // 19차: +7~+10 각성 보너스 한눈에 표시 · 28.2차: 모달 상단 요약 줄은 각성 제외(아래 금색 ✦ 각성 박스 1곳에만)
   return aw ? s + ' · ' + aw : s;
 }
 function optText(o) {
@@ -17584,8 +17664,14 @@ function dismantleItem(uid) {
   persistSave(); sfx('forgeOk'); renderForge();
   return { ok: true, gold: d.gold, dust: d.dust, shards: d.shards };
 }
+/* 28.2차: 고강화(+7~+10) 골드 비용 현실화 — +6→+7까지는 완만, +7부터 계단식 상승.
+   +9→+10 기준: 전설 14,560G · 신화 16,900G · 유일 19,240G (기존 594G → 체감 비용). 65만 G로 약 9~10회 도전 가능한 수준. */
+const ENH_COST_BASE = [60, 90, 130, 190, 280, 420, 620, 1400, 2600, 5200];   // +0→+1 … +9→+10
 function enhanceCost(enh, grade, blessed) {
-  return Math.round((60 + 30 * enh) * (1 + 0.2 * grade) * (blessed ? 1.5 : 1));
+  const e = Math.max(0, Math.min(ENH_MAX - 1, enh | 0));
+  const g = Math.max(0, Math.min(GRADES.length - 1, grade | 0));
+  const base = ENH_COST_BASE[e] != null ? ENH_COST_BASE[e] : (60 + 30 * e);
+  return Math.round(base * (1 + 0.45 * g) * (blessed ? 1.5 : 1));
 }
 /* 일반 강화: +0→+6 실패 시 유지, +7 이상 실패 시 -1 (파괴 없음).
    축복 주문서: +7 이하에서만, 성공 시 +1(60%)/+2(30%)/+3(10%) 점프, 실패는 일반과 동일. */
@@ -17900,7 +17986,7 @@ function forgeEquipHtml() {
       '<div class="frow2">' +
         '<div class="fic" style="color:' + gc + '">' + itemIconHtml(it) + (upi.up ? '<span class="upb" title="착용 중보다 주스탯 상승">▲</span>' : '') + (it.enh >= 7 ? '<span class="' + enhBadgeClass(it.enh) + '">+' + it.enh + '</span>' : '') + '</div>' +
         '<div class="fmain">' +
-          '<div class="ftop"><span class="fname" style="color:' + gc + '">' + escHtml(itemName(it)) + '</span>' + weaponBadgeHtml(it, activeCls) + (it.enh >= 10 ? '<span class="awtag max">✦ 신화</span>' : '') + (it.locked ? '<span class="feqtag">🔒</span>' : '') + '</div>' +
+          '<div class="ftop"><span class="fname" style="color:' + gc + '">' + escHtml(itemName(it)) + '</span>' + weaponBadgeHtml(it, activeCls) + (it.enh >= 10 ? '<span class="awtag max">✦ +10 초월</span>' : '') + (it.locked ? '<span class="feqtag">🔒</span>' : '') + '</div>' +
           '<div class="fstat"><span class="fmainstat">' + escHtml(itemMainText(it)) + '</span>' + (op ? '<span class="fopts-inline"> · ' + escHtml(op) + '</span>' : '') + '</div>' +
         '</div>' +
         '<div class="fside">' +
@@ -17933,7 +18019,7 @@ function forgeEnhanceHtml() {
     if (maxed) {
       statHtml = escHtml(curStat) + ' <span class="enhmax">최대 +10</span>';
       const aw = enhAwakeShort(it);
-      jumpHtml = aw ? ('✦ 신화 초월 각성: ' + aw) : '';
+      jumpHtml = aw ? ('✦ +10 초월 각성: ' + aw) : '';
     } else {
       const nextIt = { slot: it.slot, grade: it.grade, enh: it.enh + 1 };
       statHtml = escHtml(curStat) + ' <b class="enha">→ ' + escHtml(itemMainStatVal(nextIt)) + '</b> <span class="enhp">+' + enhJumpPct(it.enh) + '%p · ×' + ENH_MUL_TABLE[it.enh + 1].toFixed(2) + '</span>';
@@ -17954,7 +18040,7 @@ function forgeEnhanceHtml() {
       }
     }
     h += '<div class="fitem enhcard' + enhGlowClass(it.enh) + '"' + (it.enh >= 7 ? ' data-awake="' + enhGlowLevel(it.enh) + '"' : '') + ' style="--gc:' + gc + '"><div class="frow2"><div class="fic" style="color:' + gc + '">' + itemIconHtml(it) + (it.enh >= 7 ? '<span class="' + enhBadgeClass(it.enh) + '">+' + it.enh + '</span>' : '') + '</div>' +
-      '<div class="fmain"><div class="ftop"><span class="fname" style="color:' + gc + '">' + escHtml(itemName(it)) + '</span>' + weaponBadgeHtml(it) + (eqd ? '<span class="feqtag">착용 중</span>' : '') + (it.enh >= 10 ? '<span class="awtag max">✦ 신화 초월 각성</span>' : (it.enh >= 7 ? '<span class="awtag">✦ 각성</span>' : '')) + '</div>' +
+      '<div class="fmain"><div class="ftop"><span class="fname" style="color:' + gc + '">' + escHtml(itemName(it)) + '</span>' + weaponBadgeHtml(it) + (eqd ? '<span class="feqtag">착용 중</span>' : '') + (it.enh >= 10 ? '<span class="awtag max">✦ +10 초월 각성</span>' : (it.enh >= 7 ? '<span class="awtag">✦ 각성</span>' : '')) + '</div>' +
       '<div class="fmainstat">' + statHtml + '</div>' +
       (jumpHtml ? '<div class="enhjump">' + escHtml(jumpHtml) + '</div>' : '') +
       (op ? '<div class="fopts">' + escHtml(op) + '</div>' : '') + '</div></div>' +
@@ -17967,7 +18053,8 @@ function forgeScore(it) {
   let s = 0;
   for (let i = 0; i < it.opts.length; i++) {
     const o = it.opts[i]; const d = OPT_DEFS[o.stat]; if (!d) continue;
-    s += ((o.val - d.lo) / Math.max(0.001, d.hi - d.lo)) * (o.unique ? 2 : 1);
+    const bd = optBandOf(it.grade), bLo = d.base * bd[0], bHi = d.base * bd[1];
+    s += (Math.max(0, Math.min(1, (o.val - bLo) / Math.max(0.001, bHi - bLo)))) * (o.unique ? 2 : 1);
   }
   return it.enh * 1000 + Math.round(s * 100) / 100;   // 강화 수치 우선 → 옵션 점수
 }
@@ -18136,7 +18223,7 @@ function removeForgeSelAt(idx) {
 /* ---------- 합성 결과 전용 팝업 카드 ---------- */
 function itemStatMap(it, hc) { const z = zeroStats(); if (it) addItemStats(it, z, hc); return z; }
 function statDeltaLabel(k) {
-  const map = { atkFlat: ['공격력', ''], hpFlat: ['최대 체력', ''], defFlat: ['방어력', ''], critPct: ['치명타', '%'], pickupPct: ['줍기 반경', '%'], dmgReducePct: ['받는 피해 감소', '%'] };
+  const map = { atkFlat: ['공격력(고정)', ''], atkPct: ['공격력(%)', '%'], hpFlat: ['최대 체력', ''], defFlat: ['방어력', ''], critPct: ['치명타', '%'], pickupPct: ['줍기 반경', '%'], dmgReducePct: ['받는 피해 감소', '%'] };
   if (map[k]) return map[k];
   const d = OPT_DEFS[k]; return d ? [d.name, d.unit] : [k, ''];
 }
@@ -18277,7 +18364,8 @@ function onSynthClick(ev) {
    ========================================================================= */
 const STAT_ORDER = ['atkFlat', 'hpFlat', 'defFlat', 'critPct', 'pickupPct', 'atkPct', 'atkSpeedPct', 'critDmgPct', 'maxHpPct', 'dmgReducePct', 'speedPct', 'cdrPct', 'xpPct', 'goldPct', 'healOnHit'];
 function statLabelOf(k) {
-  const m = { atkFlat: ['공격력', ''], hpFlat: ['최대 체력', ''], defFlat: ['방어력', ''], critPct: ['치명타', '%'], pickupPct: ['줍기 반경', '%'], dmgReducePct: ['받는 피해 감소', '%'] };
+  /* 28.2차: 비교창 혼동 제거 — 고정 공격력(atkFlat)과 % 공격력(atkPct)을 이름으로 구분 */
+  const m = { atkFlat: ['공격력(고정)', ''], atkPct: ['공격력(%)', '%'], hpFlat: ['최대 체력', ''], defFlat: ['방어력', ''], critPct: ['치명타', '%'], pickupPct: ['줍기 반경', '%'], dmgReducePct: ['받는 피해 감소', '%'] };
   if (m[k]) return m[k];
   const d = OPT_DEFS[k]; return d ? [d.name, d.unit] : [k, ''];
 }
@@ -18290,6 +18378,7 @@ function itemCompareRows(it, eqItem, hc) {
     const av = roundTo(a[k] || 0, 2), bv = roundTo(b[k] || 0, 2);
     if (Math.abs(av) < 0.005 && Math.abs(bv) < 0.005) continue;
     const lb = statLabelOf(k), d = roundTo(av - bv, 2);
+    if (Math.abs(d) < 0.005) continue;   // 28.2차: 변동 없는 '—' 줄은 비교창에서 숨긴다
     rows.push({ k: k, lab: lb[0], unit: lb[1], cur: bv, next: av, d: d, up: d > 0.0001, down: d < -0.0001 });
   }
   return rows;
@@ -18337,7 +18426,7 @@ function renderItemModal() {
     (it.slot === 'weapon' ? weaponBadgeHtml(it, cmpCls) + weaponBonusHtml(it, cmpCls) : '') +
     (eqd ? '<span class="sc-tag" style="border-color:#8fe6b0;color:#8fe6b0">✓ 장착 중</span>' : '') +
     (it.locked ? '<span class="sc-tag" style="border-color:#e6c27a;color:#ffe2a0">🔒 잠김</span>' : '') + '</div>' +
-    '<div class="im-main">' + escHtml(itemMainText(it)) + '</div></div></div>';
+    '<div class="im-main">' + escHtml(itemMainText(it, true)) + '</div></div></div>';
   // 19차: 고강화 각성 보너스 + 다음 강화 점프폭/각성 미리보기
   if (it.enh >= 7) h += '<div class="im-awake on">✦ ' + escHtml(enhAwakeText(it)) + '</div>';
   if (it.enh < ENH_MAX) h += '<div class="im-awake">' + escHtml(enhNextLine(it)) + '</div>';
@@ -18354,7 +18443,7 @@ function renderItemModal() {
     '<span class="purse-it' + (purseBShort ? ' short' : '') + '">· 축복 <b>' + save.scrolls.blessed + '장</b></span></div>';
   if (es.maxed) h += '<div class="im-enhprob">최대 강화 +10 달성</div>';
   else h += '<div class="im-enhprob">일반: 성공 ' + Math.round(es.rate * 100) + '% · ' + fmtNum(es.costN) + 'G + 주문서 1장' + (it.enh >= 7 ? ' · 실패 시 -1' : ' · 실패 시 유지') +
-    '<br>축복: ' + (it.enh <= 7 ? ('+1~+3 점프 · ' + fmtNum(es.costB) + 'G + 축복 1장') : '축복은 +7 이하에서만') + '</div>';
+    (it.enh <= 7 ? ('<br>축복: +1~+3 점프 · ' + fmtNum(es.costB) + 'G + 축복 1장') : '<br>축복 주문서는 +7 이하에서만 사용') + '</div>';
   h += '<div class="im-actions">';
   if (eqd) h += '<button type="button" data-iact="unequip">해제</button>';
   else if (offClass) h += '<button type="button" class="primary" data-iact="equip">' + WEAPON_CLASS_NAME[wcCls] + '으로 장착</button>';
@@ -21062,6 +21151,9 @@ const API = {
   togglePause: togglePause, openLevelScreen: openLevelScreen,
   /* 2단계 API */
   GRADES: GRADES, SLOT_IDS: SLOT_IDS, SLOT_DEFS: SLOT_DEFS, OPT_DEFS: OPT_DEFS, OPT_KEYS: OPT_KEYS, UNIQUE_OPTS: UNIQUE_OPTS, STAT_CAPS: STAT_CAPS,
+  /* 28.2차 API: 등급 밴드 · 부위 핵심 옵션 · 기존 장비 보정 · 고강화 비용표 */
+  OPT_BANDS: OPT_BANDS, UNIQUE_LABELS: UNIQUE_LABELS, SLOT_CORE_OPTS: SLOT_CORE_OPTS, SLOT_UNIQUE_EXTRA: SLOT_UNIQUE_EXTRA,
+  optBandOf: optBandOf, optFloorVal: optFloorVal, optCeilVal: optCeilVal, uniqueStatsOf: uniqueStatsOf, migrateItemTier: migrateItemTier, ENH_COST_BASE: ENH_COST_BASE,
   GRADE_WEIGHTS: GRADE_WEIGHTS, DROP_RATES: DROP_RATES, ELITE_CHANCE: ELITE_CHANCE, ENH_SUCCESS: ENH_SUCCESS, ENH_BLESSED_JUMP: ENH_BLESSED_JUMP, ENH_MAX: ENH_MAX,
   SYNTH_RATE: SYNTH_RATE, SYNTH_PITY: SYNTH_PITY, DISMANTLE: DISMANTLE, EXCHANGE: EXCHANGE, AUTO_DISMANTLE_LABELS: AUTO_DISMANTLE_LABELS,
   roundTo: roundTo, enhMul: enhMul, itemBaseStats: itemBaseStats, zeroStats: zeroStats, addItemStats: addItemStats, aggregateEquip: aggregateEquip,
@@ -21099,7 +21191,7 @@ const API = {
   WAREHOUSE_SORT_LABELS: WAREHOUSE_SORT_LABELS, setWarehouseSort: setWarehouseSort, getWarehouseSort: function () { return warehouseSort; }, warehouseSorted: warehouseSorted,
   itemPrimaryValue: itemPrimaryValue, itemUpgradeInfo: itemUpgradeInfo, 
   openItemModal: openItemModal, closeItemModal: closeItemModal, renderItemModal: renderItemModal, itemModalAct: itemModalAct, onItemModalClick: onItemModalClick,
-  itemCompareRows: itemCompareRows, itemCompareHtml: itemCompareHtml, getItemModal: function () { return itemModal; },
+  itemCompareRows: itemCompareRows, itemCompareHtml: itemCompareHtml, itemStatMap: itemStatMap, getItemModal: function () { return itemModal; },
   enhanceDramaOf: enhanceDramaOf, showEnhanceDrama: showEnhanceDrama, hideEnhanceDrama: hideEnhanceDrama,
   equipAuraOf: equipAuraOf, drawEquipAura: drawEquipAura,
   sleepState: sleepState, enterSleep: enterSleep, exitSleep: exitSleep, sleepTick: sleepTick, sleepStep: sleepStep, sleepAutoPick: sleepAutoPick, sleepAI: sleepAI,
