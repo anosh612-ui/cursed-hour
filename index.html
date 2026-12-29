@@ -459,6 +459,100 @@ button{font-family:inherit;color:inherit}
 .fbtns .fbtn.danger{flex:0 0 32%;min-width:0}
 .fbtn.danger:disabled{opacity:.38}
 
+/* ================= 24차: 리니지식 마법인형 컬렉션 보드 · 4열 격자 도감 · 상세 시트 ================= */
+.plx-board{position:relative;display:flex;flex-direction:column;gap:5px;padding:9px 9px 8px;border-radius:12px;border:1px solid #8a6f36;background:linear-gradient(180deg,#20242c 0%,#14171d 46%,#0b0d11 100%);box-shadow:inset 0 1px 0 rgba(255,226,160,.18),inset 0 -10px 18px rgba(0,0,0,.55);min-width:0}
+.plx-rivet{position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9b0,#b08a3e 55%,#4a3510);border:1px solid #2a1f0a;pointer-events:none}
+.plx-rivet.tl{left:4px;top:4px}.plx-rivet.tr{right:4px;top:4px}.plx-rivet.bl{left:4px;bottom:4px}.plx-rivet.br{right:4px;bottom:4px}
+.plx-bh{display:flex;align-items:baseline;gap:6px;min-width:0;padding:0 8px}
+.plx-bt{flex:1;min-width:0;font-size:12.5px;font-weight:900;color:#ffd98a;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plx-bc{font-size:10px;font-weight:800;color:#cfd8e3;white-space:nowrap}
+.plx-bc b{color:#ffd166;font-weight:900}
+.plx-chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.plx-chip{display:flex;align-items:baseline;justify-content:center;gap:2px;min-width:0;padding:2px 2px;border-radius:7px;border:1px solid #5d4a22;background:linear-gradient(180deg,#2a2417,#15120b);font:800 9.5px/1.3 var(--font-num);color:#e6dcc4;white-space:nowrap;overflow:hidden}
+.plx-chip b{color:#ffcf6b;font-weight:900;font-size:9px}
+.plx-chip em{font-style:normal;opacity:.7;font-size:8.5px}
+.plx-chip.full{border-color:#ffd166;background:linear-gradient(180deg,#4a3a12,#241b08);color:#fff3cf}
+.plx-next{padding:4px 7px;border-radius:8px;border:1px solid #b08a3e;background:linear-gradient(90deg,rgba(120,88,26,.55),rgba(40,30,10,.55));font-size:10px;line-height:1.4;color:#f2e6c8;word-break:keep-all}
+.plx-next b{color:#ffe9a8;font-weight:900}
+.plx-next span{color:#c8b78c}
+.plx-next .plx-gold{color:#ffd166}
+.plx-next.done{border-color:#ffd166;color:#ffe9a8}
+.plx-total{font-size:9.5px;line-height:1.4;color:#c4cfdc;word-break:keep-all}
+.plx-total b{color:#9fe6c0;font-weight:800}
+.plx-sets{display:flex;flex-wrap:wrap;gap:3px}
+.plx-set{padding:0 5px;border-radius:6px;border:1px solid rgba(120,130,140,.35);background:rgba(0,0,0,.28);color:#8794a3;font-size:8.5px;font-weight:700;line-height:1.5;white-space:nowrap}
+.plx-set.done{border-color:var(--sc,#ffd166);color:#ffe9b0}
+.plx-all5{font-size:8.5px;line-height:1.4;color:#8d99a8;word-break:keep-all}
+.plx-all5.done{color:#ffe9a8}
+.plx-toggle{min-height:32px;border-radius:8px;border:1px solid #8a6f36;background:linear-gradient(180deg,#33291a,#1b160d);color:#ffe2a0;font-size:10.5px;font-weight:800;cursor:pointer;padding:0 6px}
+.plx-toggle:active{transform:scale(.98)}
+.plx-mt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.plx-mt-row{display:grid;grid-template-columns:26px repeat(6,minmax(0,1fr));gap:2px;min-width:0}
+.plx-mt-h{display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:900;color:#ffcf6b}
+.plx-mt-c{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:34px;padding:2px 1px;border-radius:5px;border:1px solid #3a3428;background:rgba(0,0,0,.34);color:#7d8088;text-align:center}
+.plx-mt-row.head .plx-mt-c{min-height:16px;border:0;background:none;color:#a99b7e;font:800 8px/1.2 var(--font-num)}
+.plx-mt-c b{display:block;font:800 7.5px/1.15 var(--font-num);color:#8b8f98;letter-spacing:-.02em;word-break:break-all}
+.plx-mt-c em{display:block;font-style:normal;font-size:7.5px;line-height:1.2;color:#6f737b;white-space:nowrap}
+.plx-mt-c em.stamp{color:#1b1206;background:linear-gradient(180deg,#ffe08a,#c79a3e);border:1px solid #8a6a24;border-radius:4px;padding:0 2px;font-weight:900;font-size:7.5px;letter-spacing:-.04em}
+.plx-mt-c.ok{border-color:#b08a3e;background:linear-gradient(180deg,rgba(96,72,22,.6),rgba(32,24,8,.7))}
+.plx-mt-c.ok b{color:#ffe9b0}
+.plx-filters{display:flex;flex-wrap:wrap;gap:3px;min-width:0}
+.plx-pill{min-height:30px;padding:0 8px;border-radius:999px;border:1px solid #4c5663;background:linear-gradient(180deg,#1c222b,#0d1015);color:#aeb9c7;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap}
+.plx-pill b{font-family:var(--font-num);font-weight:900;opacity:.9}
+.plx-pill.on{border-color:var(--gc,#e6c27a);color:var(--gc,#ffe6ae);background:linear-gradient(180deg,#2c2a20,#12100a)}
+.plx-pill.own{border-color:#4c5663}
+.plx-pill.own.on{border-color:#ffd166;color:#ffe9b0}
+.plx-fsec-r{float:right;font-size:9px;font-weight:700;color:#9db3a2;letter-spacing:0}
+.plx-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;min-width:0}
+.plx-cell{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;min-height:102px;padding:5px 2px 4px;border-radius:9px;border:1.5px solid var(--gc,#557a66);background:radial-gradient(120% 85% at 50% 0%,rgba(255,255,255,.07),rgba(6,9,13,.86) 62%),#0a0d12;cursor:pointer;overflow:hidden;font-family:inherit;color:#e3ebf3;text-align:center}
+.plx-cell:active{transform:scale(.97)}
+.plx-cell.sel{outline:2px solid #ffd166;outline-offset:-1px}
+.plx-cell.eq{border-color:#ffd166}
+.plx-cell.g4{animation:plxGoldPulse 2.2s ease-in-out infinite}
+@keyframes plxGoldPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,209,102,0),inset 0 0 10px rgba(255,209,102,.16);border-color:#c79a3e}50%{box-shadow:0 0 8px 0 rgba(255,209,102,.55),inset 0 0 14px rgba(255,209,102,.36);border-color:#ffe08a}}
+.plx-cell .plx-g{position:absolute;left:3px;top:3px;font-size:7.5px;font-weight:900;color:var(--gc,#dfe9d8);line-height:1.3;padding:0 3px;border-radius:4px;border:1px solid var(--gc,#557a66);background:rgba(4,6,10,.82)}
+.plx-cell .plx-st{position:absolute;right:3px;top:2px;font-size:8.5px;font-weight:900;color:#ffd166;line-height:1.35;white-space:nowrap}
+.plx-cell .plx-img{display:flex;align-items:center;justify-content:center;width:100%;height:48px;margin-top:9px;pointer-events:none}
+.plx-cell .plx-img img{width:44px;height:44px;object-fit:contain;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+.plx-cell .plx-n{display:block;width:100%;font-size:8.5px;font-weight:800;line-height:1.25;color:#e3ebf3;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.plx-cell .plx-x{display:block;font:800 8px/1.3 var(--font-num);color:#cbd5e1}
+.plx-cell .plx-e{position:absolute;left:3px;bottom:3px;min-width:14px;height:14px;padding:0 3px;border-radius:4px;background:linear-gradient(180deg,#ffe08a,#b8862e);color:#1b1206;font:900 8.5px/14px var(--font-num);text-align:center}
+.plx-cell .plx-new{position:absolute;right:2px;bottom:3px;padding:0 3px;border-radius:4px;background:linear-gradient(180deg,#ffe9a8,#d4a43a);color:#1b1206;font-size:7px;font-weight:900;line-height:13px;letter-spacing:-.02em}
+.plx-cell.lock{border-color:#2b313a;border-style:dashed;background:linear-gradient(180deg,#11151b,#080a0e)}
+.plx-cell.lock .plx-img img{filter:brightness(0.25) opacity(0.55)}
+.plx-cell.lock .plx-n{color:#6c7684}
+.plx-cell.lock .plx-x{color:#5d6673;font-weight:700}
+.plx-cell.lock .plx-g{color:#5f6874;border-color:#3a434e;background:rgba(0,0,0,.5)}
+.plx-draw{align-items:center}
+.plx-draw .fbtn{flex:0 0 auto;min-width:78px}
+.plx-sheet{position:sticky;bottom:0;z-index:5;display:flex;flex-direction:column;gap:4px;padding:8px 9px 8px;border-radius:12px 12px 10px 10px;border:1px solid var(--gc,#8a6f36);background:linear-gradient(180deg,#1e232b 0%,#0d1015 100%);box-shadow:0 -8px 22px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,226,160,.2);min-width:0}
+.plx-sheet-x{position:absolute;right:6px;top:6px;width:26px;height:26px;min-height:26px;border-radius:8px;border:1px solid #4c5663;background:rgba(10,14,20,.9);color:#cfd8e3;font-size:12px;font-weight:800;cursor:pointer;padding:0}
+.plx-sh-top{display:flex;align-items:center;gap:8px;min-width:0}
+.plx-sh-img{flex:0 0 62px;height:62px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.1),rgba(0,0,0,.5));border:1px solid var(--gc,#8a6f36)}
+.plx-sh-img img{width:56px;height:56px;object-fit:contain;display:block}
+.plx-sh-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.plx-sh-name{font-size:13px;font-weight:900;color:var(--gc,#ffe2a0);line-height:1.25;padding-right:26px;word-break:keep-all}
+.plx-sh-meta{display:flex;flex-wrap:wrap;align-items:center;gap:3px}
+.plx-gbadge{display:inline-block;padding:0 5px;border-radius:999px;border:1px solid var(--gc,#557a66);color:var(--gc,#dfe9d8);font-size:8.5px;font-weight:900;line-height:1.5;background:rgba(0,0,0,.4)}
+.plx-sh-star{font-size:9px;font-weight:900;color:#ffd166}
+.plx-newtag{display:inline-block;padding:0 4px;border-radius:4px;background:linear-gradient(180deg,#ffe9a8,#d4a43a);color:#1b1206;font-size:8px;font-weight:900;line-height:14px;vertical-align:middle}
+.plx-sh-row{display:flex;gap:5px;align-items:flex-start;font-size:9.5px;line-height:1.4;min-width:0}
+.plx-k{flex:0 0 46px;padding:1px 0;border-radius:5px;background:linear-gradient(180deg,#3a2f1a,#1d170c);border:1px solid #8a6f36;color:#ffd98a;font-size:8.5px;font-weight:900;text-align:center;line-height:1.5}
+.plx-v{flex:1;min-width:0;color:#cbd6e2;word-break:keep-all}
+.plx-v b{color:#8fe6b0;font-weight:800}
+.plx-sh-sub{font-size:9px;line-height:1.4;color:#aebccd;word-break:keep-all}
+.plx-sh-sub b{color:#bfe6ff;font-weight:800}
+.plx-sh-steps{color:#ffd98a}
+.plx-sh-btns{display:flex;gap:4px;min-width:0}
+.plx-btn{flex:1;min-height:36px;border-radius:8px;border:1px solid #4c5663;background:linear-gradient(180deg,#242b35,#11151b);color:#dfe9d8;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;padding:0 4px}
+.plx-btn:active{transform:scale(.97)}
+.plx-btn.gold{border-color:#c79a3e;background:linear-gradient(180deg,#e9c670,#9a762e);color:#1b1206}
+.plx-btn.gold.on{background:linear-gradient(180deg,#3c3218,#241b0b);color:#ffe2a0}
+.plx-btn.danger{border-color:#7a4a35;background:linear-gradient(180deg,#3a2016,#1c0f0a);color:#ffcfae}
+.plx-btn:disabled{opacity:.38}
+.plx-hint{font-size:9px;color:#93a899;align-self:center;line-height:1.3}
+.enf-new{display:inline-block;margin-top:6px;padding:1px 8px;border-radius:6px;background:linear-gradient(180deg,#ffe9a8,#d4a43a);color:#1b1206;font-size:10px;font-weight:900;letter-spacing:.02em}
+
 /* 합성 결과 전용 팝업 카드 */
 #synthScreen{background:rgba(2,6,4,.86);z-index:40;align-items:center}
 .synth-panel{width:100%;max-width:360px;margin:auto;position:relative;padding:14px 12px 12px;border-radius:18px;border:1.5px solid var(--gc,#e6c27a);
@@ -910,7 +1004,7 @@ button{font-family:inherit;color:inherit}
         <button class="ftab on" id="ftabEquip" type="button" data-tab="equip">장비창</button>
         <button class="ftab" id="ftabEnhance" type="button" data-tab="enhance">강화/축복</button>
         <button class="ftab" id="ftabSynth" type="button" data-tab="synth">합성/분해</button>
-        <button class="ftab" id="ftabPets" type="button" data-tab="pets">펫</button>
+        <button class="ftab" id="ftabPets" type="button" data-tab="pets">마법인형</button>
       </div>
       <div class="fmsg" id="forgeMsg"></div>
       <div id="forgeBody" class="fbody"></div>
@@ -1661,11 +1755,12 @@ function skillGradeMul(run, id) { return SKILL_GRADE_MULT[skillGradeOf(run, id)]
 
 /* 16차: 마법인형 5등급 체계 — 장비/스킬과 동일한 5등급 컬러(희귀~유일) */
 const PET_GRADES = [
-  { id: 'rare',   name: '희귀', color: '#38BDF8' },
-  { id: 'epic',   name: '영웅', color: '#C084FC' },
-  { id: 'legend', name: '전설', color: '#FB923C' },
-  { id: 'mythic', name: '신화', color: '#F43F5E' },
-  { id: 'unique', name: '유일', color: '#FDE047' },
+  /* 24차: 리니지 등급 색 체계 — 희귀 파랑 · 영웅 빨강 · 전설 보라 · 신화 황금/주황 · 유일 고품격 황금 */
+  { id: 'rare',   name: '희귀', color: '#3b82f6' },
+  { id: 'epic',   name: '영웅', color: '#ef4444' },
+  { id: 'legend', name: '전설', color: '#a855f7' },
+  { id: 'mythic', name: '신화', color: '#f59e0b' },
+  { id: 'unique', name: '유일', color: '#f5c542' },
 ];
 /* 16차 확정 9종 3:3:3 배치(등급 2-2-2-2-1 · 리니지 3 : 디아 3 : 와우 3):
    희귀 코카트리스(리니지)·미니 폴른(디아) / 영웅 아기 멀록(와우)·미니 서큐버스(디아) /
@@ -1740,6 +1835,119 @@ const PETS = {
   },
 };
 const PET_GLYPH = { cockatrice: '🐤', fallen: '👺', murloc: '🐸', succubus: '😈', lichking: '🧊', ragnaros: '🔥', icequeen: '❄️', mephisto: '💀', deathknight: '👑' };
+
+/* ================= 24차: 몬스터 39종 미니 마법인형 대확장 (기존 9종 + 39종 = 48종) =================
+   · 게임에 이미 번들된 몬스터(일반 18 · 중간 보스 6 · 보스 15) PNG 스프라이트를 그대로 재사용 — 새 이미지 0
+   · 기존 9종(PET_ORDER)의 ID·그림·역할·장착 효과·★5 진행도는 1바이트도 변경하지 않는다
+   · 새 종은 PET_MP_ORDER(mp_*), 등급 배분: 희귀 +18 · 영웅 +6 · 전설 +9 · 신화 +3 · 유일 +3 */
+const PET_MP_ORDER = [
+  /* 희귀 — 일반 몬스터 18 (리니지 6 · 디아 6 · 와우 6) */
+  'mp_goblin', 'mp_orc', 'mp_spatoi', 'mp_lycan', 'mp_bugbear', 'mp_darkelf',
+  'mp_fallen', 'mp_skeleton', 'mp_succubus', 'mp_zombie', 'mp_burningsoul', 'mp_cowwarrior',
+  'mp_murloc', 'mp_kobold', 'mp_ghoul', 'mp_felhound', 'mp_troll', 'mp_infernal',
+  /* 영웅 — 중간 보스 6 */
+  'mp_ogre', 'mp_bloodraven', 'mp_patchwerk', 'mp_drake', 'mp_venomlord', 'mp_pitlord',
+  /* 전설 — 일반 보스 9 */
+  'mp_baphomet', 'mp_butcher', 'mp_kurtz', 'mp_andariel', 'mp_illidan', 'mp_duriel', 'mp_grimreaper', 'mp_izual', 'mp_oldgod',
+  /* 신화 — 최상위 보스 3 */
+  'mp_radahn', 'mp_diablo', 'mp_baal',
+  /* 유일 — 최종 보스 3 (기존 데스나이트 포함 총 4종) */
+  'mp_deathwing', 'mp_halpas', 'mp_sargeras',
+];
+const PET_ALL_ORDER = PET_ORDER.concat(PET_MP_ORDER);
+/* 종 등급(baseGrade) 배율 — ★1 기준값에 곱한다 (희귀 1.0 → 유일 3.6) */
+const PET_GRADE_SCALE = [1.0, 1.4, 2.0, 2.7, 3.6];
+/* 역할 키(rk)별 ★1 기초 스탯·★3 오라·★5 초월 패시브 템플릿 (모두 petStatSummaryText가 읽는 % 스탯) */
+const PET_MP_RK = {
+  '공격': { stats: { atkPct: 3 }, aura: { atkPct: 4 }, tr: { atkPct: 8 }, atkName: '미니 강타탄(3성 2연사 · 5성 3연사)', auraName: '투지의 오라', trName: '분노의 폭발', glyph: '⚔️' },
+  '방어': { stats: { defPct: 3, maxHpPct: 2 }, aura: { defPct: 4, dmgReducePct: 2 }, tr: { defPct: 8, maxHpPct: 5 }, atkName: '가시 철갑탄(3성 2연사 · 5성 3연사)', auraName: '철벽의 오라', trName: '불굴의 성벽', glyph: '🛡️' },
+  '속도': { stats: { atkSpeedPct: 4 }, aura: { atkSpeedPct: 4 }, tr: { atkSpeedPct: 8 }, atkName: '연속 속사탄(3성 2연사 · 5성 3연사)', auraName: '질풍의 오라', trName: '폭풍 연사', glyph: '💨' },
+  '치명': { stats: { critPct: 2, bossDmgPct: 4 }, aura: { critPct: 3, bossDmgPct: 5 }, tr: { critPct: 5, bossDmgPct: 10 }, atkName: '정밀 저격탄(3성 2연사 · 5성 3연사)', auraName: '약점 간파 오라', trName: '필중의 일격', glyph: '🎯' },
+  '파밍': { stats: { pickupPct: 8, goldPct: 3, xpPct: 3 }, aura: { pickupPct: 12, goldPct: 4, xpPct: 4 }, tr: { pickupPct: 20, goldPct: 8, xpPct: 8 }, atkName: '탐욕의 수집탄(3성 2연사 · 5성 3연사)', auraName: '황금 자석 오라', trName: '보물 사냥꾼', glyph: '💰' },
+  '원소': { stats: { rangePct: 4, burnPct: 4 }, aura: { rangePct: 5, burnPct: 8 }, tr: { rangePct: 10, burnPct: 16 }, atkName: '원소 화염탄(착탄 화상 · 3성 2연사 · 5성 3연사)', auraName: '원소 폭발 오라', trName: '원소 폭주', glyph: '🔥' },
+  '체력': { stats: { maxHpPct: 5 }, aura: { maxHpPct: 5, defPct: 2 }, tr: { maxHpPct: 12 }, atkName: '생명 구슬탄(3성 2연사 · 5성 3연사)', auraName: '생명의 오라', trName: '불사의 심장', glyph: '❤️' },
+  '쿨감': { stats: { cdrPct: 2 }, aura: { cdrPct: 3 }, tr: { cdrPct: 6 }, atkName: '비전 촉매탄(3성 2연사 · 5성 3연사)', auraName: '비전 가속 오라', trName: '시간 가속', glyph: '⏳' },
+  '보스': { stats: { bossDmgPct: 6 }, aura: { bossDmgPct: 6 }, tr: { bossDmgPct: 12 }, atkName: '대보스 사냥탄(3성 2연사 · 5성 3연사)', auraName: '토벌의 오라', trName: '보스 학살자', glyph: '👹' },
+};
+/* 도감 보유 효과 스탯 메타: [표시 이름, % 여부] */
+const PET_COL_META = {
+  goldPct: ['골드 획득', true], atkSpeedPct: ['공격 속도', true], speedPct: ['이동 속도', true], critPct: ['치명타 확률', true],
+  critDmgPct: ['치명타 피해', true], cdrPct: ['쿨타임 감소', true], atkFlat: ['공격력', false], maxHpFlat: ['최대 체력', false],
+  defFlat: ['방어력', false], dmgReducePct: ['받는 피해 감소', true],
+};
+/* [id, 이름, 세계관, 스프라이트, 색, 크기, 종 등급(0~4), 역할 태그, 역할 키, 도감 스탯] */
+const PET_MP_TABLE = [
+  ['mp_goblin', '고블린', '리니지', 'assets/mob_goblin.png', '#9fd67a', 32, 0, '파밍', '파밍', 'goldPct'],
+  ['mp_orc', '오크', '리니지', 'assets/mob_orc.png', '#8fc46a', 34, 0, '방어', '방어', 'defFlat'],
+  ['mp_spatoi', '스파토이', '리니지', 'assets/mob_spatoi.png', '#8fd0ff', 34, 0, '속도', '속도', 'atkSpeedPct'],
+  ['mp_lycan', '늑대인간', '리니지', 'assets/mob_lycan.png', '#cfd6de', 34, 0, '치명', '치명', 'critPct'],
+  ['mp_bugbear', '버그베어', '리니지', 'assets/mob_bugbear.png', '#c9955a', 34, 0, '체력', '체력', 'maxHpFlat'],
+  ['mp_darkelf', '다크엘프 암살자', '리니지', 'assets/mob_darkelf.png', '#b892ff', 33, 0, '치명·속도', '치명', 'critDmgPct'],
+  ['mp_fallen', '폴른', '디아', 'assets/mob_fallen.png', '#ff8f6a', 30, 0, '공격', '공격', 'atkFlat'],
+  ['mp_skeleton', '해골', '디아', 'assets/mob_skeleton.png', '#d8d2b8', 32, 0, '방어', '방어', 'defFlat'],
+  ['mp_succubus', '서큐버스', '디아', 'assets/mob_succubus.png', '#d18bff', 34, 0, '치명', '치명', 'critPct'],
+  ['mp_zombie', '부패 좀비', '디아', 'assets/mob_zombie.png', '#b7c98a', 32, 0, '체력', '체력', 'maxHpFlat'],
+  ['mp_burningsoul', '버닝 소울', '디아', 'assets/mob_burningsoul.png', '#9fe8ff', 34, 0, '원소', '원소', 'critDmgPct'],
+  ['mp_cowwarrior', '지옥의 소 전사', '디아', 'assets/mob_cowwarrior.png', '#e0b070', 36, 0, '공격', '공격', 'atkFlat'],
+  ['mp_murloc', '멀록', '와우', 'assets/mob_murloc.png', '#6fd0c8', 30, 0, '속도', '속도', 'speedPct'],
+  ['mp_kobold', '코볼트', '와우', 'assets/mob_kobold.png', '#e0b46a', 30, 0, '파밍', '파밍', 'goldPct'],
+  ['mp_ghoul', '구울', '와우', 'assets/mob_ghoul.png', '#c9d6b0', 34, 0, '속도', '속도', 'atkSpeedPct'],
+  ['mp_felhound', '펠하운드', '와우', 'assets/mob_felhound.png', '#ff7a5a', 34, 0, '원소', '원소', 'critDmgPct'],
+  ['mp_troll', '트롤', '와우', 'assets/mob_troll.png', '#7fa8ff', 34, 0, '방어', '방어', 'dmgReducePct'],
+  ['mp_infernal', '지옥불 정령', '와우', 'assets/mob_infernal.png', '#9dff5a', 36, 0, '원소', '원소', 'critDmgPct'],
+  ['mp_ogre', '오우거', '리니지', 'assets/mob_ogre.png', '#b6c07a', 42, 1, '방어', '방어', 'maxHpFlat'],
+  ['mp_bloodraven', '피의 까마귀', '디아', 'assets/mob_bloodraven.png', '#ff5a3c', 40, 1, '원소', '원소', 'critDmgPct'],
+  ['mp_patchwerk', '누더기골렘', '와우', 'assets/mob_patchwerk.png', '#9fd67a', 44, 1, '체력', '체력', 'maxHpFlat'],
+  ['mp_drake', '드레이크', '리니지', 'assets/mob_drake.png', '#8fe08a', 42, 1, '원소', '원소', 'critDmgPct'],
+  ['mp_venomlord', '베놈 로드', '디아', 'assets/mob_venomlord.png', '#ff9a5a', 44, 1, '공격', '공격', 'atkFlat'],
+  ['mp_pitlord', '심연의 군주', '와우', 'assets/mob_pitlord.png', '#ff7a3c', 42, 1, '공격', '공격', 'atkFlat'],
+  ['mp_baphomet', '바포메트', '리니지', 'assets/boss_baphomet.png', '#c07bff', 44, 2, '치명', '치명', 'critDmgPct'],
+  ['mp_butcher', '도살자', '디아', 'assets/boss_butcher.png', '#ff5a3c', 42, 2, '공격', '공격', 'atkFlat'],
+  ['mp_kurtz', '커츠', '리니지', 'assets/boss_kurtz.png', '#ffd257', 42, 2, '속도', '속도', 'atkSpeedPct'],
+  ['mp_andariel', '안다리엘', '디아', 'assets/boss_andariel.png', '#7dff7a', 42, 2, '원소', '원소', 'critDmgPct'],
+  ['mp_illidan', '일리단', '와우', 'assets/boss_illidan.png', '#4dff8a', 42, 2, '속도', '속도', 'atkSpeedPct'],
+  ['mp_duriel', '듀리엘', '디아', 'assets/boss_duriel.png', '#ffb347', 42, 2, '방어', '방어', 'defFlat'],
+  ['mp_grimreaper', '그림 리퍼', '리니지', 'assets/boss_grimreaper.png', '#8fd8ff', 42, 2, '치명', '치명', 'critPct'],
+  ['mp_izual', '이즈알', '디아', 'assets/boss_izual.png', '#ff5a5a', 42, 2, '원소', '원소', 'critDmgPct'],
+  ['mp_oldgod', '고대 신', '와우', 'assets/boss_oldgod.png', '#b05aff', 46, 2, '보스', '보스', 'critDmgPct'],
+  ['mp_radahn', '별의 재앙 장군', '리니지', 'assets/boss_radahn.png', '#ffcf4a', 46, 3, '공격', '공격', 'atkFlat'],
+  ['mp_diablo', '디아블로', '디아', 'assets/boss_diablo.png', '#ff5a1f', 48, 3, '원소', '원소', 'critDmgPct'],
+  ['mp_baal', '바알', '디아', 'assets/boss_baal.png', '#7dff7a', 48, 3, '속도·쿨감', '쿨감', 'cdrPct'],
+  ['mp_deathwing', '데스윙', '와우', 'assets/boss_deathwing.png', '#ff5a1f', 50, 4, '원소·지배', '원소', 'critDmgPct'],
+  ['mp_halpas', '암흑룡 할파스', '리니지', 'assets/boss_halpas.png', '#ff2a4a', 50, 4, '치명·보스', '보스', 'critPct'],
+  ['mp_sargeras', '살게라스', '와우', 'assets/boss_sargeras.png', '#ff3a1f', 50, 4, '공격·최종보스', '공격', 'atkFlat'],
+];
+function petMpScaleStats(st, f) { const o = {}; for (const k in st) o[k] = roundTo(st[k] * f, 2); return o; }
+/* 몬스터 마법인형 도감 보유 효과 성급별 수치 (희귀→유일 5단계 곡선) */
+function petMpColVals(stat, grade) {
+  const g = clamp(grade | 0, 0, 4);
+  const P = [[1, 1.5, 2, 3, 4], [1.5, 2, 2.5, 3.5, 5], [2, 3, 4, 5, 7], [2.5, 3.5, 5, 6.5, 9], [3, 4.5, 6, 8, 11]];
+  const A = [[1, 2, 2, 3, 4], [2, 3, 4, 5, 7], [3, 4, 6, 8, 11], [4, 5, 8, 11, 15], [5, 8, 11, 15, 21]];
+  const H = [[8, 12, 16, 22, 30], [12, 18, 25, 35, 45], [16, 24, 34, 48, 64], [22, 33, 46, 64, 86], [30, 45, 63, 88, 120]];
+  const D = [[1, 1.5, 2, 2.5, 3.5], [1.5, 2, 3, 4, 5], [2, 3, 4, 5.5, 7.5], [2.5, 4, 5.5, 7.5, 10], [3.5, 5.5, 7.5, 10, 14]];
+  if (stat === 'atkFlat') return A[g].slice();
+  if (stat === 'maxHpFlat') return H[g].slice();
+  if (stat === 'defFlat') return D[g].slice();
+  if (stat === 'dmgReducePct') return P[g].map(function (v) { return roundTo(v * 0.6, 2); });
+  return P[g].slice();
+}
+(function buildMonsterPets() {
+  for (let i = 0; i < PET_MP_TABLE.length; i++) {
+    const r = PET_MP_TABLE[i], id = r[0], name = r[1], world = r[2], sprite = r[3], color = r[4], size = r[5], grade = r[6], role = r[7], rk = r[8], colStat = r[9];
+    const t = PET_MP_RK[rk], gs = PET_GRADE_SCALE[grade], pid = id;
+    PETS[id] = {
+      id: id, mp: true, name: name, role: role, world: world, sprite: sprite, size: size, color: color, baseGrade: grade, rk: rk, colStat: colStat,
+      stats: petMpScaleStats(t.stats, gs), auraStats: petMpScaleStats(t.aura, gs), trStats: petMpScaleStats(t.tr, gs),
+      atkName: t.atkName,
+      buff: function (lv) { return petStatSummaryText(petStats({ id: pid, grade: clamp(lv | 0, 1, 5) - 1 })); },
+      special3: t.auraName + ' 해금', special5: t.trName + ' 파동',
+    };
+    PET_GLYPH[id] = t.glyph;
+    if (PET_BY_GRADE[grade]) PET_BY_GRADE[grade].push(id);
+  }
+})();
+/* 처음 도감에 등록된 종 — 'NEW · 도감 등록!' 황금 표시용 (세션 한정, 세이브 스키마 무변경) */
+const petNewMark = {};
 function petStars(pet) { return clamp(((pet && pet.grade) | 0) + 1, 1, 5); }
 /* ================= 21차: 펫 2~5성 계단 각성 =================
    ★1 기본(1.0×) → ★2 1.35× → ★3 전용 오라 해금 → ★4 1.9× + 빛나는 상위 오라색 → ★5 초월 각성(전용 이펙트 + 궁극기급 패시브 + 도감 올 5성 보너스) */
@@ -1773,6 +1981,12 @@ const PET_TRANSCEND_PASSIVE = {
   mephisto:    { name: '증오 폭발', desc: '공격력 +18%', stats: { atkPct: 18 } },
   deathknight: { name: '심판의 군주', desc: '방어력 +15% · 최대 체력 +12%', stats: { defPct: 15, maxHpPct: 12 } },
 };
+/* 24차: 몬스터 39종 — 역할 템플릿 × 종 등급 배율로 ★3 오라·★5 초월 패시브 채움 */
+for (let i = 0; i < PET_MP_ORDER.length; i++) {
+  const id = PET_MP_ORDER[i], d = PETS[id]; if (!d || !d.mp) continue;
+  PET_AURA_UNLOCK[id] = { name: d.special3.replace(' 해금', ''), color: d.color, stats: Object.assign({}, d.auraStats), desc: petStatSummaryText(d.auraStats) };
+  PET_TRANSCEND_PASSIVE[id] = { name: d.special5.replace(' 파동', ''), desc: petStatSummaryText(d.trStats), stats: Object.assign({}, d.trStats) };
+}
 const PET_ALL5_BONUS = { name: '9종 초월 각성', desc: '공격력 +15 · 최대 체력 +80 · 골드 +10%', stats: { atkFlat: 15, maxHpFlat: 80, goldPct: 10 } };
 function petStarMul(star) { return PET_STAR_MUL[clamp((star | 0), 1, 5) - 1]; }
 function petAwakeStateText(petId, star) {
@@ -1833,7 +2047,7 @@ function rollPetDropOne(u) {
   const pool = PET_BY_GRADE[g] || [PET_ORDER[0]];
   return { id: pool[Math.floor(rem * pool.length) % pool.length], grade: g };
 }
-function zeroPetStats() { return { atkPct: 0, defPct: 0, pickupPct: 0, xpPct: 0, maxHpPct: 0, critPct: 0, bossDmgPct: 0, goldPct: 0, rangePct: 0, cdrPct: 0, dmgPct: 0, enemySlowPct: 0, atkSpeedPct: 0, burnPct: 0, enemyVulnPct: 0 }; }
+function zeroPetStats() { return { atkPct: 0, defPct: 0, pickupPct: 0, xpPct: 0, maxHpPct: 0, critPct: 0, bossDmgPct: 0, goldPct: 0, rangePct: 0, cdrPct: 0, dmgPct: 0, enemySlowPct: 0, atkSpeedPct: 0, burnPct: 0, enemyVulnPct: 0, dmgReducePct: 0 }; }
 /* 16차: 9종 역할 완전 차별화 — 겹치는 역할 0개 (각 종 고유 패시브) */
 function petStats(pet) {
   const out = zeroPetStats();
@@ -1850,6 +2064,7 @@ function petStats(pet) {
   else if (pet.id === 'icequeen') { out.enemyVulnPct = m(4); out.enemySlowPct = m(3); }                  // 취약·빙결
   else if (pet.id === 'mephisto') out.atkPct = m(12);                                                    // 연쇄번개·폭딜
   else if (pet.id === 'deathknight') { out.defPct = m(5); out.maxHpPct = m(4); }                         // 방어·탱딜
+  else if (PETS[pet.id].stats) { const bs = PETS[pet.id].stats; for (const k in bs) out[k] = m(bs[k]); }   // 24차: 몬스터 마법인형 39종 — 역할별 ★1 기준값 × 성급 배율
   const addStats = function (st) { for (const k in st) out[k] = roundTo((out[k] || 0) + st[k], 2); };
   if (star >= 3 && PET_AURA_UNLOCK[pet.id]) addStats(PET_AURA_UNLOCK[pet.id].stats);        // ★3: 전용 오라 해금
   if (star >= 5 && PET_TRANSCEND_PASSIVE[pet.id]) addStats(PET_TRANSCEND_PASSIVE[pet.id].stats);   // ★5: 초월 각성 패시브
@@ -1871,6 +2086,12 @@ const PET_COLLECTION = {
   mephisto:    { stat: 'critDmgPct',  label: '치명타 피해', pct: true,  neg: false, vals: [5, 8, 12, 16, 22] },
   deathknight: { stat: 'defFlat',     label: '방어력',      pct: false, neg: false, vals: [2, 3, 5, 7, 10] },
 };
+/* 24차: 몬스터 39종 개별 보유 패시브 — 도감(save.petDex)에 기록만 있어도 장착과 무관하게 영구 적용 */
+for (let i = 0; i < PET_MP_ORDER.length; i++) {
+  const id = PET_MP_ORDER[i], d = PETS[id]; if (!d || !d.mp) continue;
+  const meta = PET_COL_META[d.colStat] || ['공격력', false];
+  PET_COLLECTION[id] = { stat: d.colStat, label: meta[0], pct: meta[1], neg: d.colStat === 'cdrPct', vals: petMpColVals(d.colStat, d.baseGrade) };
+}
 const PET_COLLECTION_SETS = [
   { id: 'lineage', name: '리니지', world: '리니지', color: '#e8c06a', pets: ['cockatrice', 'icequeen', 'deathknight'], desc: '최대 체력 +40 · 골드 +5%', stats: { maxHpFlat: 40, goldPct: 5 } },
   { id: 'diablo',  name: '디아블로', world: '디아', color: '#ff5a3c', pets: ['fallen', 'succubus', 'mephisto'], desc: '치명타 +3% · 치명타 피해 +10%', stats: { critPct: 3, critDmgPct: 10 } },
@@ -1878,6 +2099,90 @@ const PET_COLLECTION_SETS = [
   { id: 'all',     name: '올컬렉션', world: '',     color: '#ffd166', pets: PET_ORDER.slice(), desc: '공격력 +10 · 받는 피해 감소 +4%', stats: { atkFlat: 10, dmgReducePct: 4 } },
 ];
 const PET_COLLECTION_ZERO = { goldPct: 0, atkSpeedPct: 0, speedPct: 0, critPct: 0, cdrPct: 0, atkFlat: 0, maxHpFlat: 0, critDmgPct: 0, defFlat: 0, dmgReducePct: 0 };
+
+/* ================= 24차: 리니지식 성급 컬렉션 계단 보너스 (PET_STAR_MILESTONES) =================
+   starCount(s) = save.petDex 에서 최고 성급 >= s 인 서로 다른 마법인형 종류 수 (0~48)
+   각 성급(1성~5성)마다 5 / 10 / 20 / 30 / 40 / 48(올클) 계단 달성 시 누적 영구 버프 */
+const PET_MILE_COUNTS = [5, 10, 20, 30, 40, 48];
+const PET_STAR_MILESTONES = [
+  { star: 1, tiers: [
+    { count: 5,  stats: { atkFlat: 2 } },
+    { count: 10, stats: { maxHpFlat: 30 } },
+    { count: 20, stats: { goldPct: 5 } },
+    { count: 30, stats: { atkFlat: 5 } },
+    { count: 40, stats: { defFlat: 4 } },
+    { count: 48, stats: { critPct: 3 } },
+  ] },
+  { star: 2, tiers: [
+    { count: 5,  stats: { maxHpFlat: 40 } },
+    { count: 10, stats: { atkFlat: 4 } },
+    { count: 20, stats: { atkSpeedPct: 3 } },
+    { count: 30, stats: { goldPct: 7 } },
+    { count: 40, stats: { critDmgPct: 10 } },
+    { count: 48, stats: { cdrPct: 3 } },
+  ] },
+  { star: 3, tiers: [
+    { count: 5,  stats: { atkFlat: 6 } },
+    { count: 10, stats: { maxHpFlat: 60 } },
+    { count: 20, stats: { critPct: 3 } },
+    { count: 30, stats: { dmgReducePct: 3 } },
+    { count: 40, stats: { atkFlat: 10 } },
+    { count: 48, stats: { goldPct: 10 } },
+  ] },
+  { star: 4, tiers: [
+    { count: 5,  stats: { defFlat: 6 } },
+    { count: 10, stats: { atkFlat: 8 } },
+    { count: 20, stats: { critDmgPct: 15 } },
+    { count: 30, stats: { maxHpFlat: 100 } },
+    { count: 40, stats: { atkSpeedPct: 5 } },
+    { count: 48, stats: { dmgReducePct: 4 } },
+  ] },
+  { star: 5, tiers: [
+    { count: 5,  stats: { atkFlat: 10 } },
+    { count: 10, stats: { maxHpFlat: 120 } },
+    { count: 20, stats: { goldPct: 12 } },
+    { count: 30, stats: { critPct: 5, critDmgPct: 20 } },
+    { count: 40, stats: { dmgReducePct: 5, cdrPct: 5 } },
+    { count: 48, stats: { atkFlat: 25, maxHpFlat: 200, goldPct: 20 }, name: '전설 컬렉터' },
+  ] },
+];
+const PET_MILE_FMT = {
+  atkFlat: { label: '공격력', short: '공', pct: false }, maxHpFlat: { label: '최대 체력', short: '체', pct: false }, defFlat: { label: '방어력', short: '방', pct: false },
+  goldPct: { label: '골드', short: '골드', pct: true }, critPct: { label: '치명타', short: '치확', pct: true }, critDmgPct: { label: '치명타 피해', short: '치피', pct: true },
+  atkSpeedPct: { label: '공격 속도', short: '공속', pct: true }, cdrPct: { label: '쿨타임', short: '쿨감', pct: true, neg: true }, dmgReducePct: { label: '받는 피해 감소', short: '받피', pct: true },
+};
+function petMileStatText(stats) {
+  const parts = [];
+  for (const k in stats) { const f = PET_MILE_FMT[k] || { label: k, pct: false }; const v = stats[k]; parts.push(f.label + ' ' + (f.neg ? '-' : '+') + v + (f.pct ? '%' : '')); }
+  return parts.join(' · ');
+}
+function petMileShortText(stats) {
+  const parts = [];
+  for (const k in stats) { const f = PET_MILE_FMT[k] || { short: k, pct: false }; const v = stats[k]; parts.push(f.short + (f.neg ? '-' : '+') + v + (f.pct ? '%' : '')); }
+  return parts.join(' ');
+}
+function petStarCounts(saveObj) {
+  const dex = petDexOf(saveObj), cnt = [0, 0, 0, 0, 0, 0];
+  for (let i = 0; i < PET_ALL_ORDER.length; i++) {
+    const st = clamp(dex[PET_ALL_ORDER[i]] | 0, 0, 5);
+    for (let s = 1; s <= st; s++) cnt[s]++;
+  }
+  return cnt;
+}
+function petMilestoneState(saveObj) {
+  const cnt = petStarCounts(saveObj);
+  const rows = []; const total = {}; let next = null; let done = 0;
+  for (let gi = 0; gi < PET_STAR_MILESTONES.length; gi++) {
+    const grp = PET_STAR_MILESTONES[gi], have = cnt[grp.star] || 0;
+    for (let ti = 0; ti < grp.tiers.length; ti++) {
+      const t = grp.tiers[ti], ok = have >= t.count;
+      if (ok) { done++; for (const k in t.stats) total[k] = roundTo((total[k] || 0) + t.stats[k], 2); }
+      else if (!next) next = { star: grp.star, count: t.count, have: have, rem: t.count - have, stats: t.stats, name: t.name || '', label: petMileStatText(t.stats) };
+      rows.push({ star: grp.star, count: t.count, ok: ok, have: have, rem: Math.max(0, t.count - have), stats: t.stats, name: t.name || '', label: petMileStatText(t.stats), short: petMileShortText(t.stats) });
+    }
+  }
+  return { counts: cnt, rows: rows, total: total, next: next, done: done, totalTiers: rows.length };
+}
 /* 도감 최고 성급 맵 { id: 1..5 } — 저장된 petDex 와 현재 보유 pets 의 최고 성급을 합집합(구세이브 자동 초기화) */
 function petDexOf(s) {
   const out = {};
@@ -1926,10 +2231,10 @@ function petCollectionStats(saveObj) {
   const s = saveObj || save;
   const dex = petDexOf(s);
   const out = Object.assign({}, PET_COLLECTION_ZERO, { dex: dex, owned: 0, sets: { lineage: false, diablo: false, wow: false, all: false } });
-  for (let i = 0; i < PET_ORDER.length; i++) {
-    const id = PET_ORDER[i], st = dex[id] || 0; if (st <= 0) continue;
+  for (let i = 0; i < PET_ALL_ORDER.length; i++) {   // 24차: 48종 개별 보유 패시브 (기존 9종 + 몬스터 39종)
+    const id = PET_ALL_ORDER[i], st = dex[id] || 0; if (st <= 0) continue;
     out.owned++;
-    const def = PET_COLLECTION[id]; if (def) out[def.stat] += def.vals[st - 1];
+    const def = PET_COLLECTION[id]; if (def) out[def.stat] = roundTo(out[def.stat] + def.vals[st - 1], 2);
   }
   for (let i = 0; i < PET_COLLECTION_SETS.length; i++) {
     const set = PET_COLLECTION_SETS[i];
@@ -1942,6 +2247,10 @@ function petCollectionStats(saveObj) {
   let all5 = 0; for (let i = 0; i < PET_ORDER.length; i++) if ((dex[PET_ORDER[i]] || 0) >= 5) all5++;
   out.all5 = all5 >= PET_ORDER.length;
   if (out.all5) for (const k in PET_ALL5_BONUS.stats) out[k] += PET_ALL5_BONUS.stats[k];
+  // 24차: 리니지식 성급 컬렉션 계단 보너스 누적 가산 (1~5성 × 5/10/20/30/40/48)
+  const ms = petMilestoneState(s);
+  out.ms = ms;
+  for (const k in ms.total) out[k] = roundTo((out[k] || 0) + ms.total[k], 2);
   return out;
 }
 /* 20차: 잉여 펫 분해 — 기본 등급(희귀~유일) × 성급 배율(×1 / ×2.2 / ×5 / ×11 / ×22) + 전설 3성↑·신화·유일 주문서 조각 */
@@ -2599,7 +2908,7 @@ function normalizeSave(o) {
   if (o.petDex && typeof o.petDex === 'object' && !Array.isArray(o.petDex)) for (const pk in o.petDex) pushDex(pk, o.petDex[pk]);
   for (let i = 0; i < pets.length; i++) pushDex(pets[i].id, petStars(pets[i]));
   const petDexOut = {};
-  for (let i = 0; i < PET_ORDER.length; i++) if (dexTmp[PET_ORDER[i]]) petDexOut[PET_ORDER[i]] = dexTmp[PET_ORDER[i]];
+  for (let i = 0; i < PET_ALL_ORDER.length; i++) if (dexTmp[PET_ALL_ORDER[i]]) petDexOut[PET_ALL_ORDER[i]] = dexTmp[PET_ALL_ORDER[i]];   // 24차: 48종 전체 순서로 고정
   return {
     v: CFG.VERSION,
     gold: o.gold, dust: o.dust || 0,
@@ -2717,7 +3026,7 @@ function compactSave(saveObj) {
     n.inventory.map(ch2EncItem),
     ['helmet', 'armor', 'ring'].map(function (k) { return ch2EncItem(n.equipped[k]); }),
     WEAPON_CLASSES.map(function (k) { return ch2EncItem(n.equippedWeapons[k]); }),
-    n.pets.map(function (p) { return [p.uid, PET_ORDER.indexOf(p.id), p.grade]; }),
+    n.pets.filter(function (p) { return PET_ORDER.indexOf(p.id) >= 0; }).map(function (p) { return [p.uid, PET_ORDER.indexOf(p.id), p.grade]; }),   // 24차: 기존 9종만 칸 7(구 코드 호환 그대로)
     [1, 2, 3, 4, 5].map(function (g) { return n.pity[g] || 0; }),
     n.nextUid, n.bestTime, n.runs, n.clears,
     MAP_ORDER.map(function (k) { return n.mapClears[k] || 0; }),
@@ -2727,6 +3036,15 @@ function compactSave(saveObj) {
   ];
   // 22차: 난이도(인덱스 19) — 보통이면 칸 자체를 생략해 기존 세이브와 CH2 내보내기 바이트를 그대로 보존한다
   if (n.difficulty && n.difficulty !== 'normal') c.push(DIFF_ORDER.indexOf(n.difficulty));
+  // 24차: 몬스터 39종 확장 슬롯(칸 20 = 새 종 보유 목록, 칸 21 = 새 종 도감 최고 성급) — 새 종이 하나도 없으면 예전과 바이트 동일
+  const mpPets = [];
+  for (let i = 0; i < n.pets.length; i++) { const p = n.pets[i], mi = PET_MP_ORDER.indexOf(p.id); if (mi >= 0) mpPets.push([p.uid, mi, p.grade]); }
+  const mpDex = []; let mpAny = mpPets.length > 0;
+  for (let i = 0; i < PET_MP_ORDER.length; i++) { const v = n.petDex[PET_MP_ORDER[i]] || 0; mpDex.push(v); if (v > 0) mpAny = true; }
+  if (mpAny) {
+    while (c.length < 20) c.push(0);   // 보통 난이도면 칸 19 를 0(=normal)으로 채워 위치 고정
+    c.push(mpPets); c.push(mpDex);
+  }
   return JSON.stringify(c);
 }
 
@@ -2746,6 +3064,8 @@ function expandSave(text) {
   // 16차: 새 코드(c[17]===16)는 새 PET_ORDER 인덱스, 구 코드(마커 없음)는 8차 PET_ORDER 로 읽어 옛 id → 새 id 매핑
   const isV16 = c.length > 17 && c[17] === 16;
   const pets = (c[7] || []).map(function (p) { const raw = isV16 ? PET_ORDER[p[1]] : PET_ORDER_V15[p[1]]; return { uid: p[0], id: migratePetId(raw), grade: p[2] }; });
+  // 24차: 칸 20 — 몬스터 39종 보유 목록 (구 코드에는 없는 확장 칸 → 없으면 빈 목록)
+  if (c.length > 20 && Array.isArray(c[20])) for (let i = 0; i < c[20].length; i++) { const e = c[20][i]; if (!Array.isArray(e)) continue; const id = PET_MP_ORDER[e[1]]; if (id) pets.push({ uid: e[0], id: id, grade: e[2] }); }
   const pity = { 1: c[8][0], 2: c[8][1], 3: c[8][2], 4: c[8][3], 5: c[8][4] };
   const mapClears = {};
   MAP_ORDER.forEach(function (k, i) { mapClears[k] = c[13][i]; });
@@ -2754,6 +3074,8 @@ function expandSave(text) {
   // 20차: 도감 최고 성급(칸 18 — 구 코드에는 없어 빈 맵 → normalizeSave 가 pets 에서 초기화)
   const petDex = {};
   if (c.length > 18 && Array.isArray(c[18])) for (let i = 0; i < PET_ORDER.length && i < c[18].length; i++) { const v = clamp(c[18][i] | 0, 0, 5); if (v > 0) petDex[PET_ORDER[i]] = v; }
+  // 24차: 칸 21 — 몬스터 39종 도감 최고 성급 (구 코드에는 없음)
+  if (c.length > 21 && Array.isArray(c[21])) for (let i = 0; i < PET_MP_ORDER.length && i < c[21].length; i++) { const v = clamp(c[21][i] | 0, 0, 5); if (v > 0) petDex[PET_MP_ORDER[i]] = v; }
   // 22차: 난이도(칸 19 — 구 코드에는 없어 'normal')
   const difficulty = (c.length > 19 && DIFF_ORDER[c[19]] && c[19] > 0) ? DIFF_ORDER[c[19]] : 'normal';
   return {
@@ -7534,6 +7856,20 @@ function updatePet(run, dt) {
         addText(run, pos.x, pos.y - 24, '가속 폭발!', '#ffb347', 13, true);
         sfx('fire');
       } else run.petRingCd = 0.3;
+    } else if (def.mp) {
+      // 24차: 몬스터 마법인형 39종 ★5 초월 — 종 색 방사 폭발(둔화 + 원소는 화상)
+      run.petRingCd = 4.6;
+      const R = 132 + def.baseGrade * 8, sc5 = PET_GRADE_SCALE[def.baseGrade] || 1;
+      run.fx.push({ type: 'petshock', x: pos.x, y: pos.y, r: R, t: 0, dur: 0.5, color: def.color, color2: '#fff3c4' });
+      const list5 = queryEnemies(run, pos.x, pos.y, R, []);
+      for (let i = 0; i < list5.length; i++) {
+        const e = list5[i]; if (e.dead) continue;
+        if (Math.hypot(e.x - pos.x, e.y - pos.y) > R + e.r) continue;
+        hurtEnemy(run, e, p.atk * (0.55 + 0.11 * star) * (0.72 + 0.28 * sc5), Math.atan2(e.y - pos.y, e.x - pos.x), 90);
+        if (!e.dead) { e.slowT = Math.max(e.slowT || 0, 1.4); e.slowF = Math.max(e.slowF || 0, 0.28); if (def.rk === '원소') applyBurn(e, p.atk * 0.1 + 2, 2.4); }
+      }
+      addText(run, pos.x, pos.y - 24, def.name + ' 폭발!', def.color, 12, true);
+      sfx('zone');
     }
   }
 
@@ -7633,6 +7969,20 @@ function updatePet(run, dt) {
     } else {
       run.pProj.push({ type: 'petbolt', x: pos.x + Math.cos(a) * 12, y: pos.y + Math.sin(a) * 12, vx: Math.cos(a) * 460, vy: Math.sin(a) * 460, r: 8, dmg: p.atk * (0.35 + 0.2 * star), pierce: 1, life: 1.1, hit: new Set(), color: '#b46bff', ang: a });
     }
+  } else if (def.mp) {
+    // 24차: 몬스터 마법인형 39종 — 역할별 미니 마력탄 (3성 2연사 · 5성 3연사)
+    const rk = def.rk, sc = PET_GRADE_SCALE[def.baseGrade] || 1;
+    run.petCd = Math.max(0.7, (rk === '속도' ? 1.28 : 1.52) - 0.1 * star);
+    const n = star >= 5 ? 3 : (star >= 3 ? 2 : 1);
+    const dmg = p.atk * (0.2 + 0.06 * star) * (0.7 + 0.3 * sc);
+    const slow = { f: rk === '방어' ? 0.26 : 0.18, t: 1.0 };
+    const burn = rk === '원소' ? { dps: p.atk * 0.08 + 1, t: 2.0 } : null;
+    const piercing = rk === '치명' || rk === '보스';
+    for (let i = 0; i < n; i++) {
+      const off = n === 1 ? 0 : (i - (n - 1) / 2) * 0.13;
+      const aa = a + off;
+      run.pProj.push({ type: 'petmini', x: pos.x + Math.cos(aa) * 12, y: pos.y + Math.sin(aa) * 12, vx: Math.cos(aa) * 510, vy: Math.sin(aa) * 510, r: star >= 5 ? 8 : 7, dmg: dmg * (n === 1 ? 1 : 0.82), pierce: piercing ? 2 : 1, life: 1.0, hit: new Set(), slow: slow, burn: burn, color: def.color, ang: aa, big: star >= 5 });
+    }
   }
 }
 
@@ -7681,7 +8031,7 @@ function updateProjectiles(run, dt) {
     } else {
       pr.x += pr.vx * dt; pr.y += pr.vy * dt;
     }
-    if ((pr.type === 'fireball' || pr.type === 'magebolt' || pr.type === 'petfire' || pr.type === 'petbreath' || pr.type === 'petheart' || pr.type === 'pethell' || pr.type === 'petfrost' || pr.type === 'petfrostspear' || pr.type === 'petsnow' || pr.type === 'petbandage' || pr.type === 'petknife' || pr.type === 'petvenom' || pr.type === 'petlava' || pr.type === 'petfrostblade' || pr.type === 'bonespear' || pr.type === 'storm' || pr.type === 'poisonarrow') && run.rng() < 0.8) addParticle(run, pr.x, pr.y, -pr.vx * 0.08 + (run.rng() - 0.5) * 30, -pr.vy * 0.08 + (run.rng() - 0.5) * 30, 0.28, 6 + run.rng() * 5, pr.color);
+    if ((pr.type === 'fireball' || pr.type === 'magebolt' || pr.type === 'petfire' || pr.type === 'petbreath' || pr.type === 'petheart' || pr.type === 'pethell' || pr.type === 'petfrost' || pr.type === 'petfrostspear' || pr.type === 'petsnow' || pr.type === 'petbandage' || pr.type === 'petknife' || pr.type === 'petvenom' || pr.type === 'petlava' || pr.type === 'petfrostblade' || pr.type === 'petmini' || pr.type === 'bonespear' || pr.type === 'storm' || pr.type === 'poisonarrow') && run.rng() < 0.8) addParticle(run, pr.x, pr.y, -pr.vx * 0.08 + (run.rng() - 0.5) * 30, -pr.vy * 0.08 + (run.rng() - 0.5) * 30, 0.28, 6 + run.rng() * 5, pr.color);
     if (pr.king && run.rng() < 0.9) addParticle(run, pr.x, pr.y, -pr.vx * 0.1 + (run.rng() - 0.5) * 46, -pr.vy * 0.1 + (run.rng() - 0.5) * 46, 0.32, 5 + run.rng() * 5, run.rng() < 0.55 ? '#ff5a3c' : '#ffd166');   // 8차 유일 데스나이트: 붉은 불티 잔상
     const list = queryEnemies(run, pr.x, pr.y, pr.r + 28, []);
     let removed = false;
@@ -10991,6 +11341,8 @@ let titleT = 0, lastTs = 0;
 let toastTimer = 0, bannerTimer = 0, noteTimer = 0, confirmTimer = 0;
 let confirmBtn = null;
 let forgeTab = 'equip', forgeSel = [], forgeMsg = '', forgeFilter = null, synthResult = null;
+/* 24차: 마법인형 컬렉션 탭 상태 — 등급 필터 · 보유만 · 계단 보상 펼침 · 선택 상세 시트 */
+let petFilterGrade = 'all', petOwnedOnly = false, petMileOpen = false, petSel = null;
 /* 6차 패치: 장비창 부위 필터 · 아이템 상세 모달 · 강화 연출 등 */
 let equipFilter = null, itemModal = null, enhFxTimer = 0, enhFxHideTimer = 0;
 /* 18차: 보물창고 정렬 상태 (런타임 — 저장 스키마 변경 없음) */
@@ -13275,6 +13627,16 @@ function drawPetSpeciesFlair(c, pet, x, y, star, t, uniq) {
       c.fillStyle = hexA(i % 2 ? '#b6ffb0' : '#5fd46a', Math.sin(Math.PI * cyc) * 0.85);
       c.beginPath(); c.arc(px, py, 2.4 - cyc * 1.0, 0, TAU); c.fill();
     }
+  } else if (PETS[id] && PETS[id].mp) {
+    // 24차: 몬스터 마법인형 — 종별 색 불티·파편이 도는 미니 오라
+    const mc = PETS[id].color || '#ffd166';
+    for (let i = 0; i < (uniq ? 8 : 6); i++) {
+      const cyc = ((t * 0.62 + i * 0.125) % 1), a = i * TAU / 8 + t * 0.6 * (i % 2 ? 1 : -1);
+      const rad = 19 + 5 * (i % 3), px = x + Math.cos(a) * rad, py = y + 2 - cyc * 30;
+      const al = Math.sin(Math.PI * cyc) * 0.9, sz = 2.7 - cyc * 1.1;
+      c.fillStyle = hexA(i % 2 ? mc : '#ffffff', al);
+      c.beginPath(); c.arc(px, py, sz, 0, TAU); c.fill();
+    }
   } else {
     // 나머지 종(유일 등급으로 승급된 경우): 등급색 별빛 파편
     for (let i = 0; i < (uniq ? 8 : 6); i++) {
@@ -13411,6 +13773,14 @@ function drawProjectiles(c, run, q) {
       c.fillStyle = hexA('#8a4dff', 0.4); c.beginPath(); c.arc(pr.x, pr.y, pr.r + 4, 0, TAU); c.fill();
       c.fillStyle = '#b46bff'; c.beginPath(); c.arc(pr.x, pr.y, pr.r, 0, TAU); c.fill();
       c.fillStyle = '#e6d4ff'; c.beginPath(); c.arc(pr.x, pr.y, pr.r * 0.42, 0, TAU); c.fill();
+    } else if (pr.type === 'petmini') {
+      // 24차: 몬스터 마법인형 미니 마력탄 — 종별 색 구체 + 흰 핵 (원형 테두리 없음)
+      const mc = pr.color || '#ffd166';
+      const mg = c.createRadialGradient(pr.x, pr.y, 1, pr.x, pr.y, pr.r + 7);
+      mg.addColorStop(0, hexA('#ffffff', 0.85)); mg.addColorStop(0.4, hexA(mc, 0.7)); mg.addColorStop(1, hexA(mc, 0));
+      c.fillStyle = mg; c.beginPath(); c.arc(pr.x, pr.y, pr.r + 7, 0, TAU); c.fill();
+      c.fillStyle = hexA(mc, 0.95); c.beginPath(); c.arc(pr.x, pr.y, pr.r, 0, TAU); c.fill();
+      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(pr.x, pr.y, pr.r * 0.38, 0, TAU); c.fill();
     } else if (pr.type === 'petblade') {
       // 3성 이상 데스나이트: 황금·암흑 초승달 검기 (5성 유일: 황금 날 + 검붉은 잔상 + 붉은 불티 꼬리)
       const a = pr.ang || Math.atan2(pr.vy, pr.vx);
@@ -15947,9 +16317,12 @@ function cycleAutoDismantle() {
 function addPetToSave(species, grade) {
   if (!save || !PETS[species]) return null;
   if (!Array.isArray(save.pets)) save.pets = [];
+  const wasNew = !(petDexOf(save)[species] > 0);   // 24차: 처음 등록되는 종 → 'NEW · 도감 등록!' 황금 표시
   const p = { uid: save.nextUid++, id: species, grade: clamp(grade | 0, 0, CFG.PET_MAX_GRADE) };
   save.pets.push(p);
   recordPetDex(save, species, p.grade);   // 20차: 도감 최고 성급 영구 기록
+  if (wasNew) petNewMark[species] = (petNewMark[species] || 0) + 1;
+  p.isNew = wasNew;
   return p;
 }
 function summonPet(rngFn) {
@@ -15966,7 +16339,7 @@ function summonPet(rngFn) {
   persistSave();
   sfx(rolled.grade >= 4 ? 'petUnique' : (rolled.grade >= 3 ? 'petMythic' : (rolled.grade >= 2 ? 'petLegend' : 'pet')));
   if (typeof renderForge === 'function') renderForge(); refreshTitle();
-  return { ok: true, pet: pet, cost: cost, autoEquipped: auto, grade: rolled.grade };
+  return { ok: true, pet: pet, cost: cost, autoEquipped: auto, grade: rolled.grade, isNew: !!pet.isNew };
 }
 function equipPet(uid) {
   if (!save) return { ok: false, msg: '저장 데이터가 없습니다' };
@@ -16708,7 +17081,7 @@ function petSummonDramaOf(res) {
   const title = merged ? (d.name + ' ' + lv + '성 승급!')
     : (bgIdx >= 4 ? '👑 유일 마법인형 강림!' : (bgIdx >= 3 ? '✦ 신화 마법인형 강림!' : '✦ 전설 마법인형 소환!'));
   const sub = (merged ? ('[' + bg.name + '] ') : (bgIdx >= 4 ? '최상위 0.02%의 왕좌 — ' : '')) + d.role + ' · ' + d.buff(lv);
-  return { kind: kind, grade: g, title: title, lvText: petDisplayName(res.pet), sub: sub, tip: '탭하면 닫힙니다' };
+  return { kind: kind, grade: g, title: title, lvText: petDisplayName(res.pet), sub: sub, tip: '탭하면 닫힙니다', isNew: !!res.isNew };
 }
 function showPetSummonDrama(res) {
   const spec = petSummonDramaOf(res);
@@ -16718,7 +17091,7 @@ function showPetSummonDrama(res) {
   let rays = '';
   for (let i = 0; i < n; i++) rays += '<i style="--a:' + Math.round(i * 360 / n) + 'deg"></i>';
   el.innerHTML = '<div class="enf-flash"></div><div class="enf-beam"></div><div class="enf-rays">' + rays + '</div>' +
-    '<div class="enf-card"><div class="enf-title">' + spec.title + '</div><div class="enf-lv">' + escHtml(spec.lvText) + '</div><div class="enf-sub">' + escHtml(spec.sub) + '</div><div class="enf-tip">' + spec.tip + '</div></div>';
+    '<div class="enf-card"><div class="enf-title">' + spec.title + '</div><div class="enf-lv">' + escHtml(spec.lvText) + '</div><div class="enf-sub">' + escHtml(spec.sub) + '</div>' + (spec.isNew ? '<div class="enf-new">NEW · 도감 등록!</div>' : '') + '<div class="enf-tip">' + spec.tip + '</div></div>';
   el.className = spec.kind;
   if (spec.grade >= 4) sfx('petUnique'); else if (spec.grade >= 3) sfx('petMythic'); else sfx('petLegend');
   if (typeof clearTimeout === 'function') clearTimeout(enhFxTimer);
@@ -16758,96 +17131,185 @@ function petCollectionBoxHtml(pc) {
   h += '</div>';
   return h;
 }
+/* ================= 24차: 리니지식 마법인형 컬렉션 보드 + 4열 격자 도감 UI ================= */
+function petOwnedSpeciesCount(dex) {
+  let n = 0; for (let i = 0; i < PET_ALL_ORDER.length; i++) if ((dex[PET_ALL_ORDER[i]] || 0) > 0) n++;
+  return n;
+}
+function petMileTableHtml(ms) {
+  let h = '<div class="plx-mt" role="table" aria-label="성급 컬렉션 계단 보상">';
+  h += '<div class="plx-mt-row head"><span class="plx-mt-h">성급</span>';
+  for (let i = 0; i < PET_MILE_COUNTS.length; i++) h += '<span class="plx-mt-c">' + PET_MILE_COUNTS[i] + '종</span>';
+  h += '</div>';
+  for (let gi = 0; gi < PET_STAR_MILESTONES.length; gi++) {
+    const grp = PET_STAR_MILESTONES[gi], have = ms.counts[grp.star] || 0;
+    h += '<div class="plx-mt-row"><span class="plx-mt-h">' + grp.star + '성</span>';
+    for (let ti = 0; ti < grp.tiers.length; ti++) {
+      const t = grp.tiers[ti], ok = have >= t.count, rem = Math.max(0, t.count - have);
+      h += '<span class="plx-mt-c' + (ok ? ' ok' : '') + '" title="' + escHtml(grp.star + '성 ' + t.count + '종 — ' + ((t.name ? t.name + ' · ' : '') + petMileStatText(t.stats))) + '">' +
+        '<b>' + escHtml(petMileShortText(t.stats)) + '</b>' +
+        (ok ? '<em class="stamp">[완료]</em>' : '<em>' + rem + '종 남음</em>') + '</span>';
+    }
+    h += '</div>';
+  }
+  h += '</div>';
+  return h;
+}
+function petCollectionBoardHtml(pc) {
+  const sc = pc || petCollectionStats(save);
+  const ms = sc.ms || petMilestoneState(save);
+  const total = PET_ALL_ORDER.length;
+  let h = '<div class="plx-board">';
+  h += '<i class="plx-rivet tl"></i><i class="plx-rivet tr"></i><i class="plx-rivet bl"></i><i class="plx-rivet br"></i>';
+  h += '<div class="plx-bh"><span class="plx-bt">🏆 마법인형 컬렉션</span><span class="plx-bc">보유 <b>' + sc.owned + '</b> / ' + total + '종</span></div>';
+  h += '<div class="plx-chips">';
+  for (let s = 1; s <= 5; s++) {
+    const c = ms.counts[s] || 0;
+    h += '<span class="plx-chip' + (c >= total ? ' full' : '') + '"><b>' + s + '성</b> ' + c + '<em>/' + total + '</em></span>';
+  }
+  h += '</div>';
+  if (ms.next) {
+    h += '<div class="plx-next">다음 보상: <b>' + ms.next.star + '성 ' + ms.next.count + '종</b> <span>(' + ms.next.rem + '종 남음)</span> → <b class="plx-gold">' + escHtml((ms.next.name ? ms.next.name + ' · ' : '') + ms.next.label) + '</b></div>';
+  } else {
+    h += '<div class="plx-next done">✦ ' + total + '종 모든 성급 컬렉션 계단 보상 달성 — 전설 컬렉터!</div>';
+  }
+  h += '<div class="plx-total">도감 누적 보너스: <b>' + escHtml(petCollectionSummaryText(sc)) + '</b></div>';
+  h += '<div class="plx-sets">';
+  for (let i = 0; i < PET_COLLECTION_SETS.length; i++) {
+    const set = PET_COLLECTION_SETS[i];
+    let n = 0; for (let j = 0; j < set.pets.length; j++) if ((sc.dex[set.pets[j]] || 0) > 0) n++;
+    const done = n >= set.pets.length;
+    h += '<span class="plx-set' + (done ? ' done' : '') + '" style="--sc:' + set.color + '">' + escHtml(set.name) + ' ' + n + '/' + set.pets.length + (done ? ' ✓' : '') + '</span>';
+  }
+  h += '</div>';
+  h += '<div class="plx-all5' + (sc.all5 ? ' done' : '') + '">' + (sc.all5 ? '✦ 9종 초월 각성 달성! ' : '★ 9종 초월 각성(올 5성): ') + escHtml(PET_ALL5_BONUS.desc) + '</div>';
+  h += '<button class="plx-toggle" type="button" data-act="pmiles" aria-expanded="' + (petMileOpen ? 'true' : 'false') + '">' + (petMileOpen ? '▲ 계단 보상 접기' : '▼ 계단 보상 전체 보기 (1~5성 × 5·10·20·30·40·48)') + '</button>';
+  if (petMileOpen) h += petMileTableHtml(ms);
+  h += '</div>';
+  return h;
+}
+function petGridList(dex, gradeFilter, ownedOnly) {
+  const out = [];
+  for (let i = 0; i < PET_ALL_ORDER.length; i++) {
+    const id = PET_ALL_ORDER[i], d = PETS[id]; if (!d) continue;
+    if (gradeFilter !== 'all' && String(d.baseGrade) !== String(gradeFilter)) continue;
+    if (ownedOnly && !((dex || {})[id] > 0)) continue;
+    out.push(id);
+  }
+  out.sort(function (a, b) { return (PETS[b].baseGrade - PETS[a].baseGrade) || (PET_ALL_ORDER.indexOf(a) - PET_ALL_ORDER.indexOf(b)); });
+  return out;
+}
+function petTileHtml(id, pc, eqUid) {
+  const d = PETS[id], g = PET_GRADES[d.baseGrade] || PET_GRADES[0];
+  const dexSt = (pc && pc.dex && pc.dex[id]) || 0;
+  const mine = (save.pets || []).filter(function (p) { return migratePetId(p.id) === id; });
+  const cnt = mine.length, owned = dexSt > 0 || cnt > 0;
+  const eqd = !!eqUid && mine.some(function (p) { return p.uid === eqUid; });
+  const isNew = !!petNewMark[id];
+  return '<button class="plx-cell g' + d.baseGrade + (owned ? ' own' : ' lock') + (eqd ? ' eq' : '') + (petSel === id ? ' sel' : '') + '" style="--gc:' + g.color + '" type="button" data-act="ppick" data-pet="' + id + '" aria-label="' + escHtml(d.name + ' ' + g.name + (owned ? ' 보유' : ' 미획득')) + '">' +
+    '<span class="plx-g">' + escHtml(g.name) + '</span>' +
+    '<span class="plx-st">' + (owned ? '★' + dexSt : '') + '</span>' +
+    '<span class="plx-img"><img src="' + d.sprite + '" alt="" draggable="false"></span>' +
+    '<span class="plx-n">' + escHtml(d.name) + '</span>' +
+    '<span class="plx-x">' + (owned ? (cnt > 0 ? '×' + cnt : '도감') : '미획득') + '</span>' +
+    (eqd ? '<span class="plx-e">E</span>' : '') +
+    (isNew ? '<span class="plx-new">NEW</span>' : '') +
+    '</button>';
+}
+function petDetailSheetHtml(id, pc, eqUid) {
+  const d = PETS[id]; if (!d) return '';
+  const g = PET_GRADES[d.baseGrade] || PET_GRADES[0];
+  const dexSt = (pc && pc.dex && pc.dex[id]) || 0;
+  const mine = (save.pets || []).filter(function (p) { return migratePetId(p.id) === id; }).sort(function (a, b) { return b.grade - a.grade; });
+  const best = mine[0] || null;
+  const eqd = !!eqUid && mine.some(function (p) { return p.uid === eqUid; });
+  const owned = dexSt > 0 || mine.length > 0;
+  const starShow = dexSt || 1;
+  const wc = PET_WORLD_COLOR[d.world] || '#8ab09b';
+  const au = PET_AURA_UNLOCK[id], tr = PET_TRANSCEND_PASSIVE[id];
+  const colTxt = petCollectionEffectText(id, starShow);
+  let disT = null;
+  const spare = mine.filter(function (p) { return p.uid !== eqUid; });
+  if (mine.length > 1 && spare.length) disT = spare[spare.length - 1];
+  let mg = -1, freeAt = 0;
+  for (let gi = 0; gi < CFG.PET_MAX_GRADE; gi++) {
+    const free = mine.filter(function (p) { return p.grade === gi && p.uid !== eqUid; }).length;
+    if (free >= CFG.PET_MERGE_N) { mg = gi; freeAt = free; }
+  }
+  let btns = '';
+  if (!owned) {
+    btns = '<button class="plx-btn gold" type="button" disabled>미획득</button><span class="plx-hint">뽑기 또는 보스의 마법인형 알로 획득</span>';
+  } else {
+    if (eqd) btns += '<button class="plx-btn gold on" data-act="punequip" type="button">소환 중 ✓</button>';
+    else if (best) btns += '<button class="plx-btn gold" data-act="pequip" data-uid="' + best.uid + '" type="button">소환</button>';
+    if (mg >= 0) btns += '<button class="plx-btn" data-act="pmerge" data-pet="' + id + '" data-grade="' + mg + '" type="button">합성 (' + freeAt + '/3)</button>';
+    else btns += '<button class="plx-btn" type="button" disabled title="같은 종·같은 성급 3마리가 필요합니다">합성</button>';
+    if (disT) {
+      const dv = petDismantleValues(disT);
+      btns += '<button class="plx-btn danger" data-act="pdismantle" data-uid="' + disT.uid + '" type="button" title="분해 보상: 가루 +' + dv.dust + ' · +' + fmtNum(dv.gold) + 'G' + (dv.shards ? ' · 조각 +' + dv.shards : '') + '">분해</button>';
+    } else {
+      const why = eqd ? '소환 중인 마법인형은 분해할 수 없습니다' : '이 종의 마지막 1마리는 분해할 수 없습니다';
+      btns += '<button class="plx-btn danger" type="button" disabled title="' + why + '">분해</button>';
+    }
+  }
+  let h = '<div class="plx-sheet" style="--gc:' + g.color + '" data-pet="' + id + '">';
+  h += '<button class="plx-sheet-x" type="button" data-act="pclose" aria-label="상세 닫기">✕</button>';
+  h += '<div class="plx-sh-top"><div class="plx-sh-img"><img src="' + d.sprite + '" alt="' + escHtml(d.name) + '"></div>' +
+    '<div class="plx-sh-info"><div class="plx-sh-name">' + escHtml(d.name) + (petNewMark[id] ? ' <span class="plx-newtag">NEW · 도감 등록!</span>' : '') + '</div>' +
+    '<div class="plx-sh-meta"><span class="plx-gbadge" style="--gc:' + g.color + '">' + escHtml(g.name) + '</span><span class="pworld" style="--wc:' + wc + '">' + escHtml(d.world || '') + '</span><span class="prole">' + escHtml(d.role) + '</span><b class="plx-sh-star">' + (owned ? '★' + dexSt + ' 최고 성급' : '☆ 미획득') + '</b></div></div></div>';
+  h += '<div class="plx-sh-row"><span class="plx-k">보유 효과</span><span class="plx-v"><b>' + (owned ? ('보유 시 ' + escHtml(colTxt) + ' (' + dexSt + '성)') : ('미획득 · 1성 보유 시 ' + escHtml(colTxt))) + '</b> — 장착하지 않아도 영구 적용</span></div>';
+  h += '<div class="plx-sh-row"><span class="plx-k">소환 효과</span><span class="plx-v"><b>' + escHtml(petStarBuffText(id, starShow)) + '</b></span></div>';
+  h += '<div class="plx-sh-sub">' + escHtml(petAttackLine(id)) + '</div>';
+  if (au) h += '<div class="plx-sh-sub">★3 오라 — <b>' + escHtml(au.name) + '</b> ' + escHtml(au.desc) + '</div>';
+  if (tr) h += '<div class="plx-sh-sub">★5 초월 — <b>' + escHtml(tr.name) + '</b> ' + escHtml(tr.desc) + '</div>';
+  h += '<div class="plx-sh-sub plx-sh-steps">' + escHtml(petStarStepsText(id)) + '</div>';
+  h += '<div class="plx-sh-btns">' + btns + '</div></div>';
+  return h;
+}
+function mergeAllPets() {
+  if (!save) return { ok: false, msg: '저장 데이터가 없습니다' };
+  const eqUid = save.settings.pet | 0;
+  let total = 0, guard = 0;
+  while (guard++ < 200) {
+    let did = false;
+    for (let i = 0; i < PET_ALL_ORDER.length && !did; i++) {
+      const sp = PET_ALL_ORDER[i];
+      for (let gi = 0; gi < CFG.PET_MAX_GRADE && !did; gi++) {
+        const free = save.pets.filter(function (p) { return migratePetId(p.id) === sp && p.grade === gi && p.uid !== eqUid; }).length;
+        if (free >= CFG.PET_MERGE_N) { const r = mergePets(sp, gi); if (r && r.ok) { total++; did = true; } }
+      }
+    }
+    if (!did) break;
+  }
+  if (!total) return { ok: false, msg: '합성 가능한 마법인형이 없습니다 (같은 종·같은 성급 3마리 필요)' };
+  return { ok: true, mergeAll: total, count: total };
+}
 function forgePetsHtml() {
   if (!Array.isArray(save.pets)) save.pets = [];
   const eqUid = save.settings.pet | 0;
   const pc = petCollectionStats(save);
-  let h = '<div class="fhint">영웅 곁을 둥둥 따라다니며 전용 공격·버프를 주는 마법인형 9종 <b>리니지 3 : 디아 3 : 와우 3</b>. 같은 종·같은 성급 3마리 → 한 단계 높은 성급 1마리(100% 성공). <b>성급 각성: ★1 기본 1.0× → ★2 1.35× → ★3 전용 오라 해금 → ★4 1.9× + 빛나는 상위 오라 → ★5 초월 각성(전용 이펙트 + 궁극기 패시브 · 도감 9종 올 5성 추가 보너스)</b>. 보스 처치 시 펫 알이 떨어진다. 보유만 해도 도감 컬렉션 영구 패시브! 잉여 펫은 분해로 가루·골드·조각 순환.</div>';
-  h += petGradeLegendHtml();
-  h += petCollectionBoxHtml(pc);
-  // 16차: 마법인형 도감 9종 — 기본 등급 + 세계관 + 역할 태그 뱃지 + 1성 실제 수치 + 전용 공격 + 3성/5성 특수기 (3:3:3)
-  // 20차: 각 카드에 ★ 최고 N성(도감 최고 성급) + 보유 효과 한 줄 추가
-  h += '<div class="fsec">마법인형 도감 9종 — 기본 등급 · 역할 태그 · 1성 기준 (리니지 3 : 디아 3 : 와우 3)</div><div class="pdex">';
-  for (let di = 0; di < PET_ORDER.length; di++) {
-    const dsp = PET_ORDER[di], dd = PETS[dsp], dgb = PET_GRADES[dd.baseGrade] || PET_GRADES[0];
-    const dOwn = save.pets.filter(function (p) { return migratePetId(p.id) === dsp; }).length;
-    const dexSt = pc.dex[dsp] || 0;
-    const wc = PET_WORLD_COLOR[dd.world] || '#8ab09b';
-    h += '<div class="pdex-c" style="--gc:' + dgb.color + (dOwn ? '' : ';opacity:.7') + '"><span class="pdex-g">' + dgb.name + '</span>' +
-      '<span class="pdex-w" style="--wc:' + wc + '">' + escHtml(dd.world || '') + '</span>' +
-      '<img class="pdex-sp" src="' + dd.sprite + '" alt="' + escHtml(dd.name) + '">' +
-      '<span class="pdex-n">' + escHtml(dd.name) + (dOwn ? ' <b>×' + dOwn + '</b>' : '') + '</span>' +
-      '<span class="pdex-r">' + escHtml(dd.role) + '</span>' +
-      '<span class="pdex-b">' + escHtml(dd.buff(1)) + '</span>' +
-      '<span class="pdex-a">' + escHtml(petAttackLine(dsp)) + '</span>' +
-      '<span class="pdex-s">' + escHtml(petStarStepsText(dsp)) + '</span>' +
-      '<span class="pdex-d">' + (dexSt ? '★ 최고 ' + dexSt + '성' : '☆ 미보유') + '</span>' +
-      '<span class="pdex-aw">' + escHtml(petAwakeStateText(dsp, dexSt || 1)) + '</span>' +
-      '<span class="pdex-cb">보유 효과 ' + escHtml(dexSt ? petCollectionEffectText(dsp, dexSt) : ('1성 ' + petCollectionEffectText(dsp, 1))) + '</span></div>';
+  const dex = pc.dex || {};
+  let h = '<div class="fhint">리니지식 <b>마법인형 컬렉션</b> — 48종(리니지·디아·와우)을 도감에 등록하면 <b>보유 효과</b>가 장착과 관계없이 영구 적용되고, <b>소환 효과</b>·전용 공격·★3 오라·★5 초월 패시브는 소환 중에 발동합니다. 성급 각성 ★1 1.0× → ★2 1.35× → ★3 오라 → ★4 1.9× → ★5 초월(2.4×). 같은 종·같은 성급 3마리 → [합성], 잉여는 [분해]. 골드 [뽑기]·보스의 마법인형 알로 획득.</div>';
+  h += petCollectionBoardHtml(pc);
+  h += '<div class="frow plx-draw"><span class="fhint">골드 뽑기 — 48종 중 1종 (' + escHtml(petGradeRateLine()) + ') · 첫 마법인형 자동 소환</span>' +
+    '<button class="fbtn primary" data-act="psummon" type="button"' + (save.gold >= CFG.PET_SUMMON_COST ? '' : ' disabled') + '>뽑기 ' + fmtNum(CFG.PET_SUMMON_COST) + 'G</button>' +
+    '<button class="fbtn" data-act="pmergeall" type="button">전체 합성</button></div>';
+  h += '<div class="plx-filters" role="tablist">';
+  h += '<button class="plx-pill' + (petFilterGrade === 'all' ? ' on' : '') + '" type="button" data-act="pgrade" data-grade="all">전체 <b>' + PET_ALL_ORDER.length + '</b></button>';
+  for (let gi = 0; gi < PET_GRADES.length; gi++) {
+    const gd = PET_GRADES[gi];
+    h += '<button class="plx-pill' + (String(petFilterGrade) === String(gi) ? ' on' : '') + '" type="button" data-act="pgrade" data-grade="' + gi + '" style="--gc:' + gd.color + '">' + escHtml(gd.name) + ' <b>' + (PET_BY_GRADE[gi] ? PET_BY_GRADE[gi].length : 0) + '</b></button>';
   }
+  h += '<button class="plx-pill own' + (petOwnedOnly ? ' on' : '') + '" type="button" data-act="powned" aria-pressed="' + (petOwnedOnly ? 'true' : 'false') + '">보유만</button>';
   h += '</div>';
-  h += '<div class="fsec">장착 중</div>';
-  const eq = getEquippedPet(save);
-  if (eq) {
-    const d = PETS[eq.id], gd = PET_GRADES[eq.grade] || PET_GRADES[0], lv = petStars(eq);
-    h += '<div class="fitem" style="--gc:' + gd.color + '"><div class="frow2"><div class="fic" style="color:' + gd.color + '">' + PET_GLYPH[eq.id] + '</div>' +
-      '<div class="fmain"><div class="ftop"><span class="fname" style="color:' + gd.color + '">' + escHtml('[' + petBaseGradeOf(eq).name + '] ' + d.name) + '</span><span class="feqtag">' + lv + '성</span></div>' +
-      '<div class="ftags">' + petRoleChipHtml(eq.id) + '</div>' +
-      '<div class="fmainstat">' + escHtml(petStarBuffText(eq.id, lv)) + '</div>' +
-      '<div class="fawake">' + escHtml(petAwakeStateText(eq.id, lv)) + '</div>' +
-      '<div class="patk">' + escHtml(petAttackLine(eq.id)) + '</div>' +
-      '<div class="fpetspecial">' + escHtml(petStarStepsText(eq.id)) + '</div></div></div>' +
-      '<div class="fbtns"><button class="fbtn" data-act="punequip" type="button">해제</button></div></div>';
-  } else {
-    h += '<div class="fitem empty"><div class="frow2"><div class="fic">🐾</div><div class="fmain"><span class="fname">펫 없음</span> <span class="fhint">골드 소환 또는 보스의 펫 알로 데려오세요</span></div></div></div>';
-  }
-  h += '<div class="frow"><span class="fhint">골드 소환 — 9종 중 1마리 (' + escHtml(petGradeRateLine()) + ') · 첫 펫 자동 장착</span>' +
-    '<button class="fbtn primary" data-act="psummon" type="button"' + (save.gold >= CFG.PET_SUMMON_COST ? '' : ' disabled') + '>소환 ' + fmtNum(CFG.PET_SUMMON_COST) + 'G</button></div>';
-  h += '<div class="fsec">보유 펫 ' + save.pets.length + '마리</div>';
-  if (!save.pets.length) { h += '<div class="fempty">아직 펫이 없습니다.<br>골드로 소환하거나 보스가 떨구는 펫 알을 주워 보세요!</div>'; return h; }
-  for (let pi = 0; pi < PET_ORDER.length; pi++) {
-    const sp = PET_ORDER[pi], d = PETS[sp];
-    const mine = save.pets.filter(function (p) { return migratePetId(p.id) === sp; }).sort(function (a, b) { return b.grade - a.grade; });
-    if (!mine.length) continue;
-    const speciesCount = mine.length;
-    const gb = PET_GRADES[d.baseGrade] || PET_GRADES[0];
-    h += '<div class="fsec">' + PET_GLYPH[sp] + ' ' + escHtml(d.name) + ' <span class="pbase" style="--gc:' + gb.color + '">' + gb.name + '</span> · <span class="prole">' + escHtml(d.role) + '</span> · ' + escHtml(d.world || '') + '</div>';
-    for (let gi = PET_GRADES.length - 1; gi >= 0; gi--) {
-      const list = mine.filter(function (p) { return p.grade === gi; });
-      if (!list.length) continue;
-      const gd = PET_GRADES[gi], lv = gi + 1;
-      const eqd = eqUid && list.some(function (p) { return p.uid === eqUid; });
-      const free = list.filter(function (p) { return p.uid !== eqUid; }).length;
-      const canMerge = gi < CFG.PET_MAX_GRADE && free >= CFG.PET_MERGE_N;
-      const first = list[0];
-      let btns = '';
-      if (eqd) btns += '<button class="fbtn on" data-act="punequip" type="button">✓ 장착 중</button>';
-      else btns += '<button class="fbtn" data-act="pequip" data-uid="' + first.uid + '" type="button">장착</button>';
-      if (gi < CFG.PET_MAX_GRADE) {
-        if (canMerge) btns += '<button class="fbtn on" data-act="pmerge" data-pet="' + sp + '" data-grade="' + gi + '" type="button">3→1 합성 (' + free + '/3)</button>';
-        else btns += '<span class="fhint">합성 재료 ' + free + '/3</span>';
-      } else btns += '<span class="fhint">최고 등급</span>';
-      // 20차: 잉여 펫 분해 — 장착 중이거나 그 종의 마지막 1마리면 비활성(실수 방지)
-      const spare = list.filter(function (p) { return p.uid !== eqUid; });
-      const disT = spare.length ? spare[spare.length - 1] : ((list.length && !eqd) ? list[0] : null);
-      const canDis = !!disT && speciesCount > 1;
-      if (canDis) {
-        const dv = petDismantleValues(disT);
-        btns += '<button class="fbtn danger" data-act="pdismantle" data-uid="' + disT.uid + '" type="button" title="분해 보상: 가루 +' + dv.dust + ' · +' + fmtNum(dv.gold) + 'G' + (dv.shards ? ' · 조각 +' + dv.shards : '') + '">분해</button>';
-      } else {
-        const why = (list.length === 1 && eqd) ? '장착 중인 펫은 분해할 수 없습니다' : '이 종의 마지막 1마리는 분해할 수 없습니다';
-        btns += '<button class="fbtn danger" type="button" disabled title="' + why + '">분해</button>';
-      }
-      h += '<div class="fitem" style="--gc:' + gd.color + '"><div class="frow2"><div class="fic" style="color:' + gd.color + '">' + PET_GLYPH[sp] + '</div>' +
-        '<div class="fmain"><div class="ftop"><span class="fname" style="color:' + gd.color + '">' + escHtml('[' + gb.name + '] ' + d.name) + '</span><span class="feqtag">' + lv + '성 ×' + list.length + '</span></div>' +
-        '<div class="ftags">' + petRoleChipHtml(sp) + '</div>' +
-        '<div class="fmainstat">' + escHtml(petStarBuffText(sp, lv)) + '</div>' +
-        '<div class="fawake">' + escHtml(petAwakeStateText(sp, lv)) + '</div>' +
-        '<div class="patk">' + escHtml(petAttackLine(sp)) + '</div>' +
-        '<div class="fpetspecial">' + escHtml(petStarStepsText(sp)) + '</div></div></div>' +
-        '<div class="fbtns">' + btns + '</div></div>';
-    }
-  }
+  h += '<div class="fsec">📜 마법인형 도감 <span class="plx-fsec-r">도감 ' + petOwnedSpeciesCount(dex) + '/' + PET_ALL_ORDER.length + '종 · 보유 펫 ' + save.pets.length + '마리</span></div>';
+  const list = petGridList(dex, petFilterGrade, petOwnedOnly);
+  h += '<div class="plx-grid">';
+  for (let i = 0; i < list.length; i++) h += petTileHtml(list[i], pc, eqUid);
+  if (!list.length) h += '<div class="fempty">조건에 맞는 마법인형이 없습니다.</div>';
+  h += '</div>';
+  if (save.pets.length === 0) h += '<div class="fempty">아직 보유 중인 마법인형이 없습니다.<br>골드로 뽑기하거나 보스가 떨구는 마법인형 알을 주워 보세요!</div>';
+  if (petSel && PETS[petSel]) h += petDetailSheetHtml(petSel, pc, eqUid);
   return h;
 }
 
@@ -16879,7 +17341,7 @@ function closeForge() {
 }
 function switchForgeTab(tab) {
   const next = (tab === 'enhance' || tab === 'synth' || tab === 'pets') ? tab : 'equip';
-  if (next !== forgeTab) { forgeFilter = null; forgeSel = []; equipFilter = null; }
+  if (next !== forgeTab) { forgeFilter = null; forgeSel = []; equipFilter = null; if (next !== 'pets') petSel = null; }
   forgeTab = next;
   hideEl('synthScreen'); synthResult = null; itemModal = null; hideEl('itemScreen');
   forgeMsg = ''; renderForge(); sfx('click');
@@ -16902,6 +17364,7 @@ function toggleForgeSel(uid) {
 function forgeMsgFor(res) {
   if (!res) return '';
   if (!res.ok) return (res.msg || '할 수 없습니다') + '!';
+  if (res.mergeAll) return '전체 합성 완료! ' + res.mergeAll + '회 성급 승급';
   if (res.from !== undefined && res.to !== undefined && !res.pet) {
     if (res.success) return (res.blessed ? '축복 강화 성공! ' : '강화 성공! ') + '+' + res.from + ' → +' + res.to;
     if (res.down) return '강화 실패… +' + res.from + ' → +' + res.to + ' (하락, 파괴 없음)';
@@ -16924,8 +17387,8 @@ function forgeMsgFor(res) {
   if (res.cost !== undefined && res.pet) return '펫 소환! ' + petDisplayName(res.pet) + ' 획득' + (res.autoEquipped ? ' · 자동 장착' : '');
   if (res.from !== undefined && res.to !== undefined && res.pet) return '펫 합성 성공! ' + (res.from + 1) + '성 → ' + (res.to + 1) + '성 ' + PETS[res.pet.id].name;
   if (res.pet && res.cost) return '마법인형 소환! ' + petDisplayName(res.pet) + ((res.pet.grade >= 3) ? ' — 대박!!' : '');
-  if (res.equipped !== undefined && res.pet) return '펫 장착: ' + petDisplayName(res.pet);
-  if (res.unequipped) return '펫 장착 해제';
+  if (res.equipped !== undefined && res.pet) return '마법인형 소환: ' + petDisplayName(res.pet);
+  if (res.unequipped) return '마법인형 소환 해제';
   return res.msg || '';
 }
 function onForgeClick(ev) {
@@ -16968,6 +17431,13 @@ function onForgeClick(ev) {
   else if (act === 'punequip') res = unequipPet();
   else if (act === 'pmerge') { res = mergePets(el.dataset.pet, Number(el.dataset.grade || 0)); forgeMsg = forgeMsgFor(res); renderForge(); refreshTitle(); if (res && res.ok) showPetSummonDrama(res); return; }
   else if (act === 'pdismantle') { res = dismantlePet(uid); forgeMsg = forgeMsgFor(res); renderForge(); refreshTitle(); return; }
+  /* 24차: 마법인형 컬렉션 탭 — 등급 필터 · 보유만 · 계단 보상 펼침 · 타일 선택 · 전체 합성 */
+  else if (act === 'pgrade') { const gf = el.dataset.grade || 'all'; petFilterGrade = (gf === 'all' || PET_GRADES[Number(gf)]) ? gf : 'all'; forgeMsg = ''; renderForge(); sfx('click'); return; }
+  else if (act === 'powned') { petOwnedOnly = !petOwnedOnly; forgeMsg = ''; renderForge(); sfx('click'); return; }
+  else if (act === 'pmiles') { petMileOpen = !petMileOpen; forgeMsg = ''; renderForge(); sfx('click'); return; }
+  else if (act === 'ppick') { petSel = PETS[el.dataset.pet] ? el.dataset.pet : null; forgeMsg = ''; renderForge(); sfx('card'); return; }
+  else if (act === 'pclose') { petSel = null; forgeMsg = ''; renderForge(); sfx('click'); return; }
+  else if (act === 'pmergeall') { res = mergeAllPets(); forgeMsg = forgeMsgFor(res); renderForge(); refreshTitle(); return; }
   forgeMsg = forgeMsgFor(res);
   renderForge(); refreshTitle();
 }
@@ -17930,6 +18400,15 @@ const API = {
   petDismantleBlockReason: petDismantleBlockReason, dismantlePet: dismantlePet,
   /* 21차: 펫 2~5성 계단 각성 API */
   PET_STAR_MUL: PET_STAR_MUL, PET_STAR_STEPS: PET_STAR_STEPS, PET_AURA_UNLOCK: PET_AURA_UNLOCK, PET_TRANSCEND_PASSIVE: PET_TRANSCEND_PASSIVE, PET_ALL5_BONUS: PET_ALL5_BONUS,
+  /* 24차: 몬스터 마법인형 39종 · 성급 컬렉션 계단 보상 · 4열 격자 도감 API */
+  PET_MP_ORDER: PET_MP_ORDER, PET_ALL_ORDER: PET_ALL_ORDER, PET_GRADE_SCALE: PET_GRADE_SCALE, PET_MP_RK: PET_MP_RK, PET_MP_TABLE: PET_MP_TABLE, PET_COL_META: PET_COL_META, petNewMark: petNewMark,
+  PET_STAR_MILESTONES: PET_STAR_MILESTONES, PET_MILE_COUNTS: PET_MILE_COUNTS, PET_MILE_FMT: PET_MILE_FMT,
+  petStarCounts: petStarCounts, petMilestoneState: petMilestoneState, petMileStatText: petMileStatText, petMileShortText: petMileShortText,
+  petCollectionBoardHtml: petCollectionBoardHtml, petMileTableHtml: petMileTableHtml, petTileHtml: petTileHtml, petDetailSheetHtml: petDetailSheetHtml,
+  petGridList: petGridList, petOwnedSpeciesCount: petOwnedSpeciesCount, petMpColVals: petMpColVals, mergeAllPets: mergeAllPets,
+  getPetUI: function () { return { grade: petFilterGrade, ownedOnly: petOwnedOnly, mileOpen: petMileOpen, sel: petSel }; },
+  setPetUI: function (o) { if (o) { if (o.grade !== undefined) petFilterGrade = o.grade; if (o.ownedOnly !== undefined) petOwnedOnly = !!o.ownedOnly; if (o.mileOpen !== undefined) petMileOpen = !!o.mileOpen; if (o.sel !== undefined) petSel = o.sel; } return { grade: petFilterGrade, ownedOnly: petOwnedOnly, mileOpen: petMileOpen, sel: petSel }; },
+  petDetailSheetHtmlFor: function (id) { return petDetailSheetHtml(id, petCollectionStats(save), save && save.settings ? (save.settings.pet | 0) : 0); },
   petStarMul: petStarMul, petAwakeStateText: petAwakeStateText, petStarStepsText: petStarStepsText, petStarBuffText: petStarBuffText, petStatSummaryText: petStatSummaryText,
   MAP_ORDER: MAP_ORDER, MAPS: MAPS, mapUnlocked: mapUnlocked, selectedMapId: selectedMapId, mapClearsOf: mapClearsOf, mapDropWeights: mapDropWeights, UNDEAD: UNDEAD,
   BGM: Bgm, BGM_THEMES: BGM_THEMES, BGM_ORDER: BGM_ORDER, bgmToggle: bgmToggle,
