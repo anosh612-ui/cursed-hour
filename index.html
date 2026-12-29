@@ -125,7 +125,7 @@ button{font-family:inherit;color:inherit}
 .dpill.sel i{color:#d9c9a6}
 .dpill[data-diff="hell"].sel{border-color:#ff9a5c;background:linear-gradient(180deg,#3d2214,#1c1008);color:#ffd0a8;box-shadow:0 0 0 1px rgba(255,154,92,.45)}
 .dpill[data-diff="inferno"].sel{border-color:#ff4d3d;background:linear-gradient(180deg,#401410,#1d0705);color:#ffc0b4;box-shadow:0 0 0 1px rgba(255,77,61,.5)}
-.diffhint{margin:-4px 0 0;text-align:center;font-size:10.5px;line-height:1.35;color:#e0c690;word-break:keep-all}
+.diffhint{margin:-4px 0 0;text-align:center;font-size:9.5px;line-height:1.3;color:#e0c690;word-break:keep-all}
 .pdiff{margin:0;text-align:center;font-size:11.5px;font-weight:800;color:#ffd98a;word-break:keep-all}
 
 /* ============ Screens ============ */
@@ -136,7 +136,7 @@ button{font-family:inherit;color:inherit}
   radial-gradient(90% 55% at 50% 108%, rgba(128,62,26,.32), transparent 60%),
   linear-gradient(180deg, rgba(8,15,12,.64), rgba(6,11,9,.82));
   padding-top:calc(var(--safe-t) + 12px);padding-bottom:calc(var(--safe-b) + 14px)}
-.title-wrap{width:100%;max-width:430px;margin:auto;display:flex;flex-direction:column;gap:4px}
+.title-wrap{width:100%;max-width:430px;margin:auto;display:flex;flex-direction:column;gap:3px}
 .title-head{display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center}
 .emblem{width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:28px;filter:drop-shadow(0 0 12px rgba(230,194,122,.7))}
 #titleScreen h1{margin:0;font-family:var(--font-display);font-weight:900;font-size:40px;line-height:1.12;letter-spacing:.04em;
@@ -153,13 +153,13 @@ button{font-family:inherit;color:inherit}
 .tbtn.off{color:#8c9c90;border-color:#2a4438}
 .tbtn.lull{color:#ffe2b0;border-color:#7a5a2e}
 .pbtn.lull{color:#ffe2b0;border-color:#7a5a2e}
-/* 3단계: 맵 선택 알약 4종 */
-.maps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-.mpill{min-height:44px;padding:2px 2px;border-radius:11px;border:1px solid var(--line);background:rgba(12,24,18,.84);color:#cfe0d2;font-size:11px;font-weight:800;line-height:1.15;letter-spacing:-.01em;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;word-break:keep-all;min-width:0;overflow:hidden}
+/* 29차: 3대 맵 선택 알약 3버튼 1줄 */
+.maps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.mpill{min-height:44px;padding:2px 2px;border-radius:11px;border:1px solid var(--line);background:rgba(12,24,18,.84);color:#cfe0d2;font-size:11.5px;font-weight:800;line-height:1.15;letter-spacing:-.01em;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;word-break:keep-all;min-width:0;overflow:hidden}
 .mpill:active{transform:scale(.96)}
 .mpill.sel{border-color:var(--gold);background:linear-gradient(180deg,#3c3218,#1d1709);color:#ffe6ae;box-shadow:0 0 0 1px rgba(230,194,122,.5)}
 .mpill.locked{color:#7f9386;border-color:#263d33;background:rgba(8,16,12,.7)}
-.maphint{margin:-5px 0 0;text-align:center;font-size:10.5px;line-height:1.35;color:#93a899;word-break:keep-all}
+.maphint{margin:-5px 0 0;text-align:center;font-size:9.5px;line-height:1.3;color:#93a899;word-break:keep-all}
 .maphint.lock{color:#e0a86a}
 .hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .hcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 6px 7px;border-radius:14px;border:1.5px solid var(--line);
@@ -342,9 +342,11 @@ button{font-family:inherit;color:inherit}
   .hcard .hpass{margin-top:2px;padding:1px 4px}
   .tagline{font-size:10px;margin-top:3px}
   .mpill{min-height:42px}
+  .title-wrap{gap:1px}   /* 29차: 3맵·드랍 힌트 2줄 압축 대응 */
   .dpill{min-height:34px}
-  .dpill i{font-size:8px}
-  .diffhint{font-size:9.5px;margin-top:-3px}
+  .dpill i{font-size:7.5px}
+  .maphint{font-size:9px;line-height:1.25;margin-top:-4px}
+  .diffhint{font-size:8.5px;line-height:1.25;margin-top:-3px}
   .startbtn{min-height:46px;font-size:19px}
 }
 @media (max-height: 620px){
@@ -377,6 +379,11 @@ button{font-family:inherit;color:inherit}
   .fslot{min-height:64px}
   .fslot .fsglyph{font-size:22px}
   .sinfo b{font-size:13px}
+  /* 29차: 3맵 힌트·드랍 힌트(2줄) 압축 대응 — 320x568 한 화면 유지 */
+  .title-wrap{gap:1px}
+  .maphint{font-size:9px;line-height:1.25;margin-top:-4px}
+  .diffhint{font-size:8.5px;line-height:1.25;margin-top:-4px}
+  .dpill i{font-size:7.5px}
 }
 
 /* ============ 합성 UX 대개조: 3칸 재료 슬롯 · 등급 칩 · 결과 팝업 카드 ============ */
@@ -1132,6 +1139,63 @@ button{font-family:inherit;color:inherit}
   .rgly,.rgly .sk-art{width:22px;height:22px}
 }
 
+/* ===== 29차: 👑 태초 · 창세의 신검 — 천상 그라데이션 광채 · 별빛 스파클 (장비창/상세 모달/랭킹 [태초]) ===== */
+@keyframes genBorder{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes genTwinkle{0%,100%{opacity:.22;transform:scale(.62) rotate(0deg)}50%{opacity:1;transform:scale(1.18) rotate(45deg)}}
+@keyframes genPulse{0%,100%{filter:drop-shadow(0 0 4px rgba(196,181,253,.75)) drop-shadow(0 0 10px rgba(253,230,138,.35))}50%{filter:drop-shadow(0 0 9px rgba(103,232,249,.85)) drop-shadow(0 0 18px rgba(253,230,138,.62))}}
+@keyframes genAura{0%,100%{opacity:.55}50%{opacity:1}}
+.genesis-banner{position:relative;display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:13px;overflow:hidden;border:1.5px solid transparent;
+  background:linear-gradient(rgba(20,15,36,.96),rgba(16,12,30,.96)) padding-box,linear-gradient(110deg,#c4b5fd,#67e8f9,#fef3c7,#fde68a,#c4b5fd) border-box;
+  background-size:100% 100%,300% 300%;animation:genBorder 5s linear infinite,genAura 2.6s ease-in-out infinite}
+.genesis-banner::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 14% 30%,rgba(255,255,255,.85) 0 1px,transparent 2px),radial-gradient(circle at 78% 22%,rgba(165,243,252,.9) 0 1.2px,transparent 2.4px),radial-gradient(circle at 64% 80%,rgba(253,230,138,.9) 0 1px,transparent 2.2px),radial-gradient(circle at 32% 82%,rgba(196,181,253,.85) 0 1px,transparent 2px);
+  animation:genAura 1.9s ease-in-out infinite}
+.gb-ic{position:relative;flex:0 0 52px;height:52px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 45%,rgba(196,181,253,.45),rgba(103,232,249,.16) 55%,rgba(253,230,138,.08) 100%);border:1px solid rgba(253,230,138,.55)}
+.gb-ic img{width:46px;height:46px;object-fit:contain;animation:genPulse 2.8s ease-in-out infinite}
+.gb-body{flex:1;min-width:0}
+.gb-title{font-family:var(--font-display);font-weight:900;font-size:13px;line-height:1.25;letter-spacing:.02em;
+  background:linear-gradient(90deg,#fef3c7,#fde68a,#a5f3fc,#fef3c7);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
+.gb-sub{font-size:9.5px;line-height:1.35;color:#cfc4ea;word-break:keep-all}
+.gb-claim{flex:0 0 auto;min-height:40px;padding:0 10px;border-radius:11px;border:1px solid #fff7c2;cursor:pointer;color:#1b1206;font-size:11px;font-weight:900;letter-spacing:.02em;white-space:nowrap;
+  background:linear-gradient(90deg,#fde68a,#fef3c7,#67e8f9,#fde68a);background-size:250% 100%;animation:genBorder 3.2s linear infinite}
+.gb-claim:active{transform:scale(.96)}
+.genesis-card{position:relative;display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:13px;border:1.5px solid transparent;overflow:hidden;cursor:pointer;min-width:0;
+  background:linear-gradient(rgba(22,16,40,.95),rgba(14,11,28,.95)) padding-box,linear-gradient(110deg,#c4b5fd,#67e8f9,#fef3c7,#fde68a,#c4b5fd) border-box;
+  background-size:100% 100%,300% 300%;animation:genBorder 5s linear infinite}
+.genesis-card::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 10% 20%,rgba(255,255,255,.8) 0 1px,transparent 2px),radial-gradient(circle at 90% 30%,rgba(165,243,252,.85) 0 1.2px,transparent 2.4px),radial-gradient(circle at 52% 88%,rgba(253,230,138,.85) 0 1px,transparent 2.2px);animation:genAura 2.2s ease-in-out infinite}
+.genesis-card.on{background:linear-gradient(rgba(40,28,66,.96),rgba(16,12,34,.96)) padding-box,linear-gradient(110deg,#fde68a,#c4b5fd,#67e8f9,#fef3c7,#fde68a) border-box;background-size:100% 100%,300% 300%}
+.gc-ic{position:relative;flex:0 0 46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 45%,rgba(196,181,253,.5),rgba(103,232,249,.18) 55%,rgba(253,230,138,.1) 100%);border:1px solid rgba(253,230,138,.55)}
+.gc-ic img{width:42px;height:42px;object-fit:contain;animation:genPulse 2.8s ease-in-out infinite}
+.gc-star{position:absolute;width:10px;height:10px;pointer-events:none;background:linear-gradient(180deg,#fff,#fde68a);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:genTwinkle 2.3s ease-in-out infinite}
+.gc-star.s1{top:-3px;right:-3px}
+.gc-star.s2{bottom:-1px;left:-3px;animation-delay:.75s;width:8px;height:8px}
+.gc-star.s3{top:5px;left:-4px;animation-delay:1.4s;width:7px;height:7px;background:linear-gradient(180deg,#e0f2fe,#67e8f9)}
+.gc-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.gc-n{font-family:var(--font-display);font-weight:900;font-size:12.5px;line-height:1.25;letter-spacing:.01em;
+  background:linear-gradient(90deg,#fef3c7,#fde68a,#a5f3fc,#fef3c7);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 2px rgba(0,0,0,.85))}
+.gc-s{font-size:9.5px;line-height:1.3;color:#cfc4ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc-tag{font-size:9px;line-height:1.3;color:#ffe2a0;font-weight:800}
+.gc-btn{flex:0 0 auto;min-height:38px;padding:0 9px;border-radius:10px;border:1px solid rgba(253,230,138,.6);background:rgba(30,22,54,.9);color:#ffe2a0;font-size:10.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+.gc-btn.on{border-color:#8fe6b0;color:#0f2418;background:linear-gradient(180deg,#b8f5c9,#6fd99a)}
+.gc-btn:active{transform:scale(.96)}
+.eslot.genesis{position:relative;overflow:hidden;border:1.5px solid transparent;
+  background:linear-gradient(rgba(26,18,48,.94),rgba(14,11,30,.94)) padding-box,linear-gradient(110deg,#c4b5fd,#67e8f9,#fef3c7,#fde68a,#c4b5fd) border-box;
+  background-size:100% 100%,300% 300%;animation:genBorder 5s linear infinite}
+.eslot.genesis .fic img{animation:genPulse 2.8s ease-in-out infinite}
+.eslot.genesis .eslot-n{background:linear-gradient(90deg,#fef3c7,#fde68a,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.im-ic.genesis-ic{position:relative;overflow:visible;border:1.5px solid transparent;border-radius:14px;
+  background:radial-gradient(circle at 50% 45%,rgba(196,181,253,.5),rgba(103,232,249,.18) 55%,rgba(253,230,138,.1) 100%) padding-box,linear-gradient(110deg,#c4b5fd,#67e8f9,#fef3c7,#fde68a,#c4b5fd) border-box;
+  background-size:100% 100%,300% 300%;animation:genBorder 5s linear infinite}
+.im-ic.genesis-ic img{animation:genPulse 2.8s ease-in-out infinite}
+.genesis-name{background:linear-gradient(90deg,#fef3c7,#fde68a,#a5f3fc,#fef3c7);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 4px rgba(0,0,0,.85))}
+.sc-tag.gen{border-color:#fde68a;color:#20160a;background:linear-gradient(90deg,#fde68a,#fef3c7,#a5f3fc);font-weight:900}
+.genesis-aura-line{margin-top:2px;padding:6px 8px;border-radius:10px;border:1px solid rgba(165,243,252,.4);background:rgba(24,20,48,.7);font-size:10.5px;line-height:1.45;color:#d9d1f7;word-break:keep-all}
+.rk-genesis{display:inline-block;margin-right:3px;padding:0 4px;border-radius:6px;font:900 9px/1.55 var(--font-num);letter-spacing:.01em;color:#20160a;background:linear-gradient(90deg,#fde68a,#fef3c7,#fbbf24);border:1px solid #fff7c2;white-space:nowrap;box-shadow:0 0 8px rgba(253,224,71,.45);vertical-align:1px}
+.srvrow .nm .rk-genesis{font-size:8.5px;padding:0 3px}
+
 </style>
 </head>
 <body>
@@ -1246,16 +1310,15 @@ button{font-family:inherit;color:inherit}
         </button>
       </div>
       <div class="maps" id="mapRow" role="radiogroup" aria-label="사냥터 선택">
-        <button class="mpill sel" type="button" data-map="island">말하는 섬</button>
-        <button class="mpill locked" type="button" data-map="gludio">🔒 글루디오 던전</button>
-        <button class="mpill locked" type="button" data-map="dragon">🔒 용의 계곡</button>
+        <button class="mpill sel" type="button" data-map="normal">일반맵</button>
+        <button class="mpill locked" type="button" data-map="island">🔒 말하는 섬</button>
         <button class="mpill locked" type="button" data-map="tower">🔒 오만의 탑</button>
       </div>
-      <p class="maphint" id="mapHint">말하는 섬 · 표준 골드·드랍</p>
+      <p class="maphint" id="mapHint">일반맵 · 몹 HP×1.0·공×1.0·방어 0% | 보상 골드·주문서·장비 ×1.0</p>
       <div class="diffs" id="diffRow" role="radiogroup" aria-label="난이도 선택">
-        <button class="dpill sel" type="button" data-diff="normal" aria-label="보통 난이도 선택"><b>보통</b><i>몹×1.0 · 골드×1.0</i></button>
-        <button class="dpill" type="button" data-diff="hell" aria-label="지옥 난이도 선택"><b>지옥</b><i>몹×2.6 · 골드×1.85</i></button>
-        <button class="dpill" type="button" data-diff="inferno" aria-label="불지옥 난이도 선택"><b>불지옥</b><i>몹×25 · 골드×3.1</i></button>
+        <button class="dpill sel" type="button" data-diff="normal" aria-label="보통 난이도 선택 (최고 드랍 전설 0.3%, 신화·유일 0%)"><b>보통</b><i>전설 0.3%</i></button>
+        <button class="dpill" type="button" data-diff="hell" aria-label="지옥 난이도 선택 (최고 드랍 신화 0.15%, 유일 0%)"><b>지옥</b><i>신화 0.15%</i></button>
+        <button class="dpill" type="button" data-diff="inferno" aria-label="불지옥 난이도 선택 (최고 드랍 유일 0.05%)"><b>불지옥</b><i>유일 0.05%</i></button>
       </div>
       <p class="diffhint" id="diffHint">보통 — 몹×1.0·공×1.0·보스×1.0·골드×1.0·물량×1.0</p>
       <button id="startBtn" class="startbtn" type="button">모험 시작</button>
@@ -2739,44 +2802,66 @@ function getEquippedPet(saveObj) {
 function petBaseGradeOf(p) { const d = p && PETS[migratePetId(p.id)]; const g = (d && d.baseGrade != null) ? d.baseGrade : ((p && p.grade) | 0); return PET_GRADES[clamp(g | 0, 0, PET_GRADES.length - 1)] || PET_GRADES[0]; }
 function petDisplayName(p) { const d = PETS[migratePetId(p.id)]; const bg = petBaseGradeOf(p); return '[' + bg.name + '] ' + d.name + ' · ' + petStars(p) + '성'; }
 
-/* ---------- 맵 4종 ---------- */
-const MAP_ORDER = ['island', 'gludio', 'dragon', 'tower'];
+/* ---------- 29차: 3대 맵 압축 — 일반맵 · 말하는 섬 · 오만의 탑 (글루디오 던전·용의 계곡 제거) ----------
+   · 일반맵 = 기본/필수 파밍 구간(이전 기본 'island' 자리) · 말하는 섬 = 재화 도파민 · 오만의 탑 = 장비·엔드게임
+   · 맵마다 몹 HP·공격·보스 HP·방어(받피감) 배율이 있고, 난이도(보통/지옥/불지옥) 배율과 곱연산된다
+   · 보상 배율(골드·주문서·장비·축복·펫알·가루/조각·신화/유일 가중치·협동 보스 딜)도 맵별로 곱해진다 */
+const MAP_ORDER = ['normal', 'island', 'tower'];
+const MAP_LEGACY_ORDER = ['island', 'gludio', 'dragon', 'tower'];             // 29차 이전 4맵 순서(세이브·CH2 호환 전용)
+const MAP_LEGACY_TO_NEW = { island: 'normal', gludio: 'normal', dragon: 'island', tower: 'tower' };
 const MAPS = {
+  normal: {
+    id: 'normal', name: '일반맵', short: '일반맵', role: '기본 / 필수 파밍 구간', tint: null, shade: 0.30,
+    goldMul: 1.0, scrollMul: 1.0, itemMul: 1.0, blessedMul: 1.0, eggMul: 1.0, dustMul: 1.0, mythicMul: 1.0, coopBossDmgMul: 1.0,
+    mobHpMul: 1.0, mobAtkMul: 1.0, bossHpMul: 1.0, defReduce: 0, highGrade: 1.0,
+    particle: 'spore', color: '#8fd6a8',
+    desc: '몹 HP×1.0·공×1.0·방어 0% | 보상 골드·주문서·장비 ×1.0',
+    unlockText: '기본 오픈',
+  },
   island: {
-    id: 'island', name: '말하는 섬', short: '말하는 섬', tint: null, shade: 0.30, goldMul: 1.00, scrollMul: 1.0, itemMul: 1.0, highGrade: 1.0,
-    particle: 'spore', color: '#8fd6a8', desc: '표준 골드·드랍', unlockText: '기본 오픈',
-  },
-  gludio: {
-    id: 'gludio', name: '글루디오 던전', short: '글루디오', tint: 'rgba(38,12,58,0.36)', shade: 0.26, goldMul: 1.25, scrollMul: 1.3, itemMul: 1.0, highGrade: 1.0,
-    particle: 'torch', color: '#c07bff', desc: '골드 ×1.25 · 주문서 드랍 ×1.3', unlockText: '1회 클리어 또는 300초 생존',
-  },
-  dragon: {
-    id: 'dragon', name: '용의 계곡', short: '용의 계곡', tint: 'rgba(120,28,8,0.36)', shade: 0.26, goldMul: 1.55, scrollMul: 1.0, itemMul: 1.35, highGrade: 1.0,
-    particle: 'ember', color: '#ff8a4a', desc: '골드 ×1.55 · 장비 드랍 ×1.35', unlockText: '글루디오 클리어 또는 총 클리어 2회',
+    id: 'island', name: '말하는 섬', short: '말하는 섬', role: '재료·재화 도파민 폭발!', tint: 'rgba(18,66,40,0.30)', shade: 0.28,
+    goldMul: 3.0, scrollMul: 5.0, itemMul: 1.0, blessedMul: 4.0, eggMul: 5.0, dustMul: 5.0, mythicMul: 1.0, coopBossDmgMul: 1.0,
+    mobHpMul: 2.2, mobAtkMul: 1.6, bossHpMul: 2.5, defReduce: 0.15, highGrade: 1.0,
+    particle: 'spore', color: '#8fd6a8',
+    desc: '몹 HP×2.2·공×1.6·보스 HP×2.5·방어 +15% | 골드×3·주문서×5·축복×4·펫알×5·가루/조각×5',
+    unlockText: '일반맵 1회 클리어 또는 300초 생존',
   },
   tower: {
-    id: 'tower', name: '오만의 탑', short: '오만의 탑', tint: 'rgba(34,24,108,0.38)', shade: 0.26, goldMul: 2.00, scrollMul: 1.0, itemMul: 1.0, highGrade: 1.7,
-    particle: 'rune', color: '#ffe08a', desc: '골드 ×2.0 · 고등급 빛기둥 가중치 상향', unlockText: '용의 계곡 클리어 또는 총 클리어 3회',
+    id: 'tower', name: '오만의 탑', short: '오만의 탑', role: '장비·엔드게임 결전 성지!', tint: 'rgba(34,24,108,0.38)', shade: 0.26,
+    goldMul: 6.0, scrollMul: 1.0, itemMul: 5.0, blessedMul: 1.0, eggMul: 1.0, dustMul: 1.0, mythicMul: 6.0, coopBossDmgMul: 2.5,
+    mobHpMul: 4.5, mobAtkMul: 2.3, bossHpMul: 5.0, defReduce: 0.25, highGrade: 1.0,
+    particle: 'rune', color: '#ffe08a',
+    desc: '몹 HP×4.5·공×2.3·보스 HP×5.0·방어 +25% | 골드×6·장비×5·신화/유일×6·협동 보스 딜×2.5',
+    unlockText: '말하는 섬 클리어 또는 총 클리어 3회',
   },
 };
 function mapClearsOf(saveObj, id) {
   const mc = saveObj && saveObj.mapClears; return (mc && isFiniteNum(mc[id])) ? mc[id] : 0;
 }
 function mapUnlocked(saveObj, id) {
-  if (id === 'island') return true;
+  if (id === 'normal') return true;
   const s = saveObj || {};
   const clears = isFiniteNum(s.clears) ? s.clears : 0;
   const best = isFiniteNum(s.bestTime) ? s.bestTime : 0;
-  if (id === 'gludio') return mapClearsOf(s, 'gludio') > 0 || clears >= 1 || best >= 300;
-  if (id === 'dragon') return mapClearsOf(s, 'dragon') > 0 || mapClearsOf(s, 'gludio') > 0 || clears >= 2;
-  if (id === 'tower') return mapClearsOf(s, 'tower') > 0 || mapClearsOf(s, 'dragon') > 0 || clears >= 3;
+  if (id === 'island') return mapClearsOf(s, 'island') > 0 || mapClearsOf(s, 'normal') > 0 || clears >= 1 || best >= 300;
+  if (id === 'tower') return mapClearsOf(s, 'tower') > 0 || mapClearsOf(s, 'island') > 0 || clears >= 3;
   return false;
 }
 function selectedMapId(saveObj) {
   const s = saveObj || save;
   const id = s && s.settings && s.settings.map;
-  return (id && MAPS[id] && mapUnlocked(s, id)) ? id : 'island';
+  return (id && MAPS[id] && mapUnlocked(s, id)) ? id : 'normal';
 }
+/* 29차: 구 4맵(말하는 섬 기본·글루디오·용의 계곡·오만의 탑) 세이브/CH2 안전 마이그레이션 — 클리어 횟수·기록 보존(합산) */
+function legacyMapClearsMerge(mc) {
+  const out = { normal: 0, island: 0, tower: 0 };
+  if (!mc || typeof mc !== 'object') return out;
+  out.normal = (isFiniteNum(mc.island) ? mc.island : 0) + (isFiniteNum(mc.gludio) ? mc.gludio : 0) + (isFiniteNum(mc.dragon) ? mc.dragon : 0);
+  out.island = 0;   // 새 '말하는 섬' 클리어는 이 패치부터 기록
+  out.tower = isFiniteNum(mc.tower) ? mc.tower : 0;
+  return out;
+}
+function isLegacyMapClears(mc) { return !!(mc && typeof mc === 'object' && !isFiniteNum(mc.normal) && (isFiniteNum(mc.gludio) || isFiniteNum(mc.dragon))); }
 const UNDEAD = { skeleton: 1, fallen: 1, ghoul: 1, zombie: 1, baphomet: 1, deathknight: 1, andariel: 1, lichking: 1, baal: 1 };
 
 /* =========================================================================
@@ -2807,8 +2892,8 @@ const WEAPON_CLASSES = ['knight', 'elf', 'mage', 'necro'];
 const WEAPON_CLASS_NAME = { knight: '기사', elf: '요정', mage: '마법사', necro: '네크로' };
 const WEAPON_CLASS_ICON = { knight: 'assets/weapon_knight.png', elf: 'assets/weapon_elf.png', mage: 'assets/weapon_mage.png', necro: 'assets/weapon_necro.png' };
 const WEAPON_NAMES = {
-  knight: ['낡은 대검', '강철 대검', '기사단의 대검', '데스블레이드', '커츠의 검', '진명황의 집행검', '👑 황혼의 집행검'],
-  elf:    ['참나무 활', '엘븐 보우', '장궁', '바람의 활', '사이하의 활', '악마의 활', '👑 신성한 사이하의 활'],
+  knight: ['낡은 대검', '강철 대검', '기사단의 대검', '데스블레이드', '커츠의 검', '진명황의 집행검', '👑 그랑카인의 분노'],
+  elf:    ['참나무 활', '엘븐 보우', '장궁', '바람의 활', '사이하의 활', '악마의 활', '👑 가이아의 격노'],
   mage:   ['나무 지팡이', '마력의 지팡이', '수정 지팡이', '빙결의 지팡이', '바포메트의 지팡이', '제론의 지팡이', '👑 얼음 여왕의 지팡이'],
   necro:  ['무딘 낫', '해골 낫', '영혼의 낫', '죽음의 낫', '혈월의 낫', '리치의 낫', '👑 사신의 대낫'],
 };
@@ -2830,8 +2915,9 @@ function weaponClassMatches(it, hc) {
   if (!it || it.slot !== 'weapon') return false;
   return weaponClassOf(it) === (hc || heroClass());
 }
-function weaponIconSrc(it, hc) { const c = weaponDisplayClass(it, hc); return WEAPON_CLASS_ICON[c] || SLOT_ICON.weapon; }
+function weaponIconSrc(it, hc) { if (it && it.genesis) return GENESIS.icon; const c = weaponDisplayClass(it, hc); return WEAPON_CLASS_ICON[c] || SLOT_ICON.weapon; }
 function weaponNameOf(it, hc) {
+  if (it && it.genesis) return GENESIS.name;   // 29차: 👑 태초 · 창세의 신검
   const g = Math.max(0, Math.min(GRADES.length - 1, it.grade | 0));
   const list = WEAPON_NAMES[weaponDisplayClass(it, hc)] || WEAPON_NAMES.knight;
   return list[g] || list[0];
@@ -2849,6 +2935,7 @@ function rollWeaponClass(rng, hc) {
 }
 function weaponBadgeHtml(it, hc) {
   if (!it || it.slot !== 'weapon') return '';
+  if (it.genesis) return '<span class="wbadge match" title="계정 공용 — 기사·요정·마법사·사령 4직업 전원 동시 착용">태초 공용</span>';
   const cls = weaponDisplayClass(it, hc), match = weaponClassMatches(it, hc);
   const tip = WEAPON_CLASS_NAME[cls] + ' 전용 무기 — ' + WEAPON_CLASS_NAME[cls] + '만 장착 가능' + (match ? ' · 직업 일치 공격력 +15%' : '');
   return '<span class="wbadge' + (match ? ' match' : '') + '" title="' + escHtml(tip) + '">' +
@@ -2856,6 +2943,7 @@ function weaponBadgeHtml(it, hc) {
 }
 function weaponBonusHtml(it, hc) {
   if (!weaponClassMatches(it, hc)) return '';
+  if (it.genesis) return '<span class="wbonus">👑 태초 공용! 공격력 +' + WEAPON_CLASS_BONUS_PCT + '%</span>';
   return '<span class="wbonus">⚔️ 직업 일치! 공격력 +' + WEAPON_CLASS_BONUS_PCT + '%</span>';
 }
 /* 28.2차: 등급 서열 절대 보장 — 부가 옵션은 `base × 등급 밴드`로 롤한다.
@@ -3085,6 +3173,19 @@ const GRADE_WEIGHTS = {   // 12차 하드코어: 전설·영웅을 한 번 더 �
   elite: [36, 35, 22, 6.2, 0.745, 0.05, 0.005],
   boss:  [26, 36, 26, 10.6, 1.025, 0.35, 0.025],
 };
+/* 29차: 난이도별 드랍 등급 잠금(1-A) — 각 난이도 최고 등급과 확률(아이템 1개 드랍 기준) · 그 위 등급은 가중치 0 → 절대 드랍 불가
+   · 보통: 일반~영웅 주력 · 전설 0.3% · 신화/유일 0%   (보스 처치 시 최고 등급 확률 ×bossBonus)
+   · 지옥: 희귀~전설 주력 · 신화 0.15% · 유일 0%      (+9 전설 권장)
+   · 불지옥: 영웅~신화 주력 · 유일 0.05%              (+9 신화 권장 · 유일 착용 시 쾌적) */
+const DIFF_DROP = {
+  normal:  { id: 'normal',  maxGrade: 4, topName: '전설', topRate: 0.0030, bossBonus: 6, recommend: '입문' },
+  hell:    { id: 'hell',    maxGrade: 5, topName: '신화', topRate: 0.0015, bossBonus: 6, recommend: '+9 전설 권장' },
+  inferno: { id: 'inferno', maxGrade: 6, topName: '유일', topRate: 0.0005, bossBonus: 6, recommend: '+9 신화 권장' },
+};
+function diffDropOf(diffId) {
+  const id = (typeof diffId === 'string') ? diffId : ((diffId && diffId.id) || 'normal');
+  return DIFF_DROP[id] || DIFF_DROP.normal;
+}
 const DROP_RATES = {
   mob:   { item: 0.02, scroll: 0.003, blessed: 0, meringue: 0.01, magnet: 0.005 },   // 12차: 주문서 ×0.5 (0.006→0.003)
   elite: { item: 0.28, scroll: 0.03, blessed: 0, meringue: 0.15, magnet: 0 },        // 12차: 주문서 ×0.5 (0.06→0.03)
@@ -3398,8 +3499,8 @@ function aggregateEquip(saveObj, hc) {
     const sl = SLOT_IDS[i]; if (sl === 'weapon') continue;
     const it = eq[sl]; if (it) addItemStats(it, out, hclass);
   }
-  // 직업별 무기 장착칸: 그 직업(hclass)의 전용 무기만
-  const w = getEquippedWeapon(saveObj, hclass);
+  // 직업별 무기 장착칸: 그 직업(hclass)의 전용 무기만 — 29차: 창세의 신검 공용 착용 중이면 4직업 전원 창세의 신검
+  const w = effectiveWeapon(saveObj, hclass);
   if (w) addItemStats(w, out, hclass);
   out.cdrPct = Math.min(STAT_CAPS.cdrPct, out.cdrPct);
   out.healOnHit = Math.min(STAT_CAPS.healOnHit, out.healOnHit);
@@ -3407,6 +3508,146 @@ function aggregateEquip(saveObj, hc) {
   for (const k in out) out[k] = roundTo(out[k], 2);
   return out;
 }
+
+/* =========================================================================
+   29차: 👑 태초 · 창세의 신검 (최종 공용 신격 무기)
+   · 해금: 4직업 전용 무기(기사·요정·마법사·사령) 전부 '+9 유일' 달성 → 인벤토리(장비창)에 업적 축하 배너 + 수령 버튼
+   · 계정 공용: 1자루만 얻어도 4직업 전원이 동시에 착용(직업별 equippedWeapons 는 그대로 보존 — 해제 시 원래 무기로 즉시 복귀)
+   · 1회 획득 시 거래·분해·파괴 불가(가방 장비가 아닌 계정 공용 슬롯)
+   · 패시브 '천상의 심판': 착용 중 가만히 있어도 주변 적에게 신성 낙뢰 — 불지옥 기준 중간보스 ~3초 · 보스 ~5초 · 최종보스 ~10초
+   ========================================================================= */
+const GENESIS = {
+  uid: 0,
+  name: '👑 태초 · 창세의 신검',
+  icon: 'assets/weapon_genesis.png',
+  unlockEnh: 9,
+  unlockGrade: 6,
+  aura: {
+    interval: 0.5, radius: 320, maxTargets: 3,
+    fracMob: 0.50, fracMid: 1 / 6, fracBoss: 0.10, fracFinal: 0.05,   // 타격 1회당 대상 최대 체력 비율(불지옥 기준 6·10·20회 = 3·5·10초)
+    colors: ['#c4b5fd', '#67e8f9', '#fef3c7', '#fde68a'], label: '신성 심판',
+  },
+};
+function genesisDefault() { return { owned: false, equipped: false }; }
+function genesisNormalize(g) {
+  const d = genesisDefault();
+  if (!g || typeof g !== 'object' || Array.isArray(g)) return d;
+  d.owned = g.owned === true;
+  d.equipped = g.equipped === true && d.owned;
+  return d;
+}
+/* 가상의 창세의 신검 인스턴스 — 유일 무기 최상위 고정 옵션 + +10 초월(계정 공용) */
+function genesisWeaponFor(hclass) {
+  const cls = isWeaponClass(hclass) ? hclass : 'knight';
+  const opts = uniqueStatsOf('weapon').map(function (st) {
+    return { stat: st, val: optCeilVal(st, 6), unique: true, label: UNIQUE_LABELS[st] || ('유일 각인 · ' + OPT_DEFS[st].name) };
+  });
+  return { uid: GENESIS.uid, slot: 'weapon', grade: 6, enh: 10, locked: true, genesis: true, weaponClass: cls, opts: opts };
+}
+/* 4직업 전용 무기 '+9 유일' 보유 여부 — 가방·직업별 장착칸·equipped.weapon 미러 모두에서 확인 */
+function genesisClassProgress(saveObj) {
+  const s = saveObj || save;
+  const out = { knight: false, elf: false, mage: false, necro: false };
+  if (!s) return out;
+  const check = function (it) {
+    if (!it || it.slot !== 'weapon') return;
+    const c = weaponClassOf(it);
+    if (out[c]) return;
+    if ((it.grade | 0) === GENESIS.unlockGrade && (it.enh | 0) >= GENESIS.unlockEnh) out[c] = true;
+  };
+  if (Array.isArray(s.inventory)) for (let i = 0; i < s.inventory.length; i++) check(s.inventory[i]);
+  if (s.equippedWeapons) for (let i = 0; i < WEAPON_CLASSES.length; i++) check(s.equippedWeapons[WEAPON_CLASSES[i]]);
+  if (s.equipped && s.equipped.weapon) check(s.equipped.weapon);
+  return out;
+}
+function genesisReady(saveObj) { const p = genesisClassProgress(saveObj); return !!(p.knight && p.elf && p.mage && p.necro); }
+function genesisOwned(saveObj) { const s = saveObj || save; return !!(s && s.genesis && s.genesis.owned); }
+function genesisActive(saveObj) { const s = saveObj || save; return !!(s && s.genesis && s.genesis.owned && s.genesis.equipped); }
+/* 이 직업이 실제로 쓰는 무기 — 창세의 신검 공용 착용 중이면 4직업 전원에게 창세의 신검이 반환된다 */
+function effectiveWeapon(saveObj, heroId) {
+  const s = saveObj || save;
+  const cls = isWeaponClass(heroId) ? heroId : settingsHeroOf(s);
+  if (genesisActive(s)) return genesisWeaponFor(cls);
+  return getEquippedWeapon(s, cls);
+}
+/* 해금 조건 달성 → 신검 수령 (1회) */
+function claimGenesis(saveObj) {
+  const s = saveObj || save;
+  if (!s) return { ok: false, msg: '저장 데이터가 없습니다' };
+  if (!s.genesis) s.genesis = genesisDefault();
+  if (s.genesis.owned) return { ok: true, already: true, owned: true, equipped: !!s.genesis.equipped };
+  if (!genesisReady(s)) return { ok: false, msg: '4직업 전용 무기 전부 +9 유일 달성 시 해금됩니다', progress: genesisClassProgress(s) };
+  s.genesis.owned = true; s.genesis.equipped = true;
+  if (s === save) { persistSave(); if (typeof sfx === 'function') sfx('forgeOk'); }
+  return { ok: true, owned: true, equipped: true };
+}
+/* 계정 공용 착용 토글 — 4직업 전원 동시 착용/해제(직업별 장착 무기는 그대로 보존) */
+function setGenesisEquipped(on, saveObj) {
+  const s = saveObj || save;
+  if (!s) return { ok: false, msg: '저장 데이터가 없습니다' };
+  if (!s.genesis || !s.genesis.owned) return { ok: false, msg: '아직 창세의 신검을 보유하지 않았습니다' };
+  s.genesis.equipped = !!on;
+  if (s === save) { persistSave(); if (typeof sfx === 'function') sfx('forgeOk'); }
+  return { ok: true, equipped: s.genesis.equipped, equippedAll: s.genesis.equipped ? WEAPON_CLASSES.slice() : [] };
+}
+function genesisStatusLine(saveObj) {
+  const s = saveObj || save;
+  if (genesisOwned(s)) return genesisActive(s) ? '👑 태초 · 창세의 신검 — 4직업 공용 착용 중' : '👑 태초 · 창세의 신검 — 보유(대기)';
+  if (genesisReady(s)) return '👑 태초 · 창세의 신검 해금! — 장비창에서 수령';
+  return '';
+}
+/* 29차: 패시브 신성 심판 낙뢰 — 난이도·방어와 무관한 '최대 체력 비율' 피해(불지옥 기준 중보 ~3초 · 보스 ~5초 · 최종보스 ~10초) */
+function genesisAuraFrac(e) {
+  if (!e) return GENESIS.aura.fracMob;
+  if (e.isBoss) return e.final ? GENESIS.aura.fracFinal : GENESIS.aura.fracBoss;
+  if (e.isMidBoss) return GENESIS.aura.fracMid;
+  return GENESIS.aura.fracMob;
+}
+function strikeGenesis(run, e) {
+  if (!run || !e || e.dead || e.diving) return 0;
+  if (e.isBoss && e.shielded) { e.flash = 0.05; return 0; }   // 무적 토템 쉴드는 그대로 존중
+  const frac = genesisAuraFrac(e);
+  const dmg = e.maxHp * frac;
+  e.hp -= dmg; e.flash = 0.18; run.damageDealt += dmg;
+  const cols = GENESIS.aura.colors;
+  const jx = (hash01(e.uid * 1.7 + run.time * 3.1) - 0.5) * e.r * 0.9;
+  run.fx.push({ type: 'bolt', x1: e.x + jx * 2.4, y1: e.y - 300, x2: e.x + jx, y2: e.y - 6, t: 0, dur: 0.16, color: cols[1] });
+  run.fx.push({ type: 'bolt', x1: e.x + jx * 1.6, y1: e.y - 260, x2: e.x + jx, y2: e.y - 6, t: 0, dur: 0.14, color: cols[0] });
+  run.fx.push({ type: 'explosion', x: e.x, y: e.y, r: 20 + e.r * 0.55, t: 0, dur: 0.24, color: cols[2] });
+  if (!(typeof sleepState !== 'undefined' && sleepState && sleepState.active) && (e.isBoss || e.isMidBoss || e.elite || (run.genesisTextT || 0) <= run.time)) {
+    if (!e.isBoss && !e.isMidBoss && !e.elite) run.genesisTextT = run.time + 0.9;
+    addText(run, e.x, e.y - e.r - 16, GENESIS.aura.label, cols[3], e.isBoss ? 17 : 13, true);
+  }
+  if (e.hp <= e.maxHp * 1e-9) { e.hp = 0; killEnemy(run, e); }   // 부동소수점 잔차 허용(정확히 N회 타격에 처치)
+  return dmg;
+}
+function updateGenesisAura(run, dt) {
+  if (!run || !run.player || !run.player.genesis) return 0;
+  if (run.genesisAuraT == null) run.genesisAuraT = 0;
+  run.genesisAuraT += dt;
+  const iv = GENESIS.aura.interval;
+  if (run.genesisAuraT < iv) return 0;
+  run.genesisAuraT -= iv;
+  if (run.genesisAuraT > iv) run.genesisAuraT = 0;
+  const p = run.player;
+  const list = queryEnemies(run, p.x, p.y, GENESIS.aura.radius, []);
+  const cand = [];
+  for (let i = 0; i < list.length; i++) {
+    const e = list[i]; if (!e || e.dead || e.diving) continue;
+    const d = Math.hypot(e.x - p.x, e.y - p.y);
+    if (d > GENESIS.aura.radius + e.r) continue;
+    if (e.isBoss && e.shielded) continue;
+    cand.push({ e: e, d: d, pr: e.isBoss ? (e.final ? 4 : 3) : (e.isMidBoss ? 2 : (e.elite ? 1 : 0)) });
+  }
+  if (!cand.length) return 0;
+  cand.sort(function (a, b) { return (b.pr - a.pr) || (a.d - b.d); });
+  let hit = 0;
+  const n = Math.min(GENESIS.aura.maxTargets, cand.length);
+  for (let i = 0; i < n; i++) { strikeGenesis(run, cand[i].e); hit++; }
+  if (hit && !(typeof sleepState !== 'undefined' && sleepState && sleepState.active)) sfx('zap');
+  return hit;
+}
+
 function rollGrade(rng, weights) {
   let tot = 0; for (let i = 0; i < weights.length; i++) tot += weights[i];
   let r = rng() * tot;
@@ -3546,12 +3787,13 @@ function defaultSave() {
     emblemPity: { atk: 0, def: 0, hp: 0, crit: 0, greed: 0 },    // 25차: 각성 관문 축복 게이지(실패 누적 0~3 · 3이면 다음 100% 천장)
     nextUid: 1,
     bestTime: 0, runs: 0, clears: 0,
-    mapClears: { island: 0, gludio: 0, dragon: 0, tower: 0 },
+    mapClears: { normal: 0, island: 0, tower: 0 },   // 29차: 3대 맵 압축(일반맵·말하는 섬·오만의 탑)
     difficulty: 'normal',   // 22차: 'normal' | 'hell' | 'inferno' (구세이브에는 없음 → normalizeSave 가 'normal' 로 채운다)
-    settings: { sound: true, bgm: true, quality: 'high', hero: 'knight', autoDismantle: -1, map: 'island', pet: 0 },
+    settings: { sound: true, bgm: true, quality: 'high', hero: 'knight', autoDismantle: -1, map: 'normal', pet: 0 },   // 29차: 기본 맵 = 일반맵
     createdAt: 0, updatedAt: 0,
     /* 27차: 온라인 프로필 — 닉네임(2~10자)·자동 #4자리 태그·uid·알림 띠 ON/OFF·보스 보상 수령 기록 */
     online: { nick: '', tag: '', uid: '', feedOn: true, lastResTier: 0, raidPending: 0, claimedBossId: '' },
+    genesis: { owned: false, equipped: false },   // 29차: 👑 태초 · 창세의 신검(계정 공용 — 4직업 전용 무기 전부 +9 유일 달성 시 해금)
   };
 }
 
@@ -3615,7 +3857,7 @@ function validateSave(o) {
   if (o.mapClears != null) {
     if (typeof o.mapClears !== 'object' || Array.isArray(o.mapClears)) return { ok: false, error: 'mapClears 형식 오류' };
     for (const mk in o.mapClears) {
-      if (MAP_ORDER.indexOf(mk) < 0) return { ok: false, error: 'mapClears 맵 오류' };
+      if (MAP_ORDER.indexOf(mk) < 0 && MAP_LEGACY_ORDER.indexOf(mk) < 0) return { ok: false, error: 'mapClears 맵 오류' };
       if (!isFiniteNum(o.mapClears[mk]) || o.mapClears[mk] < 0) return { ok: false, error: 'mapClears 값 오류' };
     }
   };
@@ -3631,7 +3873,7 @@ function validateSave(o) {
   if (!HEROES[o.settings.hero]) return { ok: false, error: 'settings.hero 형식 오류' };
   if (o.settings.autoDismantle != null && (!Number.isInteger(o.settings.autoDismantle) || o.settings.autoDismantle < -1 || o.settings.autoDismantle > 5)) return { ok: false, error: 'settings.autoDismantle 형식 오류' };
   if (o.settings.bgm != null && typeof o.settings.bgm !== 'boolean') return { ok: false, error: 'settings.bgm 형식 오류' };
-  if (o.settings.map != null && !MAPS[o.settings.map]) return { ok: false, error: 'settings.map 형식 오류' };
+  if (o.settings.map != null && !MAPS[o.settings.map] && MAP_LEGACY_ORDER.indexOf(o.settings.map) < 0) return { ok: false, error: 'settings.map 형식 오류' };
   if (o.settings.pet != null && (!Number.isInteger(o.settings.pet) || o.settings.pet < 0)) return { ok: false, error: 'settings.pet 형식 오류' };
   /* 27차: 온라인 프로필 검증(선택 필드 — 구세이브에는 없고 normalizeSave 가 초기화) */
   if (o.online != null) {
@@ -3644,6 +3886,12 @@ function validateSave(o) {
     if (on.lastResTier != null && (!isFiniteNum(on.lastResTier) || on.lastResTier < 0 || Math.floor(on.lastResTier) !== on.lastResTier)) return { ok: false, error: 'online.lastResTier 값 오류' };
     if (on.raidPending != null && (!isFiniteNum(on.raidPending) || on.raidPending < 0 || Math.floor(on.raidPending) !== on.raidPending)) return { ok: false, error: 'online.raidPending 값 오류' };
     if (on.claimedBossId != null && (typeof on.claimedBossId !== 'string' || on.claimedBossId.length > 24)) return { ok: false, error: 'online.claimedBossId 형식 오류' };
+  }
+  /* 29차: 창세의 신검(선택 필드 — 구세이브에는 없고 normalizeSave 가 기본값으로 채운다) */
+  if (o.genesis != null) {
+    if (typeof o.genesis !== 'object' || Array.isArray(o.genesis)) return { ok: false, error: 'genesis 형식 오류' };
+    if (o.genesis.owned != null && typeof o.genesis.owned !== 'boolean') return { ok: false, error: 'genesis.owned 형식 오류' };
+    if (o.genesis.equipped != null && typeof o.genesis.equipped !== 'boolean') return { ok: false, error: 'genesis.equipped 형식 오류' };
   }
   return { ok: true };
 }
@@ -3681,8 +3929,13 @@ function normalizeSave(o) {
   if (ew[hero]) eq.weapon = ew[hero];
   const pity = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   if (o.pity) for (let g = 1; g <= 5; g++) { if (isFiniteNum(o.pity[g])) pity[g] = o.pity[g]; }
-  const mc = { island: 0, gludio: 0, dragon: 0, tower: 0 };
-  if (o.mapClears) for (let i = 0; i < MAP_ORDER.length; i++) { const k = MAP_ORDER[i]; if (isFiniteNum(o.mapClears[k])) mc[k] = o.mapClears[k]; }
+  /* 29차: 3대 맵 압축 마이그레이션 — 구 4맵 세이브는 일반맵으로 합산(클리어 횟수 보존), 선택 맵도 안전 매핑 */
+  const legacyMap = isLegacyMapClears(o.mapClears);
+  const mc = legacyMap ? legacyMapClearsMerge(o.mapClears) : { normal: 0, island: 0, tower: 0 };
+  if (!legacyMap && o.mapClears) for (let i = 0; i < MAP_ORDER.length; i++) { const k = MAP_ORDER[i]; if (isFiniteNum(o.mapClears[k])) mc[k] = o.mapClears[k]; }
+  let mapSel = MAPS[o.settings.map] ? o.settings.map : 'normal';
+  if (legacyMap && MAP_LEGACY_TO_NEW[o.settings.map]) mapSel = MAP_LEGACY_TO_NEW[o.settings.map];
+  if (!MAPS[mapSel] || !mapUnlocked({ mapClears: mc, clears: o.clears, bestTime: o.bestTime }, mapSel)) mapSel = 'normal';
   const pets = o.pets.map(function (p) { return { uid: p.uid, id: migratePetId(p.id), grade: p.grade }; });   // 16차: 옛 펫 id(mummy·etin·baphomet·drake·lich) → 새 9종 id 자동 매핑
   let petUid = Number.isInteger(o.settings.pet) ? o.settings.pet : 0;
   if (petUid && !pets.some(function (p) { return p.uid === petUid; })) petUid = 0;
@@ -3707,11 +3960,12 @@ function normalizeSave(o) {
     settings: {
       sound: o.settings.sound, bgm: o.settings.bgm !== false, quality: o.settings.quality, hero: o.settings.hero,
       autoDismantle: isFiniteNum(o.settings.autoDismantle) ? o.settings.autoDismantle : -1,
-      map: MAPS[o.settings.map] ? o.settings.map : 'island', pet: petUid,
+      map: mapSel, pet: petUid,
     },
     createdAt: isFiniteNum(o.createdAt) ? o.createdAt : 0,
     updatedAt: isFiniteNum(o.updatedAt) ? o.updatedAt : 0,
     online: onlineNormalize(o.online),
+    genesis: genesisNormalize(o.genesis),
   };
 }
 
@@ -3846,6 +4100,12 @@ function compactSave(saveObj) {
     while (c.length < 24) c.push(0);
     c.push([onl.nick || '', onl.tag || '', onl.uid || '', onl.feedOn === false ? 0 : 1, onl.lastResTier | 0, onl.raidPending | 0, onl.claimedBossId || '']);
   }
+  // 29차: 창세의 신검(칸 25 = [보유, 공용 장착]) — 없으면 예전과 바이트 동일
+  const gn = n.genesis || genesisDefault();
+  if (gn.owned || gn.equipped) {
+    while (c.length < 25) c.push(0);
+    c.push([gn.owned ? 1 : 0, gn.equipped ? 1 : 0]);
+  }
   return JSON.stringify(c);
 }
 
@@ -3868,10 +4128,19 @@ function expandSave(text) {
   // 24차: 칸 20 — 몬스터 39종 보유 목록 (구 코드에는 없는 확장 칸 → 없으면 빈 목록)
   if (c.length > 20 && Array.isArray(c[20])) for (let i = 0; i < c[20].length; i++) { const e = c[20][i]; if (!Array.isArray(e)) continue; const id = PET_MP_ORDER[e[1]]; if (id) pets.push({ uid: e[0], id: id, grade: e[2] }); }
   const pity = { 1: c[8][0], 2: c[8][1], 3: c[8][2], 4: c[8][3], 5: c[8][4] };
-  const mapClears = {};
-  MAP_ORDER.forEach(function (k, i) { mapClears[k] = c[13][i]; });
+  /* 29차: 구 4맵 CH2(c[13] 길이 4)는 일반맵 합산 + 선택 맵 안전 매핑, 새 CH2(길이 3)는 그대로 복원 */
   const st = c[14];
-  const settings = { sound: !!st[0], bgm: !!st[1], quality: CH2_QUAL[st[2]], hero: CH2_HERO[st[3]], autoDismantle: st[4], map: MAP_ORDER[st[5]], pet: st[6] };
+  const legacyCh2Map = c[13].length >= 4;
+  let mapClears, mapSel;
+  if (legacyCh2Map) {
+    mapClears = legacyMapClearsMerge({ island: c[13][0], gludio: c[13][1], dragon: c[13][2], tower: c[13][3] });
+    mapSel = MAP_LEGACY_TO_NEW[MAP_LEGACY_ORDER[st[5]]] || 'normal';
+  } else {
+    mapClears = {};
+    MAP_ORDER.forEach(function (k, i) { mapClears[k] = isFiniteNum(c[13][i]) ? c[13][i] : 0; });
+    mapSel = MAP_ORDER[st[5]] || 'normal';
+  }
+  const settings = { sound: !!st[0], bgm: !!st[1], quality: CH2_QUAL[st[2]], hero: CH2_HERO[st[3]], autoDismantle: st[4], map: mapSel, pet: st[6] };
   // 20차: 도감 최고 성급(칸 18 — 구 코드에는 없어 빈 맵 → normalizeSave 가 pets 에서 초기화)
   const petDex = {};
   if (c.length > 18 && Array.isArray(c[18])) for (let i = 0; i < PET_ORDER.length && i < c[18].length; i++) { const v = clamp(c[18][i] | 0, 0, 5); if (v > 0) petDex[PET_ORDER[i]] = v; }
@@ -3896,9 +4165,12 @@ function expandSave(text) {
     online.raidPending = isFiniteNum(e[5]) && e[5] > 0 ? Math.floor(e[5]) : 0;
     if (typeof e[6] === 'string') online.claimedBossId = e[6].replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24);
   }
+  // 29차: 창세의 신검(칸 25 = [보유, 공용 장착])
+  const genesis = genesisDefault();
+  if (c.length > 25 && Array.isArray(c[25])) { genesis.owned = c[25][0] === 1; genesis.equipped = c[25][1] === 1 && genesis.owned; }
   return {
     v: c[0], gold: c[1], dust: c[2], scrolls: scrolls, inventory: inventory, equipped: eq, equippedWeapons: ew, pets: pets, petDex: petDex, pity: pity,
-    emblems: emblems, emblemPity: emblemPity, online: online,
+    emblems: emblems, emblemPity: emblemPity, online: online, genesis: genesis,
     nextUid: c[9], bestTime: c[10], runs: c[11], clears: c[12], mapClears: mapClears, difficulty: difficulty, settings: settings,
     createdAt: c[15], updatedAt: c[16]
   };
@@ -4116,8 +4388,8 @@ function createRun(heroId, opts) {
   const hero = HEROES[heroId];
   if (!hero || hero.locked) throw new Error('선택할 수 없는 직업입니다: ' + heroId);
   const seed = (opts && opts.seed != null) ? (opts.seed >>> 0) : ((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0);
-  const wantMap = (opts && opts.map) || (save && save.settings && save.settings.map) || 'island';
-  const mapId = (MAPS[wantMap] && mapUnlocked(save, wantMap)) ? wantMap : ((opts && opts.map && MAPS[opts.map]) ? opts.map : 'island');
+  const wantMap = (opts && opts.map) || (save && save.settings && save.settings.map) || 'normal';
+  const mapId = (MAPS[wantMap] && mapUnlocked(save, wantMap)) ? wantMap : ((opts && opts.map && MAPS[opts.map]) ? opts.map : 'normal');
   const eqPet = (opts && opts.pet !== undefined) ? opts.pet : getEquippedPet(save);
   const diffSel = difficultyOf((opts && opts.difficulty) ? opts.difficulty : ((save && save.difficulty) || 'normal'));
   const run = {
@@ -4138,7 +4410,8 @@ function createRun(heroId, opts) {
       atk: hero.atk, def: hero.def, speed: hero.speed, atkSpeed: hero.atkSpeed, pickup: CFG.PICKUP_BASE,
       facing: 1, aim: 0, hurtCd: 0, heroCd: 0.25, evo: null, swingT: 0, lastDirX: 0, lastDirY: 1,
       critChance: CFG.CRIT_CHANCE, critMult: CFG.CRIT_MULT, cdrMul: 1, xpMul: 1, goldMul: 1, healOnHit: 0, eq: zeroStats(),
-      regen: 0, bossDmg: 1, lootMul: 1,
+      regen: 0, bossDmg: 1, lootMul: 1, genesis: genesisActive(save),   // 29차: 👑 태초 · 창세의 신검 공용 착용 시 천상 심판 오라
+
       counterCd: 0, resonanceCd: 0, elfMoveT: 0, elfStacks: 0, soulHealCd: 0, speedBase: hero.speed, atkSpeedBase: hero.atkSpeed,
       /* 7차 대격변: 직업 전용 버프 타이머 */
       blessingT: 0, immuneT: 0, immuneDr: 0, natureT: 0, counterBarrierT: 0, cbCd: 0, whirlT: 0, whirlTick: 0, blessPulseCd: 0,
@@ -4198,7 +4471,7 @@ function recalc(run) {
   const pb = petStats(run.pet);
   const pc = petCollectionStats(save);   // 20차: 도감 컬렉션(보유 최고 성급 영구 패시브) — pets 비면 전부 0
   const em = emblemStatsOf(save && save.emblems);   // 25차: 수호의 문양 5종 + 수호 공명 — 영구 스탯
-  const map = run.map || MAPS.island;
+  const map = run.map || MAPS.normal;
   // 21차: 만렙 후 무한 성장(패러곤) 각인 — 이번 판 실제 스탯에 즉시 누적
   const pgAtk = paragonCount(run, 'paragon_atk'), pgHaste = paragonCount(run, 'paragon_haste'), pgCrit = paragonCount(run, 'paragon_crit');
   const pgVital = paragonCount(run, 'paragon_vital'), pgGreed = paragonCount(run, 'paragon_greed');
@@ -4229,6 +4502,7 @@ function recalc(run) {
   p.regen = 0.5 * (L.lifeAmulet || 0) * pg('lifeAmulet');
   p.bossDmg = 1 + pb.bossDmgPct / 100 + em.bossDmgPct / 100;
   p.lootMul = 1 + 0.05 * luckyLv * pg('luckyDie') + em.dropPct / 100;
+  p.genesis = genesisActive(save);   // 29차: 👑 태초 · 창세의 신검 공용 착용 → 천상 헤일로 + 패시브 심판
   p.potionHealPct = em.potionHealPct;   // 25차 생명의 문양 — 물약 회복량(최대 60%)
   p.evadeDurBonus = em.evadeDur;        // 25차 광기의 문양 — EVADE(저스트 회피) 버프 지속 +(최대 3.0초)
   p.emblemHighGrade = em.highGradeMul;  // 25차 탐욕의 문양 — 고등급(전설·신화·유일) 가중치 배율(최대 ×2)
@@ -4297,6 +4571,7 @@ function stepRun(run, dt) {
   updateMidBossSpawns(run);
   updateEnemies(run, dt);
   buildHash(run);
+  updateGenesisAura(run, dt);   // 29차: 👑 태초 · 창세의 신검 패시브 — 천상의 심판 낙뢰
   updateHeroSkill(run, dt);
   updateSubSkills(run, dt);
   updateClassSkills(run, dt);
@@ -4582,13 +4857,23 @@ function hardcoreCurve(t) {
   if (t <= 480) return P + (t - 450) * (P * 0.2 / 30);                      // 7.5분(P) → 8분(P×1.2)
   return P * 1.2 + (t - 480) * CFG.HC_POST;                                 // 8분+ 완만한 선형 증가
 }
-/* 22차: 난이도 배율(D = 난이도 id/객체/run, 없으면 'normal') — 기존 호출부(1인자)는 보통 ×1.0 그대로 */
-function mobAtkScale(t, D) { return hardcoreCurve(t) * difficultyOf(D).mobAtk; }
-function bossAtkScale(t, D) { return (1 + (hardcoreCurve(t) - 1) * CFG.BOSS_ATK_CURVE) * difficultyOf(D).bossAtk; }
-function mobHpScale(t, D) { return CFG.MOB_HP_MUL * (1 + (hardcoreCurve(t) - 1) * CFG.MOB_HP_CURVE) * difficultyOf(D).mobHp; }
-/* 27.4차: 극악 헬지옥 — 적이 받는 피해 감소(불지옥 0.45 → ×0.55). 일반·정예·중보·보스 공통 단일 배율 */
-function enemyDamageMul(run) { const r = difficultyOf(run).mobDmgReduce || 0; return r > 0 ? Math.max(0, 1 - r) : 1; }
-function bossHpScale(t, D) { return (1 + (hardcoreCurve(t) - 1) * CFG.BOSS_HP_CURVE) * difficultyOf(D).bossHp; }
+/* 22차: 난이도 배율(D = 난이도 id/객체/run, 없으면 'normal') — 기존 호출부(1인자)는 보통 ×1.0 그대로
+   29차: 맵 배율(일반맵 ×1.0 · 말하는 섬 몹 HP×2.2/공×1.6/보스 HP×2.5 · 오만의 탑 몹 HP×4.5/공×2.3/보스 HP×5.0)과 곱연산 */
+function mapOf(o) {
+  if (!o) return MAPS.normal;
+  if (typeof o === 'string') return MAPS[o] || MAPS.normal;
+  if (o.map && o.map.id && MAPS[o.map.id]) return o.map;
+  if (o.mapId && MAPS[o.mapId]) return MAPS[o.mapId];
+  if (o.settings && MAPS[o.settings.map]) return MAPS[o.settings.map];
+  return MAPS.normal;
+}
+function mobAtkScale(t, D) { return hardcoreCurve(t) * difficultyOf(D).mobAtk * mapOf(D).mobAtkMul; }
+function bossAtkScale(t, D) { return (1 + (hardcoreCurve(t) - 1) * CFG.BOSS_ATK_CURVE) * difficultyOf(D).bossAtk * mapOf(D).mobAtkMul; }
+function mobHpScale(t, D) { return CFG.MOB_HP_MUL * (1 + (hardcoreCurve(t) - 1) * CFG.MOB_HP_CURVE) * difficultyOf(D).mobHp * mapOf(D).mobHpMul; }
+/* 27.4차: 극악 헬지옥 — 적이 받는 피해 감소(불지옥 0.45 → ×0.55). 일반·정예·중보·보스 공통 단일 배율
+   29차: 맵 방어(말하는 섬 +15% · 오만의 탑 +25%)와 곱연산 — 예: 불지옥×오만의 탑 = 0.55 × 0.75 = 0.4125 */
+function enemyDamageMul(run) { const dr = difficultyOf(run).mobDmgReduce || 0; const mr = mapOf(run).defReduce || 0; return Math.max(0, (1 - dr) * (1 - mr)); }
+function bossHpScale(t, D) { return (1 + (hardcoreCurve(t) - 1) * CFG.BOSS_HP_CURVE) * difficultyOf(D).bossHp * mapOf(D).bossHpMul; }
 /* 매운맛 물량 보정: 초반은 정상 성장(1.0), 중반부터 서서히 낮춰 12분 Lv 45~52·골드 10,000~20,000G 유지 */
 function mobKillCurve(t) {
   if (t < 60) return 0.82;
@@ -4746,9 +5031,10 @@ function spawnMidBoss(run, id, x, y) {
   if (x == null || y == null) { const a = run.rng() * TAU, R = 300 + run.rng() * 80; x = p.x + Math.cos(a) * R; y = p.y + Math.sin(a) * R; }
   const hpMul = 1 + Math.max(0, run.time - 300) * 0.0045;
   const Dm = difficultyOf(run);
+  const mapM = mapOf(run);
   const e = {
     uid: run.uid++, kind: 'midboss', isBoss: false, isMidBoss: true, id: id, name: m.name, x: x, y: y, r: m.r,
-    hp: m.hp * hpMul * Dm.bossHp, maxHp: m.hp * hpMul * Dm.bossHp, atk: m.atk * CFG.MOB_ATK_MUL * mobAtkScale(run.time, 'normal') * Dm.bossAtk, speed: m.speed,
+    hp: m.hp * hpMul * Dm.bossHp * mapM.bossHpMul, maxHp: m.hp * hpMul * Dm.bossHp * mapM.bossHpMul, atk: m.atk * CFG.MOB_ATK_MUL * mobAtkScale(run.time, 'normal') * Dm.bossAtk * mapM.mobAtkMul, speed: m.speed,
     xp: m.xp * mobLevelDamp(run.level), gold: m.gold * mobGoldMul(run.time, run) * CFG.BOSS_GOLD_MUL, color: m.aura, aura: m.aura, aura2: m.aura2,
     kbx: 0, kby: 0, slowT: 0, slowF: 0, shieldCd: 0, flash: 0, dead: false, face: 1, aim: 0, burn: null, stunT: 0,
     rootT: 0, rootDps: 0, curseT: 0, curseAmp: 0, patternIdx: 0, attackCd: 1.4 * Dm.bossCd, winding: false, cast: null, spiral: null, contactCd: 0, atkCd: 0,
@@ -9092,46 +9378,70 @@ function spawnGround(run, x, y, kind, data) {
 }
 
 function mapDropWeights(W, map) {
-  if (!map || !(map.highGrade > 1)) return W;
+  /* 29차: 오만의 탑 — 신화(5)·유일(6) 가중치 ×6.0 */
+  const mm = (map && map.mythicMul > 1) ? map.mythicMul : 1;
+  if (mm <= 1) return W;
   const out = W.slice();
-  out[4] *= map.highGrade; out[5] *= map.highGrade * 1.15; out[6] *= map.highGrade * 1.3;
+  out[5] *= mm; out[6] *= mm * 1.15;
   return out;
 }
 
-/* 22차: 난이도 드랍 배율 — 드랍 확률은 lootMul, 고등급(전설 4·신화 5·유일 6) 가중치는 별도로 ×drop */
-function diffDropWeights(W, D) {
-  const dd = (D && D.drop) || 1;
-  if (dd <= 1) return W;
+/* 29차: 난이도 드랍 등급 잠금 — 잠금 등급(maxGrade 초과)은 가중치 0(드랍 불가),
+   최고 해금 등급은 아이템 1개 기준 정확히 topRate(보스는 ×bossBonus)가 되도록 나머지 등급 비율을 유지한 채 재스케일. */
+function diffDropWeights(W, D, kind) {
+  const id = (D && typeof D === 'object' && D.id) ? D.id : ((typeof D === 'string') ? D : ((D && D.difficulty) || 'normal'));
+  const lock = DIFF_DROP[id] || DIFF_DROP.normal;
   const out = W.slice();
-  for (let i = 4; i < out.length; i++) out[i] *= dd;
+  for (let i = 0; i < out.length; i++) if (i > lock.maxGrade) out[i] = 0;   // 잠금 등급 절대 0%
+  const top = lock.maxGrade;
+  let low = 0; for (let i = 0; i < top; i++) low += out[i];
+  const rate = Math.min(0.5, lock.topRate * (kind === 'boss' ? lock.bossBonus : 1));
+  if (low <= 0) { out.fill(0); out[top] = 1; return out; }
+  out[top] = low * (rate / (1 - rate));
   return out;
+}
+/* 29차: 최종 등급 가중치 — [난이도 잠금] → [맵 신화/유일 가중치] → [탐욕의 문양 각성] 순서로 곱한다 */
+function dropGradeWeights(kind, diffId, mapId, emblemHigh) {
+  let W = diffDropWeights(GRADE_WEIGHTS[kind] || GRADE_WEIGHTS.mob, diffId, kind);
+  if (mapId && MAPS[mapId]) W = mapDropWeights(W, MAPS[mapId]);
+  if (emblemHigh && emblemHigh > 1) W = emblemDropWeights(W, emblemHigh);
+  return W;
+}
+function dropRatesOf(kind, diffId, mapId, emblemHigh) {
+  const W = dropGradeWeights(kind, diffId, mapId, emblemHigh);
+  let tot = 0; for (let i = 0; i < W.length; i++) tot += W[i];
+  return W.map(function (x) { return tot > 0 ? x / tot : 0; });
 }
 function rollDrops(run, e, scale) {
   if (!run || !e || !run.lootRng) return;
   const r = run.lootRng;
-  const map = run.map || MAPS.island;
+  const map = run.map || MAPS.normal;
   const diffD = difficultyOf(run);
-  const lootMul = ((run.player && run.player.lootMul) || 1) * diffD.drop;   // 22차: 난이도 드랍 ×1.0/1.45/2.0 (26차)
+  const lootMul = ((run.player && run.player.lootMul) || 1) * diffD.drop;   // 22차: 난이도 드랍 ×1.0/1.45/2.0 (26차) · 29차: 맵 itemMul·scrollMul 과 곱연산
   const scl = (e.isBoss || scale == null) ? 1 : Math.max(0, scale);   // 매운맛: 일반 몹 킬 수 증가분만큼 드랍 확률 보정(기본표 불변)
   const itemChanceMul = (map.itemMul || 1) * lootMul * scl;
   const scrollChanceMul = (map.scrollMul || 1) * lootMul * scl;
+  const emblemHG = (run.player && run.player.emblemHighGrade) || 1;
   if (e.isBoss) {
     const R = DROP_RATES.boss;
-    const W = emblemDropWeights(diffDropWeights(mapDropWeights(GRADE_WEIGHTS.boss, map), diffD), (run.player && run.player.emblemHighGrade) || 1);   // 25차: 탐욕의 문양 각성 — 고등급 가중치
+    const W = dropGradeWeights('boss', diffD.id, map.id, emblemHG);
+    /* 29차: 장비 드랍 배율(오만의 탑 ×5.0)은 보스 장비 개수에도 곱해진다 (기본 2개 → ×5 = 10개) */
     let count = R.items;
-    if (itemChanceMul > 1 && r() < itemChanceMul - 1) count += 1;
+    if (itemChanceMul > 1) { const cc = R.items * itemChanceMul; count = Math.floor(cc) + (r() < (cc - Math.floor(cc)) ? 1 : 0); }
     for (let i = 0; i < count; i++) {
       const slot = SLOT_IDS[Math.floor(r() * SLOT_IDS.length)];
       const grade = rollGrade(r, W);
       spawnGround(run, e.x + (r() - 0.5) * 64, e.y + (r() - 0.5) * 64, 'item', { item: makeItem(r, slot, grade, slot === 'weapon' ? rollWeaponClass(run.weaponRng, run.heroId) : undefined) });
     }
     if (r() < Math.min(1, R.scroll * scrollChanceMul)) spawnGround(run, e.x + (r() - 0.5) * 44, e.y + (r() - 0.5) * 44, 'scroll');
-    if (r() < R.blessed) spawnGround(run, e.x + (r() - 0.5) * 44, e.y + (r() - 0.5) * 44, 'blessed');
-    if (r() < CFG.BOSS_EGG_CHANCE) { const ex = e.x + (r() - 0.5) * 54, ey = e.y + (r() - 0.5) * 54; r(); spawnGround(run, ex, ey, 'petegg'); }   // 8차: 알을 줍는 순간 매운맛 확률(희귀~유일)로 등급·종을 롤한다 (기존 난수 소비량 유지 — 봇 시뮬 스트림 불변)
+    if (r() < Math.min(1, R.blessed * (map.blessedMul || 1))) spawnGround(run, e.x + (r() - 0.5) * 44, e.y + (r() - 0.5) * 44, 'blessed');   // 29차: 말하는 섬 축복 ×4.0
+    const eggChance = Math.min(1, CFG.BOSS_EGG_CHANCE * (map.eggMul || 1));   // 29차: 말하는 섬 펫알 ×5.0
+    if (r() < eggChance) { const ex = e.x + (r() - 0.5) * 54, ey = e.y + (r() - 0.5) * 54; r(); spawnGround(run, ex, ey, 'petegg'); }   // 8차: 알을 줍는 순간 매운맛 확률(희귀~유일)로 등급·종을 롤한다 (기존 난수 소비량 유지 — 봇 시뮬 스트림 불변)
     return;
   }
+  const kind = e.elite ? 'elite' : 'mob';
   const R = e.elite ? DROP_RATES.elite : DROP_RATES.mob;
-  const W = emblemDropWeights(diffDropWeights(mapDropWeights(e.elite ? GRADE_WEIGHTS.elite : GRADE_WEIGHTS.mob, map), diffD), (run.player && run.player.emblemHighGrade) || 1);   // 25차: 탐욕의 문양 각성 — 고등급 가중치
+  const W = dropGradeWeights(kind, diffD.id, map.id, emblemHG);
   if (r() < Math.min(1, R.item * itemChanceMul)) {
     const slot = SLOT_IDS[Math.floor(r() * SLOT_IDS.length)];
     const grade = rollGrade(r, W);
@@ -9180,7 +9490,8 @@ function collectGround(run, g) {
       const d = dismantleValues(it);
       const gold = Math.floor(d.gold * goldMulOf(run));
       run.goldEarned += gold;
-      run.loot.dust += d.dust; run.loot.scrolls.shards += d.shards;
+      const dmul = (run.map && run.map.dustMul) || 1;   // 29차: 말하는 섬 가루/조각 ×5.0
+      run.loot.dust += Math.round(d.dust * dmul); run.loot.scrolls.shards += Math.round(d.shards * dmul);
       if (sleepState.active && it.grade > auto) sleepOnItem(it, true);   // 절전 중 가방 가득으로 분해된 장비도 획득으로 집계
       addText(run, g.x, g.y - 16, '분해 +' + gold + 'G', '#c9b38a', 11, false);
       sfx('loot');
@@ -12928,7 +13239,7 @@ const BgmSynth = (function () {
    · MP3 로드 실패 · Audio 미지원(샌드박스 dom_smoke 등) 환경에서는 위의 Web Audio 합성 BGM(BgmSynth) 으로 안전하게 폴백
    ========================================================================= */
 const BGM_TRACKS = {
-  island: 'assets/bgm_island.mp3', gludio: 'assets/bgm_gludio.mp3', dragon: 'assets/bgm_dragon.mp3', tower: 'assets/bgm_tower.mp3',
+  normal: 'assets/bgm_island.mp3', island: 'assets/bgm_island.mp3', gludio: 'assets/bgm_gludio.mp3', dragon: 'assets/bgm_dragon.mp3', tower: 'assets/bgm_tower.mp3',
   lullaby: 'assets/bgm_lullaby.mp3',
 };
 const BGM_VOL = 0.62;             // 일반 BGM 기준 볼륨 (부드럽고 듣기 좋게)
@@ -14505,10 +14816,11 @@ function drawMinion(c, run, m, q) {
 function equipAuraOf(saveObj) {
   const eq = (saveObj && saveObj.equipped) || {};
   let weaponGrade = -1, weaponEnh = 0, armorGrade = -1;
-  const w = getEquippedWeapon(saveObj) || eq.weapon; if (w) { weaponGrade = w.grade | 0; weaponEnh = w.enh | 0; }
+  const gen = genesisActive(saveObj);
+  const w = gen ? null : (getEquippedWeapon(saveObj) || eq.weapon); if (w) { weaponGrade = w.grade | 0; weaponEnh = w.enh | 0; }
   const as = ['helmet', 'armor', 'ring'];
   for (let i = 0; i < as.length; i++) { const it = eq[as[i]]; if (it && (it.grade | 0) > armorGrade) armorGrade = it.grade | 0; }
-  return { weaponGrade: weaponGrade, weaponEnh: weaponEnh, armorGrade: armorGrade };
+  return { weaponGrade: weaponGrade, weaponEnh: weaponEnh, armorGrade: armorGrade, genesis: gen };
 }
 function drawEquipAura(c, run, q, phase) {
   const p = run.player, t = run.time || 0;
@@ -14563,6 +14875,163 @@ function drawEquipAura(c, run, q, phase) {
     }
   }
 }
+
+/* ================= 29차: 👑 태초 · 창세의 신검 — 천상 헤일로 (성운·황금·백금 이중 빛 고리 + 다이아몬드 별빛 + 금빛·시안 스타더스트) =================
+   · 26차에서 지적받은 각진 번개 선·꺾은선 0 — 27.1차처럼 부드러운 곡선 호(round cap)와 별빛·은은한 후광 위주
+   · 캔버스 블러 필터 없음 — 라디얼 그라데이션 + 얇은 타원 호 + 4각·8각 다이아몬드 별빛(결정적 시간 함수) */
+const GENESIS_HALO = {
+  ring: 70, haloR: 136,
+  /* 보라 성운 → 시안 → 샴페인 골드 → 백금 황금 */
+  nebula: ['#a78bfa', '#67e8f9', '#fef3c7', '#fde68a', '#f5f3ff'],
+  arcs: [ { rx: 1.16, ry: 0.88, tilt: 0.28, dir: 1, spd: 0.52, span: 1.85, w: 4.6, col: '#fde68a', core: '#fffbe6' },
+          { rx: 1.00, ry: 0.78, tilt: -0.42, dir: -1, spd: 0.70, span: 1.55, w: 3.8, col: '#c4b5fd', core: '#f5f3ff' },
+          { rx: 1.32, ry: 1.02, tilt: 1.18, dir: 1, spd: 0.36, span: 1.20, w: 3.0, col: '#67e8f9', core: '#ecfeff' } ],
+  stars: 12, stardust: 16, haloStars: 8,
+};
+function drawGenesisHalo(c, run, q, layer) {
+  const p = run && run.player; if (!p || !p.genesis || !c || !p.genesis) return false;
+  if (layer !== 'back' && layer !== 'front') return false;
+  const sp = GENESIS_HALO, nb = sp.nebula, t = run.time || 0;
+  const cx = p.x, cy = p.y - 4, R = sp.ring;
+  const front = layer === 'front';
+  const breathe = 0.5 + 0.5 * Math.sin(t * 1.1);
+  const drawStar4 = function (x, y, L, al, col) {
+    if (al <= 0.02) return;
+    c.fillStyle = hexA(col || '#fffbe6', Math.min(1, al));
+    c.beginPath();
+    c.moveTo(x, y - L); c.lineTo(x + L * 0.22, y - L * 0.22); c.lineTo(x + L, y); c.lineTo(x + L * 0.22, y + L * 0.22);
+    c.lineTo(x, y + L); c.lineTo(x - L * 0.22, y + L * 0.22); c.lineTo(x - L, y); c.lineTo(x - L * 0.22, y - L * 0.22);
+    c.closePath(); c.fill();
+    const L2 = L * 0.44;
+    c.fillStyle = hexA('#ffffff', Math.min(1, al));
+    c.beginPath(); c.arc(x, y, Math.max(0.7, L2 * 0.55), 0, TAU); c.fill();
+  };
+  const drawStar8 = function (x, y, L, al, col) {
+    if (al <= 0.02) return;
+    c.save(); c.translate(x, y); c.rotate(t * 0.5 + x * 0.02);
+    c.fillStyle = hexA(col || '#fef3c7', Math.min(1, al));
+    c.beginPath();
+    for (let k = 0; k < 16; k++) {
+      const rr = (k % 2 === 0) ? L : L * 0.30;
+      const a = k * Math.PI / 8;
+      const xx = Math.cos(a) * rr, yy = Math.sin(a) * rr;
+      if (k === 0) c.moveTo(xx, yy); else c.lineTo(xx, yy);
+    }
+    c.closePath(); c.fill();
+    c.fillStyle = hexA('#ffffff', Math.min(1, al * 0.95));
+    c.beginPath(); c.arc(0, 0, Math.max(0.8, L * 0.22), 0, TAU); c.fill();
+    c.restore();
+  };
+
+  if (layer === 'back') {
+    /* 1) 천상 성운 후광 — 보라→시안→샴페인 골드 라디얼 그라데이션(은은한 호흡) */
+    const HR = sp.haloR + 6 * breathe;
+    const g = c.createRadialGradient(cx, cy, 2, cx, cy, HR);
+    g.addColorStop(0, hexA(nb[2], 0.34 + 0.08 * breathe));
+    g.addColorStop(0.28, hexA(nb[4], 0.24));
+    g.addColorStop(0.52, hexA(nb[0], 0.20 + 0.05 * breathe));
+    g.addColorStop(0.76, hexA(nb[1], 0.12));
+    g.addColorStop(1, hexA(nb[1], 0));
+    c.fillStyle = g; c.beginPath(); c.arc(cx, cy, HR, 0, TAU); c.fill();
+
+    const CR = R * 0.94;
+    const g2 = c.createRadialGradient(cx, cy, 1, cx, cy, CR);
+    g2.addColorStop(0, hexA('#ffffff', 0.20 + 0.10 * breathe));
+    g2.addColorStop(0.48, hexA(nb[3], 0.13 + 0.05 * breathe));
+    g2.addColorStop(1, hexA(nb[0], 0));
+    c.fillStyle = g2; c.beginPath(); c.arc(cx, cy, CR, 0, TAU); c.fill();
+
+    /* 2) 천상 로브(성운 꽃잎) — 서로 반대로 소용돌이치는 부드러운 빛무리 3~4겹 */
+    for (let k = 0; k < 4; k++) {
+      const dir = (k % 2) ? -0.6 : 1;
+      const a = t * 0.42 * dir + k * TAU / 4 + 0.4;
+      const rr = R * (0.52 + 0.14 * Math.sin(t * 0.95 + k * 1.7));
+      const lx = cx + Math.cos(a) * rr, ly = cy + Math.sin(a) * rr * 0.74;
+      const lr = R * (0.72 + 0.10 * Math.cos(t * 0.8 + k * 2.1));
+      const lg = c.createRadialGradient(lx, ly, 0, lx, ly, lr);
+      const col = nb[k % 3];
+      lg.addColorStop(0, hexA(k % 2 ? nb[1] : nb[3], 0.15 + 0.07 * breathe));
+      lg.addColorStop(0.55, hexA(col, 0.08));
+      lg.addColorStop(1, hexA(col, 0));
+      c.fillStyle = lg; c.beginPath(); c.arc(lx, ly, lr, 0, TAU); c.fill();
+    }
+
+    /* 3) 이중 천상 헤일로 — 황금(바깥) · 백금/보라(안쪽) 빛 고리 + 시안 보조 고리: 매끄러운 타원 호 3개가 서로 반대로 천천히 회전 */
+    c.save(); c.lineCap = 'round';
+    for (let i = 0; i < sp.arcs.length; i++) {
+      const A = sp.arcs[i];
+      const rx = R * A.rx, ry = R * A.ry;
+      const tilt = A.tilt + 0.16 * Math.sin(t * 0.36 + i * 1.9);
+      const span = A.span + 0.14 * Math.sin(t * 0.44 + i * 2.1);
+      const head = t * A.spd * A.dir + i * 2.37;
+      const tail = head - span;
+      const N = 12;
+      c.save(); c.translate(cx, cy); c.rotate(tilt);
+      for (let s = 0; s < N; s++) {
+        const p0 = s / N, p1 = (s + 1.03) / N, pm = (p0 + p1) * 0.5;
+        const tt = Math.min(1, pm / 0.30), ts = tt * tt * (3 - 2 * tt);
+        const hh = Math.min(1, (1 - pm) / 0.08), hs = hh * hh * (3 - 2 * hh);
+        const wgt = ts * hs * Math.pow(Math.max(0, pm), 1.5);
+        if (wgt < 0.015) continue;
+        const angA = tail + span * p0, angB = tail + span * p1;
+        c.strokeStyle = hexA(A.col, Math.min(0.8, 0.42 * wgt));
+        c.lineWidth = A.w + 3.2 * wgt;
+        c.beginPath(); c.ellipse(0, 0, rx, ry, 0, angA, angB); c.stroke();
+        c.strokeStyle = hexA(A.core, Math.min(0.95, 0.88 * wgt));
+        c.lineWidth = 1.0 + 1.5 * wgt;
+        c.beginPath(); c.ellipse(0, 0, rx, ry, 0, angA, angB); c.stroke();
+      }
+      c.restore();
+    }
+    /* 4) 바깥 헤일로를 따라 흐르는 백금·샴페인 별빛 점 8개(고리 위 반짝임) */
+    for (let i = 0; i < sp.haloStars; i++) {
+      const a = t * 0.5 + i * TAU / sp.haloStars;
+      const rx = R * 1.20, ry = R * 0.90, tilt = 0.28 + 0.10 * Math.sin(t * 0.3 + i);
+      const ct = Math.cos(tilt), st = Math.sin(tilt);
+      const lx = Math.cos(a) * rx, ly = Math.sin(a) * ry;
+      const x = cx + lx * ct - ly * st, y = cy + lx * st + ly * ct;
+      const tw = 0.45 + 0.55 * Math.abs(Math.sin(t * 3.1 + i * 1.7));
+      drawStar4(x, y, 3.4 + (i % 3) * 0.9, 0.55 + 0.45 * tw, i % 2 ? nb[2] : nb[4]);
+    }
+    c.restore();
+  }
+
+  /* 5) 둥실 떠서 반짝이는 4각/8각 다이아몬드 별빛 스파크 — 위로 천천히 상승하며 페이드인→아웃 */
+  for (let i = 0; i < sp.stars; i++) {
+    const isFront = (i % 4) === 3;
+    if (isFront !== front) continue;
+    const period = 2.7 + (i % 3) * 0.55;
+    const cyc = ((t / period) + i * 0.373) % 1;
+    const a = i * 2.39996 + 0.7;
+    const rad = R * (0.46 + 0.66 * ((i * 0.618) % 1));
+    const x = cx + Math.cos(a) * rad + Math.sin(t * 1.2 + i * 1.7) * 2.6;
+    const y = cy + Math.sin(a) * rad * 0.64 + 8 - cyc * (R * 1.30 + 16);
+    const fade = Math.sin(Math.PI * cyc);
+    const tw = 0.60 + 0.40 * Math.sin(t * 3.8 + i * 2.1);
+    const L = (4.4 + (i % 3) * 0.95 + (isFront ? 0.7 : 0)) * (1 - 0.28 * cyc);
+    if (i % 5 === 0) drawStar8(x, y, L * 1.05, fade * tw, i % 2 ? nb[3] : nb[1]);
+    else drawStar4(x, y, L, fade * tw, i % 3 === 0 ? nb[1] : (i % 3 === 1 ? nb[5 - 1] : nb[4]));
+  }
+
+  /* 6) 떠오르는 미세 금빛·시안 스타더스트 (작은 반짝 가루) */
+  for (let i = 0; i < sp.stardust; i++) {
+    const isFront = (i % 2) === 0;
+    if (isFront !== front) continue;
+    const period = 1.8 + (i % 4) * 0.32;
+    const cyc = ((t / period) + i * 0.193) % 1;
+    const a = i * 2.39996 + 4.1;
+    const rad = R * (0.32 + 0.98 * ((i * 0.53) % 1));
+    const x = cx + Math.cos(a) * rad + Math.sin(t * 1.5 + i * 2.7) * 1.8;
+    const y = cy + Math.sin(a) * rad * 0.62 + 6 - cyc * (R * 1.5 + 10);
+    const fade = Math.sin(Math.PI * cyc);
+    const tw = 0.42 + 0.58 * Math.abs(Math.sin(t * 5.0 + i * 1.9));
+    const rr = 0.8 + (i % 3) * 0.38;
+    c.fillStyle = hexA(i % 3 === 0 ? '#ffffff' : (i % 3 === 1 ? nb[3] : nb[1]), Math.min(1, fade * tw * 0.92));
+    c.beginPath(); c.arc(x, y, rr, 0, TAU); c.fill();
+  }
+  return true;
+}
+
 
 /* ================= 27.1차: 장착 무기 +7~+10 몽환 회전 광채 오라 (① 회전 광채 · 떠오르는 별빛/룬 · 캔버스 블러 없음) ================= */
 const WEAPON_ENH_AURA = {
@@ -14802,6 +15271,7 @@ function drawPlayer(c, run, q) {
     c.restore();
   }
   drawEquipAura(c, run, q, 'back');
+  drawGenesisHalo(c, run, q, 'back');
   drawWeaponEnhAura(c, run, q, 'back');
   if (p.evo) {
     // 진화 오라 — 영웅 발밑에 은은하게 번지는 색 기운 + 떠오르는 불티 (둥근 테두리 없음)
@@ -14828,6 +15298,7 @@ function drawPlayer(c, run, q) {
   drawSprite(c, IMG[hero.sprite], p.x, p.y, hero.size, p.facing < 0, blink ? 0.5 : 1, 0.8);
   drawEquipAura(c, run, q, 'front');
   drawWeaponEnhAura(c, run, q, 'front');
+  drawGenesisHalo(c, run, q, 'front');
   // 7차: 직업 버프 시각 — 블레싱 금빛 불티 / 네이처스 블레싱 잎사귀 / 카운터 배리어 · 이뮨 투 함 육각 룬 방패
   const tt = run.time || 0;
   if (p.whirlT > 0) {
@@ -17296,7 +17767,7 @@ function renderGame() {
 
 /* 맵별 분위기 입자 — 용의 계곡: 떠다니는 불씨 / 오만의 탑: 륜 입자 / 글루디오: 보랏빛 횃불 불티 / 섬: 초록 포자 */
 function drawMapAmbient(c, run) {
-  const map = (run && run.map) || MAPS.island; const kind = map.particle; const t = run.time || 0;
+  const map = (run && run.map) || MAPS.normal; const kind = map.particle; const t = run.time || 0;
   const n = kind === 'spore' ? 14 : 26;
   for (let i = 0; i < n; i++) {
     const h1 = ((i * 73) % 97) / 97, h2 = ((i * 41 + 17) % 89) / 89;
@@ -17377,13 +17848,29 @@ function refreshDiffPills() {
   const row = $('diffRow');
   if (row && row.querySelectorAll) {
     const pills = row.querySelectorAll('.dpill');
-    for (let i = 0; i < pills.length; i++) { const el = pills[i]; if (el && el.classList) el.classList.toggle('sel', el.getAttribute && el.getAttribute('data-diff') === id); }
+    for (let i = 0; i < pills.length; i++) {
+      const el = pills[i]; if (!el || !el.classList) continue;
+      const did = el.getAttribute && el.getAttribute('data-diff');
+      el.classList.toggle('sel', did === id);
+      const lk = DIFF_DROP[did]; if (!lk) continue;
+      const topN = GRADES[lk.maxGrade].name, locks = [];
+      for (let g = lk.maxGrade + 1; g < GRADES.length; g++) locks.push(GRADES[g].name);
+      const iEl = el.querySelector ? el.querySelector('i') : null;
+      if (iEl) iEl.textContent = topN + ' ' + fmtRatePct(lk.topRate);
+      el.setAttribute('aria-label', (DIFFICULTIES[did] ? DIFFICULTIES[did].name : '') + ' 난이도 선택 (최고 드랍 ' + topN + ' ' + fmtRatePct(lk.topRate) + (locks.length ? ', ' + locks.join('·') + ' 0%' : '') + ')');
+      el.setAttribute('title', (DIFFICULTIES[did] ? DIFFICULTIES[did].name : '') + ' 드랍 — 최고 ' + topN + ' ' + fmtRatePct(lk.topRate) + (locks.length ? ' · ' + locks.join('·') + ' 0% (드랍 불가)' : '') + ' · 보스 처치 시 ×' + lk.bossBonus);
+    }
   }
   const h = $('diffHint');
-  if (h) h.textContent = D.name + ' — ' + D.hint;
+  if (h) {
+    const lk = DIFF_DROP[id], topN = GRADES[lk.maxGrade].name, locks = [];
+    for (let g = lk.maxGrade + 1; g < GRADES.length; g++) locks.push(GRADES[g].name);
+    h.textContent = D.name + ' — ' + D.hint + ' · 드랍 ' + topN + ' ' + fmtRatePct(lk.topRate) + (locks.length ? ' · ' + locks.join('·') + ' 0%' : '') + ' · 보스 ×' + lk.bossBonus;
+  }
 }
+function fmtRatePct(r) { return String(Math.round(r * 100000) / 1000) + '%'; }
 
-/* 3단계: 맵 선택 알약 4종 — 잠금 아이콘 · 해금 조건 · 선택 맵 보너스 안내 */
+/* 29차: 맵 선택 알약 3종 — 잠금 아이콘 · 해금 조건 · 몹 배율 & 핵심 보상 힌트 */
 function refreshMapPills() {
   if (!save) return;
   const row = $('mapRow'); if (!row) return;
@@ -17395,6 +17882,7 @@ function refreshMapPills() {
     el.classList.toggle('sel', id === sel);
     el.classList.toggle('locked', !un);
     el.textContent = (un ? '' : '🔒 ') + m.short;
+    el.setAttribute('title', m.name + ' — ' + m.role + ' · ' + m.desc + (un ? '' : ' · 🔒 ' + m.unlockText));
   }
   const hint = $('mapHint');
   if (hint) {
@@ -17474,8 +17962,8 @@ function commitLoot(r) {
         if (!it.uid) it.uid = save.nextUid++;
         save.inventory.push(it); moved++;
       } else {
-        const d = dismantleValues(it);
-        save.gold += d.gold; save.dust += d.dust; save.scrolls.shards += d.shards;
+        const d = dismantleValues(it); const dmul = (r.map && r.map.dustMul) || 1;
+        save.gold += d.gold; save.dust += Math.round(d.dust * dmul); save.scrolls.shards += Math.round(d.shards * dmul);
       }
     }
   }
@@ -17515,8 +18003,8 @@ function commitRun(r, opts) {
   if (!o.bankOnly) {
     if (r.cleared && !r.clearedCounted) {
       save.clears += 1; r.clearedCounted = true;
-      if (!save.mapClears || typeof save.mapClears !== 'object') save.mapClears = { island: 0, gludio: 0, dragon: 0, tower: 0 };
-      const mid = (r.mapId && MAPS[r.mapId]) ? r.mapId : 'island';
+      if (!save.mapClears || typeof save.mapClears !== 'object') save.mapClears = { normal: 0, island: 0, tower: 0 };
+      const mid = (r.mapId && MAPS[r.mapId]) ? r.mapId : 'normal';
       save.mapClears[mid] = (isFiniteNum(save.mapClears[mid]) ? save.mapClears[mid] : 0) + 1;
     }
     if (!r.counted) { save.runs += 1; r.counted = true; }
@@ -17536,6 +18024,7 @@ function commitRun(r, opts) {
 function autoDismantleLabel(v) { return AUTO_DISMANTLE_LABELS[String(v == null ? -1 : v)] || '끔'; }
 /* 9차: 무기는 직업별 등급 고유 이름(예: 진명황의 집행검) · 나머지 부위는 "등급 + 부위" 그대로 */
 function itemDisplayName(it, hc) {
+  if (it && it.genesis) return GENESIS.name;   // 29차: +10 수치 없이 고유 이름으로
   const pre = it.enh > 0 ? '+' + it.enh + ' ' : '';
   if (it.slot === 'weapon') return pre + weaponNameOf(it, hc);
   return pre + GRADES[it.grade].name + ' ' + SLOT_DEFS[it.slot].name;
@@ -17911,7 +18400,7 @@ function itemPrimaryValue(it) {
 }
 function itemUpgradeInfo(it) {
   if (!save || !it) return { up: false, delta: 0, cur: 0, equipped: 0, hasEq: false };
-  const eq = it.slot === 'weapon' ? getEquippedWeapon(save, weaponClassOf(it)) : ((save.equipped && save.equipped[it.slot]) || null);
+  const eq = it.slot === 'weapon' ? effectiveWeapon(save, weaponClassOf(it)) : ((save.equipped && save.equipped[it.slot]) || null);
   const cur = itemPrimaryValue(it), curEq = eq ? itemPrimaryValue(eq) : 0;
   const delta = roundTo(cur - curEq, 1);
   return { up: (!eq && cur > 0) || delta > 0.0001, delta: delta, cur: cur, equipped: curEq, hasEq: !!eq };
@@ -17933,9 +18422,61 @@ function setEquipClass(cls) {
   return cls;
 }
 function equippedSlotItem(sl, activeCls) {
-  if (sl === 'weapon') return getEquippedWeapon(save, activeCls || heroClass());
+  if (sl === 'weapon') return effectiveWeapon(save, activeCls || heroClass());
   return (save.equipped && save.equipped[sl]) || null;
 }
+
+/* ===== 29차: 장비창 — 👑 태초 · 창세의 신검 해금 배너 / 공용 착용 카드 / 상세 모달 ===== */
+function genesisForgeHtml() {
+  if (!save) return '';
+  const owned = genesisOwned(save), ready = genesisReady(save);
+  if (!owned && !ready) return '';
+  if (!owned) {
+    const prog = genesisClassProgress(save);
+    let chk = '';
+    for (let i = 0; i < WEAPON_CLASSES.length; i++) { const c = WEAPON_CLASSES[i]; chk += '<span class="gb-chk' + (prog[c] ? ' on' : '') + '">' + WEAPON_CLASS_NAME[c] + ' ✓</span>'; }
+    return '<div class="genesis-banner" role="status" aria-live="polite">' +
+      '<div class="gb-ic"><img src="' + GENESIS.icon + '" alt="" draggable="false"></div>' +
+      '<div class="gb-body"><div class="gb-title">👑 태초 · 창세의 신검 — 해금!</div>' +
+      '<div class="gb-sub">4직업 전용 무기 전부 +9 유일 달성 · 계정 공용 · 4직업 전원 동시 착용</div>' +
+      '<div class="gb-chks">' + chk + '</div></div>' +
+      '<button class="gb-claim" type="button" data-act="genesisClaim">✦ 신검 받기</button></div>';
+  }
+  const on = genesisActive(save);
+  const w = genesisWeaponFor(heroClass());
+  return '<div class="genesis-card' + (on ? ' on' : '') + '" data-act="openGen" role="button" tabindex="0" aria-label="태초 · 창세의 신검 상세">' +
+    '<span class="gc-ic"><img src="' + GENESIS.icon + '" alt="" draggable="false"><span class="gc-star s1"></span><span class="gc-star s2"></span><span class="gc-star s3"></span></span>' +
+    '<span class="gc-m"><span class="gc-n">👑 태초 · 창세의 신검</span>' +
+    '<span class="gc-s">계정 공용 · ' + escHtml(itemMainText(w, true)) + ' · 천상의 심판 오라</span>' +
+    '<span class="gc-tag">' + (on ? '✓ 4직업 공용 착용 중' : '4직업 공용 착용 대기 중 · 탭해서 상세') + '</span></span>' +
+    '<button class="gc-btn' + (on ? ' on' : '') + '" type="button" data-act="genesisToggle">' + (on ? '해제' : '공용 착용') + '</button></div>';
+}
+function openGenesisModal() {
+  if (!genesisOwned(save)) return false;
+  itemModal = { uid: GENESIS.uid, genesis: true, confirmDis: false };
+  renderGenesisModal(); showEl('itemScreen'); if (typeof sfx === 'function') sfx('click');
+  return true;
+}
+function renderGenesisModal() {
+  const panel = $('itemPanel'); if (!panel) return null;
+  const on = genesisActive(save);
+  const w = genesisWeaponFor(heroClass());
+  panel.style.setProperty('--gc', '#fde68a');
+  panel.style.setProperty('--glow', 'rgba(253,230,138,0.30)');
+  let h = '<div class="im-top genesis-im"><div class="im-ic genesis-ic"><img class="gen-ic" src="' + GENESIS.icon + '" alt="" draggable="false"><span class="gc-star s1"></span><span class="gc-star s2"></span><span class="gc-star s3"></span></div>' +
+    '<div><div class="im-name genesis-name">👑 태초 · 창세의 신검</div>' +
+    '<div class="im-tags"><span class="sc-tag gen">태초</span><span class="sc-tag">계정 공용</span><span class="sc-tag">+10 초월</span><span class="sc-tag enh">✦ 분해·파괴 불가</span></div>' +
+    '<div class="im-main">' + escHtml(itemMainText(w, true)) + '</div></div></div>';
+  h += '<div class="im-awake on">✦ ' + escHtml(enhAwakeText(w)) + '</div>';
+  h += '<div class="im-opts">' + synthOptsHtml(w) + '</div>';
+  h += '<div class="genesis-aura-line">⚡ <b>패시브 · 천상의 심판</b> — 착용 중 가만히 있어도 주변 적에게 신성 낙뢰가 내립니다. 불지옥 기준 중간보스 ~3초 · 보스 ~5초 · 최종보스 ~10초 컷.</div>';
+  h += '<div class="genesis-aura-line">👑 <b>4직업 공용</b> — 1자루로 기사·요정·마법사·사령 전원이 동시에 착용. 해제하면 직업별 전용 무기로 그대로 복귀합니다.</div>';
+  h += '<div class="im-actions"><button type="button" class="' + (on ? 'on' : 'primary') + '" data-iact="genesisToggle">' + (on ? '✓ 4직업 공용 착용 중 — 해제' : '4직업 공용 착용') + '</button></div>';
+  h += '<button type="button" class="im-close" data-iact="close">닫기</button>';
+  panel.innerHTML = h;
+  return panel.innerHTML;
+}
+
 function forgeEquipHtml() {
   const activeCls = heroClass();
   let h = '';
@@ -17947,13 +18488,14 @@ function forgeEquipHtml() {
   h += '<div class="cclass" role="group" aria-label="직업별 전용 무기 장착칸">';
   for (let i = 0; i < WEAPON_CLASSES.length; i++) h += classPillHtml(WEAPON_CLASSES[i]);
   h += '</div><div class="fhint cchint">' + WEAPON_CLASS_NAME[activeCls] + ' 전용 무기 장착칸 · 다른 직업 무기는 각자 칸에 보관</div>';
+  h += genesisForgeHtml();   // 29차: 👑 태초 · 창세의 신검 — 해금 축하 배너 + 자동 수령 버튼 / 보유 시 공용 착용 카드
   // 2) 착용 중 4부위 슬롯 — 무기 칸은 현재 직업(activeCls)의 전용 무기, 투구·갑옷·반지는 4직업 공용
   h += '<div class="fsec">착용 중 <span class="fhint">— 탭하면 상세 비교 · 강화</span></div><div class="equip-grid">';
   for (let i = 0; i < SLOT_IDS.length; i++) {
     const sl = SLOT_IDS[i]; const it = equippedSlotItem(sl, activeCls);
     if (it) {
       const gc = GRADES[it.grade].color;
-      h += '<button class="eslot' + enhGlowClass(it.enh) + '" type="button" data-act="open" data-uid="' + it.uid + '" style="--gc:' + gc + '" aria-label="' + escHtml(itemName(it)) + ' 상세">' +
+      h += '<button class="eslot' + (it.genesis ? ' genesis' : enhGlowClass(it.enh)) + '" type="button" data-act="open" data-uid="' + it.uid + '" style="--gc:' + gc + '" aria-label="' + escHtml(itemName(it)) + ' 상세">' +
         '<span class="fic" style="color:' + gc + '">' + itemIconHtml(it) + (it.enh >= 7 ? '<span class="' + enhBadgeClass(it.enh) + '">+' + it.enh + '</span>' : '') + '</span>' +
         '<span class="eslot-m"><span class="eslot-n" style="color:' + gc + '">' + escHtml(itemName(it)) + '</span><span class="eslot-s">' + escHtml(itemShortStatAbbr(it)) + '</span></span></button>';
     } else {
@@ -18414,7 +18956,7 @@ function renderItemModal() {
   const wcCls = it.slot === 'weapon' ? weaponClassOf(it) : null;
   const cmpCls = wcCls || heroClass();   // 11차: 무기 상세는 그 무기의 직업 기준 (비교 대상도 그 직업의 전용 무기 장착칸)
   const gc = GRADES[it.grade].color, gd = GRADES[it.grade];
-  const eqItem = eqd ? it : (it.slot === 'weapon' ? getEquippedWeapon(save, wcCls) : (save.equipped[it.slot] || null));
+  const eqItem = eqd ? it : (it.slot === 'weapon' ? effectiveWeapon(save, wcCls) : (save.equipped[it.slot] || null));
   panel.style.setProperty('--gc', gc);
   panel.style.setProperty('--glow', hexA(gc, 0.26));
   const op = synthOptsHtml(it);
@@ -18461,6 +19003,7 @@ function renderItemModal() {
   return { uid: it.uid, equipped: eqd, slot: it.slot, enh: it.enh, grade: it.grade, canN: es.canN, canB: es.canB };
 }
 function openItemModal(uid) {
+  if (uid === GENESIS.uid && genesisActive(save)) return openGenesisModal();   // 29차: 👑 태초 · 창세의 신검 상세 모달
   const ent = findItemEntry(uid); if (!ent) return false;
   itemModal = { uid: uid, confirmDis: false };
   renderItemModal(); showEl('itemScreen'); sfx('click');
@@ -18472,6 +19015,11 @@ function closeItemModal(silent) {
 }
 function itemModalAct(act) {
   if (!itemModal) return { ok: false };
+  if (itemModal.genesis) {
+    if (act === 'close') { closeItemModal(); return { ok: true, closed: true }; }
+    if (act === 'genesisToggle') { const r = setGenesisEquipped(!genesisActive(save)); forgeMsg = r.ok ? (r.equipped ? '👑 태초 · 창세의 신검 — 4직업 공용 착용' : '창세의 신검 해제 — 직업별 전용 무기로 복귀') : (r.msg || ''); renderGenesisModal(); renderForge(); refreshTitle(); return r; }
+    return { ok: false };
+  }
   const ent = findItemEntry(itemModal.uid); if (!ent) { closeItemModal(); return { ok: false }; }
   const it = ent.item, uid = itemModal.uid;
   let res = null;
@@ -18934,7 +19482,7 @@ function renderForge() {
   const tabs = { equip: $('ftabEquip'), enhance: $('ftabEnhance'), synth: $('ftabSynth'), pets: $('ftabPets'), emblem: $('ftabEmblem') };
   for (const k in tabs) if (tabs[k]) tabs[k].classList.toggle('on', k === forgeTab);
   const badge = $('forgeBadge'); if (badge) badge.textContent = String(save.inventory.length);
-  const msg = $('forgeMsg'); if (msg) msg.textContent = forgeMsg || '';
+  const msg = $('forgeMsg'); if (msg) msg.textContent = forgeMsg || ((!genesisOwned(save) && genesisReady(save)) ? '👑 태초 · 창세의 신검 해금! 장비창에서 받으세요' : '');
 }
 function openForge() {
   if (!save) return;
@@ -19032,6 +19580,15 @@ function onForgeClick(ev) {
   else if (act === 'efilter') { setEquipFilter(el.dataset.slot || null); return; }
   else if (act === 'wsort') { setWarehouseSort(el.dataset.sort || 'grade'); return; }
   else if (act === 'open') { openItemModal(uid); return; }
+  else if (act === 'openGen') { openGenesisModal(); return; }
+  else if (act === 'genesisClaim') {
+    const gr = claimGenesis(); forgeMsg = gr.ok ? '👑 태초 · 창세의 신검 획득! 계정 공용 — 4직업 전원이 동시에 착용합니다' : (gr.msg || '');
+    renderForge(); refreshTitle(); return;
+  }
+  else if (act === 'genesisToggle') {
+    const gr = setGenesisEquipped(!genesisActive(save)); forgeMsg = gr.ok ? (gr.equipped ? '👑 태초 · 창세의 신검 — 4직업 공용 착용 (천상의 심판 발동)' : '창세의 신검 해제 — 직업별 전용 무기로 복귀') : (gr.msg || '');
+    renderForge(); refreshTitle(); return;
+  }
   else if (act === 'enh') {
     res = enhanceItem(uid, el.dataset.blessed === '1');
     forgeMsg = forgeMsgFor(res); renderForge(); refreshTitle();
@@ -20201,7 +20758,7 @@ function onlineSanitizeRank(e, key) {
   if (!e || typeof e !== 'object' || Array.isArray(e)) return null;
   const nick = typeof e.nick === 'string' ? e.nick.slice(0, ONLINE.NICK_MAX) : '';
   if (!nick) return null;
-  return {
+  const out = {
     uid: (typeof e.uid === 'string' && e.uid) ? e.uid.slice(0, 24) : String(key || '').slice(0, 24),
     nick: nick,
     tag: (typeof e.tag === 'string' && /^\d{4}$/.test(e.tag)) ? e.tag : '0000',
@@ -20212,6 +20769,9 @@ function onlineSanitizeRank(e, key) {
     dex: isFiniteNum(e.dex) && e.dex >= 0 ? clamp(Math.floor(e.dex), 0, PET_ALL_ORDER.length) : 0,
     updatedAt: isFiniteNum(e.updatedAt) ? e.updatedAt : 0,
   };
+  /* 29차: [태초] 마크용 선택 읽기 전용(전송하지 않음 — 페이로드는 9키 고정) */
+  if (e.genesis === true) out.genesis = true;
+  return out;
 }
 function onlineRankCompare(a, b, sort) {
   if (sort === 'enh') return (b.enh - a.enh) || (b.time - a.time) || (b.updatedAt - a.updatedAt);
@@ -20548,7 +21108,8 @@ function onlineFetchRaid() {
 function onlineBankRunDamage(r) {
   if (!r || !isFiniteNum(r.damageDealt)) return 0;
   const done = isFiniteNum(r.raidBanked) ? r.raidBanked : 0;
-  const delta = Math.floor(r.damageDealt - done);
+  const coopMul = (r.map && r.map.coopBossDmgMul) || 1;   // 29차: 오만의 탑 협동 보스 딜 ×2.5
+  const delta = Math.floor((r.damageDealt - done) * coopMul);
   if (delta <= 0) return 0;
   r.raidBanked = r.damageDealt;
   r.raidDmg = (isFiniteNum(r.raidDmg) ? r.raidDmg : 0) + delta;
@@ -20801,14 +21362,25 @@ function srvMyRankHtml() {
   const mine = found || me;
   const merged = found ? list : list.concat([me]);
   const rank = onlineMyRank(merged, serverSort, o.uid);
-  return '<div class="srvcard me"><div class="srvtop"><span class="srvname">' + escHtml(o.nick) + '#' + escHtml(o.tag) + '</span>' +
+  return '<div class="srvcard me"><div class="srvtop"><span class="srvname">' + onlineGenesisBadgeHtml({ uid: o.uid, genesis: genesisActive(save) ? true : undefined }) + escHtml(o.nick) + '#' + escHtml(o.tag) + '</span>' +
     '<span class="srvtag">내 순위 ' + (rank ? rank + '위' : '—') + '</span><span class="srvval">' + escHtml(onlineRankValueText(mine, serverSort)) + '</span></div>' +
     '<div class="srvsub">최고 강화 +' + (me.enh | 0) + ' · 문양 합 Lv.' + fmtNum(me.emb | 0) + ' · 도감 ' + (me.dex | 0) + '/' + PET_ALL_ORDER.length + '</div></div>';
 }
+/* 29차: 랭킹 [태초] 황금 왕관 마크 — 창세의 신검 해금/착용 기록. Firebase 스키마·보안 규칙($other 금지)을 깨지 않도록
+   랭킹 페이로드에는 새 필드를 보내지 않고(onlineRankEntry 9키 고정), 내 기록은 로컬 세이브의 창세의 신검 상태로, 원격 항목은
+   선택 필드 genesis===true(있을 때만)로 판정한다. */
+function onlineGenesisMark(e) {
+  if (!e) return false;
+  if (e.genesis === true) return true;
+  if (!genesisActive(save)) return false;
+  const o = (save && save.online) || null;
+  return !!(o && o.uid && e.uid === o.uid);
+}
+function onlineGenesisBadgeHtml(e) { return onlineGenesisMark(e) ? '<span class="rk-genesis" title="태초 · 창세의 신검">👑 [태초]</span>' : ''; }
 function onlineRankRowHtml(e, i, uid) {
   return '<div class="srvrow' + (i < 3 ? ' top' + (i + 1) : '') + (uid && e.uid === uid ? ' self' : '') + '">' +
     '<span class="rk">' + (i + 1) + '</span>' +
-    '<span class="nm">' + escHtml(e.nick) + '<span class="srvtag">#' + escHtml(e.tag) + '</span></span>' +
+    '<span class="nm">' + onlineGenesisBadgeHtml(e) + escHtml(e.nick) + '<span class="srvtag">#' + escHtml(e.tag) + '</span></span>' +
     '<span class="vl">' + escHtml(onlineRankValueText(e, serverSort)) + '</span></div>';
 }
 function srvRankHtml() {
@@ -21253,6 +21825,16 @@ const API = {
   ONLINE: ONLINE, onlineState: onlineState, onlineDefault: onlineDefault, onlineNormalize: onlineNormalize, onlineValidateNick: onlineValidateNick, onlineCleanNick: onlineCleanNick,
   onlineEnsureProfile: onlineEnsureProfile, onlineSetNick: onlineSetNick, onlineRankEntry: onlineRankEntry, onlineSanitizeRank: onlineSanitizeRank,
   onlineRankSort: onlineRankSort, onlineRankValueText: onlineRankValueText, onlineMyRank: onlineMyRank, onlineBestEnh: onlineBestEnh, onlineEmblemSum: onlineEmblemSum, onlineDexCount: onlineDexCount, onlineResTier: onlineResTier,
+  onlineGenesisMark: onlineGenesisMark, onlineGenesisBadgeHtml: onlineGenesisBadgeHtml, onlineRankRowHtml: onlineRankRowHtml, srvMyRankHtml: srvMyRankHtml,
+  /* 29차: 난이도별 드랍 잠금 · 👑 태초 창세의 신검 · 3대 맵 압축 API */
+  DIFF_DROP: DIFF_DROP, diffDropOf: diffDropOf, dropGradeWeights: dropGradeWeights, dropRatesOf: dropRatesOf, fmtRatePct: fmtRatePct,
+  GENESIS: GENESIS, GENESIS_HALO: GENESIS_HALO, genesisDefault: genesisDefault, genesisNormalize: genesisNormalize, genesisWeaponFor: genesisWeaponFor,
+  genesisClassProgress: genesisClassProgress, genesisReady: genesisReady, genesisOwned: genesisOwned, genesisActive: genesisActive, effectiveWeapon: effectiveWeapon,
+  claimGenesis: claimGenesis, setGenesisEquipped: setGenesisEquipped, genesisStatusLine: genesisStatusLine, genesisAuraFrac: genesisAuraFrac,
+  strikeGenesis: strikeGenesis, updateGenesisAura: updateGenesisAura, drawGenesisHalo: drawGenesisHalo,
+  genesisForgeHtml: genesisForgeHtml, openGenesisModal: openGenesisModal, renderGenesisModal: renderGenesisModal,
+  MAP_LEGACY_ORDER: MAP_LEGACY_ORDER, MAP_LEGACY_TO_NEW: MAP_LEGACY_TO_NEW, legacyMapClearsMerge: legacyMapClearsMerge, isLegacyMapClears: isLegacyMapClears, mapOf: mapOf,
+  persistSave: persistSave, atomicSave: atomicSave,
   onlineUrl: onlineUrl, onlineRequest: onlineRequest, onlineGet: onlineGet, onlinePut: onlinePut, onlineTransact: onlineTransact,
   onlineSyncRanking: onlineSyncRanking, onlineFetchRankings: onlineFetchRankings, onlinePublishFeed: onlinePublishFeed, onlineSanitizeFeed: onlineSanitizeFeed,
   onlineIngestFeed: onlineIngestFeed, onlinePollFeed: onlinePollFeed, onlineFeedRowHtml: onlineFeedRowHtml, onlineTickerPush: onlineTickerPush, onlineTickerBlocked: onlineTickerBlocked, onlineHideTicker: onlineHideTicker,
