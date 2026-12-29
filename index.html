@@ -1405,7 +1405,7 @@ button{font-family:inherit;color:inherit}
           <span class="hstat">HP 105 · ATK 21 · DEF 3</span>
           <span class="hskill">파이어볼</span>
           <span class="hsub">Lv.5 진화 · 메테오 스트라이크</span>
-          <span class="hpass">원소 쿨-15% · 범위+25% · 공명</span>
+          <span class="hpass">원소 쿨-15% · 범위+12% · 공명</span>
         </button>
         <button class="hcard" type="button" data-hero="necro" aria-label="네크로맨서 선택">
           <span class="hstage"><img src="assets/hero_necro.png" alt="네크로맨서" draggable="false"></span>
@@ -1414,7 +1414,7 @@ button{font-family:inherit;color:inherit}
           <span class="hstat">HP 105 · ATK 17 · DEF 5</span>
           <span class="hskill">해골 병사 소환</span>
           <span class="hsub">Lv.5 진화 · 본 스피릿 군단</span>
-          <span class="hpass">12킬 소환 · 처치 회복 · 사신+25%</span>
+          <span class="hpass">12킬 소환 · 처치 회복 · 사신+8%</span>
         </button>
       </div>
       <div class="maps" id="mapRow" role="radiogroup" aria-label="사냥터 선택">
@@ -1640,7 +1640,7 @@ const CFG = {
   XP_MERGE_LIMIT: 250,
   DPR_CAP: 1.5,
   MAX_ENEMIES: 240,
-  MOB_HP_MUL: 1.45,         // 매운맛: 몹 체력 기본 ×1.45 — 12차: 여기에 3분 이후 2차 곡선(hardcoreRamp)이 곱해진다
+  MOB_HP_MUL: 1.25,         // 32.1차 마스터 밸런스: 몹 체력 기본 ×1.45 → ×1.25 — 12차: 여기에 3분 이후 2차 곡선(hardcoreRamp)이 곱해진다
   MOB_ATK_MUL: 1.10,        // 매운맛: 몹 공격력 ×1.10 (접촉·투사체 공통) — 12차: 여기에 mobAtkScale(t) 2차 곡선이 곱해진다
   BOSS_ATK_MUL: 1.10,       // 매운맛: 보스 공격력 소폭 상향 — 12차: 여기에 bossAtkScale(t) 2차 곡선이 곱해진다
   MOB_XP_MUL: 0.88,         // 7차: 12종 보스·중간보스 추가로 레벨이 빨라져 개체 XP 0.88 (12분 Lv 44~54 감각 유지)
@@ -1648,17 +1648,17 @@ const CFG = {
   BOSS_GOLD_MUL: 0.50,      // 12차 하드코어: 보스·중간보스·부활체 골드 절반
   MOB_DROP_MUL: 0.90,       // 매운맛: 일반 몹 드랍 확률 배율 (mobKillCurve(t) — rollDrops 기본표 불변)
   /* 12차 하드코어 2차 곡선 — hardcoreCurve(t) 하나로 몹·보스 공격력과 몹 체력에 함께 적용 */
-  HC_PEAK: 3.0,              // 7.5분(450s) 정점 배율 — 6분 1.12 → 7.5분 P (2차 곡선)
-  HC_POST: 0.004,            // 8분 이후 초당 완만한 선형 증가
+  HC_PEAK: 2.15,             // 32.1차: 7.5분(450s) 정점 배율 3.0 → 2.15 — 6분 1.12 → 7.5분 P (2차 곡선)
+  HC_POST: 0.0028,           // 32.1차: 8분 이후 초당 완만한 선형 증가 0.004 → 0.0028
   BOSS_ATK_CURVE: 0.5,       // 보스 공격력은 곡선 상승분의 50%만 반영
-  MOB_HP_CURVE: 0.85,        // 몹 체력은 곡선 상승분의 85%만 반영
+  MOB_HP_CURVE: 0.70,        // 32.1차: 몹 체력은 곡선 상승분의 85% → 70%만 반영
   BOSS_HP_CURVE: 0.5,        // 보스 체력은 곡선 상승분의 50%만 반영
   HEAL_ON_HIT_CAP_PCT: 0.06, // 12차: 적중 시 회복 초당 상한 = 최대 체력 6%/s (HSO Survivor lsCap 공식 그대로 이식)
   SWARM_MIN: 10,            // 무리 습격 최소 마리 수
   SWARM_MAX: 20,            // 무리 습격 최대 마리 수
   MAX_STEPS_FRAME: 12,
   DEF_K: 2.5,
-  DEF_CAP_REDUCTION: 0.65,   // 12차 하드코어: 방어 피해 감소 상한 75% → 65% (방어 스택 무한 탱킹 완화)
+  DEF_CAP_REDUCTION: 0.68,   // 32.1차: 방어 피해 감소 상한 0.65 → 0.68 (12차 75% → 65% → 68%)
   POTION_MAX: 1,             // 14차: 시작 물약 1개 (보유 상한 없음 — 중간 보스·보스 격파 시 +1 보충)
   POTION_HEAL: 0.35,
   POTION_CD: 15,             // 14차: 45 → 15초 (위기 때 쭉쭉 마시는 리니지 맛)
@@ -1734,8 +1734,9 @@ const CFG = {
 /* 22차: 난이도 3단계 — 보통 / 지옥 / 불지옥. save.difficulty 에 영구 저장(기본 'normal' · 기존 세이브 하위 호환)
    · 보통  = 21차 기준 그대로(신규 유저·지인 친화)
    · 지옥  = +6~+7 강화 + 고성급 펫 유저용
-   · 불지옥 = 전 슬롯 +9 풀셋(ENH_MUL_TABLE[9]=×2.72 + 각성 보너스) 기준 '간신히 버틸' 극한 — 회피·물약 필수 (26차: hell/inferno 상향)
+   · 불지옥 = 전 슬롯 +9 풀셋(ENH_MUL_TABLE[9]=×2.85 + 각성 보너스) 기준 '간신히 버틸' 극한 — 회피·물약 필수 (26차: hell/inferno 상향)
    · 27.4차: 극악 헬지옥 — mobHp 25.0 · bossHp 25.0 · mobDmgReduce 0.45(일반·정예·중보·보스 공통 받는 피해 45% 감소)
+   · 32.1차 마스터 밸런스(보통↑·지옥↑·불지옥↓): 보통 mobHp 0.85·mobAtk 0.78 / 지옥 mobHp 3.2·bossHp 4.2·gold 2.3·drop 1.75 / 불지옥 mobHp 8.5·bossHp 10.5·mobDmgReduce 0.30·mobAtk 2.35·gold 4.8·drop 2.8
    · raidMinPct = 보스 필살기(레이드 기믹) 직격 시 최대 체력 기준 최소 관통 하한(진 체력 %) */
 const DIFF_ORDER = ['normal', 'hell', 'inferno'];
 const DIFFICULTIES = {
@@ -1745,24 +1746,24 @@ const DIFFICULTIES = {
      몹·보스 체력/공격력·패턴 쿨·스폰/무리량·필살기 비율·중간보스 첫 등장/간격/최대 동시 수를 모두 보통 전용으로 낮췄다.
      ⚠ 지옥(hell)·불지옥(inferno)은 이 패치에서 손대지 않는다(각 맵·난이도 수치 100% 불변). */
   normal: { id: 'normal', name: '보통', en: 'NORMAL', color: '#8fd6a0',
-    mobHp: 0.78, mobAtk: 0.68, bossHp: 0.68, bossAtk: 0.60, gold: 1.0, drop: 1.0, bossCd: 1.20, mobDmgReduce: 0,
+    mobHp: 0.85, mobAtk: 0.78, bossHp: 0.68, bossAtk: 0.60, gold: 1.0, drop: 1.0, bossCd: 1.20, mobDmgReduce: 0,
     spawnMul: 1.15, swarmMul: 0.66, mobCap: 240,
     raidMinPct: 0.08, raidPierce: 0.5, raidDmgMul: 0.65,
     midFirst: 140, midGapMul: 1.65, midMax: 1, midPair: false,
-    pill: '몹×0.78 · 골드×1.0',
-    hint: '몹×0.78·공×0.68·보스×0.68·골드×1.0·물량×0.66' },
+    pill: '몹×0.85 · 골드×1.0',
+    hint: '몹×0.85·공×0.78·보스×0.68·골드×1.0·물량×0.66' },
   hell: { id: 'hell', name: '지옥', en: 'HELL', color: '#ff9a5c',
-    mobHp: 2.6, mobAtk: 1.85, bossHp: 3.4, bossAtk: 1.65, gold: 1.85, drop: 1.45, bossCd: 1.0, mobDmgReduce: 0,
+    mobHp: 3.2, mobAtk: 1.85, bossHp: 4.2, bossAtk: 1.65, gold: 2.3, drop: 1.75, bossCd: 1.0, mobDmgReduce: 0,
     spawnMul: 0.72, swarmMul: 1.45, mobCap: 280,
     raidMinPct: 0.20, raidPierce: 0.5,
-    pill: '몹×2.6 · 골드×1.85',
-    hint: '몹×2.6·공×1.85·보스×3.4·물량×1.45·골드×1.85' },
+    pill: '몹×3.2 · 골드×2.3',
+    hint: '몹×3.2·공×1.85·보스×4.2·물량×1.45·골드×2.3' },
   inferno: { id: 'inferno', name: '불지옥', en: 'INFERNO', color: '#ff5544',
-    mobHp: 25.0, mobAtk: 2.95, bossHp: 25.0, bossAtk: 2.35, gold: 3.1, drop: 2.0, bossCd: 0.78, mobDmgReduce: 0.45,
+    mobHp: 8.5, mobAtk: 2.35, bossHp: 10.5, bossAtk: 2.35, gold: 4.8, drop: 2.8, bossCd: 0.78, mobDmgReduce: 0.30,
     spawnMul: 0.45, swarmMul: 2.2, mobCap: 360,
     raidMinPct: 0.32, raidPierce: 0.5,
-    pill: '몹×25 · 골드×3.1',
-    hint: '몹×25·방45%·보스×25·물량×2.2·골드×3.1' }
+    pill: '몹×8.5 · 골드×4.8',
+    hint: '몹×8.5·방30%·공×2.35·보스×10.5·물량×2.2·골드×4.8' }
 };
 /* 문자열 id · 세이브 객체 · 런(run) 어디를 넘겨도 해당 난이도 정의를 돌려준다 (없으면 보통) */
 function difficultyOf(o) {
@@ -1804,32 +1805,32 @@ const HERO_SPRITE_VER = (typeof location !== 'undefined' && location && /(^|\.)g
 
 const HEROES = {
   knight: {
-    id: 'knight', name: '기사', role: '철혈의 수호자', sprite: 'assets/hero_knight.png', size: 74, r: 10.2,
+    id: 'knight', name: '기사', role: '철혈의 수호자', sprite: 'assets/hero_knight.png', size: 54, r: 10.2,
     maxHp: 160, atk: 18, def: 8, speed: 195, atkSpeed: 1.00,
     skill: 'hero_knight', evoId: 'evo_deathblade', evoPartner: 'whetstone', evoPartnerLv: 1, color: '#ffcf6b', locked: false,
     passiveName: '철혈', passiveLine: '철혈 반격 · 근접 피해·범위 +20%',
-    passiveFull: '기본 방어 최고(DEF 8) · 기사 전용 스킬(검기·회오리·쇼크 스턴·카운터 배리어·휠윈드·해머딘·돌진 충격파·어스퀘이크·블레싱) 피해·범위 +20% · 피격 시 황금 철혈 반격 파동(1.8초)',
+    passiveFull: '기본 방어 최고(DEF 8) · 기사 전용 스킬(검기·회오리·쇼크 스턴·카운터 배리어·휠윈드·해머딘·돌진 충격파·어스퀘이크·블레싱) 피해·범위 +20% · 피격 시 황금 철혈 반격 파동(2.6초)',
   },
   elf: {
-    id: 'elf', name: '요정', role: '바람의 명사수', sprite: 'assets/hero_elf.png', size: 70, r: 9.35,
+    id: 'elf', name: '요정', role: '바람의 명사수', sprite: 'assets/hero_elf.png', size: 52, r: 9.35,
     maxHp: 115, atk: 15, def: 4, speed: 235, atkSpeed: 1.25,
     skill: 'hero_elf', evoId: 'evo_arrowrain', evoPartner: 'feather', evoPartnerLv: 1, color: '#a8f0a8', locked: false,
     passiveName: '질풍 스텝', passiveLine: '관통+1 · 치명↑ · 질풍 스텝',
-    passiveFull: '이동·공격속도 우위 · 화살 관통 +1 · 치명타 +8% / 치명 피해 +25% · 1초 이상 이동 시 질풍 스텝(공속·이속 최대 +18%)',
+    passiveFull: '이동·공격속도 우위 · 화살 관통 +1 · 치명타 +4% / 치명 피해 +25% · 1초 이상 이동 시 질풍 스텝(공속·이속 최대 +18%)',
   },
   mage: {
-    id: 'mage', name: '마법사', role: '원소의 지배자', sprite: 'assets/hero_mage.png', size: 72, r: 9.35,
+    id: 'mage', name: '마법사', role: '원소의 지배자', sprite: 'assets/hero_mage.png', size: 54, r: 9.35,
     maxHp: 130, atk: 21, def: 6, speed: 205, atkSpeed: 0.90, skill: 'hero_mage',
     evoId: 'evo_meteor', evoPartner: 'spellbook', evoPartnerLv: 1, color: '#ff9a3c', locked: false,
-    passiveName: '원소 공명', passiveLine: '원소 쿨-15% · 범위+25% · 공명',
-    passiveFull: '원소 스킬(메테오·블리자드·체인·파이어 월·프로즌 오브·디스인티그레이트·헬파이어 노바·이뮨 투 함) 쿨타임 -15% · 장판·폭발 범위 +25% · 원소 적중 시 연쇄 비전 폭발(1.4초)',
+    passiveName: '원소 공명', passiveLine: '원소 쿨-15% · 범위+12% · 공명',
+    passiveFull: '원소 스킬(메테오·블리자드·체인·파이어 월·프로즌 오브·디스인티그레이트·헬파이어 노바·이뮨 투 함) 쿨타임 -15% · 장판·폭발 범위 +12% · 원소 적중 시 연쇄 비전 폭발(1.4초)',
   },
   necro: {
-    id: 'necro', name: '네크로맨서', role: '망자의 군주', sprite: 'assets/hero_necro.png', size: 72, r: 9.35,
+    id: 'necro', name: '네크로맨서', role: '망자의 군주', sprite: 'assets/hero_necro.png', size: 54, r: 9.35,
     maxHp: 105, atk: 17, def: 5, speed: 200, atkSpeed: 1.05, skill: 'hero_necro',
     evoId: 'evo_bonearmy', evoPartner: 'soulLantern', evoPartnerLv: 1, color: '#a8f0c8', locked: false,
-    passiveName: '영혼 수확', passiveLine: '12킬 소환(최대 5기) · 처치 회복 · 소환+25%',
-    passiveFull: '적 12킬마다 임시 해골 병사 자동 소환(최대 5기) · 적 처치 시 HP 소량 흡수(0.8초) · 소환수·사신·혈마법(사신의 낫/혈월·본 스피어·시체 폭발·포이즌 노바·뱀파이어릭 터치·블러드 골렘·해골 마법사·유령 기사·해골 군단 대장·망자의 황제) 피해 +25%',
+    passiveName: '영혼 수확', passiveLine: '12킬 소환(최대 3기) · 처치 회복 · 소환+8%',
+    passiveFull: '적 12킬마다 임시 해골 병사 자동 소환(최대 3기) · 적 처치 시 HP 소량 흡수(0.8초) · 소환수·사신·혈마법(사신의 낫/혈월·본 스피어·시체 폭발·포이즌 노바·뱀파이어릭 터치·블러드 골렘·해골 마법사·유령 기사·해골 군단 대장·망자의 황제) 피해 +8%',
   },
 };
 
@@ -1839,7 +1840,7 @@ const HERO_PASSIVES = {
     id: 'knight', name: '철혈의 수호자',
     mods: ['hero_knight', 'evo_deathblade', 'earthquake', 'evo_antaras', 'shockStun', 'counterBarrier', 'whirlwind', 'hammerdin', 'chargeWave', 'blessing',
       'swordRain', 'battleCry', 'holyCross', 'thornsArmor', 'flameWave', 'titanSlam', 'f_stormJudgment', 'f_celestial', 'f_volcano'],
-    dmgMul: 1.20, rangeMul: 1.20, counterCd: 1.8, counterRadius: 150, counterDmgMul: 1.5, counterKb: 260,
+    dmgMul: 1.20, rangeMul: 1.20, counterCd: 2.6, counterRadius: 150, counterDmgMul: 1.15, counterKb: 260,
     baseDefBest: 8,
   },
   elf: {
@@ -1850,11 +1851,11 @@ const HERO_PASSIVES = {
     id: 'mage', name: '원소의 지배자',
     elemIds: ['hero_mage', 'evo_meteor', 'blizzard', 'evo_glacier', 'chainLightning', 'evo_thunder', 'fireWall', 'frozenOrb', 'disintegrate', 'hellfireNova', 'immuneToHarm',
       'hydra', 'arcaneMissile', 'frostNova', 'lightningStorm', 'timeWarp', 'manaShieldBurst', 'f_thunderIce', 'f_hellHydra', 'f_nebula'],
-    cdrMul: 0.85, areaMul: 1.25, resonanceCd: 1.4, resonanceRadius: 88, resonanceMul: 0.85,
+    cdrMul: 0.85, areaMul: 1.12, resonanceCd: 1.4, resonanceRadius: 88, resonanceMul: 0.65,
   },
   necro: {
-    id: 'necro', name: '망자의 군주', harvestKills: 12, extraCap: 5, extraLife: 8, healOnKill: 1.5, healCd: 0.8,   // 30차: 영혼 수확 임시 해골 상한 2→5기
-    summonMul: 1.25,
+    id: 'necro', name: '망자의 군주', harvestKills: 12, extraCap: 3, extraLife: 8, healOnKill: 1.5, healCd: 0.8,   // 32.1차: 영혼 수확 임시 해골 상한 5→3기
+    summonMul: 1.08,
     scytheIds: ['reaperScythe', 'evo_bloodmoon', 'boneSpear', 'corpseExplosion', 'poisonNova', 'vampiricTouch', 'bloodGolem',
       'boneWall', 'bonePrison', 'soulHarvest', 'deathCoil', 'curseAmplify', 'bloodMist', 'f_plague', 'f_crimson', 'f_soulPierce',
       'skelMage', 'wraithKnight', 'f_skelGeneral', 'f_undeadEmperor'], scytheMul: 1.25,
@@ -1906,7 +1907,7 @@ function lightningCd(lv) { return Math.max(1.6, 3.0 - 0.12 * (lv - 1)); }
 function mageBoltMul(lv) { return 1.25 + 0.26 * (lv - 1); }
 function mageBoltCd(lv) { return Math.max(0.72, 0.95 - 0.04 * (lv - 1)); }
 /* 30차: 해골 병사 만렙 maxLv 3 압축 — Lv.3 = 기존 Lv.5 파워 (2·3·3기 / 100%·130%·160%, 진화 130%·160%·190%) */
-function minionCount(lv, evo) { return evo ? 7 : [2, 3, 3][Math.max(0, Math.min(2, (lv || 1) - 1))]; }
+function minionCount(lv, evo) { return evo ? 5 : [2, 3, 3][Math.max(0, Math.min(2, (lv || 1) - 1))]; }   // 32.1차: 진화(본 스피릿 군단) 최대 7→5기
 function minionMul(lv, evo) { return (evo ? 1.30 : 1.00) + 0.30 * ((lv || 1) - 1); }
 
 /* --- 3단계: 신규 액티브 7종 · 진화 6종 수치 (13차: Lv.1→Lv.5 단계 성장 개편) --- */
@@ -1999,8 +2000,12 @@ function frozenOrbShards(lv) { return [4, 6, 8, 10, 14][Math.max(0, Math.min(4, 
 function frozenOrbShardCd(lv) { return lv >= 5 ? 0.07 : (lv >= 3 ? 0.09 : 0.11); }
 function disintegrateCd(lv) { return Math.max(2.44, 3.4 - 0.24 * (lv - 1)); }
 function disintegrateMul(lv) { return 2.8 + 0.7 * (lv - 1); }                     // 31.2차: 2.8 → 5.6× (초당)
-function disintegrateBeams(lv) { return [1, 2, 2, 3, 4][Math.max(0, Math.min(4, (lv | 0) - 1))]; }  // 31.2차: 1·2·2·3·4줄기
-const DISINTEGRATE_DUR = 1.10;                                                      // 31.2차: 지속 0.55 → 1.10초 (시원하게 지지는 손맛)
+function disintegrateBeams(lv) { return [1, 1, 2, 2, 3][Math.max(0, Math.min(4, (lv | 0) - 1))]; }  // 32.1차: 1·1·2·2·3줄기(31.2차 1·2·2·3·4 → 슬림화)
+const DISINTEGRATE_DUR = 0.85;                                                       // 32.1차: 지속 1.10 → 0.85초
+const DISINT_VIS_SLIM = 0.55;                                                        // 32.1차: 디스인티그레이트 광선 시각 굵기 ×0.55 슬림화(판정 폭 b.w 는 불변)
+const DISINT_VIS_ALPHA = 0.55;                                                       // 32.1차: 순백 코어·아우라·나선 알파 ×0.55 (밤에도 눈 편한 은은·고급스러운 광선)
+const DISINT_CIRCLE_SCALE = 0.62;                                                    // 32.1차: 시전 마법진(6각 별 회전 링) 추가 축소 — 영웅 발밑(스프라이트 뒤) 레이어로 이동
+const CRATER_VIS_SCALE = 0.55;                                                       // 32.1차: 메테오 용암 크레이터 렌더 지름/반경 ×0.55 축소(화면 70% 덮던 문제 해결)
 function hellfireNovaCd(lv) { return Math.max(3.0, 4.4 - 0.3 * (lv - 1)); }
 function hellfireNovaMul(lv) { return 0.95 + 0.18 * (lv - 1); }
 function hellfireNovaCount(lv) { return 2 + 2 * lv; }                                 // 4 → 12발 링
@@ -2085,7 +2090,7 @@ const UPGRADES = {
   },
   evo_bonearmy: {
     id: 'evo_bonearmy', name: '본 스피릿 군단', kind: 'evo', hero: 'necro', maxLv: 1, glyph: '☠', color: '#7dffb0',
-    desc() { return '해골 병사 최대 7기 · 공격력 130% + 10 · 처치/사망 시 시체 폭발!'; },
+    desc() { return '해골 병사 최대 5기 · 공격력 130% + 10 · 처치/사망 시 시체 폭발!'; },
   },
 
   /* ================= ⚔️ 기사 전용 액티브 (리니지 × 디아2) ================= */
@@ -2959,17 +2964,17 @@ const MAPS = {
   island: {
     id: 'island', name: '말하는 섬', short: '말하는 섬', role: '재료·재화 도파민 폭발!', tint: 'rgba(18,66,40,0.30)', shade: 0.28,
     goldMul: 3.0, scrollMul: 5.0, itemMul: 1.0, blessedMul: 4.0, eggMul: 5.0, dustMul: 5.0, mythicMul: 1.0, coopBossDmgMul: 1.0,
-    mobHpMul: 2.2, mobAtkMul: 1.6, bossHpMul: 2.5, defReduce: 0.15, highGrade: 1.0,
+    mobHpMul: 2.0, mobAtkMul: 1.6, bossHpMul: 2.5, defReduce: 0.10, highGrade: 1.0,
     particle: 'spore', color: '#8fd6a8',
-    desc: '몹 HP×2.2·공×1.6·보스 HP×2.5·방어 +15% | 골드×3·주문서×5·축복×4·펫알×5·가루/조각×5',
+    desc: '몹 HP×2.0·공×1.6·보스 HP×2.5·방어 +10% | 골드×3·주문서×5·축복×4·펫알×5·가루/조각×5',
     unlockText: '일반맵 1회 클리어 또는 300초 생존',
   },
   tower: {
     id: 'tower', name: '오만의 탑', short: '오만의 탑', role: '장비·엔드게임 결전 성지!', tint: 'rgba(34,24,108,0.38)', shade: 0.26,
-    goldMul: 6.0, scrollMul: 1.0, itemMul: 5.0, blessedMul: 1.0, eggMul: 1.0, dustMul: 1.0, mythicMul: 6.0, coopBossDmgMul: 2.5,
-    mobHpMul: 4.5, mobAtkMul: 2.3, bossHpMul: 5.0, defReduce: 0.25, highGrade: 1.0,
+    goldMul: 6.0, scrollMul: 1.8, itemMul: 5.0, blessedMul: 2.0, eggMul: 1.0, dustMul: 2.0, mythicMul: 6.0, coopBossDmgMul: 2.5,
+    mobHpMul: 3.6, mobAtkMul: 1.85, bossHpMul: 5.0, defReduce: 0.20, highGrade: 1.0,
     particle: 'rune', color: '#ffe08a',
-    desc: '몹 HP×4.5·공×2.3·보스 HP×5.0·방어 +25% | 골드×6·장비×5·신화/유일×6·협동 보스 딜×2.5',
+    desc: '몹 HP×3.6·공×1.85·보스 HP×5.0·방어 +20% | 골드×6·주문서×1.8·장비×5·축복×2·가루/조각×2·신화/유일×6·협동 보스 딜×2.5',
     unlockText: '말하는 섬 클리어 또는 총 클리어 3회',
   },
 };
@@ -3332,7 +3337,7 @@ const DROP_RATES = {
   boss:  { scroll: 0.5, blessed: 0.12, items: 2 },                                    // 12차: 주문서 ×0.5 (1→0.5)
 };
 const ELITE_CHANCE = 0.03;   // 12차 하드코어: 6% → 3% (한 판 정예 수백 마리 → 완화)
-const ENH_SUCCESS = [1.0, 0.92, 0.84, 0.76, 0.68, 0.58, 0.35, 0.30, 0.25, 0.20];   // +0→+1 … +9→+10
+const ENH_SUCCESS = [1.0, 0.92, 0.84, 0.76, 0.68, 0.58, 0.42, 0.34, 0.26, 0.18];   // +0→+1 … +9→+10  (32.1차: +6→+7 0.35→0.42 · +7→+8 0.30→0.34 · +8→+9 0.25→0.26 · +9→+10 0.20→0.18)
 const ENH_BLESSED_JUMP = [0.60, 0.30, 0.10];   // 축복: +1 / +2 / +3
 const ENH_MAX = 10;
 const SYNTH_RATE = [0.80, 0.60, 0.40, 0.25, 0.03, 0.008];   // 11차 한 달 린저씨 공식: 전설→신화 3% · 신화→유일 0.8%
@@ -3464,7 +3469,7 @@ function swarmTimeAt(i) { const L = SWARM_SCHEDULE.length; return i < L ? SWARM_
    ========================================================================= */
 function roundTo(v, dec) { const m = Math.pow(10, dec || 0); return Math.round(v * m) / m; }
 /* 19차: 고강화(+7~+10) 계단식 폭발 배율 — 26차: +7 +28%p · +8 +40%p · +9 +54%p · +10 +78%p 폭발 (저장 스키마 변경 0) */
-const ENH_MUL_TABLE = [1.00, 1.08, 1.16, 1.24, 1.32, 1.40, 1.50, 1.78, 2.18, 2.72, 3.50];
+const ENH_MUL_TABLE = [1.00, 1.09, 1.19, 1.30, 1.43, 1.58, 1.78, 2.05, 2.40, 2.85, 3.50];   // 32.1차 마스터 밸런스 강화 곡선(1.00,1.09,1.19,1.30,1.43,1.58,1.78,2.05,2.40,2.85,3.50)
 const ENH_JUMP_PCT = [8, 8, 8, 8, 8, 10, 28, 40, 54, 78];          // +0→+1 … +9→+10 배율 점프(%p)
 /* 26차: +7~+10 시각 오라/배지 헬퍼 — CSS 클래스 .enh-glow-7~10 · 배지 .enhb.e7~e10 */
 function enhGlowLevel(e) { e = Math.max(0, Math.min(ENH_MAX, e | 0)); return e >= 7 ? Math.min(10, e) : 0; }
@@ -3663,8 +3668,8 @@ const GENESIS = {
   unlockEnh: 9,
   unlockGrade: 6,
   aura: {
-    interval: 0.5, radius: 320, maxTargets: 3,
-    fracMob: 0.50, fracMid: 1 / 6, fracBoss: 0.10, fracFinal: 0.05,   // 타격 1회당 대상 최대 체력 비율(불지옥 기준 6·10·20회 = 3·5·10초)
+    interval: 0.5, radius: 320, maxTargets: 4,
+    fracMob: 0.50, fracMid: 1 / 6, fracBoss: 0.08, fracFinal: 0.035,   // 32.1차: fracBoss 0.10→0.08 · fracFinal 0.05→0.035 · maxTargets 3→4 — 타격 1회당 대상 최대 체력 비율(0.5초 간격: 6.25·12.5·28.5회 = 3.1·6.3·14.3초)
     colors: ['#c4b5fd', '#67e8f9', '#fef3c7', '#fde68a'], label: '신성 심판',
   },
 };
@@ -8126,11 +8131,11 @@ function subZone(run, x, y, opt) {
 /* 🏔 31차: 메테오 스트라이크 — 레벨별 스케일링 (운석 크기 · 낙하 개수 · 연속 낙하 횟수) */
 const METEOR_TIERS = [
   { count: 1, waves: 1, size: 1.00 },
-  { count: 2, waves: 1, size: 1.14 },
-  { count: 2, waves: 2, size: 1.28 },
-  { count: 3, waves: 2, size: 1.42 },
-  { count: 4, waves: 3, size: 1.58 },
-];
+  { count: 1, waves: 2, size: 1.10 },
+  { count: 2, waves: 1, size: 1.18 },
+  { count: 2, waves: 2, size: 1.27 },
+  { count: 3, waves: 2, size: 1.36 },
+];   // 32.1차 마스터 밸런스: Lv.5 4×3→3×2(총 6발) · size 1.58→1.36 — 계단 완만(Lv1 1/1/1.00 → Lv5 3/2/1.36)
 const METEOR_FALL = 0.46 * 0.55;   // meteor fx 낙하 구간(hitK 0.55) 비율
 function meteorPlan(lv) {
   const i = Math.max(0, Math.min(4, (lv | 0) - 1));
@@ -13229,7 +13234,7 @@ function drawPatch10Fx(c, f, e, prog, q) {
     c.save(); c.translate(f.x, f.y);
     const pil = (0.72 + 0.28 * (1 - prog)) * (0.8 + 0.2 * sz);
     drawVfxSprite(c, 'fire', 0, -R * 0.55 * prog, R * 3.6 * pil, R * 4.2 * pil, 0.05 * Math.sin(prog * 18 + f.seed * 6), 0.95 * Math.pow(e, 0.8));
-    drawVfxSprite(c, 'crater', 0, 0, R * 3.0, R * 2.65, 0, 0.85 * Math.pow(e, 0.7));
+    drawVfxSprite(c, 'crater', 0, 0, R * 3.0 * CRATER_VIS_SCALE, R * 2.65 * CRATER_VIS_SCALE, 0, 0.85 * Math.pow(e, 0.7));
     for (let k = 0; k < 12; k++) {
       const a = k * TAU / 12 + hash01(k * 3.1 + f.seed) * 0.45;
       const v = R * (0.9 + 0.8 * hash01(k * 5.7 + f.seed));
@@ -15559,7 +15564,7 @@ function drawGroundFx(c, run, q) {
       const fade = clamp(z.t / 0.12, 0, 1) * clamp((z.dur - z.t) / 0.45, 0, 1);
       if (fade > 0) {
         const seed = z.x * 0.013 + z.y * 0.017;
-        const craterOk = drawVfxSprite(c, 'crater', 0, 0, z.r * 3.15, z.r * 2.75, 0, fade * (0.55 + 0.45 * k));
+        const craterOk = drawVfxSprite(c, 'crater', 0, 0, z.r * 3.15 * CRATER_VIS_SCALE, z.r * 2.75 * CRATER_VIS_SCALE, 0, fade * (0.55 + 0.45 * k));
         if (!craterOk) {
           // (폴백) 그을린 바닥·불기운 + 용암 균열 + 일렁이는 불꽃 혀
           const cg = c.createRadialGradient(0, 0, 0, 0, 0, z.r * 1.04);
@@ -16590,6 +16595,36 @@ function drawBarrierGlyphs(c, p, t, col, alpha, bigHex) {
   }
 }
 
+/* 32.1차: 디스인티그레이트 시전 마법진(6각 별 회전 링) — 영웅 스프라이트 뒤(발밑) 레이어 전용 · 축소(×0.55 슬림 광선 기준 ×0.62)로 얼굴/몸을 절대 가리지 않는다 */
+function drawBeamCastCircle(c, run) {
+  const bms = run.beams || [];
+  const p = run.player; if (!p || !bms.length) return false;
+  let b = null, bi0 = 0;
+  for (let i = 0; i < bms.length; i++) {
+    const q = bms[i]; const k = clamp(q.t / 0.07, 0, 1) * clamp((q.dur - q.t) / 0.26, 0, 1);
+    if (k > 0.001) { b = q; bi0 = i; break; }
+  }
+  if (!b) return false;
+  const ck = clamp(b.t / 0.07, 0, 1) * clamp((b.dur - b.t) / 0.26, 0, 1);
+  const col2 = b.color2 || '#4ff0d0';
+  const w = b.w * DISINT_VIS_SLIM * DISINT_CIRCLE_SCALE;   // 축소 마법진 기준 폭
+  c.save(); c.translate(p.x, p.y + 9);                       // 영웅 발밑
+  const pulse = 0.84 + 0.16 * Math.sin(b.t * 22 + bi0 * 1.3);
+  const fg = c.createRadialGradient(0, 0, 0, 0, 0, w * 3.1);
+  fg.addColorStop(0, hexA('#ffffff', 0.55 * ck * pulse)); fg.addColorStop(0.30, hexA('#9ffff0', 0.40 * ck)); fg.addColorStop(0.62, hexA(col2, 0.22 * ck)); fg.addColorStop(1, hexA(col2, 0));
+  c.fillStyle = fg; c.beginPath(); c.arc(0, 0, w * 3.1, 0, TAU); c.fill();
+  c.save(); c.rotate(b.t * 3.6 + bi0 * 0.7);
+  c.strokeStyle = hexA('#c8fff8', 0.70 * ck); c.lineWidth = 1.6; c.setLineDash([w * 0.72, w * 0.42]); c.beginPath(); c.arc(0, 0, w * 1.95, 0, TAU); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = hexA(col2, 0.64 * ck); c.lineWidth = 1.3; c.beginPath(); c.arc(0, 0, w * 1.32, 0, TAU); c.stroke();
+  c.strokeStyle = hexA('#ffffff', 0.58 * ck); c.lineWidth = 1.2; c.beginPath();
+  for (let k = 0; k < 6; k++) { const a0 = k * TAU / 6, x0 = Math.cos(a0) * w * 1.32, y0 = Math.sin(a0) * w * 1.32; if (k === 0) c.moveTo(x0, y0); else c.lineTo(x0, y0); }
+  c.closePath(); c.stroke();
+  for (let k = 0; k < 6; k++) { const a0 = k * TAU / 6 + TAU / 12, x0 = Math.cos(a0) * w * 1.32, y0 = Math.sin(a0) * w * 1.32; c.fillStyle = hexA(k % 2 ? '#ffffff' : '#b06bff', 0.78 * ck); c.beginPath(); c.arc(x0, y0, 1.5, 0, TAU); c.fill(); }
+  c.restore();
+  c.restore();
+  return true;
+}
+
 function drawPlayer(c, run, q) {
   const p = run.player, hero = run.hero;
   if (q.shadows) { c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(p.x, p.y + 11, 17, 6.8, 0, 0, TAU); c.fill(); }
@@ -16628,6 +16663,7 @@ function drawPlayer(c, run, q) {
     c.save(); c.rotate(-t * 3.4); c.strokeStyle = hexA('#e6fff2', 0.5 + 0.12 * st); c.lineWidth = 1.4; c.beginPath(); c.ellipse(0, 0, 26 + st * 2.4, 10.5 + st, 0, 0, 0.9 + st * 0.5); c.stroke(); c.restore();
     c.restore();
   }
+  drawBeamCastCircle(c, run);   // 32.1차: 디스인티그레이트 시전 마법진 — 영웅 스프라이트 뒤(발밑) 레이어
   const blink = p.hurtCd > 0 && Math.floor(p.hurtCd * 30) % 2 === 0;
   drawSprite(c, IMG[hero.sprite], p.x, p.y, hero.size, p.facing < 0, blink ? 0.5 : 1, 0.8);
   drawEquipAura(c, run, q, 'front');
@@ -18248,7 +18284,7 @@ function drawFxLayer(c, run, q) {
         const fszI = f.size || 1;
         c.save(); c.translate(f.x, f.y);
         // 31차: vfx_atlas 용암 크레이터 섬광 + 화염 기둥 + 방사형 바위 파편
-        drawVfxSprite(c, 'crater', 0, 0, r * 3.0 * (0.85 + 0.25 * ip), r * 2.65 * (0.85 + 0.25 * ip), 0, 0.9 * Math.pow(g, 0.7));
+        drawVfxSprite(c, 'crater', 0, 0, r * 3.0 * (0.85 + 0.25 * ip) * CRATER_VIS_SCALE, r * 2.65 * (0.85 + 0.25 * ip) * CRATER_VIS_SCALE, 0, 0.9 * Math.pow(g, 0.7));
         drawVfxSprite(c, 'fire', 0, -r * 0.5 * ip, r * 3.2 * fszI * (0.7 + 0.3 * g), r * 3.8 * fszI * (0.7 + 0.3 * g), 0.05 * Math.sin(ip * 14 + (f.seed || 0) * 6), 0.95 * g);
         for (let k = 0; k < 10; k++) {
           const ra = k * TAU / 10 + hash01(k * 3.1 + (f.seed || 0) * 4 + f.x * 0.01) * 0.4;
@@ -18915,47 +18951,30 @@ function drawFxLayer(c, run, q) {
       c.restore();
     }
   }
-  // 31.2차: 디스인티그레이트 대개조 — ① 시전 마법진(캐스팅 코어) ② 4중 에너지 광선(아우라→에너지 외곽→굵은 순백 코어→이중 나선 리본) ③ 착탄 증발 (원 테두리 없음 · 블러 필터 0)
+  // 32.1차: 디스인티그레이트 광선 — 시전 마법진은 drawPlayer 발밑(영웅 스프라이트 뒤) 레이어로 이동 · 굵기 ×0.55 슬림 · 순백 코어/아우라/나선 알파 ×0.55 (원 테두리 없음 · 블러 필터 0)
   const bms = run.beams || [];
   for (let i = 0; i < bms.length; i++) {
     const b = bms[i]; const env = clamp(b.t / 0.05, 0, 1) * clamp((b.dur - b.t) / 0.16, 0, 1);
     if (env <= 0.001) continue;
     const dx = b.x2 - b.x1, dy = b.y2 - b.y1, len = Math.hypot(dx, dy) || 1; const ang = Math.atan2(dy, dx);
     const col2 = b.color2 || '#4ff0d0', col1 = b.color || '#f2ffff';
-    const w = b.w * (0.78 + 0.22 * env) * (0.90 + 0.10 * Math.sin(b.t * 52 + i * 1.7));
-    // ① 시전자 발광 마법진(캐스팅 코어) — 회전 아케인 링 + 6각 별 문양 + 청록·순백 플래시
-    const ck = clamp(b.t / 0.07, 0, 1) * clamp((b.dur - b.t) / 0.26, 0, 1);
-    if (ck > 0) {
-      c.save(); c.translate(b.x1, b.y1);
-      const pulse = 0.84 + 0.16 * Math.sin(b.t * 22 + i * 1.3);
-      const fg = c.createRadialGradient(0, 0, 0, 0, 0, w * 3.1);
-      fg.addColorStop(0, hexA('#ffffff', 0.90 * ck * pulse)); fg.addColorStop(0.30, hexA('#9ffff0', 0.60 * ck)); fg.addColorStop(0.62, hexA(col2, 0.30 * ck)); fg.addColorStop(1, hexA(col2, 0));
-      c.fillStyle = fg; c.beginPath(); c.arc(0, 0, w * 3.1, 0, TAU); c.fill();
-      c.save(); c.rotate(b.t * 3.6 + i * 0.7);
-      c.strokeStyle = hexA('#c8fff8', 0.88 * ck); c.lineWidth = 2.0; c.setLineDash([w * 0.72, w * 0.42]); c.beginPath(); c.arc(0, 0, w * 1.95, 0, TAU); c.stroke(); c.setLineDash([]);
-      c.strokeStyle = hexA(col2, 0.80 * ck); c.lineWidth = 1.5; c.beginPath(); c.arc(0, 0, w * 1.32, 0, TAU); c.stroke();
-      c.strokeStyle = hexA('#ffffff', 0.72 * ck); c.lineWidth = 1.4; c.beginPath();
-      for (let k = 0; k < 6; k++) { const a0 = k * TAU / 6, x0 = Math.cos(a0) * w * 1.32, y0 = Math.sin(a0) * w * 1.32; if (k === 0) c.moveTo(x0, y0); else c.lineTo(x0, y0); }
-      c.closePath(); c.stroke();
-      for (let k = 0; k < 6; k++) { const a0 = k * TAU / 6 + TAU / 12, x0 = Math.cos(a0) * w * 1.32, y0 = Math.sin(a0) * w * 1.32; c.fillStyle = hexA(k % 2 ? '#ffffff' : '#b06bff', 0.92 * ck); c.beginPath(); c.arc(x0, y0, 2.1, 0, TAU); c.fill(); }
-      c.restore();
-      c.restore();
-    }
-    // ② 초굵은 4중 에너지 광선
+    const w = b.w * DISINT_VIS_SLIM * (0.78 + 0.22 * env) * (0.90 + 0.10 * Math.sin(b.t * 52 + i * 1.7));
+    const va = DISINT_VIS_ALPHA;
+    // ① 슬림 4중 에너지 광선
     c.save(); c.translate(b.x1, b.y1); c.rotate(ang); c.lineCap = 'round'; c.lineJoin = 'round';
     // 1) 넓은 반투명 보라·청록 아우라
-    c.strokeStyle = hexA(i % 2 ? '#b06bff' : col2, 0.20 * env); c.lineWidth = w * 2.30; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke();
-    c.strokeStyle = hexA(col2, 0.30 * env); c.lineWidth = w * 1.62; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke();
+    c.strokeStyle = hexA(i % 2 ? '#b06bff' : col2, 0.20 * va * env); c.lineWidth = w * 2.30; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke();
+    c.strokeStyle = hexA(col2, 0.30 * va * env); c.lineWidth = w * 1.62; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke();
     // 2) 고채도 에너지 외곽 (보라 → 청록 수직 그라디언트)
     const og = c.createLinearGradient(0, -w * 0.85, 0, w * 0.85);
-    og.addColorStop(0, hexA('#b06bff', 0.66 * env)); og.addColorStop(0.5, hexA('#7ff0e0', 0.88 * env)); og.addColorStop(1, hexA(col2, 0.70 * env));
+    og.addColorStop(0, hexA('#b06bff', 0.66 * va * env)); og.addColorStop(0.5, hexA('#7ff0e0', 0.88 * va * env)); og.addColorStop(1, hexA(col2, 0.70 * va * env));
     c.strokeStyle = og; c.lineWidth = w * 1.10; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke();
     // 3) 빔을 따라 물결치는 이중 나선형 에너지 리본 (위상 반대 2가닥이 코어를 감아 흐른다)
     const helixSeg = Math.max(8, Math.min(48, Math.round(len / 12)));
     const waveLen = 64, amp = w * 0.56, phase = b.t * 20 + i * 1.3;
     for (let h = 0; h < 2; h++) {
       const hc = h ? '#c084fc' : '#8ffff2';
-      c.strokeStyle = hexA(hc, (h ? 0.86 : 0.95) * env); c.lineWidth = Math.max(1.6, w * (h ? 0.095 : 0.11));
+      c.strokeStyle = hexA(hc, (h ? 0.86 : 0.95) * va * env); c.lineWidth = Math.max(1.1, w * (h ? 0.095 : 0.11));
       c.beginPath();
       for (let s = 0; s <= helixSeg; s++) {
         const u = s / helixSeg, px = u * len;
@@ -18965,10 +18984,10 @@ function drawFxLayer(c, run, q) {
       }
       c.stroke();
     }
-    // 4) 중심 백열 청록 + 굵은 순백 코어 + 맥동 백열 (리본 위에 올려 또렷하게)
-    c.strokeStyle = hexA('#c8fff8', 0.94 * env); c.lineWidth = w * 0.66; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke();
-    c.strokeStyle = hexA('#ffffff', 0.99 * env); c.lineWidth = w * 0.46; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke();
-    c.strokeStyle = hexA('#ffffff', 0.55 * env * (0.5 + 0.5 * Math.sin(b.t * 44 + i * 2.1))); c.lineWidth = w * 0.24; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke();
+    // 4) 중심 백열 청록 + 순백 코어 + 맥동 백열 (리본 위에 올려 또렷하게)
+    c.strokeStyle = hexA('#c8fff8', 0.94 * va * env); c.lineWidth = w * 0.66; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke();
+    c.strokeStyle = hexA('#ffffff', 0.99 * va * env); c.lineWidth = w * 0.46; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke();
+    c.strokeStyle = hexA('#ffffff', 0.55 * va * env * (0.5 + 0.5 * Math.sin(b.t * 44 + i * 2.1))); c.lineWidth = w * 0.24; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke();
     // 흐르는 에너지 입자 (빔 중심선 위)
     const nPart = Math.min(10, Math.max(3, Math.round(len / 60)));
     for (let k = 0; k < nPart; k++) {
@@ -24171,6 +24190,7 @@ Object.assign(API, {
   HERO_SPRITE_VER: HERO_SPRITE_VER,
   VFX_COLS: VFX_COLS, VFX_ROWS: VFX_ROWS, VFX_CELL: VFX_CELL, vfxFrame: vfxFrame, drawVfxSprite: drawVfxSprite, vfxAtlasImg: vfxAtlasImg,
   METEOR_TIERS: METEOR_TIERS, METEOR_FALL: METEOR_FALL, meteorPlan: meteorPlan, meteorRadius: meteorRadius,
+  DISINT_VIS_SLIM: DISINT_VIS_SLIM, DISINT_VIS_ALPHA: DISINT_VIS_ALPHA, DISINT_CIRCLE_SCALE: DISINT_CIRCLE_SCALE, CRATER_VIS_SCALE: CRATER_VIS_SCALE, drawBeamCastCircle: drawBeamCastCircle,
   ENH_AURA_BASE: ENH_AURA_BASE, enhAuraSize: enhAuraSize, addElfTrailZone: addElfTrailZone,
 });
 /* 32차: 🔒 비밀 수련장 (?test=1) API */
