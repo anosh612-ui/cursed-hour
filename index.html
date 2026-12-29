@@ -981,6 +981,7 @@ button{font-family:inherit;color:inherit}
 .smb-group.smb-w{flex:5 1 0}
 .smb-group.smb-p{flex:4 1 0}
 .smb-sep{flex:0 0 1px;margin:2px 0;background:linear-gradient(180deg,transparent,rgba(150,190,170,.55),transparent)}
+.smb-cnt{flex:0 0 auto;display:flex;align-items:center;padding:0 2px 0 0;font:800 8.5px/1 var(--font-num);letter-spacing:-.03em;color:rgba(196,226,210,.88);white-space:nowrap}
 .smb-chip{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;border-radius:5px;border:1px solid rgba(112,152,132,.5);background:rgba(10,22,16,.74)}
 .smb-chip.empty{border-style:dashed;border-color:rgba(112,152,132,.32);background:rgba(8,16,12,.30)}
 .smb-chip .smb-ic{font-size:12px;line-height:1;font-style:normal;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.9)}
@@ -1050,6 +1051,7 @@ button{font-family:inherit;color:inherit}
   .psk-lv{font-size:8.5px}
   .psk-hint{font-size:8px}
   #pauseScreen .pbrow .pbtn{padding:0 5px;letter-spacing:-.02em}
+  .smb-cnt{display:none}
 }
 /* 짧은 화면(≤620px) — 일시정지 '내 보유 스킬' 카드가 버튼까지 한눈에 들어오게 압축 */
 @media (max-height: 620px){
@@ -1091,6 +1093,7 @@ button{font-family:inherit;color:inherit}
       <div class="smb-group smb-w" id="smbWeapons"></div>
       <i class="smb-sep" aria-hidden="true"></i>
       <div class="smb-group smb-p" id="smbPassives"></div>
+      <b class="smb-cnt" id="smbCnt" aria-hidden="true"></b>
     </div>
     <div id="bossBadge" class="hidden">
       <div class="boss-line"><i></i><span id="bossName">도살자</span></div>
@@ -9888,9 +9891,13 @@ function renderSkillMiniBar(run) {
   if (sig === _skillBarSig) return false;
   _skillBarSig = sig;
   const d = skillMiniBarHtml(run);
-  const wg = $('smbWeapons'), pg = $('smbPassives');
+  const wg = $('smbWeapons'), pg = $('smbPassives'), cg = $('smbCnt');
   if (wg) wg.innerHTML = d.weapons;
   if (pg) pg.innerHTML = d.passives;
+  if (cg) cg.textContent = '무' + d.weaponCount + '/' + d.wTotal + '·패' + d.passiveCount + '/' + d.pTotal;
+  const label = '보유 스킬 9칸 — 무기 ' + d.weaponCount + '/' + d.wTotal + ' · 패시브 ' + d.passiveCount + '/' + d.pTotal;
+  bar.setAttribute('aria-label', label);
+  bar.title = label;
   return true;
 }
 /* 일시정지 '내 보유 스킬' 카드 모델 */
