@@ -3603,6 +3603,7 @@ function genesisAuraFrac(e) {
   if (e.isMidBoss) return GENESIS.aura.fracMid;
   return GENESIS.aura.fracMob;
 }
+function hitCount(run) { run.genesisStrikeN = ((run.genesisStrikeN || 0) + 1); return run.genesisStrikeN; }
 function strikeGenesis(run, e) {
   if (!run || !e || e.dead || e.diving) return 0;
   if (e.isBoss && e.shielded) { e.flash = 0.05; return 0; }   // 무적 토템 쉴드는 그대로 존중
@@ -3610,10 +3611,9 @@ function strikeGenesis(run, e) {
   const dmg = e.maxHp * frac;
   e.hp -= dmg; e.flash = 0.18; run.damageDealt += dmg;
   const cols = GENESIS.aura.colors;
-  const jx = (hash01(e.uid * 1.7 + run.time * 3.1) - 0.5) * e.r * 0.9;
-  run.fx.push({ type: 'bolt', x1: e.x + jx * 2.4, y1: e.y - 300, x2: e.x + jx, y2: e.y - 6, t: 0, dur: 0.16, color: cols[1] });
-  run.fx.push({ type: 'bolt', x1: e.x + jx * 1.6, y1: e.y - 260, x2: e.x + jx, y2: e.y - 6, t: 0, dur: 0.14, color: cols[0] });
-  run.fx.push({ type: 'explosion', x: e.x, y: e.y, r: 20 + e.r * 0.55, t: 0, dur: 0.24, color: cols[2] });
+  /* 29차 연출: 각진 번개 선 대신 — 하늘에서 내려꽂히는 성광 기둥(holy) + 부드러운 폭발(explosion) (천국에서 벼린 심판 느낌) */
+  run.fx.push({ type: 'holy', x: e.x, y: e.y, r: 46 + e.r * 0.72, t: 0, dur: 0.40, color: cols[3 + (hitCount(run) % 2)] });
+  run.fx.push({ type: 'explosion', x: e.x, y: e.y, r: 20 + e.r * 0.55, t: 0.04, dur: 0.26, color: cols[1] });
   if (!(typeof sleepState !== 'undefined' && sleepState && sleepState.active) && (e.isBoss || e.isMidBoss || e.elite || (run.genesisTextT || 0) <= run.time)) {
     if (!e.isBoss && !e.isMidBoss && !e.elite) run.genesisTextT = run.time + 0.9;
     addText(run, e.x, e.y - e.r - 16, GENESIS.aura.label, cols[3], e.isBoss ? 17 : 13, true);
