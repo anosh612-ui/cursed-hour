@@ -3335,7 +3335,7 @@ function triggerPerfectDodge(run) {
   run.camShake = Math.max(run.camShake || 0, 3);
   const p = run.player;
   // 23차: '저스트 회피!' → 거대 황금 '!' + 바로 아래 아주 작게 'EVADE · 반격 +45%'
-  addText(run, p.x, p.y - 66, '!', '#ffd94a', 46, true);
+  addText(run, p.x, p.y - 86, '!', '#ffd94a', 46, true);
   const jt = run.texts[run.texts.length - 1];
   if (jt) { jt.sub = 'EVADE · 반격 +45%'; jt.subColor = '#ffe27a'; jt.vy = -30; jt.dur = 0.9; jt.x = p.x; }
   run.fx.push({ type: 'justdodge', x: p.x, y: p.y, r: 58, t: 0, dur: 0.36, color: '#ffe27a' });
