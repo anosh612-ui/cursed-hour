@@ -877,6 +877,92 @@ button{font-family:inherit;color:inherit}
 .emb-pity{position:relative;height:15px;border-radius:999px;border:1px solid #8a6f36;background:rgba(0,0,0,.55);overflow:hidden;margin-top:2px}
 .emb-pity i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7a5a1c,#e6c27a)}
 .emb-pity span{position:relative;display:block;text-align:center;font-family:var(--font-num);font-size:8.5px;font-weight:800;line-height:13px;color:#fff3cf;letter-spacing:.01em;white-space:nowrap;overflow:hidden}
+/* ============ 27차: Firebase 실시간 리니지 서버 — 랭킹 · 협동 월드 보스 · 전 서버 알림 띠 ============ */
+.title-online{position:absolute;left:calc(var(--safe-l) + 8px);right:calc(var(--safe-r) + 8px);top:calc(var(--safe-t) + 6px);display:flex;justify-content:space-between;align-items:flex-start;z-index:3;pointer-events:none}
+.ocorner{pointer-events:auto;display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 9px;border-radius:999px;border:1px solid #8a6d33;background:linear-gradient(180deg,rgba(44,34,14,.94),rgba(16,12,6,.94));color:#ffe2a0;font-size:10.5px;font-weight:800;letter-spacing:-.02em;cursor:pointer;white-space:nowrap;max-width:45vw;overflow:hidden;text-overflow:ellipsis}
+.ocorner:active{transform:scale(.96)}
+.ocorner.nick.unset{color:#ffe6ae;border-color:#e6c27a;box-shadow:0 0 0 1px rgba(230,194,122,.25)}
+.ocorner .odot{width:7px;height:7px;border-radius:50%;background:#8fe6b0;display:inline-block;flex:0 0 7px}
+.ocorner .odot.off{background:#ffd76a;animation:srvdot 1.6s ease-in-out infinite}
+@keyframes srvdot{0%,100%{opacity:.35}50%{opacity:1}}
+#feedTicker{position:absolute;left:50%;top:calc(var(--safe-t) + 8px);transform:translateX(-50%) translateY(-10px);z-index:21;max-width:min(92vw,420px);display:flex;align-items:center;gap:6px;padding:7px 13px 7px 11px;border-radius:999px;border:1px solid #b08a43;background:linear-gradient(180deg,rgba(44,32,12,.96),rgba(12,9,4,.96));color:#ffe9bc;font-size:11.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+#feedTicker.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#feedTicker.pet{border-color:#a855f7;color:#f3d8ff;background:linear-gradient(180deg,rgba(44,18,60,.96),rgba(10,5,14,.96))}
+#feedTicker.resonance{border-color:#7dd3fc;color:#d9f1ff;background:linear-gradient(180deg,rgba(12,36,52,.96),rgba(4,10,16,.96))}
+#feedTicker.raid{border-color:#ff6a52;color:#ffe0d8;background:linear-gradient(180deg,rgba(56,18,14,.96),rgba(14,4,4,.96))}
+#feedTicker .ft-ic{flex:0 0 auto}
+#feedTicker #feedTickerText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#hud:not(.hidden) ~ #feedTicker{top:calc(var(--safe-t) + 94px)}
+#feedTicker.ontitle{left:calc(var(--safe-l) + 8px);right:calc(var(--safe-r) + 8px);top:calc(var(--safe-t) + 6px);max-width:none;transform:translateY(-10px);justify-content:center;border-radius:12px;height:32px;padding:0 10px}
+#feedTicker.ontitle.show{transform:translateY(0)}
+#serverScreen{background:rgba(3,7,5,.9);z-index:32}
+.srv-panel{max-width:430px;padding:11px 10px 11px;gap:6px;max-height:100%;overflow:hidden;margin:auto}
+.srv-title{font-size:18px}
+.stabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+.stab{min-height:38px;padding:0 1px;border-radius:10px;border:1px solid var(--line);background:rgba(12,24,18,.84);color:#b8cbbd;font-size:10.5px;font-weight:800;letter-spacing:-.03em;cursor:pointer;white-space:nowrap;overflow:hidden}
+.stab.on{background:linear-gradient(180deg,#3c3218,#241b0b);border-color:#a4823f;color:#ffe2a0}
+.sbody{display:flex;flex-direction:column;gap:6px;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0;flex:1;padding-right:2px;overscroll-behavior:contain}
+.srtsort{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+.srt{min-height:34px;padding:0 1px;border-radius:9px;border:1px solid rgba(85,120,102,.55);background:rgba(8,16,12,.72);color:#b8cbbd;font-size:10px;font-weight:800;letter-spacing:-.03em;cursor:pointer;white-space:nowrap;overflow:hidden}
+.srt.on{border-color:#e6c27a;color:#ffe6ae;background:linear-gradient(180deg,rgba(60,46,16,.9),rgba(20,15,6,.9))}
+.srt:active{transform:scale(.96)}
+.srvcard{border:1px solid rgba(85,120,102,.5);border-radius:12px;background:rgba(8,16,12,.72);padding:8px 9px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.srvcard.me{border-color:#a4823f;background:linear-gradient(180deg,rgba(46,36,15,.86),rgba(12,10,5,.9))}
+.srvcard.boss{border-color:#7a3a3a;background:linear-gradient(180deg,rgba(46,18,16,.85),rgba(10,6,6,.92))}
+.srvtop{display:flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap}
+.srvname{flex:1;min-width:0;font-size:12.5px;font-weight:900;color:#f6ead0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srvtag{font:700 10px/1.2 var(--font-num);color:#c9b38a;letter-spacing:.02em;white-space:nowrap}
+.srvval{font:800 15px/1.1 var(--font-num);color:#ffd98a;letter-spacing:.02em;white-space:nowrap}
+.srvsub{font-size:10px;line-height:1.4;color:#9db3a2;word-break:keep-all}
+.srvrow{display:flex;align-items:center;gap:6px;min-width:0;padding:5px 7px;border-radius:9px;border:1px solid rgba(85,120,102,.32);background:rgba(0,0,0,.22);font-size:11px;color:#dfe9d8;min-height:34px}
+.srvrow .rk{flex:0 0 24px;font:800 13px/1 var(--font-num);color:#c9b38a;text-align:center;letter-spacing:.02em}
+.srvrow.top1 .rk{color:#ffd76a}
+.srvrow.top2 .rk{color:#d8e2ea}
+.srvrow.top3 .rk{color:#e0a373}
+.srvrow .nm{flex:1;min-width:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srvrow .nm .srvtag{margin-left:2px;font:700 9.5px/1 var(--font-num);color:#a9c4b2}
+.srvrow .vl{flex:0 0 auto;font:800 12px/1 var(--font-num);color:#ffe2a0;letter-spacing:.02em;white-space:nowrap}
+.srvrow.self{border-color:#a4823f;background:rgba(50,38,14,.55)}
+.srvempty{padding:12px 8px;text-align:center;font-size:11px;line-height:1.5;color:#8aa295;border:1px dashed #2a4438;border-radius:10px}
+.srvline{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.srvchip{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;border:1px solid rgba(230,194,122,.4);background:rgba(70,52,18,.4);font-size:10px;font-weight:800;color:#ffe0a0;white-space:nowrap}
+.srvbtn{min-height:40px;width:100%;border-radius:10px;border:1px solid #a4823f;background:linear-gradient(180deg,#f0d08a,#a8823f);color:#1b1206;font-family:var(--font-display);font-weight:900;font-size:13px;letter-spacing:.01em;cursor:pointer;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srvbtn:active{transform:scale(.99)}
+.srvbtn:disabled{background:rgba(18,36,28,.92);color:#7d9485;border-color:var(--line);cursor:default}
+.srvbtn.ghost{background:rgba(18,36,28,.92);color:#dfe9d8;border-color:var(--line);font-family:var(--font-body);font-weight:800;font-size:12px}
+.bossbar{position:relative;height:20px;border-radius:10px;background:rgba(3,8,6,.8);border:1px solid rgba(255,120,90,.45);overflow:hidden}
+.bossbar>i{position:absolute;left:0;top:0;bottom:0;display:block;border-radius:9px;background:linear-gradient(180deg,#ff7a5c,#a3221a)}
+.bossbar>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 10.5px/1 var(--font-num);color:#fff;text-shadow:0 1px 2px #000;letter-spacing:.03em;white-space:nowrap}
+.bossmeta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.bossmeta>div{min-width:0;padding:5px 5px 4px;border-radius:8px;border:1px solid rgba(150,90,70,.4);background:rgba(0,0,0,.28);text-align:center}
+.bossmeta span{display:block;font-size:9px;color:#b9a28f;letter-spacing:.02em;white-space:nowrap}
+.bossmeta b{display:block;font:800 13px/1.2 var(--font-num);color:#ffd98a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srvcard:not(.boss) .bossmeta>div{border-color:rgba(85,120,102,.4)}
+.srvcard:not(.boss) .bossmeta span{color:#9db3a2}
+.srvswitch{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:11px;border:1px solid rgba(85,120,102,.5);background:rgba(8,16,12,.72);min-height:48px}
+.srvswitch .swtxt{flex:1;min-width:0;font-size:11.5px;font-weight:800;color:#dfe9d8}
+.srvswitch .swsub{display:block;font-size:9.5px;font-weight:600;color:#8aa295;margin-top:2px;line-height:1.35}
+.srvswitch .sw{flex:0 0 52px;width:52px;height:28px;border-radius:999px;border:1px solid #33574a;background:rgba(8,16,12,.9);position:relative;cursor:pointer;padding:0}
+.srvswitch .sw::after{content:'';position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#7d9485;transition:left .15s}
+.srvswitch .sw.on{border-color:#a4823f;background:linear-gradient(180deg,#5c4720,#2a200c)}
+.srvswitch .sw.on::after{left:26px;background:#ffd98a}
+.feedrow{display:flex;align-items:flex-start;gap:6px;padding:6px 7px;border-radius:9px;border:1px solid rgba(85,120,102,.3);background:rgba(0,0,0,.22);font-size:11px;color:#dfe9d8;line-height:1.4}
+.feedrow .fic{flex:0 0 auto;font-size:13px;line-height:1.2}
+.feedrow .ftx{flex:1;min-width:0;word-break:keep-all}
+.feedrow .fat{flex:0 0 auto;font:700 9.5px/1.3 var(--font-num);color:#7d9485;white-space:nowrap}
+#nickScreen{background:rgba(3,7,5,.88);z-index:34}
+.nick-panel{max-width:390px}
+.nickinput{width:100%;min-height:50px;border-radius:12px;border:1.5px solid #a4823f;background:#08110d;color:#fff6dc;font:800 20px/1.2 var(--font-body);text-align:center;letter-spacing:.02em;padding:0 10px;-webkit-user-select:text;user-select:text}
+.nickinput:focus{outline:none;border-color:#ffd98a;box-shadow:0 0 0 2px rgba(230,194,122,.25)}
+.nickprev{text-align:center;font:800 15px/1.2 var(--font-num);color:#ffd98a;letter-spacing:.03em;min-height:18px}
+.nickerr{text-align:center;font-size:11.5px;color:#ff9d8f;min-height:16px}
+@media (max-height: 620px){
+  .stab{min-height:34px;font-size:10px}
+  .srt{min-height:30px;font-size:9.5px}
+  .srv-panel{padding:9px 8px 9px;gap:5px}
+  .srv-title{font-size:16px}
+  .ocorner{min-height:28px;font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -919,8 +1005,15 @@ button{font-family:inherit;color:inherit}
     <button id="hudSleepBtn" class="hbtn" type="button" aria-label="절전 자동사냥">🌙</button>
   </div>
 
+  <!-- 27차: 전 서버 실시간 알림 띠 (리니지 감성 상단 티커) -->
+  <div id="feedTicker" class="hidden" role="status" aria-live="polite"><span id="feedTickerText"></span></div>
+
   <!-- 타이틀 -->
   <section id="titleScreen" class="screen">
+    <div class="title-online">
+      <button id="nickBtn" class="ocorner nick unset" type="button" aria-label="닉네임 설정">👤 닉네임 설정</button>
+      <button id="serverBtn" class="ocorner srv" type="button" aria-label="서버 랭킹 협동 보스">🌐 서버<i id="serverNewDot" class="odot off"></i></button>
+    </div>
     <div class="title-wrap">
       <div class="title-head">
         <div class="emblem">⚔️</div>
@@ -1121,6 +1214,39 @@ button{font-family:inherit;color:inherit}
       <div class="sl-last" id="sleepLast"></div>
       <button id="sleepWakeBtn" class="sl-wake" type="button"><span class="sl-wake-ic" aria-hidden="true"></span>직접 이어받기</button>
       <div class="sl-note">화면을 검게 두어 배터리를 아껴요 · 20초마다 자동 저장</div>
+    </div>
+  </section>
+
+  <!-- 27차: 🌐 서버 — 실시간 랭킹 · 협동 월드 보스 · 전 서버 알림 · 내 프로필 -->
+  <section id="serverScreen" class="screen hidden" aria-label="서버 랭킹·협동 보스">
+    <div class="panel srv-panel">
+      <div class="forge-head">
+        <h2 class="ptitle forge-title srv-title">🌐 저주의 시간 서버</h2>
+        <button id="serverCloseBtn" class="fclose" type="button" data-sact="close" aria-label="닫기">✕</button>
+      </div>
+      <div class="stabs" role="tablist">
+        <button class="stab on" id="stabRank" type="button" data-stab="rank">🏆 랭킹</button>
+        <button class="stab" id="stabBoss" type="button" data-stab="boss">⚔️ 협동 보스</button>
+        <button class="stab" id="stabAlert" type="button" data-stab="alert">📢 알림</button>
+        <button class="stab" id="stabMe" type="button" data-stab="me">👤 내 프로필</button>
+      </div>
+      <div class="fmsg" id="serverMsg"></div>
+      <div id="serverBody" class="sbody"></div>
+    </div>
+  </section>
+
+  <!-- 27차: 👤 닉네임 설정 모달 (2~10자 · 자동 #4자리 태그 · 언제든 변경) -->
+  <section id="nickScreen" class="screen hidden" aria-live="polite">
+    <div class="panel nick-panel">
+      <h2 class="ptitle">👤 닉네임</h2>
+      <p class="psub">서버 랭킹·협동 보스에 표시되는 이름이에요</p>
+      <input id="nickInput" class="nickinput" type="text" maxlength="10" placeholder="윤현규" autocomplete="off" spellcheck="false" aria-label="닉네임 입력">
+      <div class="nickprev" id="nickPrev">윤현규#0000</div>
+      <div class="nickerr" id="nickErr"></div>
+      <div class="btnrow">
+        <button class="pbtn primary" id="nickSaveBtn" type="button">저장</button>
+        <button class="pbtn" id="nickLaterBtn" type="button">나중에</button>
+      </div>
     </div>
   </section>
 
@@ -2682,7 +2808,9 @@ function emblemUpgrade(key, rngFn) {
   if (!cost.gate) {
     save.emblems[key] = to;
     persistSave(); renderForge(); sfx('forgeOk');
-    return { ok: true, success: true, guaranteed: true, gate: false, emblem: key, from: from, to: to, cost: cost, rate: 1, pity: 0 };
+    const emRes1 = { ok: true, success: true, guaranteed: true, gate: false, emblem: key, from: from, to: to, cost: cost, rate: 1, pity: 0 };
+    onlineAfterEmblem(emRes1);   // 27차: 수호 공명 달성 알림 · 랭킹 동기화
+    return emRes1;
   }
   const tier = cost.gateTier, base = emblemGateBaseChance(tier);
   const pityBefore = emblemPityOf(key);
@@ -2696,7 +2824,9 @@ function emblemUpgrade(key, rngFn) {
   save.emblemPity[key] = pity;
   const nextRate = success ? 1 : Math.min(1, base + pity * EMBLEM_PITY_STEP);
   persistSave(); renderForge(); sfx(success ? 'bless' : 'forgeFail');
-  return { ok: true, success: success, guaranteed: rate >= 1, gate: true, emblem: key, from: from, to: to, cost: cost, rate: rate, baseRate: base, roll: roll, pityBefore: pityBefore, pity: pity, tier: tier, nextRate: nextRate };
+  const emRes2 = { ok: true, success: success, guaranteed: rate >= 1, gate: true, emblem: key, from: from, to: to, cost: cost, rate: rate, baseRate: base, roll: roll, pityBefore: pityBefore, pity: pity, tier: tier, nextRate: nextRate };
+  onlineAfterEmblem(emRes2);   // 27차: 수호 공명 달성 알림 · 랭킹 동기화
+  return emRes2;
 }
 function emblemNumText(v) { return String(Math.round(v * 100) / 100); }
 function emblemEffectLine(k, st) {
@@ -3086,6 +3216,8 @@ function defaultSave() {
     difficulty: 'normal',   // 22차: 'normal' | 'hell' | 'inferno' (구세이브에는 없음 → normalizeSave 가 'normal' 로 채운다)
     settings: { sound: true, bgm: true, quality: 'high', hero: 'knight', autoDismantle: -1, map: 'island', pet: 0 },
     createdAt: 0, updatedAt: 0,
+    /* 27차: 온라인 프로필 — 닉네임(2~10자)·자동 #4자리 태그·uid·알림 띠 ON/OFF·보스 보상 수령 기록 */
+    online: { nick: '', tag: '', uid: '', feedOn: true, lastResTier: 0, raidPending: 0, claimedBossId: '' },
   };
 }
 
@@ -3167,6 +3299,18 @@ function validateSave(o) {
   if (o.settings.bgm != null && typeof o.settings.bgm !== 'boolean') return { ok: false, error: 'settings.bgm 형식 오류' };
   if (o.settings.map != null && !MAPS[o.settings.map]) return { ok: false, error: 'settings.map 형식 오류' };
   if (o.settings.pet != null && (!Number.isInteger(o.settings.pet) || o.settings.pet < 0)) return { ok: false, error: 'settings.pet 형식 오류' };
+  /* 27차: 온라인 프로필 검증(선택 필드 — 구세이브에는 없고 normalizeSave 가 초기화) */
+  if (o.online != null) {
+    if (typeof o.online !== 'object' || Array.isArray(o.online)) return { ok: false, error: 'online 형식 오류' };
+    const on = o.online;
+    if (on.nick != null && (typeof on.nick !== 'string' || on.nick.length > 10)) return { ok: false, error: 'online.nick 형식 오류' };
+    if (on.tag != null && (typeof on.tag !== 'string' || (on.tag !== '' && !/^\d{4}$/.test(on.tag)))) return { ok: false, error: 'online.tag 형식 오류' };
+    if (on.uid != null && (typeof on.uid !== 'string' || (on.uid !== '' && !/^[A-Za-z0-9_-]{1,24}$/.test(on.uid)))) return { ok: false, error: 'online.uid 형식 오류' };
+    if (on.feedOn != null && typeof on.feedOn !== 'boolean') return { ok: false, error: 'online.feedOn 형식 오류' };
+    if (on.lastResTier != null && (!isFiniteNum(on.lastResTier) || on.lastResTier < 0 || Math.floor(on.lastResTier) !== on.lastResTier)) return { ok: false, error: 'online.lastResTier 값 오류' };
+    if (on.raidPending != null && (!isFiniteNum(on.raidPending) || on.raidPending < 0 || Math.floor(on.raidPending) !== on.raidPending)) return { ok: false, error: 'online.raidPending 값 오류' };
+    if (on.claimedBossId != null && (typeof on.claimedBossId !== 'string' || on.claimedBossId.length > 24)) return { ok: false, error: 'online.claimedBossId 형식 오류' };
+  }
   return { ok: true };
 }
 
@@ -3233,6 +3377,7 @@ function normalizeSave(o) {
     },
     createdAt: isFiniteNum(o.createdAt) ? o.createdAt : 0,
     updatedAt: isFiniteNum(o.updatedAt) ? o.updatedAt : 0,
+    online: onlineNormalize(o.online),
   };
 }
 
@@ -3361,6 +3506,12 @@ function compactSave(saveObj) {
     c.push(EMBLEM_KEYS.map(function (k) { return n.emblems[k] || 0; }));
     c.push(EMBLEM_KEYS.map(function (k) { return n.emblemPity[k] || 0; }));
   }
+  // 27차: 온라인 프로필(칸 24 = [닉, 태그, uid, 알림띠 1/0, 마지막 공명 tier, 보스 대기딜, 보상 수령 bossId]) — 없으면 예전과 바이트 동일
+  const onl = n.online || onlineDefault();
+  if (onl.nick || onl.uid || onl.raidPending > 0 || onl.claimedBossId || onl.lastResTier > 0 || onl.feedOn === false) {
+    while (c.length < 24) c.push(0);
+    c.push([onl.nick || '', onl.tag || '', onl.uid || '', onl.feedOn === false ? 0 : 1, onl.lastResTier | 0, onl.raidPending | 0, onl.claimedBossId || '']);
+  }
   return JSON.stringify(c);
 }
 
@@ -3399,9 +3550,21 @@ function expandSave(text) {
   if (c.length > 22 && Array.isArray(c[22])) for (let i = 0; i < EMBLEM_KEYS.length && i < c[22].length; i++) { const v = Math.floor(c[22][i] | 0); if (v > 0) emblems[EMBLEM_KEYS[i]] = v; }
   const emblemPity = {};
   if (c.length > 23 && Array.isArray(c[23])) for (let i = 0; i < EMBLEM_KEYS.length && i < c[23].length; i++) { const v = clamp(c[23][i] | 0, 0, EMBLEM_PITY_MAX); if (v > 0) emblemPity[EMBLEM_KEYS[i]] = v; }
+  // 27차: 칸 24 — 온라인 프로필 (구 코드에는 없어 기본값으로 초기화)
+  const online = onlineDefault();
+  if (c.length > 24 && Array.isArray(c[24])) {
+    const e = c[24];
+    if (typeof e[0] === 'string') online.nick = e[0].slice(0, 10);
+    if (typeof e[1] === 'string' && /^\d{4}$/.test(e[1])) online.tag = e[1];
+    if (typeof e[2] === 'string') online.uid = e[2].replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24);
+    online.feedOn = e[3] !== 0;
+    online.lastResTier = isFiniteNum(e[4]) && e[4] > 0 ? Math.floor(e[4]) : 0;
+    online.raidPending = isFiniteNum(e[5]) && e[5] > 0 ? Math.floor(e[5]) : 0;
+    if (typeof e[6] === 'string') online.claimedBossId = e[6].replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24);
+  }
   return {
     v: c[0], gold: c[1], dust: c[2], scrolls: scrolls, inventory: inventory, equipped: eq, equippedWeapons: ew, pets: pets, petDex: petDex, pity: pity,
-    emblems: emblems, emblemPity: emblemPity,
+    emblems: emblems, emblemPity: emblemPity, online: online,
     nextUid: c[9], bestTime: c[10], runs: c[11], clears: c[12], mapClears: mapClears, difficulty: difficulty, settings: settings,
     createdAt: c[15], updatedAt: c[16]
   };
@@ -6891,6 +7054,7 @@ function killEnemy(run, e) {
       for (let i = 0; i < run.enemies.length; i++) { const ad = run.enemies[i]; if (ad && !ad.dead && ad.isAdd) { ad.dead = true; addParticlesBurst(run, ad.x, ad.y, 18, '#ff8a5a', 220); } }
     }
     sfx('bossKill');   // 18차: 보스 격파 — 강렬한 폭발 저음 + 영웅적 황금 화음
+    onlineOnBossKill(run, e);   // 27차: 협동 월드 보스 딜 합산
   } else if (e.isMidBoss) {
     const md = MIDBOSSES[e.id];
     addOrb(run, e.x, e.y, e.xp);
@@ -6900,6 +7064,7 @@ function killEnemy(run, e) {
     if (!sleepState.active) run.banner = { text: md.name + ' 격파!', sub: '중간 보스 · 대량 경험치와 전리품', kind: 'bossdown', dur: 1.3 };
     grantPotionDrop(run, e);   // 14차: 중간 보스 격파 → 물약 +1 (상한 없음)
     sfx('bossDown');
+    onlineOnBossKill(run, e);   // 27차: 협동 월드 보스 딜 합산
   } else {
     addOrb(run, e.x, e.y, e.xp);
     const g = (e.gold || 0) * ((run.player && run.player.goldMul) || 1);
@@ -16453,6 +16618,7 @@ function refreshTitle() {
   refreshHeroCards();
   refreshMapPills();
   refreshDiffPills();
+  refreshTitleOnline();   // 27차: 타이틀 닉네임 칩 · 서버 표시
 }
 
 /* 22차: 타이틀 난이도 알약 3종(보통/지옥/불지옥) 선택 표시 + 보상 배율 힌트 */
@@ -16580,6 +16746,7 @@ function commitLoot(r) {
       const src = pp[i]; if (!PETS[src.id]) continue;
       save.pets.push({ uid: save.nextUid++, id: src.id, grade: clamp(src.grade | 0, 0, CFG.PET_MAX_GRADE) });
       recordPetDex(save, src.id, src.grade);   // 20차: 펫 알에서 깬 펫도 도감 최고 성급 영구 기록
+      onlineAfterPet(save.pets[save.pets.length - 1]);   // 27차: 알 부화 펫도 강림 알림 · 랭킹 동기화
       moved++;
     }
   }
@@ -16785,7 +16952,9 @@ function enhanceItem(uid, blessed, rngFn) {
   it.enh = to;
   persistSave(); renderForge();
   sfx(success ? (blessed ? 'bless' : 'forgeOk') : 'forgeFail');
-  return { ok: true, success: success, down: down, from: from, to: to, cost: cost, blessed: !!blessed, rate: rate };
+  const enhRes = { ok: true, success: success, down: down, from: from, to: to, cost: cost, blessed: !!blessed, rate: rate };
+  onlineAfterEnhance(enhRes, it);   // 27차: +9/+10 전 서버 알림 · 랭킹 동기화
+  return enhRes;
 }
 function synthCheck(uids) {
   if (!save) return { ok: false, msg: '저장 데이터가 없습니다' };
@@ -16881,6 +17050,7 @@ function addPetToSave(species, grade) {
   recordPetDex(save, species, p.grade);   // 20차: 도감 최고 성급 영구 기록
   if (wasNew) petNewMark[species] = (petNewMark[species] || 0) + 1;
   p.isNew = wasNew;
+  onlineAfterPet(p);   // 27차: 전설/신화/유일 강림 알림 · 도감 랭킹 동기화
   return p;
 }
 function summonPet(rngFn) {
@@ -18427,7 +18597,7 @@ function startRun(heroId) {
   if (sleepState.active) exitSleep();
   // 어떤 경로로든 새 판을 시작하기 전에, 남아 있는 이전 판이 있으면 반드시 정산한다.
   // (일시정지→새로 시작, 다시 도전, 타이틀→시작 … 모든 길을 여기서 한 번에 막아 둔다)
-  if (run) commitRun(run);
+  if (run) { commitRun(run); onlineOnRunEnd(run); }   // 27차: 새 판 전에 이전 판 딜 합산
   if (heroId && HEROES[heroId] && !HEROES[heroId].locked) save.settings.hero = heroId;
   syncEquippedWeaponMirror(save);
   const hid = save.settings.hero;
@@ -18446,7 +18616,7 @@ function startRun(heroId) {
 
 function goTitle() {
   if (sleepState.active) exitSleep();
-  if (run) commitRun(run);
+  if (run) { commitRun(run); onlineOnRunEnd(run); }   // 27차: 중도 이탈도 딜 합산
   run = null; mode = 'title'; resetConfirm(); synthResult = null;
   hideEl('hud'); hideEl('levelScreen'); hideEl('pauseScreen'); hideEl('clearScreen'); hideEl('deadScreen'); hideEl('codeScreen'); hideEl('forgeScreen'); hideEl('synthScreen'); hideEl('recipeScreen');
   showEl('titleScreen'); refreshTitle();
@@ -18541,6 +18711,7 @@ function onPickCard(idx) {
 function openClearScreen() {
   clearShown = true;
   commitRun(run, { end: true });
+  onlineOnRunEnd(run);   // 27차: 보스 딜 합산 · 랭킹 동기화
   $('clearSub').textContent = (run.clearReason === 'halpas' || run.clearReason === 'sargeras') ? '살게라스 격파 — 완전 클리어!' : '22분 생존 — 클리어!';
   $('clearTime').textContent = fmtTime(run.clearedAt || run.time);
   $('clearLv').textContent = 'Lv.' + run.level;
@@ -18552,6 +18723,7 @@ function openClearScreen() {
 function openDeadScreen() {
   deadShown = true;
   commitRun(run, { end: true });
+  onlineOnRunEnd(run);   // 27차: 보스 딜 합산 · 랭킹 동기화
   $('deadTime').textContent = fmtTime(run.time);
   $('deadLv').textContent = 'Lv.' + run.level;
   $('deadKills').textContent = fmtNum(run.kills);
@@ -18950,7 +19122,1057 @@ function initUI() {
   document.addEventListener('pointerdown', function () { Bgm.unlock(); }, true);
   document.addEventListener('touchstart', function () { Bgm.unlock(); }, true);
   refreshTitle();
+  onlineInit();   // 27차: 서버 모달 · 닉네임 · 전 서버 알림 폴링
   requestAnimationFrame(frame);
+}
+
+/* =========================================================================
+   27차: Firebase 실시간 리니지 서버 (Realtime Database REST · 초경량 fetch)
+   - 외부 SDK 0 · 요청 타임아웃 3.5s · 실패/오프라인 시 100% 로컬 폴백 (게임 중단 없음)
+   - 경로: rankings/{uid} · feed/{id} · raid/current · raid/contrib/{uid}
+   - 저장: save.online = { nick, tag, uid, feedOn, lastResTier, raidPending, claimedBossId }
+   ========================================================================= */
+const ONLINE = {
+  BASE: 'https://cursed-hour-default-rtdb.asia-southeast1.firebasedatabase.app',
+  TIMEOUT_MS: 3500,
+  FEED_POLL_MS: 20000,
+  SYNC_MIN_MS: 15000,
+  FEED_MAX: 24,
+  RANK_TOP: 30,
+  BOSS_HP: 50000000,
+  BOSS_NAME: '살게라스',
+  REWARD: { gold: 30000, dust: 150, shards: 40 },
+  NICK_MIN: 2,
+  NICK_MAX: 10,
+  DMG_CAP: 2000000,
+  BAD_WORDS: ['시발', '씨발', '병신', '새끼', '좆', 'fuck', 'shit', 'bitch'],
+  TYPES: {
+    enh: { ic: '⚔️', label: '강화' },
+    pet: { ic: '🐉', label: '마법인형' },
+    resonance: { ic: '💫', label: '수호 공명' },
+    raid: { ic: '👑', label: '월드 보스' },
+  },
+};
+const ONLINE_DIFF_RANK = { normal: 0, hell: 1, inferno: 2 };
+const ONLINE_RANK_SORTS = {
+  record: { label: '최고 기록' },
+  enh: { label: '최고 강화' },
+  emb: { label: '문양 총합' },
+  dex: { label: '도감' },
+};
+const ONLINE_BOSSES = [
+  { id: 'sargeras', name: '살게라스', title: '저주의 군주' },
+  { id: 'deathwing', name: '데스윙', title: '종말의 용' },
+  { id: 'halpas', name: '할파스', title: '암흑룡' },
+  { id: 'baal', name: '바알', title: '고통의 군주' },
+];
+
+let serverOpen = false, serverTab = 'rank', serverSort = 'record', serverMsg = '';
+let nickAfter = null;
+let onlinePollTimer = 0;
+
+const onlineState = {
+  rank: null, rankAt: 0, rankErr: '',
+  raid: null, raidErr: '', contrib: [], contribAt: 0,
+  feed: [], feedSeen: {}, feedInit: false,
+  tickerQueue: [], tickerBusy: false, tickerHideT: 0,
+  lastPoll: 0,
+  syncing: false, syncTimer: 0, lastSyncAt: 0,
+  raidBusy: false,
+  offline: false, lastOkAt: 0,
+  lastNickErr: '',
+};
+
+/* ---------- 닉네임 · 프로필 ---------- */
+function onlineDefault() {
+  return { nick: '', tag: '', uid: '', feedOn: true, lastResTier: 0, raidPending: 0, claimedBossId: '' };
+}
+function onlineNormalize(o) {
+  const d = onlineDefault();
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return d;
+  d.nick = (typeof o.nick === 'string') ? o.nick.replace(/[\u0000-\u001F\u007F]/g, '').slice(0, ONLINE.NICK_MAX) : '';
+  d.tag = (typeof o.tag === 'string' && /^\d{4}$/.test(o.tag)) ? o.tag : '';
+  d.uid = (typeof o.uid === 'string') ? o.uid.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24) : '';
+  d.feedOn = o.feedOn !== false;
+  d.lastResTier = isFiniteNum(o.lastResTier) && o.lastResTier >= 0 ? Math.floor(o.lastResTier) : 0;
+  d.raidPending = isFiniteNum(o.raidPending) && o.raidPending >= 0 ? Math.floor(o.raidPending) : 0;
+  d.claimedBossId = (typeof o.claimedBossId === 'string') ? o.claimedBossId.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24) : '';
+  if (!d.nick) { d.tag = ''; d.uid = ''; d.claimedBossId = ''; }
+  return d;
+}
+function onlineCleanNick(raw) {
+  return String(raw == null ? '' : raw).replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function onlineValidateNick(raw) {
+  const nick = onlineCleanNick(raw);
+  const len = Array.from(nick).length;
+  if (len < ONLINE.NICK_MIN) return { ok: false, error: '닉네임은 2자 이상이어야 해요' };
+  if (len > ONLINE.NICK_MAX) return { ok: false, error: '닉네임은 10자까지 쓸 수 있어요' };
+  const low = nick.toLowerCase();
+  for (let i = 0; i < ONLINE.BAD_WORDS.length; i++) if (low.indexOf(ONLINE.BAD_WORDS[i]) >= 0) return { ok: false, error: '사용할 수 없는 단어가 들어 있어요' };
+  return { ok: true, nick: nick };
+}
+function onlineNewTag() { return String(1000 + Math.floor(Math.random() * 9000)); }
+function onlineNewUid() { return 'u' + Date.now().toString(36) + Math.floor(Math.random() * 46655).toString(36); }
+function onlineEnsureProfile(s) {
+  const box = s || save;
+  if (!box) return onlineDefault();
+  box.online = onlineNormalize(box.online);
+  if (box.online.nick && (!box.online.uid || !box.online.tag)) {
+    if (!box.online.uid) box.online.uid = onlineNewUid();
+    if (!box.online.tag) box.online.tag = onlineNewTag();
+  }
+  return box.online;
+}
+function onlineNickLabel(o) { const p = o || (save && save.online); if (!p || !p.nick) return ''; return p.nick + (p.tag ? '#' + p.tag : ''); }
+function onlineSetNick(raw) {
+  if (!save) return { ok: false, error: '저장 데이터가 없습니다' };
+  const v = onlineValidateNick(raw);
+  if (!v.ok) return v;
+  const o = onlineEnsureProfile(save);
+  const before = o.nick;
+  o.nick = v.nick;
+  if (!o.uid) o.uid = onlineNewUid();
+  if (!o.tag) o.tag = onlineNewTag();
+  persistSave();
+  if (typeof refreshTitle === 'function') refreshTitle();
+  onlineSyncRanking(true);
+  return { ok: true, nick: o.nick, tag: o.tag, uid: o.uid, changed: before !== o.nick };
+}
+
+/* ---------- REST (fetch JSON · 3.5s 타임아웃 · 실패해도 절대 던지지 않음) ---------- */
+function onlineUrl(path) {
+  const s = String(path == null ? '' : path).replace(/^\/+/, '');
+  const q = s.indexOf('?');
+  if (q >= 0) return ONLINE.BASE + '/' + s.slice(0, q) + '.json' + s.slice(q);
+  return ONLINE.BASE + '/' + s + '.json';
+}
+function onlineRequest(method, path, body, opts) {
+  const o = opts || {};
+  return new Promise(function (resolve) {
+    let done = false;
+    let timer = null;
+    let ctrl = null;
+    function finish(res) {
+      if (done) return;
+      done = true;
+      if (timer) { try { clearTimeout(timer); } catch (e) {} }
+      resolve(res);
+    }
+    if (typeof fetch !== 'function') { onlineState.offline = true; finish({ ok: false, offline: true, status: 0, data: null, error: '오프라인' }); return; }
+    try { if (typeof AbortController === 'function') ctrl = new AbortController(); } catch (e) { ctrl = null; }
+    timer = setTimeout(function () {
+      try { if (ctrl) ctrl.abort(); } catch (e) {}
+      onlineState.offline = true;
+      finish({ ok: false, offline: true, status: 0, data: null, error: '시간 초과' });
+    }, ONLINE.TIMEOUT_MS);
+    const headers = { 'Accept': 'application/json' };
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    if (o.etag) headers['X-Firebase-ETag'] = 'true';
+    if (o.ifMatch) headers['if-match'] = o.ifMatch;
+    const init = { method: method, headers: headers };
+    if (body !== undefined) init.body = JSON.stringify(body);
+    if (ctrl) init.signal = ctrl.signal;
+    let p;
+    try { p = fetch(onlineUrl(path), init); } catch (e) {
+      onlineState.offline = true;
+      finish({ ok: false, offline: true, status: 0, data: null, error: String((e && e.message) || e) });
+      return;
+    }
+    Promise.resolve(p).then(function (r) {
+      if (!r) { onlineState.offline = true; finish({ ok: false, offline: true, status: 0, data: null, error: '응답 없음' }); return; }
+      const st = r.status | 0;
+      let et = null;
+      try { et = (r.headers && typeof r.headers.get === 'function') ? r.headers.get('ETag') : ((r.headers && r.headers.ETag) || null); } catch (e) { et = null; }
+      let read;
+      if (typeof r.text === 'function') read = r.text();
+      else if (typeof r.json === 'function') read = r.json().then(function (d) { return JSON.stringify(d); });
+      else read = Promise.resolve(r.data != null ? JSON.stringify(r.data) : '');
+      Promise.resolve(read).then(function (txt) {
+        let data = null;
+        if (txt) { try { data = JSON.parse(txt); } catch (e) { data = null; } }
+        const ok = (r.ok !== undefined) ? !!r.ok : (st >= 200 && st < 300);
+        if (ok) { onlineState.offline = false; onlineState.lastOkAt = Date.now(); }
+        else if (!st) onlineState.offline = true;
+        finish({ ok: ok, status: st, data: data, etag: et, error: ok ? '' : ('HTTP ' + st) });
+      }, function () { finish({ ok: false, status: st, data: null, etag: et, error: '응답 읽기 실패' }); });
+    }, function (e) {
+      onlineState.offline = true;
+      finish({ ok: false, offline: true, status: 0, data: null, error: String((e && e.message) || e) });
+    });
+  });
+}
+function onlineGet(path, etag) { return onlineRequest('GET', path, undefined, { etag: !!etag }); }
+function onlinePut(path, body, o) { return onlineRequest('PUT', path, body, o); }
+function onlinePost(path, body) { return onlineRequest('POST', path, body); }
+function onlinePatch(path, body) { return onlineRequest('PATCH', path, body); }
+function onlineDelete(path) { return onlineRequest('DELETE', path, undefined); }
+/* ETag 낙관적 잠금 재시도(최대 3회) — 보스 HP 합산이 서로 덮어쓰지 않게 */
+function onlineTransact(path, mutate) {
+  const attempt = function (n) {
+    return onlineGet(path, true).then(function (res) {
+      if (!res.ok) return { ok: false, offline: !!res.offline, error: res.error, data: null };
+      const cur = res.data;
+      let next;
+      try { next = mutate(cur); } catch (e) { return { ok: false, error: String((e && e.message) || e), data: cur }; }
+      if (next === undefined) return { ok: true, noop: true, data: cur };
+      const opt = res.etag ? { ifMatch: res.etag } : null;
+      return onlinePut(path, next, opt).then(function (w) {
+        if (w.status === 412 && n < 3) return attempt(n + 1);
+        if (!w.ok) return { ok: false, error: w.error || ('HTTP ' + w.status), data: cur, offline: !!w.offline };
+        return { ok: true, data: next };
+      });
+    });
+  };
+  return attempt(0);
+}
+
+/* ---------- 내 기록 계산 (랭킹 4종) ---------- */
+function onlineBestEnh(s) {
+  let m = 0;
+  const scan = function (it) { if (it && isFiniteNum(it.enh) && it.enh > m) m = Math.floor(it.enh); };
+  if (s.inventory) for (let i = 0; i < s.inventory.length; i++) scan(s.inventory[i]);
+  if (s.equipped) for (const k in s.equipped) scan(s.equipped[k]);
+  if (s.equippedWeapons) for (const c in s.equippedWeapons) scan(s.equippedWeapons[c]);
+  return m;
+}
+function onlineEmblemSum(s) {
+  let n = 0;
+  if (s.emblems) for (let i = 0; i < EMBLEM_KEYS.length; i++) n += Math.max(0, s.emblems[EMBLEM_KEYS[i]] | 0);
+  return n;
+}
+function onlineDexCount(s) {
+  let n = 0;
+  if (s.petDex) for (let i = 0; i < PET_ALL_ORDER.length; i++) if ((s.petDex[PET_ALL_ORDER[i]] | 0) > 0) n++;
+  return n;
+}
+function onlineResTier(s) {
+  const e = (s && s.emblems) || {};
+  let mn = Infinity;
+  for (let i = 0; i < EMBLEM_KEYS.length; i++) mn = Math.min(mn, Math.max(0, e[EMBLEM_KEYS[i]] | 0));
+  return isFinite(mn) ? Math.floor(mn / 10) : 0;
+}
+function onlineRankEntry(s) {
+  const o = s.online || onlineDefault();
+  return {
+    uid: o.uid || '', nick: o.nick || '', tag: o.tag || '',
+    diff: (DIFFICULTIES[s.difficulty] ? s.difficulty : 'normal'),
+    time: Math.floor(s.bestTime || 0),
+    enh: onlineBestEnh(s),
+    emb: onlineEmblemSum(s),
+    dex: onlineDexCount(s),
+    updatedAt: Date.now(),
+  };
+}
+function onlineSanitizeRank(e, key) {
+  if (!e || typeof e !== 'object' || Array.isArray(e)) return null;
+  const nick = typeof e.nick === 'string' ? e.nick.slice(0, ONLINE.NICK_MAX) : '';
+  if (!nick) return null;
+  return {
+    uid: (typeof e.uid === 'string' && e.uid) ? e.uid.slice(0, 24) : String(key || '').slice(0, 24),
+    nick: nick,
+    tag: (typeof e.tag === 'string' && /^\d{4}$/.test(e.tag)) ? e.tag : '0000',
+    diff: DIFFICULTIES[e.diff] ? e.diff : 'normal',
+    time: isFiniteNum(e.time) && e.time >= 0 ? Math.floor(Math.min(e.time, 86400)) : 0,
+    enh: isFiniteNum(e.enh) && e.enh >= 0 ? clamp(Math.floor(e.enh), 0, ENH_MAX) : 0,
+    emb: isFiniteNum(e.emb) && e.emb >= 0 ? Math.floor(Math.min(e.emb, 100000000)) : 0,
+    dex: isFiniteNum(e.dex) && e.dex >= 0 ? clamp(Math.floor(e.dex), 0, PET_ALL_ORDER.length) : 0,
+    updatedAt: isFiniteNum(e.updatedAt) ? e.updatedAt : 0,
+  };
+}
+function onlineRankCompare(a, b, sort) {
+  if (sort === 'enh') return (b.enh - a.enh) || (b.time - a.time) || (b.updatedAt - a.updatedAt);
+  if (sort === 'emb') return (b.emb - a.emb) || (b.enh - a.enh) || (b.updatedAt - a.updatedAt);
+  if (sort === 'dex') return (b.dex - a.dex) || (b.emb - a.emb) || (b.updatedAt - a.updatedAt);
+  return ((ONLINE_DIFF_RANK[b.diff] || 0) - (ONLINE_DIFF_RANK[a.diff] || 0)) || (b.time - a.time) || (b.enh - a.enh) || (b.updatedAt - a.updatedAt);
+}
+function onlineRankSort(list, sort) {
+  const arr = (list || []).slice();
+  const key = ONLINE_RANK_SORTS[sort] ? sort : 'record';
+  arr.sort(function (a, b) { return onlineRankCompare(a, b, key); });
+  return arr;
+}
+function onlineRankValueText(e, sort) {
+  if (sort === 'enh') return '+' + (e.enh | 0);
+  if (sort === 'emb') return 'Lv.' + fmtNum(e.emb | 0);
+  if (sort === 'dex') return (e.dex | 0) + '/' + PET_ALL_ORDER.length;
+  const D = DIFFICULTIES[e.diff] || DIFFICULTIES.normal;
+  return D.name + ' · ' + fmtTime(e.time | 0);
+}
+function onlineMyRank(list, sort, uid) {
+  if (!uid) return 0;
+  const sorted = onlineRankSort(list, sort);
+  for (let i = 0; i < sorted.length; i++) if (sorted[i].uid === uid) return i + 1;
+  return 0;
+}
+
+/* ---------- 랭킹 동기화 (15초 쓰로틀) ---------- */
+function onlineScheduleSync() {
+  if (onlineState.syncTimer || typeof setTimeout !== 'function') return;
+  const wait = Math.max(800, ONLINE.SYNC_MIN_MS - (Date.now() - (onlineState.lastSyncAt || 0)) + 60);
+  onlineState.syncTimer = setTimeout(function () { onlineState.syncTimer = 0; onlineSyncRanking(false); }, wait);
+}
+function onlineSyncRanking(force) {
+  if (!save) return Promise.resolve({ ok: false, error: '저장 데이터 없음' });
+  let o;
+  try { o = onlineEnsureProfile(save); } catch (e) { return Promise.resolve({ ok: false, error: String(e) }); }
+  if (!o.nick || !o.uid) return Promise.resolve({ ok: false, error: '닉네임 미설정' });
+  if (typeof fetch !== 'function') { onlineState.offline = true; return Promise.resolve({ ok: false, offline: true, error: '오프라인' }); }
+  const now = Date.now();
+  if (onlineState.syncing) { onlineScheduleSync(); return Promise.resolve({ ok: false, queued: true }); }
+  if (!force && now - (onlineState.lastSyncAt || 0) < ONLINE.SYNC_MIN_MS) { onlineScheduleSync(); return Promise.resolve({ ok: false, throttled: true }); }
+  onlineState.syncing = true;
+  onlineState.lastSyncAt = now;
+  const entry = onlineRankEntry(save);
+  return onlinePut('rankings/' + o.uid, entry).then(function (res) {
+    onlineState.syncing = false;
+    if (!res.ok) {
+      onlineState.lastSyncAt = 0;
+      onlineState.rankErr = res.offline ? '오프라인 — 인터넷 연결 시 자동으로 다시 시도합니다' : (res.error || '랭킹 동기화 실패');
+      if (onlineIsOpen() && serverTab === 'rank') renderServer();
+      return res;
+    }
+    onlineState.rankErr = '';
+    onlineState.lastSyncAt = Date.now();
+    if (onlineState.rank && Array.isArray(onlineState.rank)) {
+      let found = false;
+      for (let i = 0; i < onlineState.rank.length; i++) if (onlineState.rank[i].uid === o.uid) { onlineState.rank[i] = entry; found = true; break; }
+      if (!found) onlineState.rank.push(entry);
+    }
+    if (onlineIsOpen() && serverTab === 'rank') renderServer();
+    return res;
+  }, function (e) { onlineState.syncing = false; onlineState.lastSyncAt = 0; return { ok: false, error: String(e) }; });
+}
+function onlineFetchRankings() {
+  return onlineGet('rankings').then(function (res) {
+    if (!res.ok) {
+      onlineState.rankErr = res.offline ? '오프라인 — 인터넷에 연결되면 랭킹이 열립니다' : (res.error || '랭킹을 불러오지 못했습니다');
+      if (onlineIsOpen() && serverTab === 'rank') renderServer();
+      return res;
+    }
+    const raw = (res.data && typeof res.data === 'object') ? res.data : {};
+    const list = [];
+    for (const k in raw) { const e = onlineSanitizeRank(raw[k], k); if (e) list.push(e); }
+    onlineState.rank = list;
+    onlineState.rankAt = Date.now();
+    onlineState.rankErr = '';
+    if (onlineIsOpen() && serverTab === 'rank') renderServer();
+    return res;
+  }, function (e) { onlineState.rankErr = String(e); return { ok: false }; });
+}
+
+/* ---------- 전 서버 알림 (feed) ---------- */
+function onlineClockLabel(at) {
+  if (!at) return '';
+  try { const d = new Date(at); const h = d.getHours(), m = d.getMinutes(); return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m; } catch (e) { return ''; }
+}
+function onlineSanitizeFeed(e, key) {
+  if (!e || typeof e !== 'object' || Array.isArray(e)) return null;
+  const text = typeof e.text === 'string' ? e.text.replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim() : '';
+  if (!text) return null;
+  return {
+    id: String(key || (typeof e.id === 'string' ? e.id : '')).slice(0, 48),
+    type: ONLINE.TYPES[e.type] ? e.type : 'enh',
+    nick: typeof e.nick === 'string' ? e.nick.slice(0, ONLINE.NICK_MAX) : '',
+    tag: (typeof e.tag === 'string' && /^\d{4}$/.test(e.tag)) ? e.tag : '',
+    text: text.slice(0, 120),
+    at: isFiniteNum(e.at) ? e.at : 0,
+  };
+}
+function onlineFeedRowHtml(it) {
+  const T = ONLINE.TYPES[it.type] || ONLINE.TYPES.enh;
+  return '<div class="feedrow"><span class="fic">' + T.ic + '</span><span class="ftx">' + escHtml(it.text) + '</span><span class="fat">' + escHtml(onlineClockLabel(it.at)) + '</span></div>';
+}
+function onlinePublishFeed(type, text) {
+  try {
+    if (typeof fetch !== 'function') { onlineState.offline = true; return Promise.resolve({ ok: false, offline: true }); }
+    if (!save) return Promise.resolve({ ok: false });
+    const o = onlineEnsureProfile(save);
+    if (!o.nick) return Promise.resolve({ ok: false, error: '닉네임 미설정' });
+    const t = ONLINE.TYPES[type] ? type : 'enh';
+    const now = Date.now();
+    const id = String(now) + '_' + Math.random().toString(36).slice(2, 8);
+    const item = {
+      id: id, type: t, nick: o.nick.slice(0, ONLINE.NICK_MAX), tag: o.tag,
+      text: String(text == null ? '' : text).replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 110),
+      at: now,
+    };
+    onlineState.feedSeen[id] = true;
+    return onlinePut('feed/' + id, item);
+  } catch (e) { return Promise.resolve({ ok: false, error: String(e) }); }
+}
+/* 피드 맵을 받아 새 이벤트만 골라내는 순수 함수 (first=true 면 과거 기록은 씬 처리) */
+function onlineIngestFeed(raw, first) {
+  const out = [];
+  if (!raw || typeof raw !== 'object') return out;
+  const keys = Object.keys(raw).sort();
+  for (let i = 0; i < keys.length; i++) {
+    const it = onlineSanitizeFeed(raw[keys[i]], keys[i]);
+    if (!it) continue;
+    if (onlineState.feedSeen[it.id]) continue;
+    onlineState.feedSeen[it.id] = true;
+    onlineState.feed.push(it);
+    if (first) continue;   // 첫 조회의 과거 기록은 알림 목록에만 채우고 티커로 띄우지 않는다
+    out.push(it);
+  }
+  while (onlineState.feed.length > 30) onlineState.feed.shift();
+  return out;
+}
+function onlinePollFeed() {
+  if (typeof document !== 'undefined' && document.hidden) return Promise.resolve({ ok: false, hidden: true });
+  if (!save) return Promise.resolve({ ok: false });
+  const o = onlineEnsureProfile(save);
+  if (o.feedOn === false) return Promise.resolve({ ok: false, muted: true });
+  return onlineGet('feed?orderBy=%22%24key%22&limitToLast=' + ONLINE.FEED_MAX).then(function (res) {
+    onlineState.lastPoll = Date.now();
+    if (!res.ok) return res;
+    const first = !onlineState.feedInit;
+    onlineState.feedInit = true;
+    const fresh = onlineIngestFeed(res.data, first);
+    for (let i = 0; i < fresh.length; i++) onlineTickerPush(fresh[i]);
+    if (onlineIsOpen() && serverTab === 'alert') renderServer();
+    return res;
+  }, function (e) { return { ok: false, error: String(e) }; });
+}
+
+/* ---------- 전 서버 알림 띠 (상단 토스트/티커) ---------- */
+function onlineAnyModalOpen() {
+  const ids = ['levelScreen', 'pauseScreen', 'clearScreen', 'deadScreen', 'forgeScreen', 'serverScreen', 'nickScreen', 'recipeScreen', 'codeScreen'];
+  for (let i = 0; i < ids.length; i++) { const el = $(ids[i]); if (el && el.classList && !el.classList.contains('hidden')) return true; }
+  return false;
+}
+function onlineTickerBlocked() {
+  if (!save || !save.online || save.online.feedOn === false) return true;
+  if (typeof sleepState !== 'undefined' && sleepState && sleepState.active) return true;
+  if (typeof bgmMode === 'function' && bgmMode() === 'lullaby') return true;
+  if (typeof document !== 'undefined' && document.hidden) return true;
+  if (onlineAnyModalOpen()) return true;
+  return false;
+}
+function onlineHideTicker() {
+  const el = $('feedTicker');
+  if (el) { el.classList.remove('show'); el.classList.add('hidden'); }
+  onlineState.tickerBusy = false;
+  onlineState.tickerQueue.length = 0;
+  if (onlineState.tickerHideT) { try { clearTimeout(onlineState.tickerHideT); } catch (e) {} onlineState.tickerHideT = 0; }
+}
+function onlineTickerPush(it) {
+  if (!it || !save || !save.online || save.online.feedOn === false) return;
+  onlineState.tickerQueue.push(it);
+  if (onlineState.tickerQueue.length > 5) onlineState.tickerQueue.splice(0, onlineState.tickerQueue.length - 5);
+  if (!onlineState.tickerBusy) onlineTickerNext();
+}
+function onlineTickerNext() {
+  if (onlineState.tickerBusy) return;
+  if (onlineTickerBlocked()) { onlineState.tickerQueue.length = 0; return; }
+  const it = onlineState.tickerQueue.shift();
+  if (!it) return;
+  const el = $('feedTicker'), tx = $('feedTickerText');
+  if (!el || !tx) return;
+  const T = ONLINE.TYPES[it.type] || ONLINE.TYPES.enh;
+  tx.innerHTML = '<span class="ft-ic">' + T.ic + '</span> ' + escHtml(it.text);
+  const titleEl = $('titleScreen');
+  const onTitle = !!(titleEl && titleEl.classList && !titleEl.classList.contains('hidden'));
+  el.className = 'show ' + (onTitle ? 'ontitle ' : '') + (ONLINE.TYPES[it.type] ? (it.type === 'enh' ? '' : it.type) : '');
+  onlineState.tickerBusy = true;
+  if (onlineState.tickerHideT) { try { clearTimeout(onlineState.tickerHideT); } catch (e) {} }
+  onlineState.tickerHideT = setTimeout(function () {
+    el.classList.remove('show');
+    onlineState.tickerHideT = setTimeout(function () {
+      el.classList.add('hidden'); onlineState.tickerBusy = false; onlineTickerNext();
+    }, 420);
+  }, 5200);
+}
+function onlineStartPolling() {
+  if (onlinePollTimer || typeof setInterval !== 'function') return;
+  onlinePollTimer = setInterval(function () {
+    try {
+      if (typeof document !== 'undefined' && document.hidden) return;   // 탭 숨김 · 절전 중에는 폴링 중지
+      if (!save) return;
+      onlinePollFeed();
+    } catch (e) {}
+  }, ONLINE.FEED_POLL_MS);
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      if (Date.now() - (onlineState.lastPoll || 0) >= ONLINE.FEED_POLL_MS) onlinePollFeed();
+    });
+  }
+}
+
+/* ---------- 협동 월드 보스 (raid/current · raid/contrib/{uid}) ---------- */
+function onlineRaidSeason(season) {
+  const s = Math.max(1, season | 0);
+  const b = ONLINE_BOSSES[(s - 1) % ONLINE_BOSSES.length];
+  const maxHp = ONLINE.BOSS_HP + (s - 1) * 25000000;
+  return { id: 's' + s, season: s, bossId: b.id, name: b.name, title: b.title, maxHp: maxHp, hp: maxHp, startedAt: Date.now(), killedAt: 0, killedBy: '' };
+}
+function onlineSanitizeRaid(r) {
+  if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+  const season = isFiniteNum(r.season) && r.season >= 1 ? Math.floor(r.season) : 1;
+  const maxHp = isFiniteNum(r.maxHp) && r.maxHp > 0 ? Math.floor(r.maxHp) : ONLINE.BOSS_HP;
+  const hp = isFiniteNum(r.hp) ? clamp(Math.floor(r.hp), 0, maxHp) : maxHp;
+  return {
+    id: (typeof r.id === 'string' && r.id) ? r.id.slice(0, 16) : ('s' + season),
+    season: season,
+    bossId: (typeof r.bossId === 'string' && r.bossId) ? r.bossId.slice(0, 20) : 'sargeras',
+    name: (typeof r.name === 'string' && r.name) ? r.name.slice(0, 16) : ONLINE.BOSS_NAME,
+    title: typeof r.title === 'string' ? r.title.slice(0, 24) : '',
+    maxHp: maxHp, hp: hp,
+    startedAt: isFiniteNum(r.startedAt) ? r.startedAt : 0,
+    killedAt: isFiniteNum(r.killedAt) ? r.killedAt : 0,
+    killedBy: typeof r.killedBy === 'string' ? r.killedBy.slice(0, 20) : '',
+  };
+}
+function onlineSanitizeContrib(raw) {
+  const list = [];
+  if (!raw || typeof raw !== 'object') return list;
+  for (const k in raw) {
+    const c = raw[k]; if (!c || typeof c !== 'object' || Array.isArray(c)) continue;
+    const dmg = isFiniteNum(c.dmg) && c.dmg > 0 ? Math.floor(Math.min(c.dmg, 1e12)) : 0;
+    if (!dmg) continue;
+    list.push({
+      uid: String(k).slice(0, 24),
+      nick: typeof c.nick === 'string' ? c.nick.slice(0, ONLINE.NICK_MAX) : '?',
+      tag: (typeof c.tag === 'string' && /^\d{4}$/.test(c.tag)) ? c.tag : '',
+      dmg: dmg,
+      updatedAt: isFiniteNum(c.updatedAt) ? c.updatedAt : 0,
+    });
+  }
+  list.sort(function (a, b) { return (b.dmg - a.dmg) || (a.updatedAt - b.updatedAt); });
+  return list;
+}
+function onlineFetchContrib() {
+  return onlineGet('raid/contrib').then(function (res) {
+    if (!res.ok) return res;
+    onlineState.contrib = onlineSanitizeContrib(res.data);
+    onlineState.contribAt = Date.now();
+    if (onlineIsOpen() && serverTab === 'boss') renderServer();
+    return res;
+  }, function (e) { return { ok: false, error: String(e) }; });
+}
+function onlineFetchRaidSilent() {
+  return onlineGet('raid/current').then(function (res) {
+    if (!res.ok) return null;
+    const raid = onlineSanitizeRaid(res.data);
+    if (raid) { onlineState.raid = raid; return raid; }
+    /* 서버에 보스가 없으면 최초 클라이언트가 시즌 1 보스 초기화 (경쟁 시 먼저 쓴 쪽 유지) */
+    return onlineTransact('raid/current', function (cur) {
+      if (onlineSanitizeRaid(cur)) return undefined;
+      return onlineRaidSeason(1);
+    }).then(function (tr) {
+      const r = onlineSanitizeRaid(tr && tr.data);
+      if (r) onlineState.raid = r;
+      return r;
+    });
+  }, function () { return null; });
+}
+function onlineFetchRaid() {
+  return onlineGet('raid/current').then(function (res) {
+    if (!res.ok) {
+      onlineState.raidErr = res.offline ? '오프라인 — 인터넷 연결 시 협동 보스가 열립니다' : (res.error || '협동 보스를 불러오지 못했습니다');
+      if (onlineIsOpen() && serverTab === 'boss') renderServer();
+      return res;
+    }
+    const raid = onlineSanitizeRaid(res.data);
+    if (raid) {
+      onlineState.raid = raid; onlineState.raidErr = '';
+      return onlineFetchContrib();
+    }
+    return onlineTransact('raid/current', function (cur) {
+      if (onlineSanitizeRaid(cur)) return undefined;
+      return onlineRaidSeason(1);
+    }).then(function (tr) {
+      const r = onlineSanitizeRaid(tr && tr.data);
+      if (r) { onlineState.raid = r; onlineState.raidErr = ''; }
+      return onlineFetchContrib();
+    });
+  }, function (e) {
+    onlineState.raidErr = String(e);
+    if (onlineIsOpen() && serverTab === 'boss') renderServer();
+    return { ok: false, error: String(e) };
+  });
+}
+/* 런에서 쌓인 피해를 보스 딜로 은행(Bank) — 보스/중보 처치 · 런 종료 시 호출 */
+function onlineBankRunDamage(r) {
+  if (!r || !isFiniteNum(r.damageDealt)) return 0;
+  const done = isFiniteNum(r.raidBanked) ? r.raidBanked : 0;
+  const delta = Math.floor(r.damageDealt - done);
+  if (delta <= 0) return 0;
+  r.raidBanked = r.damageDealt;
+  r.raidDmg = (isFiniteNum(r.raidDmg) ? r.raidDmg : 0) + delta;
+  return delta;
+}
+function onlinePushRunDamage(r, immediate) {
+  try {
+    if (!save || !r) return 0;
+    onlineBankRunDamage(r);
+    const dmg = Math.min(ONLINE.DMG_CAP, Math.floor(r.raidDmg || 0));
+    if (dmg <= 0) return 0;
+    const o = onlineEnsureProfile(save);
+    if (!o.nick || !o.uid) return 0;
+    r.raidDmg = 0;
+    o.raidPending = clamp(Math.floor(o.raidPending || 0) + dmg, 0, 999999999);
+    persistSave();
+    if (immediate !== false) onlineFlushRaid();
+    return dmg;
+  } catch (e) { return 0; }
+}
+function onlineFlushRaid() {
+  try {
+    if (!save) return Promise.resolve({ ok: false });
+    const o = onlineEnsureProfile(save);
+    if (!o.nick || !o.uid) return Promise.resolve({ ok: false, error: '닉네임 미설정' });
+    const pending = Math.floor(o.raidPending || 0);
+    if (pending <= 0) return Promise.resolve({ ok: true, noop: true });
+    if (typeof fetch !== 'function') { onlineState.offline = true; return Promise.resolve({ ok: false, offline: true, error: '오프라인' }); }
+    if (onlineState.raidBusy) return Promise.resolve({ ok: false, busy: true });
+    onlineState.raidBusy = true;
+    const done = function (v) { onlineState.raidBusy = false; return v; };
+    return onlineFetchRaidSilent().then(function (raid) {
+      if (!raid) return { ok: false, offline: true, error: '오프라인 — 다음 동기화 때 다시 시도합니다' };
+      if (raid.hp <= 0) return { ok: false, dead: true };
+      let applied = 0, killedNow = false;
+      return onlineTransact('raid/current', function (cur) {
+        const c = onlineSanitizeRaid(cur);
+        if (!c || c.hp <= 0) { applied = 0; killedNow = false; return undefined; }
+        const d = Math.min(pending, c.hp);
+        applied = d;
+        killedNow = (c.hp - d) <= 0;
+        return {
+          id: c.id, season: c.season, bossId: c.bossId, name: c.name, title: c.title, maxHp: c.maxHp, hp: c.hp - d, startedAt: c.startedAt,
+          killedAt: killedNow ? Date.now() : c.killedAt,
+          killedBy: killedNow ? (o.nick + (o.tag ? '#' + o.tag : '')) : c.killedBy,
+        };
+      }).then(function (tr) {
+        if (!tr || !tr.ok) return { ok: false, error: tr && tr.error, data: tr && tr.data };
+        const r2 = onlineSanitizeRaid(tr.data);
+        if (r2) onlineState.raid = r2;
+        if (!applied) return { ok: true, applied: 0 };
+        return onlineTransact('raid/contrib/' + o.uid, function (cur) {
+          const c = (cur && typeof cur === 'object' && !Array.isArray(cur)) ? cur : {};
+          const prev = (isFiniteNum(c.dmg) && c.dmg > 0) ? Math.floor(c.dmg) : 0;
+          return { nick: o.nick, tag: o.tag, dmg: prev + applied, updatedAt: Date.now() };
+        }).then(function (cr) {
+          o.raidPending = Math.max(0, Math.floor(o.raidPending || 0) - applied);
+          persistSave();
+          if (killedNow && r2) onlineFeedRaidKill(r2);
+          if (onlineIsOpen() && serverTab === 'boss') { onlineFetchContrib(); renderServer(); }
+          return { ok: true, applied: applied, killed: killedNow, raid: r2, contribOk: !!(cr && cr.ok) };
+        });
+      });
+    }).then(done, function (e) { return done({ ok: false, error: String((e && e.message) || e) }); });
+  } catch (e) { onlineState.raidBusy = false; return Promise.resolve({ ok: false, error: String((e && e.message) || e) }); }
+}
+function onlineFeedRaidKill(raid) {
+  const o = onlineEnsureProfile(save);
+  if (!o.nick) return;
+  onlinePublishFeed('raid', o.nick + '#' + o.tag + ' 님이 협동 월드 보스 ' + ((raid && raid.name) || ONLINE.BOSS_NAME) + ' 격파 막타!');
+}
+function onlineRaidClaimed(raid) {
+  const o = save && save.online;
+  return !!(o && raid && o.claimedBossId === raid.id);
+}
+function onlineClaimRaid() {
+  if (!save) return { ok: false, error: '저장 데이터가 없습니다' };
+  const o = onlineEnsureProfile(save);
+  const raid = onlineState.raid;
+  if (!o.nick) return { ok: false, error: '닉네임을 먼저 설정해 주세요' };
+  if (!raid) return { ok: false, error: '협동 보스 정보를 불러오는 중입니다' };
+  if (raid.hp > 0) return { ok: false, error: '아직 보스가 살아 있습니다' };
+  if (o.claimedBossId === raid.id) return { ok: false, error: '이미 보상을 받았습니다' };
+  o.claimedBossId = raid.id;
+  save.gold += ONLINE.REWARD.gold;
+  save.dust += ONLINE.REWARD.dust;
+  save.scrolls.shards += ONLINE.REWARD.shards;
+  persistSave();
+  if (typeof refreshTitle === 'function') refreshTitle();
+  onlineRespawnRaid(raid.id);
+  return { ok: true, gold: ONLINE.REWARD.gold, dust: ONLINE.REWARD.dust, shards: ONLINE.REWARD.shards, bossId: raid.id };
+}
+function onlineRespawnRaid(deadId) {
+  return onlineTransact('raid/current', function (cur) {
+    const c = onlineSanitizeRaid(cur);
+    if (!c || c.id !== deadId || c.hp > 0) return undefined;
+    return onlineRaidSeason(c.season + 1);
+  }).then(function (tr) {
+    if (tr && tr.ok && tr.data && tr.data.season) {
+      const next = onlineSanitizeRaid(tr.data);
+      if (next) onlineState.raid = next;
+      onlineState.contrib = [];
+      return onlineDelete('raid/contrib').then(function () {
+        if (onlineIsOpen() && serverTab === 'boss') { renderServer(); }
+        return tr;
+      });
+    }
+    return onlineFetchRaid();
+  }, function () { return { ok: false }; });
+}
+
+/* ---------- 게임 이벤트 훅 (모두 try/catch — 게임 흐름을 절대 막지 않음) ---------- */
+function onlineAfterEnhance(res, it) {
+  try {
+    if (!res || !res.ok || !save || !it) return;
+    if (res.success && res.to >= 9) {
+      const o = onlineEnsureProfile(save);
+      if (o.nick) {
+        const baseName = it.slot === 'weapon' ? weaponNameOf(it, heroClass()) : (GRADES[it.grade].name + ' ' + SLOT_DEFS[it.slot].name);
+        onlinePublishFeed('enh', o.nick + '#' + o.tag + ' 님이 +' + res.to + ' ' + baseName + ' 강화 성공!');
+      }
+    }
+    onlineSyncRanking(false);
+  } catch (e) {}
+}
+function onlineAfterPet(p) {
+  try {
+    if (!save || !p) return;
+    const g = p.grade | 0;
+    if (g >= 2) {
+      const o = onlineEnsureProfile(save);
+      const d = PETS[migratePetId(p.id)];
+      if (o.nick && d) {
+        const gd = PET_GRADES[g] || PET_GRADES[0];
+        onlinePublishFeed('pet', o.nick + '#' + o.tag + ' 님이 [' + gd.name + '] ' + d.name + ' 강림!');
+      }
+    }
+    onlineSyncRanking(false);
+  } catch (e) {}
+}
+function onlineCheckResonance() {
+  if (!save) return 0;
+  try {
+    const o = onlineEnsureProfile(save);
+    const tier = onlineResTier(save);
+    if (tier > (o.lastResTier || 0)) {
+      o.lastResTier = tier;
+      persistSave();
+      if (o.nick) onlinePublishFeed('resonance', o.nick + '#' + o.tag + ' 님이 수호 공명 ★' + tier + '단계 달성!');
+    } else if (tier < (o.lastResTier || 0)) {
+      o.lastResTier = tier;
+    }
+    return tier;
+  } catch (e) { return 0; }
+}
+function onlineAfterEmblem(res) {
+  try {
+    if (!res || !res.ok || !save) return;
+    onlineCheckResonance();
+    onlineSyncRanking(false);
+  } catch (e) {}
+}
+function onlineOnBossKill(run, e) {
+  try {
+    if (!run || !e) return;
+    if (!(e.isBoss || e.isMidBoss)) return;
+    if (typeof sleepState !== 'undefined' && sleepState && sleepState.active) onlinePushRunDamage(run, false);
+    else onlinePushRunDamage(run, true);
+  } catch (err) {}
+}
+function onlineOnRunEnd(r) {
+  try {
+    if (!r || r.onlineEnded) return;
+    r.onlineEnded = true;
+    if (!save || !save.online || !save.online.nick) return;
+    onlinePushRunDamage(r, true);
+    onlineCheckResonance();
+    onlineSyncRanking(false);
+  } catch (e) {}
+}
+
+/* ---------- 타이틀 · 서버 모달 UI ---------- */
+function onlineIsOpen() { return serverOpen; }
+function refreshTitleOnline() {
+  try {
+    if (!save) return;
+    const o = onlineEnsureProfile(save);
+    const nb = $('nickBtn');
+    if (nb) {
+      nb.textContent = o.nick ? ('👤 ' + o.nick + '#' + o.tag) : '👤 닉네임 설정';
+      if (nb.classList) nb.classList.toggle('unset', !o.nick);
+    }
+    const sb = $('serverBtn');
+    if (sb) {
+      const dot = $('serverNewDot');
+      if (dot) dot.className = 'odot' + (o.nick ? '' : ' off');
+    }
+  } catch (e) {}
+}
+function openServer(tab) {
+  if (!save) return;
+  serverOpen = true;
+  serverTab = (tab === 'boss' || tab === 'alert' || tab === 'me') ? tab : 'rank';
+  serverMsg = '';
+  hideEl('nickScreen');
+  showEl('serverScreen');
+  renderServer();
+  if (typeof sfx === 'function') sfx('click');
+  onlineRefreshServer();
+}
+function closeServer() {
+  serverOpen = false;
+  hideEl('serverScreen');
+  if (save && typeof refreshTitle === 'function') refreshTitle();
+  if (typeof sfx === 'function') sfx('click');
+}
+function switchServerTab(tab) {
+  serverTab = (tab === 'boss' || tab === 'alert' || tab === 'me') ? tab : 'rank';
+  serverMsg = '';
+  renderServer();
+  if (typeof sfx === 'function') sfx('click');
+  onlineRefreshServer();
+}
+function onlineRefreshServer() {
+  if (!serverOpen || !save) return;
+  const o = onlineEnsureProfile(save);
+  if (serverTab === 'rank') {
+    if (o.nick) onlineSyncRanking(true).then(function () { return onlineFetchRankings(); });
+    else onlineFetchRankings();
+  } else if (serverTab === 'boss') {
+    onlineFetchRaid();
+  } else if (serverTab === 'alert') {
+    onlinePollFeed();
+  } else if (serverTab === 'me') {
+    renderServer();
+  }
+}
+function srvMyRankHtml() {
+  const o = save ? onlineEnsureProfile(save) : onlineDefault();
+  if (!o.nick) {
+    return '<div class="srvcard me"><div class="srvtop"><span class="srvname">내 순위</span><span class="srvtag">미등록</span></div>' +
+      '<div class="srvsub">닉네임을 설정하면 실시간 랭킹과 협동 보스에 참여할 수 있어요. (2~10자 · 언제든 변경 가능)</div>' +
+      '<button class="srvbtn" type="button" data-sact="nick">닉네임 설정하고 참여하기</button></div>';
+  }
+  const me = onlineRankEntry(save);
+  const list = Array.isArray(onlineState.rank) ? onlineState.rank : [];
+  let found = null;
+  for (let i = 0; i < list.length; i++) if (list[i].uid === o.uid) { found = list[i]; break; }
+  const mine = found || me;
+  const merged = found ? list : list.concat([me]);
+  const rank = onlineMyRank(merged, serverSort, o.uid);
+  return '<div class="srvcard me"><div class="srvtop"><span class="srvname">' + escHtml(o.nick) + '#' + escHtml(o.tag) + '</span>' +
+    '<span class="srvtag">내 순위 ' + (rank ? rank + '위' : '—') + '</span><span class="srvval">' + escHtml(onlineRankValueText(mine, serverSort)) + '</span></div>' +
+    '<div class="srvsub">최고 강화 +' + (me.enh | 0) + ' · 문양 합 Lv.' + fmtNum(me.emb | 0) + ' · 도감 ' + (me.dex | 0) + '/' + PET_ALL_ORDER.length + '</div></div>';
+}
+function onlineRankRowHtml(e, i, uid) {
+  return '<div class="srvrow' + (i < 3 ? ' top' + (i + 1) : '') + (uid && e.uid === uid ? ' self' : '') + '">' +
+    '<span class="rk">' + (i + 1) + '</span>' +
+    '<span class="nm">' + escHtml(e.nick) + '<span class="srvtag">#' + escHtml(e.tag) + '</span></span>' +
+    '<span class="vl">' + escHtml(onlineRankValueText(e, serverSort)) + '</span></div>';
+}
+function srvRankHtml() {
+  const o = save ? onlineEnsureProfile(save) : onlineDefault();
+  let h = '';
+  h += '<div class="srtsort">';
+  const order = ['record', 'enh', 'emb', 'dex'];
+  for (let i = 0; i < order.length; i++) {
+    const k = order[i];
+    h += '<button class="srt' + (serverSort === k ? ' on' : '') + '" type="button" data-ssort="' + k + '">' + ONLINE_RANK_SORTS[k].label + '</button>';
+  }
+  h += '</div>';
+  h += srvMyRankHtml();
+  const list = onlineState.rank;
+  if (list == null) {
+    h += '<div class="srvempty">' + escHtml(onlineState.rankErr || '랭킹을 불러오는 중…') + '</div>';
+  } else {
+    const sorted = onlineRankSort(list, serverSort).slice(0, ONLINE.RANK_TOP);
+    if (!sorted.length) h += '<div class="srvempty">아직 등록된 모험가가 없어요.<br>첫 번째 전설의 자리를 차지해 보세요!</div>';
+    else for (let i = 0; i < sorted.length; i++) h += onlineRankRowHtml(sorted[i], i, o.uid);
+  }
+  h += '<div class="srvline"><span class="srvsub">' + (onlineState.rankAt ? '최근 갱신 ' + escHtml(onlineClockLabel(onlineState.rankAt)) + ' · 상위 30명' : '상위 30명 · 자동 동기화 15초 간격') + '</span></div>';
+  h += '<button class="srvbtn ghost" type="button" data-sact="refresh">🔄 새로고침</button>';
+  return h;
+}
+function srvBossHtml() {
+  const o = save ? onlineEnsureProfile(save) : onlineDefault();
+  const raid = onlineState.raid;
+  let h = '';
+  if (!raid) {
+    h += '<div class="srvempty">' + escHtml(onlineState.raidErr || '협동 보스를 불러오는 중…') + '</div>';
+    h += '<button class="srvbtn ghost" type="button" data-sact="refresh">🔄 새로고침</button>';
+    return h;
+  }
+  const pct = raid.maxHp > 0 ? clamp(raid.hp / raid.maxHp, 0, 1) : 0;
+  const dead = raid.hp <= 0;
+  let mine = null;
+  for (let i = 0; i < onlineState.contrib.length; i++) if (onlineState.contrib[i].uid === o.uid) { mine = onlineState.contrib[i]; break; }
+  const myDmg = mine ? mine.dmg : 0;
+  const myRank = mine ? (onlineState.contrib.indexOf(mine) + 1) : 0;
+  h += '<div class="srvcard boss">';
+  h += '<div class="srvtop"><span class="srvname">👑 ' + escHtml(raid.name) + '</span><span class="srvtag">시즌 ' + raid.season + ' · ' + escHtml(raid.title || '월드 보스') + '</span></div>';
+  h += '<div class="bossbar"><i style="width:' + (pct * 100).toFixed(1) + '%"></i><span>' + fmtNum(raid.hp) + ' / ' + fmtNum(raid.maxHp) + ' · ' + Math.ceil(pct * 100) + '%</span></div>';
+  h += '<div class="bossmeta"><div><span>내 기여도</span><b>' + fmtNum(myDmg) + '</b></div><div><span>내 순위</span><b>' + (myRank ? myRank + '위' : '—') + '</b></div><div><span>상태</span><b>' + (dead ? '격파!' : '생존') + '</b></div></div>';
+  if (dead) {
+    if (o.claimedBossId === raid.id) {
+      h += '<div class="srvsub">✅ 보상 수령 완료' + (raid.killedBy ? ' — ' + escHtml(raid.killedBy) + ' 님의 막타!' : '') + '</div>';
+      h += '<button class="srvbtn ghost" type="button" data-sact="respawn">다음 시즌 보스 소환</button>';
+    } else if (!o.nick) {
+      h += '<button class="srvbtn" type="button" data-sact="nick">닉네임 설정하고 보상 받기</button>';
+    } else {
+      h += '<button class="srvbtn" type="button" data-sact="claim">🏆 격파 보상 받기 · 골드 30,000 + 가루 150 + 조각 40</button>';
+    }
+  } else {
+    h += '<div class="srvsub">런에서 보스·중보를 처치하거나 모험을 끝내면 누적 딜이 자동 합산돼요. (오프라인 큐는 다음 연결 때 반영)</div>';
+  }
+  h += '</div>';
+  h += '<div class="fsec">TOP 10 기여자</div>';
+  if (!onlineState.contrib.length) h += '<div class="srvempty">아직 기여 기록이 없어요. 첫 타격의 주인이 되어 보세요!</div>';
+  else {
+    const top = onlineState.contrib.slice(0, 10);
+    for (let i = 0; i < top.length; i++) {
+      const c = top[i];
+      h += '<div class="srvrow' + (i < 3 ? ' top' + (i + 1) : '') + (c.uid === o.uid ? ' self' : '') + '"><span class="rk">' + (i + 1) + '</span><span class="nm">' + escHtml(c.nick) + '<span class="srvtag">#' + escHtml(c.tag) + '</span></span><span class="vl">' + fmtNum(c.dmg) + '</span></div>';
+    }
+  }
+  if (!dead && o.nick && (o.raidPending || 0) > 0) h += '<div class="srvsub">⏳ 동기화 대기 중인 딜 ' + fmtNum(o.raidPending) + ' — 연결되면 자동 반영됩니다.</div>';
+  h += '<button class="srvbtn ghost" type="button" data-sact="refresh">🔄 새로고침</button>';
+  return h;
+}
+function srvAlertHtml() {
+  const o = save ? onlineEnsureProfile(save) : onlineDefault();
+  const on = o.feedOn !== false;
+  let h = '';
+  h += '<div class="srvswitch"><div class="swtxt">📢 전 서버 알림 띠<span class="swsub">강화 +9/+10 · 전설 이상 마법인형 · 수호 공명 · 월드 보스 격파 소식</span></div><button class="sw' + (on ? ' on' : '') + '" type="button" data-sact="feed" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="전 서버 알림 띠 켜기 끄기"></button></div>';
+  h += '<div class="srvsub">20초마다 새 소식을 확인하고, 탭이 꺼져 있거나 절전 자동사냥·자장가 모드일 때는 방해하지 않도록 멈춰요.</div>';
+  h += '<div class="fsec">최근 서버 소식</div>';
+  const items = onlineState.feed.slice().reverse().slice(0, 10);
+  if (!items.length) h += '<div class="srvempty">아직 서버 소식이 없어요. 강화 성공 소식을 가장 먼저 알려 보세요!</div>';
+  else for (let i = 0; i < items.length; i++) h += onlineFeedRowHtml(items[i]);
+  h += '<button class="srvbtn ghost" type="button" data-sact="refresh">🔄 새로고침</button>';
+  return h;
+}
+function srvMeHtml() {
+  const o = save ? onlineEnsureProfile(save) : onlineDefault();
+  const has = !!o.nick;
+  const me = save ? onlineRankEntry(save) : null;
+  let h = '';
+  h += '<div class="srvcard me"><div class="srvtop"><span class="srvname">' + (has ? escHtml(o.nick) + '#' + escHtml(o.tag) : '닉네임 미설정') + '</span><span class="srvtag">' + (has ? 'UID ' + escHtml(o.uid) : '') + '</span></div>';
+  h += '<div class="srvsub">' + (onlineState.offline ? '🔌 오프라인 — 지금은 로컬에서 안전하게 플레이되고, 연결되면 자동 동기화됩니다.' : (onlineState.lastOkAt ? '🟢 서버 연결됨 · 최근 동기화 ' + escHtml(onlineClockLabel(onlineState.lastOkAt)) : '🟢 서버 연결 준비됨')) + '</div>';
+  h += '<button class="srvbtn" type="button" data-sact="nick">' + (has ? '닉네임 변경' : '닉네임 설정') + '</button></div>';
+  if (me) {
+    h += '<div class="srvcard"><div class="bossmeta"><div><span>최고 기록</span><b>' + ((DIFFICULTIES[me.diff] || DIFFICULTIES.normal).name) + ' ' + fmtTime(me.time) + '</b></div><div><span>최고 강화</span><b>+' + me.enh + '</b></div><div><span>문양 총합</span><b>Lv.' + fmtNum(me.emb) + '</b></div></div>' +
+      '<div class="bossmeta"><div><span>마법인형 도감</span><b>' + me.dex + '/' + PET_ALL_ORDER.length + '</b></div><div><span>보유 골드</span><b>' + fmtNum(save.gold) + '</b></div><div><span>도전 판 수</span><b>' + fmtNum(save.runs) + '</b></div></div></div>';
+  }
+  h += '<button class="srvbtn ghost" type="button" data-sact="sync">지금 랭킹 동기화</button>';
+  h += '<div class="srvsub">회원가입·비밀번호 없이 카톡 링크만으로 참여해요. 닉네임은 언제든 바꿀 수 있고, 기기 저장 데이터는 그대로예요.</div>';
+  return h;
+}
+function renderServer() {
+  if (!serverOpen) return;
+  const tabs = { rank: $('stabRank'), boss: $('stabBoss'), alert: $('stabAlert'), me: $('stabMe') };
+  for (const k in tabs) if (tabs[k] && tabs[k].classList) tabs[k].classList.toggle('on', k === serverTab);
+  const body = $('serverBody'); if (!body) return;
+  if (serverTab === 'boss') body.innerHTML = srvBossHtml();
+  else if (serverTab === 'alert') body.innerHTML = srvAlertHtml();
+  else if (serverTab === 'me') body.innerHTML = srvMeHtml();
+  else body.innerHTML = srvRankHtml();
+  const msg = $('serverMsg');
+  if (msg) msg.textContent = serverMsg || (serverTab === 'rank' ? (onlineState.rankErr || '') : (serverTab === 'boss' ? (onlineState.raidErr || '') : ''));
+}
+function onServerClick(ev) {
+  let el = ev && ev.target;
+  while (el && el !== document && !(el.getAttribute && (el.getAttribute('data-sact') || el.getAttribute('data-stab') || el.getAttribute('data-ssort')))) el = el.parentNode;
+  if (!el || !el.getAttribute) return;
+  const st = el.getAttribute('data-stab');
+  if (st) { switchServerTab(st); return; }
+  const so = el.getAttribute('data-ssort');
+  if (so) { serverSort = ONLINE_RANK_SORTS[so] ? so : 'record'; renderServer(); if (typeof sfx === 'function') sfx('click'); return; }
+  const act = el.getAttribute('data-sact');
+  if (act === 'close') { closeServer(); return; }
+  if (act === 'nick') { openNickModal(function () { if (serverOpen) { renderServer(); onlineRefreshServer(); } }); return; }
+  if (act === 'refresh') { serverMsg = ''; onlineRefreshServer(); return; }
+  if (act === 'sync') {
+    serverMsg = '동기화 중…'; renderServer();
+    onlineSyncRanking(true).then(function (r) {
+      serverMsg = (r && r.ok) ? '동기화 완료 ✓' : (r && r.offline ? '오프라인 — 나중에 자동으로 다시 시도합니다' : '동기화하지 못했습니다');
+      renderServer();
+    });
+    return;
+  }
+  if (act === 'feed') {
+    const o = onlineEnsureProfile(save);
+    o.feedOn = !(o.feedOn !== false);
+    if (!o.feedOn) onlineHideTicker();
+    persistSave(); renderServer();
+    if (typeof sfx === 'function') sfx('click');
+    return;
+  }
+  if (act === 'claim') {
+    const res = onlineClaimRaid();
+    if (res.ok) { serverMsg = '🏆 보상 수령! 골드 +30,000 · 가루 +150 · 조각 +40'; if (typeof showToast === 'function') showToast('🏆 협동 보스 보상 획득!', 2.2); if (typeof sfx === 'function') sfx('bless'); }
+    else serverMsg = res.error || '보상을 받을 수 없습니다';
+    renderServer();
+    return;
+  }
+  if (act === 'respawn') {
+    serverMsg = '다음 시즌 보스를 소환하는 중…'; renderServer();
+    onlineRespawnRaid(onlineState.raid ? onlineState.raid.id : '').then(function () { serverMsg = ''; renderServer(); });
+    return;
+  }
+}
+
+/* ---------- 닉네임 모달 ---------- */
+function refreshNickPreview() {
+  const inp = $('nickInput'), prev = $('nickPrev');
+  if (!inp || !prev || !save) return;
+  const o = onlineEnsureProfile(save);
+  const v = onlineCleanNick(inp.value);
+  prev.textContent = (v || '윤현규') + '#' + (o.tag || '0000');
+}
+function openNickModal(after) {
+  if (!save) return;
+  nickAfter = (typeof after === 'function') ? after : null;
+  const o = onlineEnsureProfile(save);
+  const inp = $('nickInput');
+  if (inp) inp.value = o.nick || '';
+  const err = $('nickErr'); if (err) err.textContent = '';
+  refreshNickPreview();
+  showEl('nickScreen');
+  if (typeof sfx === 'function') sfx('click');
+  if (inp && typeof inp.focus === 'function') { try { inp.focus(); } catch (e) {} }
+}
+function closeNickModal(saved) {
+  hideEl('nickScreen');
+  const cb = nickAfter;
+  nickAfter = null;
+  if (saved && cb) cb();
+}
+function submitNickModal() {
+  const inp = $('nickInput'), err = $('nickErr');
+  const res = onlineSetNick(inp ? inp.value : '');
+  if (!res.ok) {
+    if (err) err.textContent = res.error || '닉네임을 확인해 주세요';
+    if (typeof sfx === 'function') sfx('forgeFail');
+    return res;
+  }
+  if (err) err.textContent = '';
+  refreshTitleOnline();
+  if (typeof showToast === 'function') showToast('닉네임 저장 완료 · ' + res.nick + '#' + res.tag, 1.8);
+  if (typeof sfx === 'function') sfx('pick');
+  closeNickModal(true);
+  if (serverOpen) renderServer();
+  return res;
+}
+
+/* ---------- 초기화 (initUI 에서 1회 호출) ---------- */
+function onlineInit() {
+  try {
+    if (!save) return;
+    onlineEnsureProfile(save);
+    const sb = $('serverBtn'); if (sb) sb.addEventListener('click', function () { openServer('rank'); });
+    const nb = $('nickBtn'); if (nb) nb.addEventListener('click', function () { openNickModal(); });
+    const ss = $('serverScreen'); if (ss) ss.addEventListener('click', onServerClick);
+    const ns = $('nickScreen'); if (ns) ns.addEventListener('click', function (ev) { if (ev && ev.target === ns) closeNickModal(false); });
+    const ni = $('nickInput');
+    if (ni) {
+      ni.addEventListener('input', refreshNickPreview);
+      ni.addEventListener('keydown', function (ev) { if (ev && ev.key === 'Enter') { if (ev.preventDefault) ev.preventDefault(); submitNickModal(); } });
+    }
+    const nsave = $('nickSaveBtn'); if (nsave) nsave.addEventListener('click', submitNickModal);
+    const nlater = $('nickLaterBtn'); if (nlater) nlater.addEventListener('click', function () { closeNickModal(false); });
+    refreshTitleOnline();
+    onlineStartPolling();
+    if (typeof setTimeout === 'function') setTimeout(function () { try { onlinePollFeed(); } catch (e) {} }, 1200);
+  } catch (e) {}
 }
 
 /* =========================================================================
@@ -19157,6 +20379,18 @@ const API = {
   emblemIsGate: emblemIsGate, emblemGateTier: emblemGateTier, emblemGateBaseChance: emblemGateBaseChance, emblemCost: emblemCost,
   emblemChanceOf: emblemChanceOf, emblemStatsOf: emblemStatsOf, emblemDropWeights: emblemDropWeights, emblemAwakenText: emblemAwakenText, emblemUpgrade: emblemUpgrade,
   emblemEffectLine: emblemEffectLine, emblemNextLine: emblemNextLine, emblemCardHtml: emblemCardHtml, forgeEmblemHtml: forgeEmblemHtml, showEmblemDrama: showEmblemDrama,
+  /* 27차: Firebase 실시간 리니지 서버 API */
+  ONLINE: ONLINE, onlineState: onlineState, onlineDefault: onlineDefault, onlineNormalize: onlineNormalize, onlineValidateNick: onlineValidateNick, onlineCleanNick: onlineCleanNick,
+  onlineEnsureProfile: onlineEnsureProfile, onlineSetNick: onlineSetNick, onlineRankEntry: onlineRankEntry, onlineSanitizeRank: onlineSanitizeRank,
+  onlineRankSort: onlineRankSort, onlineRankValueText: onlineRankValueText, onlineMyRank: onlineMyRank, onlineBestEnh: onlineBestEnh, onlineEmblemSum: onlineEmblemSum, onlineDexCount: onlineDexCount, onlineResTier: onlineResTier,
+  onlineUrl: onlineUrl, onlineRequest: onlineRequest, onlineGet: onlineGet, onlinePut: onlinePut, onlineTransact: onlineTransact,
+  onlineSyncRanking: onlineSyncRanking, onlineFetchRankings: onlineFetchRankings, onlinePublishFeed: onlinePublishFeed, onlineSanitizeFeed: onlineSanitizeFeed,
+  onlineIngestFeed: onlineIngestFeed, onlinePollFeed: onlinePollFeed, onlineFeedRowHtml: onlineFeedRowHtml, onlineTickerPush: onlineTickerPush, onlineTickerBlocked: onlineTickerBlocked, onlineHideTicker: onlineHideTicker,
+  onlineRaidSeason: onlineRaidSeason, onlineSanitizeRaid: onlineSanitizeRaid, onlineSanitizeContrib: onlineSanitizeContrib, onlineFetchRaid: onlineFetchRaid, onlineFetchContrib: onlineFetchContrib,
+  onlineBankRunDamage: onlineBankRunDamage, onlinePushRunDamage: onlinePushRunDamage, onlineFlushRaid: onlineFlushRaid, onlineClaimRaid: onlineClaimRaid, onlineRespawnRaid: onlineRespawnRaid,
+  onlineAfterEnhance: onlineAfterEnhance, onlineAfterPet: onlineAfterPet, onlineAfterEmblem: onlineAfterEmblem, onlineCheckResonance: onlineCheckResonance, onlineOnBossKill: onlineOnBossKill, onlineOnRunEnd: onlineOnRunEnd,
+  openServer: openServer, closeServer: closeServer, switchServerTab: switchServerTab, renderServer: renderServer, srvRankHtml: srvRankHtml, srvBossHtml: srvBossHtml, srvAlertHtml: srvAlertHtml, srvMeHtml: srvMeHtml,
+  openNickModal: openNickModal, submitNickModal: submitNickModal, refreshTitleOnline: refreshTitleOnline, olInit: onlineInit,
 };
 /* 13차: 단계 성장 공식 · 레벨업 델타 텍스트 노출 (테스트 · 감사 스크립트용) */
 Object.assign(API.FORMULAS, {
