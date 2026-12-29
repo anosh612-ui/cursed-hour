@@ -1739,28 +1739,28 @@ function escHtml(s) { return String(s).replace(/[&<>"']/g, function (m) { return
 
 const HEROES = {
   knight: {
-    id: 'knight', name: '기사', role: '철혈의 수호자', sprite: 'assets/hero_knight.png', size: 51, r: 10.2,
+    id: 'knight', name: '기사', role: '철혈의 수호자', sprite: 'assets/hero_knight.png', size: 74, r: 10.2,
     maxHp: 160, atk: 18, def: 8, speed: 195, atkSpeed: 1.00,
     skill: 'hero_knight', evoId: 'evo_deathblade', evoPartner: 'whetstone', evoPartnerLv: 1, color: '#ffcf6b', locked: false,
     passiveName: '철혈', passiveLine: '철혈 반격 · 근접 피해·범위 +20%',
     passiveFull: '기본 방어 최고(DEF 8) · 기사 전용 스킬(검기·회오리·쇼크 스턴·카운터 배리어·휠윈드·해머딘·돌진 충격파·어스퀘이크·블레싱) 피해·범위 +20% · 피격 시 황금 철혈 반격 파동(1.8초)',
   },
   elf: {
-    id: 'elf', name: '요정', role: '바람의 명사수', sprite: 'assets/hero_elf.png', size: 48, r: 9.35,
+    id: 'elf', name: '요정', role: '바람의 명사수', sprite: 'assets/hero_elf.png', size: 70, r: 9.35,
     maxHp: 115, atk: 15, def: 4, speed: 235, atkSpeed: 1.25,
     skill: 'hero_elf', evoId: 'evo_arrowrain', evoPartner: 'feather', evoPartnerLv: 1, color: '#a8f0a8', locked: false,
     passiveName: '질풍 스텝', passiveLine: '관통+1 · 치명↑ · 질풍 스텝',
     passiveFull: '이동·공격속도 우위 · 화살 관통 +1 · 치명타 +8% / 치명 피해 +25% · 1초 이상 이동 시 질풍 스텝(공속·이속 최대 +18%)',
   },
   mage: {
-    id: 'mage', name: '마법사', role: '원소의 지배자', sprite: 'assets/hero_mage.png', size: 50, r: 9.35,
+    id: 'mage', name: '마법사', role: '원소의 지배자', sprite: 'assets/hero_mage.png', size: 72, r: 9.35,
     maxHp: 105, atk: 21, def: 3, speed: 205, atkSpeed: 0.90, skill: 'hero_mage',
     evoId: 'evo_meteor', evoPartner: 'spellbook', evoPartnerLv: 1, color: '#ff9a3c', locked: false,
     passiveName: '원소 공명', passiveLine: '원소 쿨-15% · 범위+25% · 공명',
     passiveFull: '원소 스킬(메테오·블리자드·체인·파이어 월·프로즌 오브·디스인티그레이트·헬파이어 노바·이뮨 투 함) 쿨타임 -15% · 장판·폭발 범위 +25% · 원소 적중 시 연쇄 비전 폭발(1.4초)',
   },
   necro: {
-    id: 'necro', name: '네크로맨서', role: '망자의 군주', sprite: 'assets/hero_necro.png', size: 50, r: 9.35,
+    id: 'necro', name: '네크로맨서', role: '망자의 군주', sprite: 'assets/hero_necro.png', size: 72, r: 9.35,
     maxHp: 105, atk: 17, def: 5, speed: 200, atkSpeed: 1.05, skill: 'hero_necro',
     evoId: 'evo_bonearmy', evoPartner: 'soulLantern', evoPartnerLv: 1, color: '#a8f0c8', locked: false,
     passiveName: '영혼 수확', passiveLine: '12킬 소환(최대 5기) · 처치 회복 · 소환+25%',
@@ -7998,16 +7998,28 @@ function updateHeroSkill(run, dt) {
     const ang = Math.atan2(near.y - p.y, near.x - p.x);
     p.aim = ang; p.facing = Math.cos(ang) < 0 ? -1 : 1;
     if (isEvo) {
+      // 31차: 메테오 스트라이크 대개조 — 레벨별 운석 크기·개수·연속 낙하 횟수 증가 + 사선 낙하 → 용암 크레이터 잔상
+      const plan = meteorPlan(lv);
       const dmg = (p.atk * 2.8 + 24 + 12 * lv) * hgm;
-      const mr = 96 * em.area;
-      run.fx.push({ type: 'meteor', x: near.x, y: near.y, r: mr, t: 0, dur: 0.46, color: '#ff8a3c' });
-      const list = queryEnemies(run, near.x, near.y, mr, []);
-      for (let i = 0; i < list.length; i++) {
-        const e = list[i]; if (e.dead) continue;
-        if (Math.hypot(e.x - near.x, e.y - near.y) <= mr + e.r) { hurtEnemy(run, e, dmg, Math.atan2(e.y - near.y, e.x - near.x), 140, 'elem'); applyBurn(e, p.atk * 0.3 + 6, 3); }
+      const mr = 92 * em.area * plan.size;
+      const pool = pickNearestN(run, p, 460, 6);
+      for (let w = 0; w < plan.waves; w++) {
+        for (let k = 0; k < plan.count; k++) {
+          let tx = near.x, ty = near.y;
+          if (k > 0 || w > 0) {
+            const a = hash01(run.time * 2.3 + w * 7.7 + k * 3.1) * TAU;
+            const rr = (0.55 + 0.55 * hash01(run.time * 1.9 + k * 4.3 + w * 2.1)) * mr * 0.9;
+            const sel = (w + k) % Math.max(1, pool.length);
+            const pe = pool.length ? pool[sel] : null;
+            if (pe) { tx = pe.x + Math.cos(a) * rr * 0.3; ty = pe.y + Math.sin(a) * rr * 0.3; }
+            else { tx = near.x + Math.cos(a) * rr; ty = near.y + Math.sin(a) * rr * 0.8; }
+          }
+          const delay = w * 0.42 + k * 0.075;
+          const sd = hash01(run.time * 4.1 + w * 3.3 + k * 8.7);
+          run.fx.push({ type: 'meteor', x: tx, y: ty, r: mr, t: -delay, dur: 0.46, color: '#ff8a3c', size: plan.size, lv: lv, wave: w, seed: sd, big: plan.size >= 1.42 });
+          run.scheduled.push({ at: run.time + delay + METEOR_FALL, kind: 'p10meteor', x: tx, y: ty, r: mr, dmg: dmg * (w === 0 ? 1 : 0.82), lv: lv, wave: w, seed: sd, size: plan.size });
+        }
       }
-      run.burnZones.push({ x: near.x, y: near.y, r: 88 * em.area, t: 0, dur: CFG.BURN_DUR, tickCd: 0.15, dps: (p.atk * 1.1 + 18 + 5 * lv) * hgm, kind: 'fire', color: '#ff8a3c', elem: true });
-      addExplosion(run, near.x, near.y, mr, '#ff8a3c');
       sfx('meteor');
       p.heroCd = 1.7 / p.atkSpeed * p.cdrMul * em.cd;
     } else {
@@ -8034,6 +8046,36 @@ function subZone(run, x, y, opt) {
   return z;
 }
 
+/* 🏔 31차: 메테오 스트라이크 — 레벨별 스케일링 (운석 크기 · 낙하 개수 · 연속 낙하 횟수) */
+const METEOR_TIERS = [
+  { count: 1, waves: 1, size: 1.00 },
+  { count: 2, waves: 1, size: 1.14 },
+  { count: 2, waves: 2, size: 1.28 },
+  { count: 3, waves: 2, size: 1.42 },
+  { count: 4, waves: 3, size: 1.58 },
+];
+const METEOR_FALL = 0.46 * 0.55;   // meteor fx 낙하 구간(hitK 0.55) 비율
+function meteorPlan(lv) {
+  const i = Math.max(0, Math.min(4, (lv | 0) - 1));
+  const t = METEOR_TIERS[i];
+  return { count: t.count, waves: t.waves, size: t.size, total: t.count * t.waves, lv: (lv | 0) };
+}
+function meteorRadius(lv, emArea) { return 92 * (emArea || 1) * meteorPlan(lv).size; }
+
+/* 🏹 31차: 요정 유도 화살 궤적 장판 — 얼음 궤적(초강력 슬로우) / 화염 궤적(지속 화상) */
+function addElfTrailZone(run, x, y, kind, dmg) {
+  if (!run || !run.burnZones) return null;
+  if (run.burnZones.length > 70) return null;
+  const ice = kind !== 'fire';
+  const z = {
+    x: x, y: y, r: ice ? 16 : 17, t: 0, dur: ice ? 1.35 : 1.15, tickCd: 0.05, tick: 0.30,
+    dps: ice ? (dmg * 0.06 + 1) : (dmg * 0.14 + 2), kind: ice ? 'frosttrail' : 'firetrail', color: ice ? '#9fe8ff' : '#ff8a3c',
+    slowF: ice ? 0.62 : 0, slowT: ice ? 1.15 : 0, stun: 0, stunEvery: 0, stunCd: 0, heal: 0, elem: true,
+    trail: true, seed: hash01(x * 0.07 + y * 0.11),
+  };
+  run.burnZones.push(z);
+  return z;
+}
 function pickBlizzardTarget(run, maxR) {
   const p = run.player, list = queryEnemies(run, p.x, p.y, maxR, []);
   const alive = [];
@@ -8063,6 +8105,7 @@ function chainZap(run, first, jumps, dmg, jumpR, blastR, tag) {
     hitSet.add(cur);
     hurtEnemy(run, cur, dmg, Math.atan2(cur.y - py, cur.x - px), 30, tag);
     run.fx.push({ type: 'bolt', x1: px, y1: py, x2: cur.x, y2: cur.y - 8, t: 0, dur: 0.16, color: '#bfe8ff' });
+    run.fx.push({ type: 'chaincore', p10: 1, x: cur.x, y: cur.y - 6, r: blastR > 0 ? Math.max(26, blastR * 0.9) : 30, t: 0, dur: 0.30, color: '#bfe8ff', seed: hash01(cur.uid * 1.7) * 6 });
     if (blastR > 0) {
       const cx = cur.x, cy = cur.y;
       run.fx.push({ type: 'explosion', x: cx, y: cy, r: blastR, t: 0, dur: 0.28, color: '#9fd8ff' });
@@ -8562,7 +8605,10 @@ function updateClassSkills(run, dt) {
           if (Math.hypot(e.x - p.x, e.y - p.y) > R + e.r) continue;
           if (hurtEnemy(run, e, dmg, Math.atan2(e.y - p.y, e.x - p.x), 90, 'melee') > 0) { if (!hit) { whx = e.x; why = e.y; } hit++; }
         }
-        if (hit) knightHitFeel(run, whx, why, Math.atan2(why - p.y, whx - p.x), { mag: 2.6, len: 42 });   // 18차: 휠윈드 타격감
+        if (hit) {
+          knightHitFeel(run, whx, why, Math.atan2(why - p.y, whx - p.x), { mag: 2.6, len: 42 });   // 18차: 휠윈드 타격감
+          run.fx.push({ type: 'knightspark', x: whx, y: why, ang: Math.atan2(why - p.y, whx - p.x), len: 46, t: 0, dur: 0.16, color: '#ffe27a', seed: hash01(whx * 0.13 + why * 0.07 + run.time) });   // 31차: 난타 금속 스파크
+        }
       }
     }
   }
@@ -8658,7 +8704,7 @@ function updateClassSkills(run, dt) {
         const dmg = (p.atk * guidedArrowMul(lv) + 6 * lv) * gm('guidedArrow'), gcnt = guidedArrowCount(lv);
         for (let gi = 0; gi < gcnt; gi++) {
           const ga = ang + (gi - (gcnt - 1) / 2) * 0.22;
-          run.pProj.push({ type: 'guided', x: p.x + Math.cos(ga) * 18, y: p.y + Math.sin(ga) * 18, vx: Math.cos(ga) * 430, vy: Math.sin(ga) * 430, r: 9, dmg: dmg, pierce: 2, life: 2.4, hit: new Set(), color: '#7dffd0', color2: '#ffe27a', ang: ga, turn: 6.5 });
+          run.pProj.push({ type: 'guided', x: p.x + Math.cos(ga) * 18, y: p.y + Math.sin(ga) * 18, vx: Math.cos(ga) * 430, vy: Math.sin(ga) * 430, r: 9, dmg: dmg, pierce: 2, life: 2.4, hit: new Set(), color: '#7dffd0', color2: '#ffe27a', ang: ga, turn: 6.5, trailKind: (gi % 2 === 1 ? 'fire' : 'ice'), trailT: 0 });   // 31차: 얼음/화염 궤적
         }
         sfx('evoArrow');
         sc.guidedArrow = guidedArrowCd(lv) * p.cdrMul;
@@ -9286,6 +9332,13 @@ function updateProjectiles(run, dt) {
       pr.vx = Math.cos(cur) * spd; pr.vy = Math.sin(cur) * spd; pr.ang = cur;
       pr.x += pr.vx * dt; pr.y += pr.vy * dt;
       if (run.rng() < 0.85) addParticle(run, pr.x, pr.y, -pr.vx * 0.05 + (run.rng() - 0.5) * 26, -pr.vy * 0.05 + (run.rng() - 0.5) * 26, 0.26, 4 + run.rng() * 3, run.rng() < 0.5 ? '#7dffd0' : '#ffe27a');
+      // 31차: 유도 화살이 지나간 자리에 얼음 궤적(초강력 슬로우) / 화염 궤적(화상) 장판 생성
+      pr.trailT = (pr.trailT || 0) - dt;
+      if (pr.trailT <= 0) {
+        pr.trailT = 0.15;
+        const tz = addElfTrailZone(run, pr.x, pr.y, pr.trailKind, pr.dmg || 10);
+        if (tz && run.rng() < 0.6) addParticle(run, pr.x + (run.rng() - 0.5) * 10, pr.y + (run.rng() - 0.5) * 8, 0, tz.kind === 'frosttrail' ? -16 : -44, 0.4, 4 + run.rng() * 3, tz.color);
+      }
     } else if (pr.type === 'frozenOrb') {
       pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.orbA = (pr.orbA || 0) + dt * 7;
       pr.shardCd -= dt;
@@ -9706,7 +9759,7 @@ function updateGround(run, dt) {
         }
       }
     }
-    if (run.rng() < 0.35) {
+    if (!z.trail && run.rng() < 0.35) {   // 31차: 궤적 장판은 큰 입자 구름 없이 전용 렌더만
       const col = z.color || '#ff8a3c';
       addParticle(run, z.x + (run.rng() - 0.5) * z.r * 1.6, z.y + (run.rng() - 0.5) * z.r * 1.6, 0, (z.kind === 'ice' || z.kind === 'glacier' ? 16 : -40) - run.rng() * 30, 0.45, 5 + run.rng() * 5, col);
     }
@@ -10478,10 +10531,11 @@ function hydraCount(lv) { return [1, 1, 2, 2, 3][Math.max(0, Math.min(4, lv - 1)
 function hydraDur(lv) { return 2.4 + 0.2 * (lv - 1); }                  // 2.4 → 3.2초
 function hydraMul(lv) { return 0.48 + 0.02 * (lv - 1); }
 function hydraRate() { return 0.65; }
-/* 21차: 히드라 랜덤 포탑 소환 — 적 밀집 지점 우선(무작위 표본 중 이웃 밀도 최고), 적이 없으면 영웅 주변 랜덤 오프셋.
-   ※ run.rng() 를 쓰지 않고 run.time 기반 결정적 해시(hash01)로만 좌표를 뽑아 기존 봇·밸런스 난수 스트림을 바꾸지 않는다. */
-function hydraSpawnSpots(run, cnt) {
+/* 21차 → 31차: 히드라 랜덤 분산 포탑 소환 — 적 밀집 지점을 우선하되 소환 위치끼리 최소 간격(gap, 기본 84px)을 보장해
+   한자리에 뭉치지 않고 맵 곳곳에 흩어져 출격한다. 결정적 해시(hash01)만 사용해 기존 봇·밸런스 난수 스트림은 그대로. */
+function hydraSpawnSpots(run, cnt, minGap) {
   const p = run.player, out = [];
+  const gap = minGap || 84;
   const vr = (typeof viewRadius === 'function' ? viewRadius() : 380) + 40;
   const cand = [];
   for (let i = 0; i < run.enemies.length; i++) {
@@ -10493,24 +10547,43 @@ function hydraSpawnSpots(run, cnt) {
   const pickCluster = function (k) {
     if (!cand.length) return null;
     const tries = Math.min(20, cand.length);
-    let best = cand[0], bestScore = -1;
+    let best = cand[0], bestScore = -1e9;
     for (let t = 0; t < tries; t++) {
       const c = cand[Math.floor(hash01(seed + t * 3.17 + k * 7.9) * cand.length) % cand.length];
       let score = 0;
       for (let j = 0; j < cand.length; j++) { const d = Math.hypot(cand[j].x - c.x, cand[j].y - c.y); if (d < 180) score += 1 + (180 - d) / 180; }
+      // 이미 고른 소환 지점과 너무 가까우면 강하게 감점 → 2~3묶음으로 맵 곳곳에 분산
+      for (let j = 0; j < out.length; j++) { const d = Math.hypot(out[j].x - c.x, out[j].y - c.y); if (d < gap * 1.8) score -= (gap * 1.8 - d) * 0.14; }
       if (score > bestScore) { bestScore = score; best = c; }
     }
     return best;
   };
+  const spread = function (x, y) {
+    // 기존 소환 위치와 최소 간격(gap)을 확보할 때까지 밀어낸다
+    for (let it = 0; it < 12; it++) {
+      let moved = false;
+      for (let j = 0; j < out.length; j++) {
+        const dx = x - out[j].x, dy = y - out[j].y, d = Math.hypot(dx, dy) || 0.001;
+        if (d < gap) { const push = (gap - d) + 0.75; x += dx / d * push; y += dy / d * push; moved = true; }
+      }
+      if (!moved) break;
+    }
+    const pd = Math.hypot(x - p.x, y - p.y);
+    if (pd > vr) { x = p.x + (x - p.x) / pd * vr; y = p.y + (y - p.y) / pd * vr; }
+    return { x: x, y: y };
+  };
   for (let k = 0; k < cnt; k++) {
+    let x, y, clustered = false;
     const c = pickCluster(k);
     if (c) {
       const a = hash01(seed + k * 5.3 + 1.1) * TAU, r = 22 + hash01(seed + k * 9.1 + 2.3) * 46;
-      out.push({ x: c.x + Math.cos(a) * r, y: c.y + Math.sin(a) * r, cluster: true });
+      x = c.x + Math.cos(a) * r; y = c.y + Math.sin(a) * r; clustered = true;
     } else {
-      const a = hash01(seed + k * 5.3 + 1.1) * TAU, r = 90 + hash01(seed + k * 9.1 + 2.3) * 140;
-      out.push({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r * 0.75, cluster: false });
+      const a = hash01(seed + k * 5.3 + 1.1) * TAU, r = 95 + hash01(seed + k * 9.1 + 2.3) * 120;
+      x = p.x + Math.cos(a) * r; y = p.y + Math.sin(a) * r * 0.75;
     }
+    const s = spread(x, y);
+    out.push({ x: s.x, y: s.y, cluster: clustered });
   }
   return out;
 }
@@ -11761,13 +11834,13 @@ function updatePatch10Skills(run, dt) {
       const cnt = hydraCount(lv);
       const dmg = (p.atk * hydraMul(lv) + 3 * lv) * gm('hydra');
       // 21차: 영웅 주위 고정 소환 폐지 → 적 밀집 위치(없으면 영웅 주변 랜덤 오프셋)에 자동 포탑으로 소환
-      const spots = hydraSpawnSpots(run, cnt);
+      const spots = hydraSpawnSpots(run, cnt, 84);   // 31차: 최소 간격 84px 분산 소환
       for (let k = 0; k < cnt; k++) {
         const sp2 = spots[k];
         if (run.hydras.length >= 10) run.hydras.shift();
         run.hydras.push({ x: sp2.x, y: sp2.y, t: 0, dur: hydraDur(lv), fireCd: 0.15 + k * 0.12, rate: hydraRate(), dmg: dmg, aoe: 36 * em.area, phase: k * 1.3, random: true });
+        run.fx.push({ type: 'hydraspawn', p10: 1, x: sp2.x, y: sp2.y, r: 70, t: 0, dur: 0.45, color: '#ff9a3c' });
       }
-      run.fx.push({ type: 'hydraspawn', p10: 1, x: spots[0].x, y: spots[0].y, r: 70, t: 0, dur: 0.45, color: '#ff9a3c' });
       sfx('skSummon');   // 18차: 히드라 소환 — 불길 소환음
       sc.hydra = hydraCd(lv) * p.cdrMul * em.cd;
     }
@@ -12138,11 +12211,13 @@ function castFusionSkill(run, f, gAB) {
     const target = pickBlizzardTarget(run, 460);
     if (target) {
       // 19차: 화염 머리 4→5기(연사 0.28초·지속 6초) · 화염 벽 5→7칸 ×2줄 · 크기/dps ×1.30
-      for (let k = 0; k < 4; k++) {   // 21차: 대상(적 밀집) 주변 랜덤 좌표에 자동 포탑으로 소환
-        const a = hash01(run.time * 7.3 + k * 2.1) * TAU, rr = (26 + hash01(run.time * 3.7 + k * 5.3) * 48) * sz;
-        const hx = target.x + Math.cos(a) * rr + (k - 1.5) * 16, hy = target.y + Math.sin(a) * rr * 0.8 + (k % 2 ? 14 : -14);
+      // 31차: 4마리를 한자리에 뭉쳐 놓지 않고 최소 간격(84px)을 두고 맵 곳곳에 분산 출격
+      const hSpots = hydraSpawnSpots(run, 4, 84);
+      for (let k = 0; k < 4; k++) {
+        const hx = hSpots[k].x, hy = hSpots[k].y;
         if (run.hydras.length >= 12) run.hydras.shift();
         run.hydras.push({ x: hx, y: hy, t: 0, dur: 5.6, fireCd: 0.1 + k * 0.1, rate: 0.3, dmg: (base * 0.6 + 4) * gAB * rm * fm, aoe: 40 * sz * am, phase: k * 1.4, hell: true, random: true });
+        run.fx.push({ type: 'hydraspawn', p10: 1, x: hx, y: hy, r: 60, t: 0, dur: 0.45, color: '#ff7a3c' });
       }
       const ang = Math.atan2(target.y - p.y, target.x - p.x);
       for (let row = 0; row < 2; row++) {
@@ -12210,6 +12285,23 @@ function castFusionSkill(run, f, gAB) {
 /* ---------- 10차: 예약 이벤트 (검 낙하 · 화살 비 · 번개 · 연쇄 · 역병) ---------- */
 function handlePatch10Scheduled(run, s) {
   const p = run.player;
+  if (s.kind === 'p10meteor') {
+    // 31차: 메테오 착탄 — 용암 크레이터(방사형 균열) 잔상 + 바위/불꽃 파편 비산 + 화염 기둥
+    const list = queryEnemies(run, s.x, s.y, s.r, []);
+    for (let i = 0; i < list.length; i++) {
+      const e = list[i]; if (e.dead) continue;
+      if (Math.hypot(e.x - s.x, e.y - s.y) > s.r + e.r) continue;
+      hurtEnemy(run, e, s.dmg, Math.atan2(e.y - s.y, e.x - s.x), 140, 'elem');
+      if (!e.dead) applyBurn(e, p.atk * 0.3 + 6, 3);
+    }
+    run.burnZones.push({ x: s.x, y: s.y, r: s.r * 0.94, t: 0, dur: CFG.BURN_DUR, tickCd: 0.15, dps: (p.atk * 1.1 + 18 + 5 * (s.lv || 1)) * skillGradeMul(run, 'hero_mage'), kind: 'fire', color: '#ff8a3c', elem: true, meteor: true, seed: s.seed || 0 });
+    run.fx.push({ type: 'meteorhit', p10: 1, x: s.x, y: s.y, r: s.r, t: 0, dur: 0.62, color: '#ff8a3c', seed: s.seed || 0, size: s.size || 1 });
+    addExplosion(run, s.x, s.y, s.r, '#ff8a3c');
+    addParticlesBurst(run, s.x, s.y, 14 + Math.round(6 * (s.size || 1)), '#ffb347', 250);
+    run.camShake = Math.max(run.camShake || 0, 6 + 3 * (s.size || 1));
+    sfx('boom');
+    return true;
+  }
   if (s.kind === 'p10sword') {
     const list = queryEnemies(run, s.x, s.y, s.r, []);
     for (let i = 0; i < list.length; i++) {
@@ -12278,6 +12370,7 @@ function handlePatch10Scheduled(run, s) {
   if (s.kind === 'p10thunder') {
     run.fx.push({ type: 'bolt', x1: s.x + 18, y1: s.y - 330, x2: s.x, y2: s.y - 6, t: 0, dur: 0.2, color: '#d8f0ff' });
     run.fx.push({ type: 'explosion', x: s.x, y: s.y, r: s.r, t: 0, dur: 0.28, color: '#9fd8ff' });
+    run.fx.push({ type: 'chaincore', p10: 1, x: s.x, y: s.y - 4, r: Math.max(28, s.r * 0.85), t: 0, dur: 0.32, color: '#d8f0ff', seed: hash01(s.x * 0.13 + s.y * 0.07) * 6 });
     const list = queryEnemies(run, s.x, s.y, s.r, []);
     for (let i = 0; i < list.length; i++) {
       const e = list[i]; if (e.dead) continue;
@@ -13031,8 +13124,41 @@ function drawPatch10Fx(c, f, e, prog, q) {
     }
     for (let k = 0; k < 8; k++) { const a = k * TAU / 8 + 0.3 + prog * 2; const d = f.r * (0.3 + 0.5 * hash01(k * 2.7 + f.seed)) * grow; c.fillStyle = hexA('#ff8a9a', 0.9 * e); c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d, 2.6 + 1.6 * hash01(k * 4.1 + f.seed), 0, TAU); c.fill(); }
     c.restore();
+  } else if (f.type === 'meteorhit') {
+    // 31차: 메테오 착탄 잔상 — 화염 기둥이 솟구쳤다 사라지고 방사형 바위/불꽃 파편이 비산
+    const sz = f.size || 1, R = f.r;
+    c.save(); c.translate(f.x, f.y);
+    const pil = (0.72 + 0.28 * (1 - prog)) * (0.8 + 0.2 * sz);
+    drawVfxSprite(c, 'fire', 0, -R * 0.55 * prog, R * 3.6 * pil, R * 4.2 * pil, 0.05 * Math.sin(prog * 18 + f.seed * 6), 0.95 * Math.pow(e, 0.8));
+    drawVfxSprite(c, 'crater', 0, 0, R * 3.0, R * 2.65, 0, 0.85 * Math.pow(e, 0.7));
+    for (let k = 0; k < 12; k++) {
+      const a = k * TAU / 12 + hash01(k * 3.1 + f.seed) * 0.45;
+      const v = R * (0.9 + 0.8 * hash01(k * 5.7 + f.seed));
+      const dx = Math.cos(a) * v * prog, dy = Math.sin(a) * v * prog * 0.78 - Math.sin(Math.PI * prog) * R * 0.55;
+      const rs = (3.2 + 3.8 * hash01(k * 7.3 + f.seed)) * sz * (0.85 - 0.4 * prog);
+      if (rs <= 0.4) continue;
+      c.save(); c.translate(dx, dy); c.rotate(k + prog * 7);
+      c.fillStyle = 'rgba(46,28,20,' + (0.95 * e).toFixed(3) + ')';
+      c.beginPath(); c.moveTo(-rs, -rs * 0.5); c.lineTo(rs * 0.6, -rs); c.lineTo(rs, rs * 0.4); c.lineTo(-rs * 0.4, rs); c.closePath(); c.fill();
+      c.fillStyle = hexA(k % 2 ? '#ff8a3c' : '#ffd27a', 0.85 * e); c.beginPath(); c.arc(rs * 0.2, -rs * 0.1, rs * 0.34, 0, TAU); c.fill();
+      c.restore();
+    }
+    for (let k = 0; k < 16; k++) {
+      const a = k * TAU / 16 + hash01(k * 2.3 + f.seed + 1) * 0.5, v = R * (0.8 + 0.9 * hash01(k * 4.9 + f.seed));
+      const px = Math.cos(a) * v * prog, py = Math.sin(a) * v * prog * 0.8 - Math.sin(Math.PI * prog) * R * 0.32;
+      c.fillStyle = hexA(k % 2 ? '#ffe27a' : '#ff6a22', 0.9 * e);
+      c.beginPath(); c.arc(px, py, (2.2 + 2.4 * hash01(k * 8.1)) * sz * e, 0, TAU); c.fill();
+    }
+    c.restore();
+  } else if (f.type === 'chaincore') {
+    // 31차: 체인 라이트닝 플라즈마 코어 — vfx_atlas chain 스프라이트 회전·맥동
+    const R = f.r || 40;
+    const gs = 0.72 + 0.5 * prog;
+    drawVfxSprite(c, 'chain', f.x, f.y, R * 2.6 * gs, R * 2.6 * gs, f.t * 5.2 + (f.seed || 0), 0.95 * e);
+    drawVfxSprite(c, 'chain', f.x, f.y, R * 1.5 * gs, R * 1.5 * gs, -f.t * 7.0 + (f.seed || 0), 0.7 * e);
   } else if (f.type === 'hydraspawn') {
     c.save(); c.translate(f.x, f.y);
+    drawVfxSprite(c, 'fire', 0, -f.r * 0.35, f.r * 2.4 * (0.8 + 0.4 * prog), f.r * 2.6 * (0.8 + 0.4 * prog), 0.05 * Math.sin(f.t * 12 + f.x * 0.05), 0.9 * e);
     for (let k = 0; k < 8; k++) {
       const a = k * TAU / 8 + 0.4, d = f.r * (0.4 + 0.6 * prog);
       c.fillStyle = hexA(k % 2 ? '#ffb066' : '#ff7a2a', 0.8 * e);
@@ -13119,6 +13245,8 @@ function drawPatch10Ground(c, run, q) {
     const gg = c.createRadialGradient(0, 0, 0, 0, 0, tw.r);
     gg.addColorStop(0, hexA('#c9a0ff', 0.16 * aEnv)); gg.addColorStop(0.6, hexA('#8a4ae0', 0.12 * aEnv)); gg.addColorStop(1, hexA('#8a4ae0', 0));
     c.fillStyle = gg; c.beginPath(); c.arc(0, 0, tw.r, 0, TAU); c.fill();
+    // 31차: vfx_atlas 성운 소용돌이 — 시간 왜곡 장판 중심에서 천천히 회전
+    drawVfxSprite(c, 'nebula', 0, 0, tw.r * 2.1, tw.r * 2.1, 0.25 * Math.sin(tw.t * 0.9 + 0.4), 0.55 * aEnv);
     // 시계 눈금 (원형 링 대신 허공의 눈금 마디)
     for (let k = 0; k < 12; k++) {
       const a = k * TAU / 12 + tw.t * 0.9;
@@ -14391,6 +14519,8 @@ function loadAssets() {
   for (let i = 0; i < SKILL_ART_UNIQUE.length; i++) srcs[SKILL_ART_DIR + SKILL_ART_UNIQUE[i] + '.png' + SKILL_ART_VER] = 1;   // 28차: 🍬 귀여운 PNG 스킬 아이콘 71종 선탑재 (+30.1차 ?v=301)
   srcs[SKILL_ART_ATLAS] = 1;   // 28차: 미니앱 80파일 상한 대비 10×8 아틀라스 폴백
   if (SKILL_ART_VER) { delete srcs[SKILL_ART_ATLAS]; srcs[SKILL_ART_ATLAS + SKILL_ART_VER] = 1; }   // 30.1차: 아틀라스도 ?v=301 로 선탑재
+  srcs[VFX_ATLAS] = 1;   // 31차: VFX 아틀라스 선탑재 (화염·크레이터·블리자드·체인·프로즌·성운·오라 4종)
+  if (VFX_ATLAS_VER) { delete srcs[VFX_ATLAS]; srcs[VFX_ATLAS + VFX_ATLAS_VER] = 1; }   // 31차: github.io 캐시 버스팅 ?v=311
   for (const k in SLOT_ICON) srcs[SLOT_ICON[k]] = 1;   // 11차: 부위 공용 아이콘 4종도 전수 등록 (assets/*.png 누락 0)
   for (const src in srcs) {
     (function (s) {
@@ -14482,6 +14612,55 @@ function drawSprite(c, im, x, y, size, flip, alpha, anchor) {
   if (flip) { c.save(); c.translate(x, 0); c.scale(-1, 1); c.drawImage(im, -dw / 2, top, dw, dh); c.restore(); }
   else c.drawImage(im, x - dw / 2, top, dw, dh);
   if (alpha != null && alpha < 1) c.globalAlpha = 1;
+}
+
+
+/* ================= 31차: VFX 아틀라스 (assets/vfx_atlas.png · 4×3 = 1280×960 · 320px 셀) =================
+   리얼 화염 기둥 · 메테오 용암 크레이터 · 블리자드 얼음 토네이도 · 서리 균열 ·
+   체인 플라즈마 코어 · 프로즌 오브 룬 링 · 성운 소용돌이 · 화염 폭발 · 파스텔 오라 4종(+7/+8/+9/+10) */
+const VFX_ATLAS = 'assets/vfx_atlas.png';
+const VFX_ATLAS_VER = (typeof location !== 'undefined' && location && /(^|\.)github\.io$/.test(location.hostname || '')) ? '?v=311' : '';
+const VFX_COLS = 4, VFX_ROWS = 3, VFX_CELL = 320;
+const VFX_FRAMES = {
+  fire:      { col: 0, row: 0 },   // 리얼 화염 기둥
+  crater:    { col: 1, row: 0 },   // 메테오 착탄 용암 크레이터
+  blizzard:  { col: 2, row: 0 },   // 블리자드 얼음 토네이도
+  frost:     { col: 3, row: 0 },   // 서리 균열
+  chain:     { col: 0, row: 1 },   // 체인 플라즈마 코어
+  frozen:    { col: 1, row: 1 },   // 프로즌 오브 룬 링
+  nebula:    { col: 2, row: 1 },   // 성운 소용돌이
+  fireburst: { col: 3, row: 1 },   // 화염 폭발
+  aura7:     { col: 0, row: 2 },   // +7 소프트 스카이
+  aura8:     { col: 1, row: 2 },   // +8 파스텔 코랄
+  aura9:     { col: 2, row: 2 },   // +9 소프트 라벤더
+  aura10:    { col: 3, row: 2 },   // +10 샴페인 골드
+};
+const VFX_FRAME_LIST = ['fire', 'crater', 'blizzard', 'frost', 'chain', 'frozen', 'nebula', 'fireburst', 'aura7', 'aura8', 'aura9', 'aura10'];
+function vfxFrame(name) {
+  const f = VFX_FRAMES[name]; if (!f) return null;
+  return { x: f.col * VFX_CELL, y: f.row * VFX_CELL, w: VFX_CELL, h: VFX_CELL };
+}
+function vfxAtlasImg() {
+  if (typeof IMG === 'undefined' || !IMG) return null;
+  return IMG[VFX_ATLAS] || IMG[VFX_ATLAS + VFX_ATLAS_VER] || null;
+}
+/* 아틀라스에서 name 스프라이트를 (x,y) 중심 · w×h 크기로 그린다. 같은 셀을 회전(rot)·좌우반전(flipX)·알파로 합성.
+   아틀라스가 아직 로드되지 않았으면 false 반환(호출부는 기존 절차형 폴백을 그대로 그린다). */
+function drawVfxSprite(c, name, x, y, w, h, rot, alpha, flipX) {
+  const fr = vfxFrame(name); if (!fr) return false;
+  const im = vfxAtlasImg(); if (!im) return false;
+  const iw = im.naturalWidth || im.width || 0, ih = im.naturalHeight || im.height || 0;
+  if (!iw || !ih) return false;
+  const rw = w != null ? w : 120, rh = h != null ? h : rw;
+  if (!(rw > 0) || !(rh > 0)) return false;
+  const a = alpha == null ? 1 : clamp(alpha, 0, 1);
+  if (a <= 0.004) return false;
+  c.save();
+  if (rot || flipX) { c.translate(x, y); if (rot) c.rotate(rot); if (flipX) c.scale(-1, 1); c.translate(-x, -y); }
+  if (a < 0.999) c.globalAlpha = a;
+  c.drawImage(im, fr.x, fr.y, fr.w, fr.h, x - rw / 2, y - rh / 2, rw, rh);
+  c.restore();
+  return true;
 }
 
 function drawAura(c, x, y, r, color, color2, t) {
@@ -14659,6 +14838,11 @@ function drawBlizzardSnow(c, run, q) {
         if (q.particles >= 0.5 && f.size > 3.2) { c.fillStyle = hexA('#ffffff', 0.5 * a); c.beginPath(); c.arc(px - f.size * 0.25, py - f.size * 0.25, f.size * 0.45, 0, TAU); c.fill(); }
       }
     }
+    // 31차: vfx_atlas 얼음 토네이도(회전·맥동) + 서리 균열 — 눈보라와 함께 장판을 채운다
+    const torS = z.r * (big ? 2.2 : 1.95) * (1 + 0.03 * Math.sin(z.t * 3.1));
+    drawVfxSprite(c, 'blizzard', z.x + Math.sin(z.t * 1.7) * z.r * 0.05, z.y - z.r * 0.16, torS, torS * 1.06, 0.10 * Math.sin(z.t * 2.3), lifeA * (big ? 0.94 : 0.86));
+    if (big) drawVfxSprite(c, 'blizzard', z.x - z.r * 0.30, z.y - z.r * 0.02, torS * 0.70, torS * 0.76, -0.14 + 0.10 * Math.sin(z.t * 1.9 + 1), lifeA * 0.58);
+    drawVfxSprite(c, 'frost', z.x, z.y + z.r * 0.22, z.r * 2.4, z.r * 1.5, 0.04 * Math.sin(z.t * 1.3), lifeA * 0.85);
     c.restore();
   }
 }
@@ -15192,34 +15376,62 @@ function drawGroundFx(c, run, q) {
     const z = bz[i]; const k = clamp(1 - z.t / z.dur, 0, 1);
     if (z.kind === 'bloodmist' || z.kind === 'lava' || z.kind === 'venom') continue;   // 10차 장판은 drawPatch10Ground 가 그린다
     c.save(); c.translate(z.x, z.y);
-    if (z.kind === 'ice' || z.kind === 'glacier') {
+    if (z.kind === 'frosttrail' || z.kind === 'firetrail') {
+      // 31차: 요정 유도 화살 궤적 장판 — 얼음 궤적(초강력 슬로우) / 화염 궤적(화상)
+      const tfade = clamp(z.t / 0.08, 0, 1) * clamp((z.dur - z.t) / 0.35, 0, 1);
+      if (tfade > 0) {
+        if (z.kind === 'frosttrail') {
+          const tg = c.createRadialGradient(0, 0, 0, 0, 0, z.r * 1.2);
+          tg.addColorStop(0, hexA('#dff4ff', 0.16 * tfade)); tg.addColorStop(0.5, hexA('#9fe0ff', 0.075 * tfade)); tg.addColorStop(1, hexA('#9fe0ff', 0));
+          c.fillStyle = tg; c.beginPath(); c.arc(0, 0, z.r * 1.2, 0, TAU); c.fill();
+          c.strokeStyle = hexA('#f2fbff', 0.55 * tfade); c.lineWidth = 1.4; c.lineCap = 'round';
+          for (let g = 0; g < 3; g++) { const a = hash01(g * 3.1 + z.seed) * TAU; c.beginPath(); c.moveTo(Math.cos(a) * z.r * 0.18, Math.sin(a) * z.r * 0.12); c.lineTo(Math.cos(a + 0.32) * z.r * 0.58, Math.sin(a + 0.32) * z.r * 0.4); c.lineTo(Math.cos(a) * z.r * 0.94, Math.sin(a) * z.r * 0.66); c.stroke(); }
+          c.lineCap = 'butt';
+          for (let n = 0; n < 3; n++) { const a = hash01(n * 5.3 + z.seed + 2) * TAU, d = z.r * (0.3 + 0.45 * hash01(n * 2.9 + z.seed)); c.save(); c.translate(Math.cos(a) * d, Math.sin(a) * d * 0.7); c.rotate(a + z.t * 1.2); c.fillStyle = hexA('#ffffff', 0.8 * tfade); c.beginPath(); c.moveTo(0, -4.2); c.lineTo(2.2, 0); c.lineTo(0, 4.2); c.lineTo(-2.2, 0); c.closePath(); c.fill(); c.restore(); }
+          drawVfxSprite(c, 'frost', 0, 0, z.r * 1.9, z.r * 1.2, 0, 0.24 * tfade);
+        } else {
+          const fg2 = c.createRadialGradient(0, 0, 0, 0, 0, z.r * 1.15);
+          fg2.addColorStop(0, hexA('#ffe27a', 0.16 * tfade)); fg2.addColorStop(0.45, hexA('#ff7a2a', 0.10 * tfade)); fg2.addColorStop(1, hexA('#ff5a1a', 0));
+          c.fillStyle = fg2; c.beginPath(); c.arc(0, 0, z.r * 1.15, 0, TAU); c.fill();
+          const fok = drawVfxSprite(c, 'fireburst', 0, -z.r * 0.15, z.r * 1.75 * (0.85 + 0.15 * Math.sin(z.t * 9 + z.seed * 6)), z.r * 1.5, 0.05 * Math.sin(z.t * 6 + z.seed), 0.55 * tfade);
+          if (!fok) {
+            for (let t = 0; t < 2; t++) { const wob = Math.sin(z.t * 10 + t * 2.1 + z.seed * 5), wob2 = Math.sin(z.t * 7 + t); drawFlameTongue(c, (t ? 1 : -1) * z.r * 0.22, z.r * 0.34, z.r * 0.7, z.r * (1.2 + 0.3 * wob) * tfade, '#ff7a2a', 0.7 * tfade, wob, wob2); drawFlameTongue(c, (t ? 1 : -1) * z.r * 0.22, z.r * 0.34, z.r * 0.36, z.r * (0.8 + 0.25 * wob) * tfade, '#ffe27a', 0.85 * tfade, wob, wob2); }
+          }
+          for (let e = 0; e < 3; e++) { const cyc = ((z.t * 1.2 + e * 0.33 + z.seed) % 1); c.fillStyle = hexA(e % 2 ? '#ffe27a' : '#ff8a3c', (1 - cyc) * 0.85 * tfade); c.beginPath(); c.arc((hash01(e * 4.7 + z.seed) - 0.5) * z.r * 1.1, z.r * 0.2 - cyc * z.r * 1.9, 2.2 - cyc, 0, TAU); c.fill(); }
+        }
+      }
+    } else if (z.kind === 'ice' || z.kind === 'glacier') {
       // 바닥: 경계 없는 서리 안개 + 얼음 균열 (원형 테두리 없음 · 쏟아지는 눈은 drawBlizzardSnow 가 엔티티 위에 그린다)
       drawIceGround(c, z, z.kind === 'glacier');
     } else if (z.kind === 'wall') {
-      // 파이어 월: 3층 불꽃 혀(적→주황→노랑/백열) + 위로 올라가는 불티
+      // 31차: vfx_atlas 리얼 화염 기둥(다층 화염 + 연기 + 불티) — 스프라이트가 없으면 기존 불꽃 혀 폴백
       const fade = clamp(z.t / 0.12, 0, 1) * clamp((z.dur - z.t) / 0.3, 0, 1);
       if (fade > 0) {
-        c.fillStyle = hexA('#ff5a1a', 0.22 * fade); c.beginPath(); c.ellipse(0, z.r * 0.55, z.r * 1.35, z.r * 0.5, 0, 0, TAU); c.fill();
-        const tongues = [ { h: 2.55, w: 1.42, col: '#ff2e12', a: 0.64 }, { h: 1.92, w: 1.02, col: '#ff8a2a', a: 0.86 }, { h: 1.2, w: 0.6, col: '#ffe27a', a: 0.95 } ];
-        for (let L = 0; L < 3; L++) {
-          const tg = tongues[L];
-          for (let j = 0; j < 2; j++) {
-            const ph = z.x * 0.09 + z.y * 0.07 + j * 2.1 + L * 0.9;
-            const wob = Math.sin(z.t * (6.2 + L * 1.7) + ph);
-            const wob2 = Math.sin(z.t * (4.4 + L) + ph * 1.7 + 1.2);
-            const hh = z.r * tg.h * (0.72 + 0.28 * wob) * (0.6 + 0.4 * fade);
-            const ww = z.r * tg.w * (0.9 + 0.1 * wob2);
-            drawFlameTongue(c, j === 0 ? -z.r * 0.16 : z.r * 0.2, z.r * 0.5, ww, hh, tg.col, tg.a * fade, wob, wob2);
+        c.fillStyle = hexA('#ff5a1a', 0.26 * fade); c.beginPath(); c.ellipse(0, z.r * 0.55, z.r * 1.45, z.r * 0.55, 0, 0, TAU); c.fill();
+        const ph0 = z.x * 0.09 + z.y * 0.07;
+        const flick = 1 + 0.07 * Math.sin(z.t * 9.1 + ph0);
+        const fireOk = drawVfxSprite(c, 'fire', Math.sin(z.t * 4.2 + ph0) * z.r * 0.10, -z.r * 0.60, z.r * 4.5 * flick, z.r * 5.0, 0.07 * Math.sin(z.t * 3.1 + ph0), fade * 0.96, hash01(ph0 * 1.7) > 0.5);
+        if (!fireOk) {
+          const tongues = [ { h: 2.55, w: 1.42, col: '#ff2e12', a: 0.64 }, { h: 1.92, w: 1.02, col: '#ff8a2a', a: 0.86 }, { h: 1.2, w: 0.6, col: '#ffe27a', a: 0.95 } ];
+          for (let L = 0; L < 3; L++) {
+            const tg = tongues[L];
+            for (let j = 0; j < 2; j++) {
+              const ph = ph0 + j * 2.1 + L * 0.9;
+              const wob = Math.sin(z.t * (6.2 + L * 1.7) + ph);
+              const wob2 = Math.sin(z.t * (4.4 + L) + ph * 1.7 + 1.2);
+              const hh = z.r * tg.h * (0.72 + 0.28 * wob) * (0.6 + 0.4 * fade);
+              const ww = z.r * tg.w * (0.9 + 0.1 * wob2);
+              drawFlameTongue(c, j === 0 ? -z.r * 0.16 : z.r * 0.2, z.r * 0.5, ww, hh, tg.col, tg.a * fade, wob, wob2);
+            }
           }
         }
-        // 백열 심지
-        c.fillStyle = hexA('#ffffff', 0.7 * fade);
+        // 백열 심지 + 위로 올라가는 불티
+        c.fillStyle = hexA('#ffffff', 0.55 * fade);
         c.beginPath(); c.ellipse(0, z.r * 0.42, z.r * 0.28, z.r * 0.14 * (0.8 + 0.2 * Math.sin(z.t * 12 + z.x)), 0, 0, TAU); c.fill();
-        // 위로 올라가는 불티
-        for (let e = 0; e < 3; e++) {
+        for (let e = 0; e < 4; e++) {
           const cyc = ((z.t * (0.9 + e * 0.23) + hash01(e * 4.1 + z.x * 0.01)) % 1);
           const ex = (hash01(e * 7.3 + 2) - 0.5) * z.r * 1.2 + Math.sin(z.t * 5 + e) * 3;
-          const ey = z.r * 0.4 - cyc * z.r * 2.6;
+          const ey = z.r * 0.4 - cyc * z.r * 3.0;
           c.fillStyle = hexA(e === 1 ? '#ffe27a' : '#ff9a3c', (1 - cyc) * 0.9 * fade);
           c.beginPath(); c.arc(ex, ey, 2.6 - cyc * 1.2, 0, TAU); c.fill();
         }
@@ -15246,42 +15458,50 @@ function drawGroundFx(c, run, q) {
         }
       }
     } else {
-      // 메테오 착탄 크레이터 — 그을린 바닥 + 용암 균열 + 일렁이는 불꽃 혀
+      // 31차: 메테오 착탄 크레이터 — vfx_atlas 용암 크레이터(방사형 균열) 잔상 + 불꽃 혀·불티
       const fade = clamp(z.t / 0.12, 0, 1) * clamp((z.dur - z.t) / 0.45, 0, 1);
       if (fade > 0) {
         const seed = z.x * 0.013 + z.y * 0.017;
-        // 그을린 바닥·불기운 — 경계가 투명하게 스며드는 방사형 그라디언트 (단색 원형 판·테두리 없음)
-        const cg = c.createRadialGradient(0, 0, 0, 0, 0, z.r * 1.04);
-        cg.addColorStop(0, 'rgba(16,9,7,' + (0.42 * k + 0.14) * fade + ')');
-        cg.addColorStop(0.55, 'rgba(20,10,6,' + (0.24 * k + 0.06) * fade + ')');
-        cg.addColorStop(1, 'rgba(20,10,6,0)');
-        c.fillStyle = cg; c.beginPath(); c.arc(0, 0, z.r * 1.04, 0, TAU); c.fill();
-        const og = c.createRadialGradient(0, 0, 0, 0, 0, z.r);
-        og.addColorStop(0, hexA('#ff5a1a', (0.2 + 0.06 * Math.sin(z.t * 12)) * fade)); og.addColorStop(0.6, hexA('#ff3a12', 0.07 * fade)); og.addColorStop(1, hexA('#ff3a12', 0));
-        c.fillStyle = og; c.beginPath(); c.arc(0, 0, z.r, 0, TAU); c.fill();
-        // 용암 균열 5가닥
-        for (let g = 0; g < 5; g++) {
-          const a0 = g * TAU / 5 + (hash01(g * 3.7 + seed) - 0.5) * 0.5;
-          const len = z.r * (0.5 + 0.42 * hash01(g * 2.9 + seed + 1));
-          c.strokeStyle = 'rgba(10,6,4,' + (0.8 * fade) + ')'; c.lineWidth = 4; c.lineJoin = 'miter';
-          c.beginPath(); c.moveTo(0, 0);
-          for (let sg = 1; sg <= 3; sg++) { const aa = a0 + (sg % 2 ? 0.2 : -0.16); c.lineTo(Math.cos(aa) * len * sg / 3, Math.sin(aa) * len * sg / 3); }
-          c.stroke();
-          c.strokeStyle = hexA('#ff6a22', (0.75 + 0.25 * Math.sin(z.t * 9 + g)) * fade); c.lineWidth = 1.8;
-          c.beginPath(); c.moveTo(0, 0);
-          for (let sg = 1; sg <= 3; sg++) { const aa = a0 + (sg % 2 ? 0.2 : -0.16); c.lineTo(Math.cos(aa) * len * sg / 3, Math.sin(aa) * len * sg / 3); }
-          c.stroke();
+        const craterOk = drawVfxSprite(c, 'crater', 0, 0, z.r * 3.15, z.r * 2.75, 0, fade * (0.55 + 0.45 * k));
+        if (!craterOk) {
+          // (폴백) 그을린 바닥·불기운 + 용암 균열 + 일렁이는 불꽃 혀
+          const cg = c.createRadialGradient(0, 0, 0, 0, 0, z.r * 1.04);
+          cg.addColorStop(0, 'rgba(16,9,7,' + (0.42 * k + 0.14) * fade + ')');
+          cg.addColorStop(0.55, 'rgba(20,10,6,' + (0.24 * k + 0.06) * fade + ')');
+          cg.addColorStop(1, 'rgba(20,10,6,0)');
+          c.fillStyle = cg; c.beginPath(); c.arc(0, 0, z.r * 1.04, 0, TAU); c.fill();
+          const og = c.createRadialGradient(0, 0, 0, 0, 0, z.r);
+          og.addColorStop(0, hexA('#ff5a1a', (0.2 + 0.06 * Math.sin(z.t * 12)) * fade)); og.addColorStop(0.6, hexA('#ff3a12', 0.07 * fade)); og.addColorStop(1, hexA('#ff3a12', 0));
+          c.fillStyle = og; c.beginPath(); c.arc(0, 0, z.r, 0, TAU); c.fill();
+          for (let g = 0; g < 5; g++) {
+            const a0 = g * TAU / 5 + (hash01(g * 3.7 + seed) - 0.5) * 0.5;
+            const len = z.r * (0.5 + 0.42 * hash01(g * 2.9 + seed + 1));
+            c.strokeStyle = 'rgba(10,6,4,' + (0.8 * fade) + ')'; c.lineWidth = 4; c.lineJoin = 'miter';
+            c.beginPath(); c.moveTo(0, 0);
+            for (let sg = 1; sg <= 3; sg++) { const aa = a0 + (sg % 2 ? 0.2 : -0.16); c.lineTo(Math.cos(aa) * len * sg / 3, Math.sin(aa) * len * sg / 3); }
+            c.stroke();
+            c.strokeStyle = hexA('#ff6a22', (0.75 + 0.25 * Math.sin(z.t * 9 + g)) * fade); c.lineWidth = 1.8;
+            c.beginPath(); c.moveTo(0, 0);
+            for (let sg = 1; sg <= 3; sg++) { const aa = a0 + (sg % 2 ? 0.2 : -0.16); c.lineTo(Math.cos(aa) * len * sg / 3, Math.sin(aa) * len * sg / 3); }
+            c.stroke();
+          }
         }
-        c.strokeStyle = hexA('#ffb347', 0.5 * fade); c.lineWidth = 2.5;
-        // (경계 원 테두리 없음 — 균열과 불꽃 혀가 사거리를 대신 보여 준다)
-        // 일렁이는 불꽃 혀 3개
+        // 일렁이는 불꽃 혀 2~3개 (크레이터 위에서 계속 타오름)
         for (let t = 0; t < 3; t++) {
-          const fx0 = (hash01(t * 5.9 + seed) - 0.5) * z.r * 1.1, fy0 = (hash01(t * 8.3 + seed + 2) - 0.5) * z.r * 0.9;
+          const fx0 = (hash01(t * 5.9 + seed) - 0.5) * z.r * (craterOk ? 0.7 : 1.1), fy0 = (hash01(t * 8.3 + seed + 2) - 0.5) * z.r * (craterOk ? 0.5 : 0.9);
           const wob = Math.sin(z.t * 9 + t * 2.1 + seed), wob2 = Math.sin(z.t * 6.4 + t + 1);
-          const hh = (18 + 16 * hash01(t * 4.7 + seed)) * (0.7 + 0.3 * wob) * (0.5 + 0.5 * k) * fade;
-          drawFlameTongue(c, fx0, fy0 + 10, 16 + 6 * hash01(t + seed), hh, '#ff5a1a', 0.55, wob, wob2);
-          drawFlameTongue(c, fx0, fy0 + 10, 10 + 4 * hash01(t + seed), hh * 0.72, '#ffb23c', 0.8, wob, wob2);
-          drawFlameTongue(c, fx0, fy0 + 10, 5 + 2 * hash01(t + seed), hh * 0.45, '#fff0b0', 0.85, wob, wob2);
+          const hh = (craterOk ? (15 + 13 * hash01(t * 4.7 + seed)) : (18 + 16 * hash01(t * 4.7 + seed))) * (0.7 + 0.3 * wob) * (0.5 + 0.5 * k) * fade;
+          drawFlameTongue(c, fx0, fy0 + 10, (craterOk ? 14 : 16) + 6 * hash01(t + seed), hh, '#ff5a1a', 0.55, wob, wob2);
+          drawFlameTongue(c, fx0, fy0 + 10, (craterOk ? 9 : 10) + 4 * hash01(t + seed), hh * 0.72, '#ffb23c', 0.8, wob, wob2);
+          drawFlameTongue(c, fx0, fy0 + 10, (craterOk ? 4 : 5) + 2 * hash01(t + seed), hh * 0.45, '#fff0b0', 0.85, wob, wob2);
+        }
+        // 크레이터에서 솟는 불티
+        for (let e = 0; e < 5; e++) {
+          const cyc = ((z.t * (0.8 + e * 0.19) + hash01(e * 4.3 + seed)) % 1);
+          const ex = (hash01(e * 7.1 + 3 + seed) - 0.5) * z.r * 1.5 + Math.sin(z.t * 4 + e) * 4;
+          const ey = z.r * 0.25 - cyc * z.r * 2.2;
+          c.fillStyle = hexA(e % 2 ? '#ffe27a' : '#ff8a3c', (1 - cyc) * 0.85 * fade);
+          c.beginPath(); c.arc(ex, ey, 2.4 - cyc * 1.1, 0, TAU); c.fill();
         }
       }
     }
@@ -16021,16 +16241,19 @@ function drawGenesisHalo(c, run, q, layer) {
 
 
 /* ================= 27.1차: 장착 무기 +7~+10 몽환 회전 광채 오라 (① 회전 광채 · 떠오르는 별빛/룬 · 캔버스 블러 없음) ================= */
+const ENH_AURA_BASE = 196;   // 31차: +7 아우라 스프라이트 기준 지름(px) — 단계 배율 1.00×/1.18×/1.36×/1.58×
 const WEAPON_ENH_AURA = {
-  7:  { name: '소프트 스카이',  colors: ['#93c5fd', '#bae6fd', '#e0f2fe'], spark: '#f0f9ff', light: '#f0f9ff',
-        ring: 44, haloR: 78,  haloA: 0.26, lobes: 2, lobeA: 0.14, arcs: 2, arcA: 0.78, stars: 6,  bokeh: 4, runes: 0, dust: 0,  sparks: 6 },
-  8:  { name: '파스텔 코랄',    colors: ['#fca5a5', '#fed7aa', '#fdba74'], spark: '#fff1e6', light: '#fff1e6',
-        ring: 48, haloR: 88,  haloA: 0.32, lobes: 3, lobeA: 0.17, arcs: 2, arcA: 0.85, stars: 8,  bokeh: 5, runes: 0, dust: 0,  sparks: 8 },
-  9:  { name: '파스텔 라벤더',  colors: ['#d8b4fe', '#c084fc', '#f5d0fe'], spark: '#faf5ff', light: '#f5ecff',
-        ring: 53, haloR: 98,  haloA: 0.38, lobes: 4, lobeA: 0.20, arcs: 3, arcA: 0.92, stars: 10, bokeh: 7, runes: 3, dust: 0,  sparks: 10 },
-  10: { name: '샴페인 골드',    colors: ['#fde68a', '#fef08a', '#fbbf24'], spark: '#fffbe6', light: '#fff5c8',
-        ring: 60, haloR: 110, haloA: 0.46, lobes: 5, lobeA: 0.24, arcs: 3, arcA: 1.00, stars: 14, bokeh: 9, runes: 5, dust: 12, sparks: 14 },
+  7:  { name: '소프트 스카이',  sprite: 'aura7',  scale: 1.00, colors: ['#93c5fd', '#bae6fd', '#e0f2fe'], spark: '#f0f9ff', light: '#f0f9ff',
+        ring: 44, hoverR: 78,  haloR: 78,  haloA: 0.26, lobes: 2, lobeA: 0.14, arcs: 2, arcA: 0.78, stars: 6,  bokeh: 4, runes: 0, dust: 0,  sparks: 6 },
+  8:  { name: '파스텔 코랄',    sprite: 'aura8',  scale: 1.18, colors: ['#fca5a5', '#fed7aa', '#fdba74'], spark: '#fff1e6', light: '#fff1e6',
+        ring: 51.92, haloR: 92.04, haloA: 0.32, lobes: 3, lobeA: 0.17, arcs: 2, arcA: 0.85, stars: 8,  bokeh: 5, runes: 0, dust: 0,  sparks: 8 },
+  9:  { name: '소프트 라벤더',  sprite: 'aura9',  scale: 1.36, colors: ['#d8b4fe', '#c084fc', '#f5d0fe'], spark: '#faf5ff', light: '#f5ecff',
+        ring: 59.84, haloR: 106.08, haloA: 0.38, lobes: 4, lobeA: 0.20, arcs: 3, arcA: 0.92, stars: 10, bokeh: 7, runes: 3, dust: 0,  sparks: 10 },
+  10: { name: '샴페인 골드',    sprite: 'aura10', scale: 1.58, colors: ['#fde68a', '#fef08a', '#fbbf24'], spark: '#fffbe6', light: '#fff5c8',
+        ring: 69.52, haloR: 123.24, haloA: 0.46, lobes: 5, lobeA: 0.24, arcs: 3, arcA: 1.00, stars: 14, bokeh: 9, runes: 5, dust: 12, sparks: 14 },
 };
+/* 31차: 단계별 아우라 지름(px) = 196 × 1.00 / 1.18 / 1.36 / 1.58 */
+function enhAuraSize(e) { const sp = weaponEnhAuraSpec(e); return sp ? ENH_AURA_BASE * sp.scale : 0; }
 /* 고대 룬 글리프 — 선분 스트로크(각인 느낌), 좌표는 -1~1 정규화 */
 const ENH_RUNES = {
   A: [[[-0.34, -1.0], [-0.34, 1.0]], [[-0.34, -0.42], [0.52, -0.78]], [[-0.34, 0.08], [0.52, -0.28]]],
@@ -16080,6 +16303,13 @@ function drawWeaponEnhAura(c, run, q, layer) {
       c.fillStyle = lg; c.beginPath(); c.arc(lx, ly, lr, 0, TAU); c.fill();
     }
 
+    // 31차: vfx_atlas 파스텔 오라 링 — 단계별 지름 1.00×/1.18×/1.36×/1.58× (기준 196px) · 부드러운 회전 흔들림 + 맥동
+    {
+      const AS = ENH_AURA_BASE * sp.scale * (1 + 0.035 * Math.sin(t * 1.35));
+      const ASW = 0.09 * Math.sin(t * 0.55 + e * 0.7);
+      drawVfxSprite(c, sp.sprite, cx, p.y + 10, AS, AS, ASW, 0.95);
+      if (e >= 9) drawVfxSprite(c, sp.sprite, cx, p.y + 10, AS * 0.78, AS * 0.78 * 0.92, -ASW * 1.7 + 0.5, e >= 10 ? 0.52 : 0.40);   // 이중 회전 링
+    }
     // 2) 얇고 매끄러운 회전 빛 궤적 호 2~3개 — 꼬리→머리로 밝아지고 양 끝은 부드럽게 사라지는 곡선(꺾은선 0)
     c.save(); c.lineCap = 'round';
     for (let i = 0; i < (sp.arcs | 0); i++) {
@@ -16302,6 +16532,23 @@ function drawPlayer(c, run, q) {
       c.strokeStyle = grad; c.lineWidth = 3.4; c.lineCap = 'round'; c.beginPath(); c.arc(0, 0, R, -0.5, 0.5); c.stroke();
       c.strokeStyle = hexA('#ffcf6b', 0.55); c.lineWidth = 10; c.beginPath(); c.arc(0, 0, R * 0.86, -0.46, 0.46); c.stroke();
       c.restore();
+    }
+    // 31차: 휠윈드 난타 잔상 3겹 + 사방으로 튀는 금속 스파크 — 연속 다단히트 리듬 쾌감 강화
+    for (let k = 0; k < wArms; k++) {
+      const base = spin + k * TAU / wArms;
+      for (let gh = 1; gh <= 3; gh++) {
+        c.strokeStyle = hexA(gh === 1 ? '#ffe3a0' : '#ff9a5a', 0.34 / gh * (0.72 + 0.28 * Math.sin(tt * 26 + k * 1.7)));
+        c.lineWidth = 5.4 - gh; c.lineCap = 'round';
+        c.beginPath(); c.arc(p.x, p.y - 4, R * (0.92 - gh * 0.03), base - 0.52 - gh * 0.36, base + 0.40 - gh * 0.36); c.stroke();
+      }
+    }
+    for (let k = 0; k < 10; k++) {
+      const cyc = ((tt * 1.9 + k * 0.137) % 1);
+      const a = spin * 1.03 + k * TAU / 10 + hash01(k * 3.7) * 0.5, rr = R * (0.52 + 0.62 * cyc);
+      const px = p.x + Math.cos(a) * rr, py = p.y - 4 + Math.sin(a) * rr * 0.82;
+      c.save(); c.translate(px, py); c.rotate(a + 0.6);
+      c.fillStyle = hexA(k % 3 === 0 ? '#ffffff' : (k % 3 === 1 ? '#ffe27a' : '#ff9a4a'), 0.92 - 0.6 * cyc);
+      c.beginPath(); c.moveTo(-5.5, 0); c.lineTo(0, -1.7); c.lineTo(6.5, 0); c.lineTo(0, 1.7); c.closePath(); c.fill(); c.restore();
     }
     c.lineCap = 'butt';
   }
@@ -16887,6 +17134,9 @@ function drawProjectiles(c, run, q) {
       c.strokeStyle = hexA('#7dffd0', 0.55); c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(-8, 0); c.lineTo(-24, 0); c.stroke();
       c.restore(); c.lineCap = 'butt';
     } else if (pr.type === 'frozenOrb') {
+      // 31차: vfx_atlas 프로즌 오브 룬 링 + 서리 균열 — 구체 주위를 회전
+      drawVfxSprite(c, 'frozen', pr.x, pr.y, pr.r * 5.8, pr.r * 5.8, (pr.orbA || 0) * 0.30, 0.92);
+      drawVfxSprite(c, 'frost', pr.x, pr.y + pr.r * 0.2, pr.r * 4.4, pr.r * 2.6, 0, 0.62);
       const og = c.createRadialGradient(pr.x, pr.y, 2, pr.x, pr.y, pr.r + 16);
       og.addColorStop(0, 'rgba(230,250,255,0.65)'); og.addColorStop(0.45, 'rgba(140,220,255,0.35)'); og.addColorStop(1, 'rgba(110,190,255,0)');
       c.fillStyle = og; c.beginPath(); c.arc(pr.x, pr.y, pr.r + 16, 0, TAU); c.fill();
@@ -17751,6 +18001,10 @@ function drawFxLayer(c, run, q) {
                 : col === '#c084fc' ? { rings: ['#7c3aed', '#c084fc', '#f0d8ff'], flash: '#ffffff', sparks: ['#e9d0ff', '#c084fc'], smoke: '#1c1230' }
                 : { rings: ['#ff3b1a', '#ff8a2c', '#ffe27a'], flash: '#fff2c0', sparks: ['#ffd27a', '#ff9a3c'], smoke: '#2a1a14' };
       c.save(); c.translate(f.x, f.y);
+      // 31차: vfx_atlas 폭발 스프라이트 — 화염은 리얼 불덩이, 냉기·비전은 체인/성운 코어
+      if (col === '#9fd8ff') drawVfxSprite(c, 'chain', 0, 0, f.r * 2.3, f.r * 2.3, prog * 4.2 + 0.3, 0.85 * e);
+      else if (col === '#c084fc') drawVfxSprite(c, 'nebula', 0, 0, f.r * 2.4, f.r * 2.4, prog * 2.6, 0.82 * e);
+      else if (col !== '#9dffb0') drawVfxSprite(c, 'fireburst', 0, -f.r * 0.08, f.r * 2.55 * (0.72 + 0.45 * prog), f.r * 2.3 * (0.72 + 0.45 * prog), 0.04 * Math.sin(prog * 9 + f.x * 0.03), 0.95 * Math.pow(e, 0.8));
       for (let k = 0; k < 5; k++) {
         const a = k * TAU / 5 + 0.4;
         const d = f.r * (0.25 + 0.45 * prog) * (0.7 + 0.4 * hash01(k * 2.7 + f.x));
@@ -17780,6 +18034,9 @@ function drawFxLayer(c, run, q) {
       // 헬파이어 노바 — 사방으로 뻗어 나가는 화염 혀·불티·불똥 (범위 표시 원 테두리 없음)
       const col = f.color || '#ff7a3c';
       c.save(); c.translate(f.x, f.y);
+      // 31차: vfx_atlas — 화염 노바는 리얼 화염 폭발, 비전 노바는 성운 소용돌이
+      if (col === '#b06bff' || col === '#c084fc') drawVfxSprite(c, 'nebula', 0, 0, f.r * 2.5 * (0.55 + 0.55 * prog), f.r * 2.5 * (0.55 + 0.55 * prog), prog * 2.4, 0.9 * e);
+      else drawVfxSprite(c, 'fireburst', 0, -f.r * 0.06, f.r * 2.6 * (0.55 + 0.55 * prog), f.r * 2.3 * (0.55 + 0.55 * prog), 0.05 * Math.sin(f.t * 20), 0.92 * e);
       const ng = c.createRadialGradient(0, 0, 0, 0, 0, f.r * (0.55 + 0.5 * prog));
       ng.addColorStop(0, hexA('#fff2c0', 0.62 * e * e)); ng.addColorStop(0.4, hexA('#ff7a3c', 0.3 * e)); ng.addColorStop(0.8, hexA('#ff3b1a', 0.12 * e)); ng.addColorStop(1, hexA('#ff3b1a', 0));
       c.fillStyle = ng; c.beginPath(); c.arc(0, 0, f.r * (0.55 + 0.5 * prog), 0, TAU); c.fill();
@@ -17818,13 +18075,16 @@ function drawFxLayer(c, run, q) {
         c.restore();
       }
       if (prog < hitK + 0.12) {
+        const fsz = f.size || 1;
         const h = 26 + 232 * (1 - Math.min(1, fall));
         const mx = f.x - 112 * (1 - fall), my = f.y - h;
         const dl = Math.hypot(112, 232);
         const ux = 112 / dl, uy = 232 / dl;
-        const coreR = 15 + 7 * fall;
-        const tailLen = 78 + 70 * fall;
+        const coreR = (15 + 7 * fall) * (0.72 + 0.28 * fsz);
+        const tailLen = (78 + 70 * fall) * fsz;
         c.save();
+        // 31차: vfx_atlas 리얼 화염 꼬리 — 사선 낙하 방향으로 회전시켜 운석 뒤에 길게 끈다
+        drawVfxSprite(c, 'fire', mx - ux * tailLen * 0.55, my - uy * tailLen * 0.55, tailLen * 1.55, tailLen * 2.0, Math.atan2(-ux, uy), 0.95);
         const tail = function (width, len, col, alpha) {
           const nx = -uy, ny = ux;
           c.fillStyle = hexA(col, alpha);
@@ -17853,7 +18113,22 @@ function drawFxLayer(c, run, q) {
       }
       if (prog >= hitK) {
         const ip = clamp((prog - hitK) / (1 - hitK), 0, 1), g = 1 - ip;
+        const fszI = f.size || 1;
         c.save(); c.translate(f.x, f.y);
+        // 31차: vfx_atlas 용암 크레이터 섬광 + 화염 기둥 + 방사형 바위 파편
+        drawVfxSprite(c, 'crater', 0, 0, r * 3.0 * (0.85 + 0.25 * ip), r * 2.65 * (0.85 + 0.25 * ip), 0, 0.9 * Math.pow(g, 0.7));
+        drawVfxSprite(c, 'fire', 0, -r * 0.5 * ip, r * 3.2 * fszI * (0.7 + 0.3 * g), r * 3.8 * fszI * (0.7 + 0.3 * g), 0.05 * Math.sin(ip * 14 + (f.seed || 0) * 6), 0.95 * g);
+        for (let k = 0; k < 10; k++) {
+          const ra = k * TAU / 10 + hash01(k * 3.1 + (f.seed || 0) * 4 + f.x * 0.01) * 0.4;
+          const rd = r * (0.25 + 0.85 * ip) * (0.7 + 0.4 * hash01(k * 5.3 + f.y * 0.01));
+          const hop = Math.sin(Math.PI * ip) * r * 0.45 * (0.5 + 0.6 * hash01(k * 2.7));
+          const rs = (3.5 + 4.2 * hash01(k * 6.1)) * fszI * g;
+          if (rs < 0.5) continue;
+          c.save(); c.translate(Math.cos(ra) * rd, Math.sin(ra) * rd * 0.8 - hop); c.rotate(k + ip * 8);
+          c.fillStyle = hexA('#3a2418', 0.95 * g); c.beginPath(); c.moveTo(-rs, -rs * 0.5); c.lineTo(rs * 0.6, -rs); c.lineTo(rs, rs * 0.4); c.lineTo(-rs * 0.4, rs); c.closePath(); c.fill();
+          c.fillStyle = hexA(k % 2 ? '#ff8a3c' : '#ffd27a', 0.85 * g); c.beginPath(); c.arc(rs * 0.2, -rs * 0.1, rs * 0.34, 0, TAU); c.fill();
+          c.restore();
+        }
         // 착탄 — 원형 충격파 테두리 없이 백열 섬광 + 사방으로 튀는 화염 파편·불티
         const ig = c.createRadialGradient(0, 0, 0, 0, 0, r * (0.5 + 0.5 * ip));
         ig.addColorStop(0, hexA('#fff2c0', 0.88 * g * g)); ig.addColorStop(0.42, hexA('#ff8a2c', 0.42 * g)); ig.addColorStop(0.78, hexA('#ff3b1a', 0.16 * g)); ig.addColorStop(1, hexA('#ff3b1a', 0));
@@ -22996,6 +23271,12 @@ Object.assign(API.FORMULAS, {
   bonePrisonPullRad: bonePrisonPullRad, bonePrisonMaxTargets: bonePrisonMaxTargets, bonePrisonDurationFor: bonePrisonDurationFor,
 });
 API.skillGain = skillGain;
+Object.assign(API, {
+  VFX_ATLAS: VFX_ATLAS, VFX_ATLAS_VER: VFX_ATLAS_VER, VFX_FRAMES: VFX_FRAMES, VFX_FRAME_LIST: VFX_FRAME_LIST,
+  VFX_COLS: VFX_COLS, VFX_ROWS: VFX_ROWS, VFX_CELL: VFX_CELL, vfxFrame: vfxFrame, drawVfxSprite: drawVfxSprite, vfxAtlasImg: vfxAtlasImg,
+  METEOR_TIERS: METEOR_TIERS, METEOR_FALL: METEOR_FALL, meteorPlan: meteorPlan, meteorRadius: meteorRadius,
+  ENH_AURA_BASE: ENH_AURA_BASE, enhAuraSize: enhAuraSize, addElfTrailZone: addElfTrailZone,
+});
 if (typeof window !== 'undefined') window.__CH = API;
 
 if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
