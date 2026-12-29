@@ -1737,6 +1737,9 @@ function escHtml(s) { return String(s).replace(/[&<>"']/g, function (m) { return
    데이터 테이블 (영웅 · 스킬 · 몬스터 · 보스 · 시간대)
    ========================================================================= */
 
+/* 31.1차: 귀여운 고화질 SD 4직업 영웅 스프라이트 교체 — GitHub Pages 호스팅에서만 ?v=311 캐시 무효화 (미니앱·헤드리스 테스트는 기본 경로) */
+const HERO_SPRITE_VER = (typeof location !== 'undefined' && location && /(^|\.)github\.io$/.test(location.hostname || '')) ? '?v=311' : '';
+
 const HEROES = {
   knight: {
     id: 'knight', name: '기사', role: '철혈의 수호자', sprite: 'assets/hero_knight.png', size: 74, r: 10.2,
@@ -14504,7 +14507,7 @@ function viewRadius() {
 
 function loadAssets() {
   const srcs = {};
-  for (const k in HEROES) srcs[HEROES[k].sprite] = 1;
+  for (const k in HEROES) srcs[HEROES[k].sprite + HERO_SPRITE_VER] = 1;   // 31.1차: 영웅 로드 경로만 github.io ?v=311 캐시 버스팅
   for (const k in MOBS) srcs[MOBS[k].sprite] = 1;
   for (const k in MIDBOSSES) srcs[MIDBOSSES[k].sprite] = 1;   // 11차 긴급(5921): 오우거 · 드레이크 — 인게임 그림 누락 수정
   for (const k in BOSSES) srcs[BOSSES[k].sprite] = 1;
@@ -14525,7 +14528,7 @@ function loadAssets() {
   for (const src in srcs) {
     (function (s) {
       const im = new Image();
-      im.onload = function () { IMG[s] = im; };
+      im.onload = function () { IMG[s] = im; const q = s.indexOf('?'); if (q > 0) IMG[s.slice(0, q)] = im; };   // 31.1차: ?v= 쿼리 붙은 영웅 스프라이트도 기본 키로 조회되게
       im.onerror = function () {};
       im.src = s;
     })(src);
@@ -21897,6 +21900,10 @@ function initUI() {
   }
   if (ld.source === 'default') { save.createdAt = Date.now(); persistSave(); }
   loadAssets();
+  if (HERO_SPRITE_VER) {   // 31.1차: 타이틀 4직업 카드 이미지도 같은 ?v=311 로 캐시 무효화
+    const him = document.querySelectorAll('#heroGrid .hstage img');
+    for (let i = 0; i < him.length; i++) { const hs = him[i].getAttribute('src') || ''; if (hs && hs.indexOf('?') < 0) him[i].setAttribute('src', hs + HERO_SPRITE_VER); }
+  }
   buildBgTile();
   wireTitle(); wireHud(); wireScreens(); wireInput();
   // 2026-12-27: 첫 터치/클릭이면 어디서든 BGM 재생 잠금을 안전하게 해제 (자동재생 차단 대비)
@@ -23273,6 +23280,7 @@ Object.assign(API.FORMULAS, {
 API.skillGain = skillGain;
 Object.assign(API, {
   VFX_ATLAS: VFX_ATLAS, VFX_ATLAS_VER: VFX_ATLAS_VER, VFX_FRAMES: VFX_FRAMES, VFX_FRAME_LIST: VFX_FRAME_LIST,
+  HERO_SPRITE_VER: HERO_SPRITE_VER,
   VFX_COLS: VFX_COLS, VFX_ROWS: VFX_ROWS, VFX_CELL: VFX_CELL, vfxFrame: vfxFrame, drawVfxSprite: drawVfxSprite, vfxAtlasImg: vfxAtlasImg,
   METEOR_TIERS: METEOR_TIERS, METEOR_FALL: METEOR_FALL, meteorPlan: meteorPlan, meteorRadius: meteorRadius,
   ENH_AURA_BASE: ENH_AURA_BASE, enhAuraSize: enhAuraSize, addElfTrailZone: addElfTrailZone,
