@@ -269,6 +269,17 @@ button{font-family:inherit;color:inherit}
 .rpart.ok b{color:#ffd76a}
 .rplus{color:#7d9485;font-weight:800}
 .rdesc{font-size:10.5px;line-height:1.4;color:#9db3a2;word-break:keep-all}
+/* ===== 30차: ☠️ 2단계 소환 진화 트리 (조합표) ===== */
+.rtree{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;border:1.5px solid rgba(160,120,220,.55);background:radial-gradient(120% 80% at 50% 0%, rgba(120,70,200,.18), transparent 60%), rgba(10,8,20,.72)}
+.rtree-title{font-family:var(--font-display);font-size:12.5px;font-weight:900;color:#e6d4ff;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
+.rtree-title small{font-family:inherit;font-size:9.5px;font-weight:700;color:#a99cc0}
+.rstage{position:relative;padding-top:7px}
+.rstage1{border-color:rgba(253,224,110,.45)}
+.rstage2{border-color:rgba(170,110,240,.55);background:linear-gradient(180deg,rgba(28,14,44,.8),rgba(8,6,16,.85))}
+.rstage-tag{position:absolute;top:-8px;left:10px;font-size:9px;font-weight:900;letter-spacing:.04em;padding:1px 6px;border-radius:6px;background:rgba(90,60,160,.65);color:#dcc8ff;white-space:nowrap}
+.rstage1 .rstage-tag{background:rgba(120,90,20,.75);color:#ffe6ae}
+.rarrow{text-align:center;font-size:12px;line-height:1;color:#c9a8ff;font-weight:900}
+.ror{font-size:10px;color:#9d8fc0;font-weight:800}
 .btnrow{display:flex;flex-direction:column;gap:8px}
 .pbrow{display:flex;gap:8px}
 .pbrow .pbtn{flex:1;min-height:44px;font-size:13px}
@@ -1752,8 +1763,8 @@ const HEROES = {
     id: 'necro', name: '네크로맨서', role: '망자의 군주', sprite: 'assets/hero_necro.png', size: 50, r: 9.35,
     maxHp: 105, atk: 17, def: 5, speed: 200, atkSpeed: 1.05, skill: 'hero_necro',
     evoId: 'evo_bonearmy', evoPartner: 'soulLantern', evoPartnerLv: 1, color: '#a8f0c8', locked: false,
-    passiveName: '영혼 수확', passiveLine: '12킬 소환 · 처치 회복 · 사신+25%',
-    passiveFull: '적 12킬마다 임시 해골 병사 자동 소환(최대 2기) · 적 처치 시 HP 소량 흡수(0.8초) · 소환수·사신·혈마법(사신의 낫/혈월·본 스피어·시체 폭발·포이즌 노바·뱀파이어릭 터치·블러드 골렘) 피해 +25%',
+    passiveName: '영혼 수확', passiveLine: '12킬 소환(최대 5기) · 처치 회복 · 소환+25%',
+    passiveFull: '적 12킬마다 임시 해골 병사 자동 소환(최대 5기) · 적 처치 시 HP 소량 흡수(0.8초) · 소환수·사신·혈마법(사신의 낫/혈월·본 스피어·시체 폭발·포이즌 노바·뱀파이어릭 터치·블러드 골렘·해골 마법사·유령 기사·해골 군단 대장·망자의 황제) 피해 +25%',
   },
 };
 
@@ -1777,10 +1788,11 @@ const HERO_PASSIVES = {
     cdrMul: 0.85, areaMul: 1.25, resonanceCd: 1.4, resonanceRadius: 88, resonanceMul: 0.85,
   },
   necro: {
-    id: 'necro', name: '망자의 군주', harvestKills: 12, extraCap: 2, extraLife: 8, healOnKill: 1.5, healCd: 0.8,
+    id: 'necro', name: '망자의 군주', harvestKills: 12, extraCap: 5, extraLife: 8, healOnKill: 1.5, healCd: 0.8,   // 30차: 영혼 수확 임시 해골 상한 2→5기
     summonMul: 1.25,
     scytheIds: ['reaperScythe', 'evo_bloodmoon', 'boneSpear', 'corpseExplosion', 'poisonNova', 'vampiricTouch', 'bloodGolem',
-      'boneWall', 'bonePrison', 'soulHarvest', 'deathCoil', 'curseAmplify', 'bloodMist', 'f_plague', 'f_crimson', 'f_soulPierce'], scytheMul: 1.25,
+      'boneWall', 'bonePrison', 'soulHarvest', 'deathCoil', 'curseAmplify', 'bloodMist', 'f_plague', 'f_crimson', 'f_soulPierce',
+      'skelMage', 'wraithKnight', 'f_skelGeneral', 'f_undeadEmperor'], scytheMul: 1.25,
   },
 };
 /* 레벨업 드래프트 가중치 — 직업 시너지 패시브가 뜰 확률 ×1.4 (액티브는 오직 그 직업 전용만 등장) */
@@ -1828,8 +1840,9 @@ function lightningCd(lv) { return Math.max(1.6, 3.0 - 0.12 * (lv - 1)); }
 /* 2단계 직업: 마법사(파이어볼 → 메테오) · 네크로맨서(해골 병사 → 본 스피릿 군단) */
 function mageBoltMul(lv) { return 1.25 + 0.26 * (lv - 1); }
 function mageBoltCd(lv) { return Math.max(0.72, 0.95 - 0.04 * (lv - 1)); }
-function minionCount(lv, evo) { return evo ? 7 : Math.min(3, 1 + Math.ceil(lv * 0.6)); }
-function minionMul(lv, evo) { return (evo ? 1.30 : 1.00) + 0.15 * (lv - 1); }
+/* 30차: 해골 병사 만렙 maxLv 3 압축 — Lv.3 = 기존 Lv.5 파워 (2·3·3기 / 100%·130%·160%, 진화 130%·160%·190%) */
+function minionCount(lv, evo) { return evo ? 7 : [2, 3, 3][Math.max(0, Math.min(2, (lv || 1) - 1))]; }
+function minionMul(lv, evo) { return (evo ? 1.30 : 1.00) + 0.30 * ((lv || 1) - 1); }
 
 /* --- 3단계: 신규 액티브 7종 · 진화 6종 수치 (13차: Lv.1→Lv.5 단계 성장 개편) --- */
 function tripleArrowCd(lv) { return Math.max(1.8, 2.0 - 0.05 * (lv - 1)); }           // 2.0 → 1.8초
@@ -1935,8 +1948,17 @@ function corpseExplosionRadius(lv) { return 60 + 4 * lv; }                      
 function boneSpearCd(lv) { return Math.max(1.64, 2.2 - 0.14 * (lv - 1)); }
 function boneSpearMul(lv) { return 1.15 + 0.22 * (lv - 1); }
 function boneSpearCount(lv) { return lv >= 5 ? 2 : 1; }                               // Lv.5 2연발 (2번째 60%)
-function bloodGolemMul(lv) { return 0.75 + 0.13 * (lv - 1); }
-function bloodGolemHeal(lv) { return Math.min(0.30, 0.10 + 0.03 * lv); }
+/* 30차: 블러드 골렘 maxLv 3 압축 — Lv.3 = 기존 Lv.5 (강타 75→127%, 흡수 13→25%) */
+function bloodGolemMul(lv) { return 0.75 + 0.26 * ((lv || 1) - 1); }
+function bloodGolemHeal(lv) { return Math.min(0.30, 0.13 + 0.06 * ((lv || 1) - 1)); }
+/* 30차: 해골 마법사 소환(skelMage) — 후열 3원소 볼트 난사 2~4기 (maxLv 3) */
+function skelMageCount(lv) { return [2, 3, 4][Math.max(0, Math.min(2, (lv || 1) - 1))]; }
+function skelMageMul(lv) { return 0.55 + 0.12 * ((lv || 1) - 1); }                 // 55% → 79%
+function skelMageCd(lv) { return 1.15 - 0.10 * ((lv || 1) - 1); }                  // 1.15 → 0.95초
+/* 30차: 유령 기사 소환(wraithKnight) — 정예/강한 적의 영혼으로 되살아나 돌진+근접 베기 1~3기 (maxLv 3) */
+function wraithKnightCount(lv) { return Math.max(1, Math.min(3, lv || 1)); }      // 1·2·3기
+function wraithKnightMul(lv) { return 1.10 + 0.25 * ((lv || 1) - 1); }            // 110% → 160%
+function wraithKnightChargeKills(lv) { return [10, 8, 6][Math.max(0, Math.min(2, (lv || 1) - 1))]; }   // 일반 몹 처치 누적 10/8/6
 function poisonNovaCd(lv) { return Math.max(2.52, 3.4 - 0.22 * (lv - 1)); }
 function poisonNovaMul(lv) { return 0.70 + 0.16 * (lv - 1); }
 function poisonNovaRadius(lv) { return 118 + 8 * lv; }
@@ -1957,8 +1979,8 @@ const UPGRADE_ORDER = ['hero_knight', 'hero_elf', 'hero_mage', 'hero_necro',
   'tripleArrow', 'strafe', 'guidedArrow', 'poisonArrow', 'earthBind', 'stormShot', 'naturesBlessing',
   /* 🔥 마법사 전용 7 */
   'blizzard', 'frozenOrb', 'chainLightning', 'fireWall', 'disintegrate', 'hellfireNova', 'immuneToHarm',
-  /* 💀 네크로맨서 전용 7 */
-  'corpseExplosion', 'boneSpear', 'bloodGolem', 'reaperScythe', 'poisonNova', 'decrepify', 'vampiricTouch',
+  /* 💀 네크로맨서 전용 9 (30차: 해골 마법사 소환·유령 기사 소환 추가) */
+  'corpseExplosion', 'boneSpear', 'bloodGolem', 'skelMage', 'wraithKnight', 'reaperScythe', 'poisonNova', 'decrepify', 'vampiricTouch',
   /* 공용 패시브 8 */
   'whetstone', 'feather', 'spellbook', 'ironplate', 'soulLantern', 'magnet', 'lifeAmulet', 'luckyDie'];
 const UPGRADES = {
@@ -1991,9 +2013,9 @@ const UPGRADES = {
     desc() { return '광역 운석 낙하 · 공격력 280% + 36 · 화염 장판 3초 + 화상(둔화)'; },
   },
   hero_necro: {
-    id: 'hero_necro', name: '해골 병사 소환', kind: 'hero', hero: 'necro', maxLv: 5, glyph: '💀', color: '#a8f0c8',
-    desc(lv) { return '해골 병사 ' + minionCount(lv, false) + '기 자동 추적 근접 공격 · 공격력 ' + Math.round(minionMul(lv, false) * 100) + '% + ' + (2 * lv); },
-    evoText: '진화: Lv.5 + 영혼의 등불 Lv.1 → 본 스피릿 군단',
+    id: 'hero_necro', name: '해골 병사 소환', kind: 'hero', hero: 'necro', maxLv: 3, glyph: '💀', color: '#a8f0c8',
+    desc(lv) { return '해골 병사 ' + minionCount(lv, false) + '기 자동 추적 근접 공격 · 공격력 ' + Math.round(minionMul(lv, false) * 100) + '% + ' + (2 * lv) + ' · maxLv 3'; },
+    evoText: '진화: Lv.3 + 영혼의 등불 Lv.1 → 본 스피릿 군단',
   },
   evo_bonearmy: {
     id: 'evo_bonearmy', name: '본 스피릿 군단', kind: 'evo', hero: 'necro', maxLv: 1, glyph: '☠', color: '#7dffb0',
@@ -2103,8 +2125,16 @@ const UPGRADES = {
     desc(lv) { return '순백 뼈 창 ' + boneSpearCount(lv) + '발이 일직선으로 꿰뚫고 지나감(8관통 · 잔상) · 공격력 ' + Math.round(boneSpearMul(lv) * 100) + '% + ' + (6 * lv) + ' · 재사용 ' + boneSpearCd(lv).toFixed(1) + '초'; },
   },
   bloodGolem: {
-    id: 'bloodGolem', name: '블러드 골렘 소환', kind: 'sub', cls: 'necro', maxLv: 5, glyph: '🪨', color: '#ff6a5a',
-    desc(lv) { return '블러드 골렘이 앞을 지키며 강타 ' + Math.round(bloodGolemMul(lv) * 100) + '% · 가한 피해의 ' + Math.round(bloodGolemHeal(lv) * 100) + '%를 영웅 HP로 흡수'; },
+    id: 'bloodGolem', name: '블러드 골렘 소환', kind: 'sub', cls: 'necro', maxLv: 3, glyph: '🪨', color: '#ff6a5a',
+    desc(lv) { return '블러드 골렘이 앞을 지키며 강타 ' + Math.round(bloodGolemMul(lv) * 100) + '% · 가한 피해의 ' + Math.round(bloodGolemHeal(lv) * 100) + '%를 영웅 HP로 흡수 · maxLv 3'; },
+  },
+  skelMage: {
+    id: 'skelMage', name: '해골 마법사 소환', kind: 'sub', cls: 'necro', maxLv: 3, glyph: '🧙', color: '#ffb066',
+    desc(lv) { return '후열에서 화염·냉기·독 3원소 볼트를 난사하는 해골 마법사 ' + skelMageCount(lv) + '기 · 볼트 공격력 ' + Math.round(skelMageMul(lv) * 100) + '% + ' + (2 * lv) + ' · 재사용 ' + skelMageCd(lv).toFixed(2) + '초 · Lv.3 + 해골 병사 Lv.3 → 해골 군단 대장'; },
+  },
+  wraithKnight: {
+    id: 'wraithKnight', name: '유령 기사 소환', kind: 'sub', cls: 'necro', maxLv: 3, glyph: '⚔', color: '#9fe8ff',
+    desc(lv) { return '처치한 정예·강한 적의 영혼을 되살려 돌진 + 근접 베기 유령 기사 최대 ' + wraithKnightCount(lv) + '기 · 베기 ' + Math.round(wraithKnightMul(lv) * 100) + '% + ' + (4 * lv) + ' · 일반 몹 ' + wraithKnightChargeKills(lv) + '킬마다 1기 · Lv.3 + 해골 군단 대장 → 망자의 황제'; },
   },
   reaperScythe: {
     id: 'reaperScythe', name: '사신의 낫', kind: 'sub', cls: 'necro', maxLv: 5, glyph: '🌙', color: '#ff7a8a',
@@ -5188,6 +5218,11 @@ function updateMidBoss(run, m, dt) {
   if (m.contactCd > 0) m.contactCd -= dt;
   if (!m.enraged && m.hp <= m.maxHp * CFG.RAID_ENRAGE_HP) raidEnrage(run, m);   // 17차: HP 50% 이하 광폭화
   if (m.staggerT > 0) { m.staggerT -= dt; if (m.staggerT <= 0) m.staggerT = 0; return; }
+  if (m.rootT > 0) {   // 30차: 완전 속박 — 이동·돌진·공격 정지 (보스/중보도 최소 50% 지속)
+    if (m.cast && m.cast.type === 'dash') m.cast = null;
+    m.cast = null; m.winding = false;
+    return;
+  }
   if (m.cast && m.cast.type === 'dash') {
     const c = m.cast; c.t += dt;
     const k = 1 - 0.35 * (c.t / c.dur);
@@ -5413,6 +5448,16 @@ function updateEnemies(run, dt) {
       if (e.rootDps > 0) { const rdt = e.rootDps * edmDot * dt; e.hp -= rdt; run.damageDealt += rdt; if (e.hp <= 0) { killEnemy(run, e); continue; } }
     }
     if (e.shieldCd > 0) e.shieldCd -= dt;
+    if (e.rootT > 0) {
+      /* 30차 완전 속박 — rootT 동안 이동 · 넉백(kbx/kby) · 돌진(dash) 전부 차단 (보스·중보도 동일) */
+      e.kbx = 0; e.kby = 0; e.dash = null;
+      if ((e.isBoss || e.isMidBoss) && e.cast && e.cast.type === 'dash') e.cast = null;
+      if (e.isClone) { updateClone(run, e, dt); continue; }
+      if (e.isTotem || e.isEliteBomb) continue;
+      if (e.isBoss) { updateBoss(run, e, dt); continue; }      // updateBoss 안에서 rootT 조기 반환(정지)
+      if (e.isMidBoss) { updateMidBoss(run, e, dt); continue; } // updateMidBoss 안에서 rootT 조기 반환(정지)
+      continue;                                                // 일반 몹 — 이동·공격 정지
+    }
     if (e.kbx !== 0 || e.kby !== 0) {
       e.x += e.kbx * dt; e.y += e.kby * dt;
       const damp = Math.exp(-9 * dt); e.kbx *= damp; e.kby *= damp;
@@ -5424,7 +5469,6 @@ function updateEnemies(run, dt) {
     if (e.isEliteBomb) { updateEliteBomb(run, e, dt); continue; }   // 21차: 정예 폭탄 쫄 떼
     if (e.isBoss) { updateBoss(run, e, dt); continue; }
     if (e.isMidBoss) { updateMidBoss(run, e, dt); continue; }
-    if (e.rootT > 0) continue;                      // 속박 중 — 이동·공격 정지
     const def = MOBS[e.id];
     const dx = p.x - e.x, dy = p.y - e.y; const d = Math.hypot(dx, dy) || 0.001;
     e.face = dx < 0 ? -1 : 1;
@@ -5468,12 +5512,12 @@ function updateEnemies(run, dt) {
 function separateEnemies(run, dt) {
   const m = run.hash, enemies = run.enemies;
   for (let i = 0; i < enemies.length; i++) {
-    const e = enemies[i]; if (e.dead || e.isBoss || e.isMidBoss || e.isTotem || e.isClone) continue;
+    const e = enemies[i]; if (e.dead || e.isBoss || e.isMidBoss || e.isTotem || e.isClone || e.rootT > 0) continue;   // 30차: 속박된 적은 밀려나지 않는다
     const cx = Math.floor(e.x / CELL), cy = Math.floor(e.y / CELL);
     for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) {
       const a = m.get(cellKey(cx + ox, cy + oy)); if (!a) continue;
       for (let j = 0; j < a.length; j++) {
-        const o = a[j]; if (o === e || o.dead || o.isBoss || o.isMidBoss || o.isTotem || o.isClone) continue;
+        const o = a[j]; if (o === e || o.dead || o.isBoss || o.isMidBoss || o.isTotem || o.isClone || o.rootT > 0) continue;
         const dx = e.x - o.x, dy = e.y - o.y; const min = (e.r + o.r) * 0.82; const d2 = dx * dx + dy * dy;
         if (d2 < min * min && d2 > 0.0001) {
           const d = Math.sqrt(d2); const push = (min - d) * 0.5 * Math.min(1, dt * 12);
@@ -6068,6 +6112,11 @@ function updateBoss(run, b, dt) {
   const p = run.player;
   if (b.contactCd > 0) b.contactCd -= dt;
   if (b.flash > 0) b.flash -= dt;
+  if (b.rootT > 0) {   // 30차: 완전 속박 — 이동·돌진·공격 정지 (최종보스 살게라스 포함 · 보스/중보도 최소 50% 지속)
+    b.cast = null; b.spiral = null; b.winding = false;
+    if (b.hal && b.hal.spiral) b.hal.spiral = null;
+    return;
+  }
   if (b.id === CFG.CLEAR_BOSS) return updateHalpas(run, b, dt);   // 15차: 최종 끝판왕 살게라스 4막 탄막 슈팅 보스전
   if (!b.enraged && b.hp <= b.maxHp * CFG.RAID_ENRAGE_HP) raidEnrage(run, b);   // 17차: HP 50% 이하 광폭화
   if (b.staggerT > 0) {   // 17차: 그로기 — 2.5초 이동·공격 정지 · 받는 피해 2배
@@ -7863,6 +7912,7 @@ function necroOnKill(run, e) {
       sfx('summon');
     }
   }
+  wraithKnightOnKill(run, e);   // 30차: 처치한 적/정예의 영혼 — 유령 기사 소환 (최대 1~3기)
 }
 
 /* ---------- 영웅 주력기 ---------- */
@@ -8382,7 +8432,9 @@ function updateBeams(run, dt) {
 /* 네크로맨서 `블러드 골렘` — 플레이어 앞을 지키며 강타 + 가한 피해 일부를 주인 HP로 흡수 */
 function updateGolem(run, dt) {
   const p = run.player; const fusCrimson = fusionActive(run, 'f_crimson');
-  const lv = run.lv.bloodGolem || (fusCrimson ? 5 : 0);
+  const empFus = (run.fusions && run.fusions.f_undeadEmperor) || null;
+  const empGolem = !!(empFus && empFus.b === 'bloodGolem');   // 30차: 망자의 황제 + 블러드 골렘 합체 — 혈골렘 총출격
+  const lv = run.lv.bloodGolem || (fusCrimson ? 3 : 0);
   if (lv <= 0 || run.hero.id !== 'necro') { run.golem = null; return; }
   let g = run.golem;
   if (!g) g = run.golem = { x: p.x + p.facing * 36, y: p.y + 12, face: p.facing, atkCd: 0.4, bob: 0, spawnT: 0.45, target: null };
@@ -8396,11 +8448,11 @@ function updateGolem(run, dt) {
   else { tx = p.x + p.facing * 42; ty = p.y + 14; }
   const dx = tx - g.x, dy = ty - g.y, d = Math.hypot(dx, dy) || 1;
   const reach = tgt ? (20 + tgt.r + 22) : 8;
-  if (d > reach) { const sp = 195; g.x += dx / d * sp * dt; g.y += dy / d * sp * dt; g.face = dx < 0 ? -1 : 1; }
+  if (d > reach) { const sp = 195 * (empGolem ? 1.35 : 1); g.x += dx / d * sp * dt; g.y += dy / d * sp * dt; g.face = dx < 0 ? -1 : 1; }
   g.atkCd -= dt;
   if (tgt && d <= reach + 18 && g.atkCd <= 0 && g.spawnT <= 0) {
-    g.atkCd = 0.95;
-    const dmg = (p.atk * bloodGolemMul(lv) + 6 * lv) * skillGradeMul(run, 'bloodGolem') * heroSkillMul(run, 'bloodGolem');
+    g.atkCd = 0.95 / (empGolem ? 1.35 : 1);
+    const dmg = (p.atk * bloodGolemMul(lv) + 6 * lv) * skillGradeMul(run, 'bloodGolem') * heroSkillMul(run, 'bloodGolem') * (empGolem ? 2.8 : 1);
     const R = 58, sx = g.x + g.face * 14, sy = g.y;
     const list = queryEnemies(run, sx, sy, R + 24, []);
     let dealt = 0;
@@ -9661,16 +9713,83 @@ function updateGround(run, dt) {
   }
 }
 
-/* ---------- 네크로맨서: 해골 병사 소환수 ---------- */
-function minionTargetCount(run) { return minionCount(run.lv.hero_necro || 1, run.player.evo === 'evo_bonearmy'); }
+/* ---------- 30차: 디아2 조폭 네크 — 다종 소환 편대 (해골 병사·해골 마법사·유령 기사·해골 군단 대장·망자의 황제) ---------- */
+function minionTargetCount(run) {
+  if (materialFused(run, 'hero_necro')) return 0;   // 해골 병사가 군단 대장으로 합체되면 일반 해골 소환 중지
+  return minionCount(run.lv.hero_necro || 1, run.player.evo === 'evo_bonearmy');
+}
+function summonDmgMul(run) {
+  const p = run.player;
+  return (p.minionMul || 1) * (p.dmgMul || 1);
+}
+function summonAuraMul(run) { return fusionActive(run, 'f_undeadEmperor') ? 1.35 : 1; }   // 사령 오라: 소환수 전원 공속·이동 +35%
 function spawnMinion(run) {
   const p = run.player, evo = p.evo === 'evo_bonearmy';
   const lv = run.lv.hero_necro || 1;
   const a = run.lootRng() * TAU;
-  const m = { uid: run.uid++, isMinion: true, x: p.x + Math.cos(a) * 26, y: p.y + Math.sin(a) * 26, r: 9, face: 1, atkCd: run.lootRng() * 0.3, hurtCd: 0, dead: false, spawnT: 0.35, target: null, hp: 0, maxHp: 0 };
+  const m = { uid: run.uid++, isMinion: true, kind: 'skel', x: p.x + Math.cos(a) * 26, y: p.y + Math.sin(a) * 26, r: 9, face: 1, atkCd: run.lootRng() * 0.3, hurtCd: 0, dead: false, spawnT: 0.35, target: null, hp: 0, maxHp: 0 };
   m.maxHp = 40 + 22 * lv + (evo ? 50 : 0); m.hp = m.maxHp;
   run.minions.push(m);
   return m;
+}
+/* 해골 마법사 — 후열에서 화염·냉기·독 3원소 볼트 난사 (2~4기) */
+const SUMMON_ELEMS = ['fire', 'ice', 'poison'];
+const SUMMON_ELEM_COL = { fire: '#ff8a3c', ice: '#9fe8ff', poison: '#8dff6a' };
+function spawnSkelMage(run) {
+  const p = run.player, lv = run.lv.skelMage || 1;
+  const a = run.lootRng() * TAU;
+  const m = { uid: run.uid++, isMinion: true, kind: 'mage', lv: lv, x: p.x + Math.cos(a) * 46, y: p.y + Math.sin(a) * 46, r: 9, face: 1, atkCd: run.lootRng() * 0.5, hurtCd: 0, dead: false, spawnT: 0.35, target: null, hp: 0, maxHp: 0, elemIdx: run.uid % 3, shots: 0 };
+  m.maxHp = 32 + 16 * lv; m.hp = m.maxHp;
+  run.minions.push(m);
+  return m;
+}
+/* 유령 기사 — 처치한 적/정예의 영혼으로 소환되어 돌진 + 근접 베기 (1~3기) */
+function spawnWraithKnight(run, x, y, lv) {
+  const p = run.player; lv = Math.max(1, Math.min(3, lv || run.lv.wraithKnight || 1));
+  const m = { uid: run.uid++, isMinion: true, kind: 'wraith', lv: lv, x: x != null ? x : p.x + 28, y: y != null ? y : p.y + 28, r: 12, face: 1,
+    atkCd: 0.35, hurtCd: 0, dead: false, spawnT: 0.4, target: null, hp: 0, maxHp: 0, dash: null, dashCd: 0.7 + run.lootRng() * 0.7 };
+  m.maxHp = 110 + 55 * lv; m.hp = m.maxHp;
+  run.minions.push(m);
+  return m;
+}
+/* 소환 진화 트리 유닛 — 해골 군단 대장 편대 / 망자의 황제 편대 */
+function spawnSquadUnit(run, kind) {
+  const p = run.player;
+  const emperor = kind === 'emperor', general = kind === 'general', guard = kind === 'guard', cav = kind === 'cav';
+  const a = run.lootRng() * TAU;
+  const rr = emperor ? 30 : (general ? 34 : 46);
+  const m = { uid: run.uid++, isMinion: true, kind: kind, squad: true,
+    x: p.x + Math.cos(a) * rr, y: p.y + Math.sin(a) * rr,
+    r: emperor ? 24 : (general ? 18 : (cav ? 13 : (guard ? 11 : 9))), face: 1,
+    atkCd: run.lootRng() * 0.4, hurtCd: 0, dead: false, spawnT: 0.45, target: null, hp: 0, maxHp: 0, dash: null, dashCd: 0.6 + run.lootRng() * 0.5,
+    elemIdx: run.uid % 3, lv: 3 };
+  if (emperor) { m.maxHp = 560; m.hp = m.maxHp; }
+  else if (general) { m.maxHp = 320; m.hp = m.maxHp; }
+  else if (guard) { m.maxHp = fusionActive(run, 'f_undeadEmperor') ? 180 : 120; m.hp = m.maxHp; }
+  else if (cav) { m.maxHp = 170; m.hp = m.maxHp; }
+  else { m.maxHp = 70; m.hp = m.maxHp; }
+  run.minions.push(m);
+  return m;
+}
+/* 유령 기사 소환 — 정예·중보·보스 격파 시 즉시, 일반 몹은 처치 누적(10/8/6킬)으로 영혼을 거둔다 */
+function wraithKnightOnKill(run, e) {
+  const lv = run.lv.wraithKnight || 0;
+  if (lv <= 0 || materialFused(run, 'wraithKnight') || fusionActive(run, 'f_undeadEmperor')) return false;
+  const maxW = wraithKnightCount(lv);
+  let cur = 0; for (let i = 0; i < run.minions.length; i++) if (run.minions[i].kind === 'wraith' && !run.minions[i].dead) cur++;
+  if (cur >= maxW) return false;
+  const strong = !!(e && (e.elite || e.isMidBoss || e.isBoss));
+  if (!strong) {
+    run.wraithKillCharge = (run.wraithKillCharge || 0) + 1;
+    if (run.wraithKillCharge < wraithKnightChargeKills(lv)) return false;
+    run.wraithKillCharge = 0;
+  }
+  const m = spawnWraithKnight(run, e ? e.x : null, e ? e.y : null, lv);
+  addText(run, m.x, m.y - 24, '영혼 강림! 유령 기사', '#9fe8ff', 13, true);
+  run.fx.push({ type: 'wraithraise', p10: 1, x: m.x, y: m.y, r: 44, t: 0, dur: 0.55, color: '#9fe8ff', seed: hash01(m.uid * 1.7) * 7 });
+  addParticlesBurst(run, m.x, m.y, 12, '#bfe8ff', 180);
+  sfx('summon');
+  return true;
 }
 function corpseExplode(run, x, y) {
   const p = run.player;
@@ -9684,51 +9803,257 @@ function corpseExplode(run, x, y) {
   addParticlesBurst(run, x, y, 8, '#d8f0c0', 140);
   sfx('boneBoom');
 }
+/* 30차: 넥로맨서 소환 편대 구성 — 융합 단계에 따라 유지해야 할 소환수 수 */
+function necroSummonPlan(run) {
+  const L = run.lv, plan = { skel: 0, mage: 0, general: 0, guard: 0, squadMage: 0, cav: 0, emperor: 0, golemBoost: false, wraithMax: 0 };
+  const emp = fusionActive(run, 'f_undeadEmperor');
+  const gen = fusionActive(run, 'f_skelGeneral');
+  if (emp) {
+    const b = (run.fusions.f_undeadEmperor && run.fusions.f_undeadEmperor.b) || 'wraithKnight';
+    plan.emperor = 1; plan.guard = 4; plan.squadMage = 3;
+    plan.cav = b === 'wraithKnight' ? 2 : 0;
+    plan.golemBoost = b === 'bloodGolem';
+  } else if (gen) {
+    plan.general = 1; plan.guard = 3; plan.squadMage = 2;
+  } else {
+    if (!materialFused(run, 'hero_necro')) plan.skel = minionCount(L.hero_necro || 1, run.player.evo === 'evo_bonearmy');
+    if ((L.skelMage || 0) > 0 && !materialFused(run, 'skelMage')) plan.mage = skelMageCount(L.skelMage);
+    if ((L.wraithKnight || 0) > 0 && !materialFused(run, 'wraithKnight')) plan.wraithMax = wraithKnightCount(L.wraithKnight);
+  }
+  return plan;
+}
 function updateMinions(run, dt) {
   if (run.hero.id !== 'necro') return;
   const p = run.player, evo = p.evo === 'evo_bonearmy';
+  const L = run.lv;
   for (let i = run.minions.length - 1; i >= 0; i--) if (run.minions[i].dead) run.minions.splice(i, 1);
-  // 임시(영혼 수확) 해골은 수명이 다하면 스스로 흩어진다 — 기본 소환 수(want)에는 포함하지 않는다
+  // 임시(영혼 수확) 해골은 수명이 다하면 스스로 흩어진다 — 기본 소환 수에는 포함하지 않는다 (상한 5기)
   for (let i = run.minions.length - 1; i >= 0; i--) {
     const m = run.minions[i];
     if (!m.extra) continue;
     m.life -= dt;
     if (m.life <= 0) { m.dead = true; addParticlesBurst(run, m.x, m.y, 6, '#9dffb0', 90); run.minions.splice(i, 1); }
   }
-  const want = minionTargetCount(run);
-  let baseCount = 0; for (let i = 0; i < run.minions.length; i++) if (!run.minions[i].extra) baseCount++;
+  const plan = necroSummonPlan(run);
+  const aura = summonAuraMul(run);   // 사령 오라 (망자의 황제): 소환수 전원 공속·이동 +35%
+  /* 편대 정리 — 융합으로 역할이 바뀐 옛 소환수(해골 병사→군단 대장 등)는 흩어지게 한다 */
+  const cnt = { skel: 0, mage: 0, general: 0, guard: 0, squadMage: 0, cav: 0, emperor: 0 };
+  for (let i = run.minions.length - 1; i >= 0; i--) {
+    const m = run.minions[i];
+    if (m.extra || m.dead) continue;
+    const k = m.kind || 'skel';
+    if (k === 'wraith') {
+      if ((L.wraithKnight || 0) <= 0 || materialFused(run, 'wraithKnight')) { m.dead = true; addParticlesBurst(run, m.x, m.y, 6, '#9fe8ff', 90); run.minions.splice(i, 1); }
+      continue;
+    }
+    if ((k === 'skel' && plan.skel <= 0) || (k === 'mage' && plan.mage <= 0) || (k === 'general' && plan.general <= 0) || (k === 'emperor' && plan.emperor <= 0)
+      || (k === 'guard' && plan.guard <= 0) || (k === 'squadMage' && plan.squadMage <= 0) || (k === 'cav' && plan.cav <= 0)) {
+      m.dead = true; addParticlesBurst(run, m.x, m.y, 5, '#9dffb0', 80); run.minions.splice(i, 1); continue;
+    }
+    if (k in cnt) cnt[k]++;
+  }
+  /* 소환 유지 (0.25초 간격) — 황제/대장 → 근위대(방패 전사) → 편대 마법사 → 유령 기병 → 해골 병사 → 해골 마법사 */
   run.minionSpawnCd = Math.max(0, (run.minionSpawnCd || 0) - dt);
-  if (baseCount < want && run.minionSpawnCd <= 0) { spawnMinion(run); run.minionSpawnCd = 0.25; }
-  const lv = run.lv.hero_necro || 1;
-  const dmgMul = p.minionMul || minionMul(lv, evo);
+  if (run.minionSpawnCd <= 0) {
+    let made = null;
+    if (cnt.emperor < plan.emperor) made = spawnSquadUnit(run, 'emperor');
+    else if (cnt.general < plan.general) made = spawnSquadUnit(run, 'general');
+    else if (cnt.guard < plan.guard) made = spawnSquadUnit(run, 'guard');
+    else if (cnt.squadMage < plan.squadMage) made = spawnSquadUnit(run, 'squadMage');
+    else if (cnt.cav < plan.cav) made = spawnSquadUnit(run, 'cav');
+    else if (cnt.skel < plan.skel) made = spawnMinion(run);
+    else if (cnt.mage < plan.mage) made = spawnSkelMage(run);
+    if (made) {
+      if (made.kind === 'emperor' || made.kind === 'general') {
+        const col = made.kind === 'emperor' ? '#c084fc' : '#ffe27a';
+        run.fx.push({ type: 'levelup', x: p.x, y: p.y, t: 0, dur: 0.7, color: col });
+        run.fx.push({ type: 'nova', x: p.x, y: p.y, r: 130, t: 0, dur: 0.5, color: col });
+        run.camShake = Math.max(run.camShake || 0, 4);
+        sfx('evolve');
+      } else sfx('summon');
+      run.minionSpawnCd = 0.25;
+    }
+  }
+  /* 망자의 황제 — 5초마다 저주 파동 (주변 적 받는 피해 +30%) */
+  if (plan.emperor) {
+    run.emperorCurseCd = (run.emperorCurseCd == null ? 1.2 : run.emperorCurseCd) - dt;
+    if (run.emperorCurseCd <= 0) {
+      run.emperorCurseCd = 5.0;
+      const R = 210, cDur = 3.5, cAmp = 0.30;
+      const list = queryEnemies(run, p.x, p.y, R, []);
+      let hitN = 0;
+      for (let i = 0; i < list.length; i++) {
+        const e = list[i]; if (e.dead) continue;
+        if (Math.hypot(e.x - p.x, e.y - p.y) > R + e.r) continue;
+        e.vulnT = Math.max(e.vulnT || 0, cDur); e.vulnAmp = Math.max(e.vulnAmp || 0, cAmp);
+        e.curseT = Math.max(e.curseT || 0, cDur * 0.5);
+        hitN++;
+      }
+      run.fx.push({ type: 'emperorCurse', p10: 1, x: p.x, y: p.y, r: R, t: 0, dur: 0.62, color: '#c084fc', seed: hash01(run.time * 1.3) * 9 });
+      if (hitN) sfx('skCurse');
+    }
+  } else if (run.emperorCurseCd != null) run.emperorCurseCd = null;
+
+  const lv = L.hero_necro || 1;
+  const baseMul = summonDmgMul(run);
+  const skm = skillGradeMul(run, 'skelMage'), wrg = skillGradeMul(run, 'wraithKnight');
+  const empOn = plan.emperor > 0;
+  const squadGrade = empOn ? heroSkillMul(run, 'f_undeadEmperor') : heroSkillMul(run, 'f_skelGeneral');
   for (let i = 0; i < run.minions.length; i++) {
     const m = run.minions[i];
     if (m.spawnT > 0) m.spawnT -= dt;
     if (m.hurtCd > 0) m.hurtCd -= dt;
     if (m.atkCd > 0) m.atkCd -= dt;
+    const k = m.extra ? 'skel' : (m.kind || 'skel');
     let tgt = m.target;
-    if (!tgt || tgt.dead) tgt = nearestEnemy(run, m.x, m.y, 420);
+    if (!tgt || tgt.dead) tgt = nearestEnemy(run, m.x, m.y, (k === 'emperor' || k === 'general') ? 520 : 440);
     m.target = tgt;
-    let tx, ty;
-    if (tgt) { tx = tgt.x; ty = tgt.y; }
-    else { const a = run.time * 1.5 + i * TAU / Math.max(1, run.minions.length); tx = p.x + Math.cos(a) * 34; ty = p.y + Math.sin(a) * 34; }
-    const dx = tx - m.x, dy = ty - m.y; const d = Math.hypot(dx, dy) || 0.001;
-    const reach = tgt ? (m.r + tgt.r + 4) : 6;
-    if (d > reach) { const sp = Math.min(270, p.speed * 1.32); m.x += dx / d * sp * dt; m.y += dy / d * sp * dt; m.face = dx < 0 ? -1 : 1; }
-    if (tgt && d <= reach + 6 && m.atkCd <= 0 && m.spawnT <= 0) {
-      m.atkCd = evo ? 0.42 : 0.5;
-      const wasAlive = !tgt.dead;
-      hurtEnemy(run, tgt, p.atk * dmgMul + 2 * lv, Math.atan2(dy, dx), 70);
-      if (evo && wasAlive && tgt.dead) corpseExplode(run, tgt.x, tgt.y);
+    if (k === 'skel' || k === 'guard' || k === 'general' || k === 'emperor') {
+      /* ── 근접 편대: 추적 → 베기 (대장·황제는 광역 참격) ── */
+      let tx, ty;
+      if (tgt) { tx = tgt.x; ty = tgt.y; }
+      else { const a = run.time * 1.5 + i * TAU / Math.max(1, run.minions.length); tx = p.x + Math.cos(a) * (k === 'emperor' ? 50 : 34); ty = p.y + Math.sin(a) * (k === 'emperor' ? 50 : 34); }
+      const dx = tx - m.x, dy = ty - m.y; const d = Math.hypot(dx, dy) || 0.001;
+      const reachPad = k === 'emperor' ? 26 : (k === 'general' ? 14 : 4);
+      const reach = tgt ? (m.r + tgt.r + reachPad) : 6;
+      if (d > reach) {
+        const spBase = k === 'emperor' ? 235 : (k === 'general' ? 250 : (k === 'guard' ? 255 : Math.min(270, p.speed * 1.32)));
+        const sp = spBase * aura;
+        m.x += dx / d * sp * dt; m.y += dy / d * sp * dt; m.face = dx < 0 ? -1 : 1;
+      }
+      if (tgt && d <= reach + 10 && m.atkCd <= 0 && m.spawnT <= 0) {
+        const ang = Math.atan2(dy, dx);
+        if (k === 'emperor') {
+          /* 황제 본체 참격 — ATK ×2.8 광역 대베기 (반경 96) */
+          m.atkCd = 0.5 / aura;
+          const dmg2 = (p.atk * 2.8 + 18 + 6 * lv) * baseMul * squadGrade;
+          const R = 96;
+          const list = queryEnemies(run, m.x, m.y, R + 24, []);
+          for (let j = 0; j < list.length; j++) {
+            const e = list[j]; if (e.dead) continue;
+            if (Math.hypot(e.x - m.x, e.y - m.y) > R + e.r) continue;
+            hurtEnemy(run, e, dmg2, Math.atan2(e.y - m.y, e.x - m.x), 150, 'melee');
+          }
+          run.fx.push({ type: 'emperorSlash', p10: 1, x: m.x, y: m.y, ang: ang, r: R, t: 0, dur: 0.22, color: '#c084fc', seed: hash01(m.uid * 1.1 + run.time) * 5 });
+          run.camShake = Math.max(run.camShake || 0, 3.2);
+          sfx('skHeavy');
+        } else if (k === 'general') {
+          /* 해골 군단 대장 — 광역 뼈 대검 휘두르기 (반경 68) */
+          m.atkCd = 0.55 / aura;
+          const dmg2 = (p.atk * 2.0 + 12 + 4 * lv) * baseMul * squadGrade;
+          const R = 68;
+          const list = queryEnemies(run, m.x, m.y, R + 20, []);
+          for (let j = 0; j < list.length; j++) {
+            const e = list[j]; if (e.dead) continue;
+            if (Math.hypot(e.x - m.x, e.y - m.y) > R + e.r) continue;
+            hurtEnemy(run, e, dmg2, Math.atan2(e.y - m.y, e.x - m.x), 120, 'melee');
+          }
+          run.fx.push({ type: 'generalSlash', p10: 1, x: m.x, y: m.y, ang: ang, r: R, t: 0, dur: 0.2, color: '#ffe27a', seed: hash01(m.uid * 1.3 + run.time) * 5 });
+          sfx('skSlash');
+        } else if (k === 'guard') {
+          /* 방패 해골 전사(불사 근위대) */
+          m.atkCd = 0.55 / aura;
+          const dmg2 = (p.atk * 1.0 + 2 * lv + 4) * baseMul * squadGrade;
+          hurtEnemy(run, tgt, dmg2, ang, 90, 'melee');
+        } else {
+          m.atkCd = (evo ? 0.42 : 0.5) / aura;
+          const wasAlive = !tgt.dead;
+          hurtEnemy(run, tgt, p.atk * baseMul + 2 * lv, ang, 70, 'melee');
+          if (evo && wasAlive && tgt.dead) corpseExplode(run, tgt.x, tgt.y);
+        }
+      }
+    } else if (k === 'mage' || k === 'squadMage') {
+      /* ── 후열 원거리: 화염·냉기·독 3원소 볼트 ── */
+      const squadM = k === 'squadMage';
+      const mlv = squadM ? (empOn ? 3 : 2) : Math.max(1, Math.min(3, m.lv || L.skelMage || 1));
+      const orbitA = run.time * 0.7 + i * 1.9;
+      const hx = p.x + Math.cos(orbitA) * 76, hy = p.y + Math.sin(orbitA) * 76;
+      let mx = 0, my = 0;
+      if (tgt) {
+        const tdx = tgt.x - m.x, tdy = tgt.y - m.y, td = Math.hypot(tdx, tdy) || 1;
+        if (td < 120) { mx = -tdx / td; my = -tdy / td; }
+        else { const gx = hx - m.x, gy = hy - m.y, gd = Math.hypot(gx, gy) || 1; if (gd > 10) { mx = gx / gd; my = gy / gd; } }
+      } else { const gx = hx - m.x, gy = hy - m.y, gd = Math.hypot(gx, gy) || 1; if (gd > 8) { mx = gx / gd; my = gy / gd; } }
+      if (mx || my) { const sp = 215 * aura; m.x += mx * sp * dt; m.y += my * sp * dt; if (mx) m.face = mx < 0 ? -1 : 1; }
+      const cdBase = squadM ? (empOn ? 0.85 : 1.0) : skelMageCd(mlv);
+      if (tgt && m.atkCd <= 0 && m.spawnT <= 0) {
+        const td2 = Math.hypot(tgt.x - m.x, tgt.y - m.y);
+        if (td2 <= 430) {
+          m.atkCd = cdBase / aura;
+          const ei = ((m.elemIdx != null ? m.elemIdx : (m.uid % 3)) + (m.shots || 0)) % 3;   // 30차: 쏠 때마다 화염→냉기→독 순환
+          m.shots = (m.shots || 0) + 1;
+          const elem = SUMMON_ELEMS[ei];
+          const col = SUMMON_ELEM_COL[elem] || '#ff8a3c';
+          const ang = Math.atan2(tgt.y - m.y, tgt.x - m.x);
+          let dmg2;
+          if (squadM) dmg2 = (p.atk * (empOn ? 0.72 : 0.7) + 4) * baseMul * squadGrade;
+          else dmg2 = (p.atk * skelMageMul(mlv) + 2 * mlv) * baseMul * skm * heroSkillMul(run, 'skelMage');
+          const pr = { p10: 1, type: 'elembolt', x: m.x + Math.cos(ang) * 10, y: m.y - 6 + Math.sin(ang) * 6, vx: Math.cos(ang) * 400, vy: Math.sin(ang) * 400, r: 8, dmg: dmg2, pierce: 1, life: 1.5, hit: new Set(), color: col, ang: ang, elemKind: elem };
+          if (elem === 'fire') pr.burn = { dps: dmg2 * 0.16, t: 2.2 };
+          else if (elem === 'ice') pr.slow = { f: 0.30, t: 1.4 };
+          else pr.poison = { dps: dmg2 * 0.18, t: 2.6 };
+          run.pProj.push(pr);
+          sfx(elem === 'fire' ? 'fire' : (elem === 'ice' ? 'ice' : 'skCurse'));
+        }
+      }
+    } else if (k === 'wraith' || k === 'cav') {
+      /* ── 유령 기사 / 유령 기병: 돌진 + 근접 베기 ── */
+      const isCav = k === 'cav';
+      if (m.dash) {
+        const ds = m.dash; ds.t += dt;
+        m.x += Math.cos(ds.ang) * ds.spd * aura * dt; m.y += Math.sin(ds.ang) * ds.spd * aura * dt; m.face = Math.cos(ds.ang) < 0 ? -1 : 1;
+        const list = queryEnemies(run, m.x, m.y, m.r + 32, []);
+        for (let j = 0; j < list.length; j++) {
+          const e = list[j]; if (e.dead || ds.hit.has(e.uid)) continue;
+          if (Math.hypot(e.x - m.x, e.y - m.y) > m.r + e.r + 16) continue;
+          ds.hit.add(e.uid);
+          hurtEnemy(run, e, ds.dmg, Math.atan2(e.y - m.y, e.x - m.x), isCav ? 120 : 90, isCav ? 'bloodfire' : null);
+        }
+        if (ds.t >= ds.dur) {
+          const R = 52;
+          const list2 = queryEnemies(run, m.x, m.y, R + 20, []);
+          for (let j = 0; j < list2.length; j++) {
+            const e = list2[j]; if (e.dead || ds.hit.has(e.uid)) continue;
+            if (Math.hypot(e.x - m.x, e.y - m.y) > R + e.r) continue;
+            ds.hit.add(e.uid);
+            hurtEnemy(run, e, ds.dmg * 0.8, Math.atan2(e.y - m.y, e.x - m.x), 90, isCav ? 'bloodfire' : null);
+          }
+          run.fx.push({ type: 'wraithslash', p10: 1, x: m.x, y: m.y, ang: ds.ang, r: R, t: 0, dur: 0.22, color: isCav ? '#7dffd0' : '#9fe8ff', seed: hash01(m.uid * 1.9 + run.time) * 5 });
+          m.dash = null; m.dashCd = isCav ? (1.25 / aura) : Math.max(1.0, 1.7 / aura);
+        }
+      } else {
+        let tx, ty;
+        if (tgt) { tx = tgt.x; ty = tgt.y; }
+        else { const a = run.time * 1.4 + i * TAU / Math.max(1, run.minions.length); tx = p.x + Math.cos(a) * 44; ty = p.y + Math.sin(a) * 44; }
+        const dx = tx - m.x, dy = ty - m.y; const d = Math.hypot(dx, dy) || 0.001;
+        const reach = tgt ? (m.r + tgt.r + 8) : 6;
+        if (m.dashCd > 0) m.dashCd -= dt;
+        const lvW = Math.max(1, Math.min(3, m.lv || L.wraithKnight || 1));
+        if (tgt && m.dashCd <= 0 && d > 70 && d < 260 && m.spawnT <= 0) {
+          const dmgDash = isCav ? ((p.atk * 1.95 + 10) * baseMul * squadGrade)
+                                : ((p.atk * wraithKnightMul(lvW) * 1.45 + 4 * lvW) * baseMul * wrg * heroSkillMul(run, 'wraithKnight'));
+          m.dash = { t: 0, dur: 0.26, ang: Math.atan2(dy, dx), spd: 520, hit: new Set(), dmg: dmgDash };
+          run.fx.push({ type: 'wraithdash', p10: 1, x: m.x, y: m.y, ang: m.dash.ang, len: 520 * 0.26, t: 0, dur: 0.26, color: isCav ? '#7dffd0' : '#9fe8ff' });
+        } else if (d > reach) {
+          const sp = 285 * aura;
+          m.x += dx / d * sp * dt; m.y += dy / d * sp * dt; m.face = dx < 0 ? -1 : 1;
+        }
+        if (tgt && d <= reach + 6 && m.atkCd <= 0 && m.spawnT <= 0) {
+          m.atkCd = 0.7 / aura;
+          const dmgS = isCav ? ((p.atk * 1.2 + 6) * baseMul * squadGrade)
+                             : ((p.atk * wraithKnightMul(lvW) + 4 * lvW) * baseMul * wrg * heroSkillMul(run, 'wraithKnight'));
+          hurtEnemy(run, tgt, dmgS, Math.atan2(dy, dx), 80, isCav ? 'bloodfire' : null);
+        }
+      }
     }
-    // 적과 맞닿으면 해골이 부서진다 — 진화 시 사망 자리에서 시체 폭발
-    if (m.hurtCd <= 0) {
+    /* 적과 맞닿으면 부서진다 — 진화 해골은 사망 자리에서 시체 폭발 (대장·황제 본체는 접촉 피해 없음) */
+    if (k !== 'general' && k !== 'emperor' && m.hurtCd <= 0) {
       const list = queryEnemies(run, m.x, m.y, 24, []);
       for (let j = 0; j < list.length; j++) {
         const e = list[j]; if (e.dead) continue;
         if (Math.hypot(e.x - m.x, e.y - m.y) <= e.r + m.r + 2) {
           m.hp -= e.atk * (e.isBoss ? 1.2 : 0.55); m.hurtCd = 0.8;
-          if (m.hp <= 0) { m.dead = true; if (evo) corpseExplode(run, m.x, m.y); break; }
+          if (m.hp <= 0) { m.dead = true; if (k === 'skel' && evo) corpseExplode(run, m.x, m.y); break; }
         }
       }
     }
@@ -9840,6 +10165,8 @@ function skillGain(id, lv) {
     case 'hero_elf': d('화살', arrowCount, idf); d('배율', arrowMul, pc); break;
     case 'hero_mage': d('배율', mageBoltMul, pc); d('쿨', mageBoltCd, f2); break;
     case 'hero_necro': d('해골', function (v) { return minionCount(v, false); }, idf); d('배율', function (v) { return minionMul(v, false); }, pc); break;
+    case 'skelMage': d('마법사', skelMageCount, idf); d('배율', skelMageMul, pc); d('쿨', skelMageCd, f2); unlock(lv >= 3, '3원소 볼트 최대 4기!'); break;
+    case 'wraithKnight': d('유령 기사', wraithKnightCount, idf); d('배율', wraithKnightMul, pc); d('필요 킬', wraithKnightChargeKills, idf); break;
   }
   return out.join(' · ');
 }
@@ -9853,13 +10180,15 @@ function decorateChoice(run, c) {
   };
   const partnerLv = run.lv[h.evoPartner] || 0;
   const evoName = UPGRADES[h.evoId].name;
+  const heroMaxLv = UPGRADES[h.skill].maxLv || 5;   // 30차: 직업 주력기 maxLv 기준(사령 3, 나머지 5)
   if (u.kind === 'hero') {
-    if (partnerLv >= h.evoPartnerLv && c.next >= 5) { out.evo = '지금 진화! → ' + evoName; out.evoReady = true; }
-    else if (partnerLv >= h.evoPartnerLv) { out.evo = '진화 조건 충족! Lv.5가 되면 ' + evoName; out.evoReady = true; }
+    if (materialFused(run, h.skill)) { /* 30차: 해골 병사가 군단 대장으로 합체되면 직업 진화 경로 종료 */ }
+    else if (partnerLv >= h.evoPartnerLv && c.next >= heroMaxLv) { out.evo = '지금 진화! → ' + evoName; out.evoReady = true; }
+    else if (partnerLv >= h.evoPartnerLv) { out.evo = '진화 조건 충족! Lv.' + heroMaxLv + '가 되면 ' + evoName; out.evoReady = true; }
     else out.evo = u.evoText;
   } else if (c.id === h.evoPartner && !run.player.evo) {
-    if ((run.lv[h.skill] || 0) >= 5) { out.evo = '지금 고르면 진화! → ' + evoName; out.evoReady = true; }
-    else out.evo = '진화 재료: ' + UPGRADES[h.skill].name + ' Lv.5 + ' + u.name + ' Lv.1 → ' + evoName;
+    if ((run.lv[h.skill] || 0) >= heroMaxLv) { out.evo = '지금 고르면 진화! → ' + evoName; out.evoReady = true; }
+    else out.evo = '진화 재료: ' + UPGRADES[h.skill].name + ' Lv.' + heroMaxLv + ' + ' + u.name + ' Lv.1 → ' + evoName;
   }
   // 3단계: 비주력 스킬 진화 힌트 (기본 스킬 / 짝꿍 패시브)
   if (!out.evo) {
@@ -9883,8 +10212,11 @@ function decorateChoice(run, c) {
   out.fusion = false; out.hint = null; out.hintHot = false;
   const fh = fusionHintOf(run, c.id);
   if (fh) {
-    if (fh.partnerLv > 0) { out.hint = '✨ 조합 중! [' + fh.partnerName + ' Lv.' + fh.partnerLv + '] → ' + fh.fusion.name; out.hintHot = true; }
-    else { out.hint = '🔗 + ' + fh.partnerName + ' → ' + fh.fusion.name; out.hintHot = false; }
+    if (fh.partnerOk || fh.partnerLv > 0) {
+      if (fh.tier >= 2) out.hint = '✨ 2차 최종 합체 임박! [' + fh.partnerName + (fh.partnerIsFusion ? ' 보유' : ' Lv.' + fh.partnerLv) + '] → ' + fh.fusion.name;
+      else out.hint = '✨ 조합 중! [' + fh.partnerName + ' Lv.' + fh.partnerLv + '] → ' + fh.fusion.name;
+      out.hintHot = true;
+    } else { out.hint = '🔗 + ' + fh.partnerName + ' → ' + fh.fusion.name; out.hintHot = false; }
   }
   return out;
 }
@@ -9996,7 +10328,7 @@ function produceChoices(run) {
 function checkEvolution(run) {
   const h = run.hero;
   let any = false;
-  if (!run.player.evo && h.evoPartner && (run.lv[h.skill] || 0) >= 5 && (run.lv[h.evoPartner] || 0) >= h.evoPartnerLv) {
+  if (!run.player.evo && h.evoPartner && !materialFused(run, h.skill) && (run.lv[h.skill] || 0) >= (UPGRADES[h.skill].maxLv || 5) && (run.lv[h.evoPartner] || 0) >= h.evoPartnerLv) {
     const ev = UPGRADES[h.evoId];
     run.player.evo = h.evoId; run.evolved[h.evoId] = true; run.lv[h.evoId] = 1;
     run.player.hp = Math.min(run.player.maxHp, run.player.hp + 25);
@@ -10036,7 +10368,7 @@ function applyUpgrade(run, id) {
   } else if (id === 'heal') {
     run.player.hp = Math.min(run.player.maxHp, run.player.hp + run.player.maxHp * 0.3);
   } else if (choice && choice.fusion) {
-    applyFusion(run, id);   // 10차: 융합 진화 — 재료 A+B 가 초월 슬롯 1개로 합쳐지고 빈 슬롯 +1
+    applyFusion(run, id, choice.fusionPair);   // 10차: 융합 진화 — 재료 A+B 가 초월 슬롯 1개로 합쳐지고 빈 슬롯 +1 (30차: 2단계 합체 재료 조합 전달)
   } else if (choice && choice.next > 0) {
     run.lv[id] = choice.next;
   } else if (UPGRADES[id]) {
@@ -10206,10 +10538,107 @@ function boneWallCount(lv) { return [3, 4, 5, 6, 7][Math.max(0, Math.min(4, lv -
 function boneWallDur(lv) { return 2.6 + 0.25 * (lv - 1); }              // 2.6 → 3.6초
 function boneWallMul(lv) { return 0.42 + 0.07 * (lv - 1); }
 function bonePrisonCd(lv) { return Math.max(4.2, 5.4 - 0.3 * (lv - 1)); }   // 5.4 → 4.2초
-function bonePrisonDur(lv) { return 2.4 + 0.2 * (lv - 1); }
+function bonePrisonDur(lv) { return 2.6 + 0.25 * (lv - 1); }                // 30차: 2.6 → 3.6초
 function bonePrisonMul(lv) { return 0.62 + 0.14 * (lv - 1); }
-function bonePrisonRad(lv) { return 66 + 2 * lv; }
+/* 30차 본 프리즌 리워크: 갈비뼈 감옥 반경 40px 고정 · 반경 130px 무리 최대 8~12마리 끌어모으기 */
+function bonePrisonRad(lv) { return 40; }
+function bonePrisonPullRad(lv) { return 130; }
+function bonePrisonMaxTargets(lv) { return 8 + Math.max(0, Math.min(4, (lv || 1) - 1)); }   // 8 → 12마리
+function bonePrisonDurationFor(e, dur) { return (e && (e.isBoss || e.isMidBoss)) ? dur * 0.5 : dur; }   // 보스/중보도 최소 50% 지속
 function bonePrisonCount(lv) { return [1, 1, 2, 2, 3][Math.max(0, Math.min(4, lv - 1))]; }   // Lv.3+ 2개 감옥
+/* 30차: 본 프리즌 발동 — 무리를 갈비뼈 감옥 한가운데로 끌어모아 완전 속박 (updatePatch10Skills · 테스트 공용) */
+function castBonePrison(run, lv) {
+  const p = run.player;
+  const pn = bonePrisonCount(lv), pcands = [];
+  for (let i = 0; i < run.enemies.length; i++) {
+    const e = run.enemies[i]; if (e.dead) continue;
+    const d = Math.hypot(e.x - p.x, e.y - p.y); if (d > 420) continue;
+    pcands.push({ e: e, w: d - (e.isBoss ? 260 : (e.isMidBoss || e.elite ? 180 : 0)) });
+  }
+  pcands.sort(function (a, b) { return a.w - b.w; });
+  const ptg = pcands.slice(0, pn);
+  if (!ptg.length) return 0;
+  const dur = bonePrisonDur(lv);
+  const dmg = (p.atk * bonePrisonMul(lv) + 3 * lv) * skillGradeMul(run, 'bonePrison') * heroSkillMul(run, 'bonePrison');
+  const PR = bonePrisonRad(lv), PULL = bonePrisonPullRad(lv), MAXT = bonePrisonMaxTargets(lv);
+  const used = new Set();
+  let made = 0;
+  for (let ti = 0; ti < ptg.length; ti++) {
+    const tgt = ptg[ti].e;
+    if (tgt.dead || used.has(tgt.uid)) continue;
+    const cx = tgt.x, cy = tgt.y;
+    /* 1) 반경 130px 안 무리(최대 8~12마리)를 가까운 순으로 모은다 — 타겟 포함 */
+    const cand = [];
+    const list = queryEnemies(run, cx, cy, PULL + 24, []);
+    for (let i = 0; i < list.length; i++) {
+      const e = list[i]; if (e.dead || used.has(e.uid)) continue;
+      const d = Math.hypot(e.x - cx, e.y - cy);
+      if (d > PULL) continue;
+      cand.push({ e: e, d: d });
+    }
+    cand.sort(function (a, b) { return a.d - b.d; });
+    const gathered = cand.slice(0, MAXT);
+    if (!gathered.length) continue;
+    /* 2) 갈비뼈 감옥(반경 40px) 한가운데로 끌어모은다 — 타이트한 황금각 배치 (보스·중보는 제자리) */
+    for (let i = 0; i < gathered.length; i++) {
+      const e = gathered[i].e;
+      if (used.has(e.uid)) continue;
+      if (!e.isBoss && !e.isMidBoss) {
+        const ga = i * 2.39996 + 0.7, gr = i === 0 ? 0 : Math.min(PR - 6, 8 + 6.5 * Math.sqrt(i));
+        e.x = cx + Math.cos(ga) * gr; e.y = cy + Math.sin(ga) * gr * 0.86;
+      }
+      e.kbx = 0; e.kby = 0; e.dash = null;
+      if ((e.isBoss || e.isMidBoss) && e.cast && e.cast.type === 'dash') e.cast = null;
+      e.rootT = Math.max(e.rootT || 0, bonePrisonDurationFor(e, dur));
+      e.prisoned = true;
+      e.prisonRef = null;
+      used.add(e.uid);
+    }
+    if (run.prisons.length >= 6) { const oldPr = run.prisons.shift(); releaseBonePrison(run, oldPr, false); }
+    const pr = { x: cx, y: cy, t: 0, dur: dur, r: PR, tickCd: 0.05, rootRefresh: 0.55, dps: dmg, burstDmg: dmg * 1.35,
+      targets: gathered.map(function (g2) { return g2.e; }), seed: hash01(tgt.uid * 1.7) };
+    for (let i = 0; i < pr.targets.length; i++) pr.targets[i].prisonRef = pr;
+    run.prisons.push(pr);
+    run.fx.push({ type: 'boneprison', p10: 1, x: cx, y: cy, r: PR, pullR: PULL, t: 0, dur: 0.5, color: '#e8e0c8', seed: pr.seed });
+    for (let i = 0; i < pr.targets.length; i++) {
+      const e = pr.targets[i];
+      if (Math.hypot(e.x - cx, e.y - cy) > 4) run.fx.push({ type: 'prisonpull', p10: 1, x1: e.x, y1: e.y, x2: cx, y2: cy, t: 0, dur: 0.22, color: '#f2f8ec', seed: hash01(e.uid * 2.3) * 7 });
+    }
+    made++;
+  }
+  return made;
+}
+/* 30차: 감옥 해제 — 종료 시 뼈 파편 폭발(AoE 마무리 피해) + 속박/깃발 정리 */
+function releaseBonePrison(run, pr, doBurst) {
+  if (!pr) return 0;
+  const dmg = pr.burstDmg || pr.dps * 1.2;
+  let hit = 0;
+  if (doBurst) {
+    const R = (pr.r || 40) + 28;
+    const list = queryEnemies(run, pr.x, pr.y, R + 24, []);
+    for (let i = 0; i < list.length; i++) {
+      const e = list[i]; if (e.dead) continue;
+      if (Math.hypot(e.x - pr.x, e.y - pr.y) > R + e.r) continue;
+      hurtEnemy(run, e, dmg, Math.atan2(e.y - pr.y, e.x - pr.x), 170, null);
+      hit++;
+    }
+    run.fx.push({ type: 'boneprisonburst', p10: 1, x: pr.x, y: pr.y, r: R, t: 0, dur: 0.42, color: '#f2f8ec', seed: pr.seed || 1 });
+    addParticlesBurst(run, pr.x, pr.y, 16, '#f2f8ec', 260);
+    addParticlesBurst(run, pr.x, pr.y, 8, '#ffe27a', 180);
+    run.camShake = Math.max(run.camShake || 0, 3.5);
+    sfx('boneBoom');
+  }
+  const ts = pr.targets || [];
+  for (let i = 0; i < ts.length; i++) {
+    const e = ts[i]; if (!e) continue;
+    if (e.prisonRef === pr) {
+      e.prisonRef = null; e.prisoned = false;
+      if (!e.dead && e.rootT > 0) e.rootT = 0;   // 갈비뼈 감옥 속박 해제
+      if (!e.dead) { e.kbx = 0; e.kby = 0; }
+    }
+  }
+  return hit;
+}
 function soulHarvestCd(lv) { return Math.max(3.6, 4.4 - 0.2 * (lv - 1)); }
 function soulHarvestMul(lv) { return 0.70 + 0.10 * (lv - 1); }
 function soulHarvestRad(lv) { return 170 + 8 * lv; }
@@ -10270,7 +10699,7 @@ const P10_ACTIVES = [
   { id: 'boneWall', name: '본 월 (뼈 방벽)', kind: 'sub', cls: 'necro', maxLv: 5, glyph: '🦴', color: '#f2f8ec',
     desc(lv) { return '주변에 흰 뼈 기둥 ' + boneWallCount(lv) + '개가 솟아 적을 막고 닿으면 피해 · 틱당 공격력 ' + Math.round(boneWallMul(lv) * 100) + '% · ' + boneWallDur(lv).toFixed(1) + '초 · 재사용 ' + boneWallCd(lv).toFixed(1) + '초'; } },
   { id: 'bonePrison', name: '본 프리즌', kind: 'sub', cls: 'necro', maxLv: 5, glyph: '⛓', color: '#e8e0c8',
-    desc(lv) { return '가장 가까운 정예/무리 ' + bonePrisonCount(lv) + '곳을 뼈 창으로 가둠(반경 ' + bonePrisonRad(lv) + ' · ' + bonePrisonDur(lv).toFixed(1) + '초) · 속박 + 공격력 ' + Math.round(bonePrisonMul(lv) * 100) + '% + ' + (3 * lv) + ' · 재사용 ' + bonePrisonCd(lv).toFixed(1) + '초'; } },
+    desc(lv) { return '주변 반경 ' + bonePrisonPullRad(lv) + ' 무리(최대 ' + bonePrisonMaxTargets(lv) + '마리)를 갈비뼈 감옥(반경 ' + bonePrisonRad(lv) + ' · ' + bonePrisonDur(lv).toFixed(1) + '초)에 끌어모아 완전 속박 · 공격력 ' + Math.round(bonePrisonMul(lv) * 100) + '% + ' + (3 * lv) + ' · 종료 시 뼈 파편 폭발 · 재사용 ' + bonePrisonCd(lv).toFixed(1) + '초'; } },
   { id: 'soulHarvest', name: '영혼 수확', kind: 'sub', cls: 'necro', maxLv: 5, glyph: '👻', color: '#7dffd0',
     desc(lv) { return '주변 적 ' + soulHarvestCount(lv) + '명의 영혼(청록 불꽃)을 거두며 공격력 ' + Math.round(soulHarvestMul(lv) * 100) + '% + HP·경험치 회복 · 재사용 ' + soulHarvestCd(lv).toFixed(1) + '초'; } },
   { id: 'deathCoil', name: '데스 코일', kind: 'sub', cls: 'necro', maxLv: 5, glyph: '☠', color: '#b06bff',
@@ -10316,28 +10745,101 @@ const FUSIONS = [
     desc: '거대 진홍 골렘의 주기적 전장 광역 흡혈 파동' },
   { id: 'f_soulPierce', hero: 'necro', a: 'boneSpear', b: 'soulHarvest', name: '영혼 관통 창', glyph: '👻', color: '#d8fff0', cd: 2.7,
     desc: '영혼 불꽃 뼈 창 관통 + 착탄 폭발·흡혈' },
+  /* 💀 30차: 디아2 조폭 네크 — 2단계 소환 진화 트리 (상시 소환형 · passive: true) */
+  { id: 'f_skelGeneral', hero: 'necro', a: 'hero_necro', b: 'skelMage', name: '해골 군단 대장', glyph: '👑', color: '#ffe27a', cd: 0, tier: 1, passive: true,
+    desc: '거대 해골 지휘관 1기 + 방패 해골 전사 3기 + 3원소 해골 마법사 2기 편대 — 재료 2칸이 초월 슬롯 1칸으로 압축!' },
+  { id: 'f_undeadEmperor', hero: 'necro', a: 'f_skelGeneral', b: 'wraithKnight', bAlt: 'bloodGolem', name: '망자의 황제', glyph: '☠', color: '#c084fc', cd: 0, tier: 2, passive: true,
+    desc: '칠흑 왕관 초대형 언데드 황제 강림 + 불사 해골 근위대·3원소 마법사·유령 기병(또는 혈골렘) 총출격 + 저주 파동(받는 피해 +30%) + 사령 오라(소환수 공속·이동 +35%)' },
 ];
 const FUSION_BY_ID = {};
 const FUSION_OF_MAT = {};
+const FUSION_ALTS_OF_MAT = {};
 for (let fi = 0; fi < FUSIONS.length; fi++) {
   const f = FUSIONS[fi];
   FUSION_BY_ID[f.id] = f;
-  FUSION_OF_MAT[f.a] = f; FUSION_OF_MAT[f.b] = f;
-  UPGRADES[f.id] = { id: f.id, name: f.name, kind: 'evo', fusion: true, hero: f.hero, maxLv: 1, glyph: f.glyph, color: f.color,
-    desc() { return f.desc + ' · 초월 융합: 재료 2개 합산 대비 압도적 화력 + 초월 슬롯 1개(빈 슬롯 +1)!'; } };
+  /* 30차: 한 재료가 여러 융합의 재료가 될 수 있다(블러드 골렘 → 진홍의 군주 골렘 또는 망자의 황제).
+     FUSION_OF_MAT 은 기존 대표(첫 등록)만 유지하고, 추가 후보는 FUSION_ALTS_OF_MAT 에 쌓는다. */
+  if (!FUSION_OF_MAT[f.a]) FUSION_OF_MAT[f.a] = f; else (FUSION_ALTS_OF_MAT[f.a] = FUSION_ALTS_OF_MAT[f.a] || []).push(f);
+  if (!FUSION_OF_MAT[f.b]) FUSION_OF_MAT[f.b] = f; else (FUSION_ALTS_OF_MAT[f.b] = FUSION_ALTS_OF_MAT[f.b] || []).push(f);
+  if (f.bAlt) { if (!FUSION_OF_MAT[f.bAlt]) FUSION_OF_MAT[f.bAlt] = f; else (FUSION_ALTS_OF_MAT[f.bAlt] = FUSION_ALTS_OF_MAT[f.bAlt] || []).push(f); }
+  const _fcap = f;   // let 캡처 (블록 스코프)
+  UPGRADES[f.id] = { id: _fcap.id, name: _fcap.name, kind: 'evo', fusion: true, hero: _fcap.hero, maxLv: 1, glyph: _fcap.glyph, color: _fcap.color,
+    desc() { return _fcap.desc + (_fcap.tier >= 2 ? ' · 2차 최종 합체! 재료 2칸이 초월 슬롯 1칸으로 압축!' : (_fcap.passive ? ' · 소환 진화 트리: 재료 2칸 → 초월 슬롯 1칸 압축!' : ' · 초월 융합: 재료 2개 합산 대비 압도적 화력 + 초월 슬롯 1개(빈 슬롯 +1)!')); } };
 }
 function fusionOfId(id) { return FUSION_BY_ID[id] || null; }
 function fusionActive(run, fid) { return !!(run && run.fusions && run.fusions[fid]); }
 function materialFused(run, id) { return !!(run && run.fusedA && run.fusedA[id]); }
 /* 현재 직업의 융합 레시피 목록 */
 function heroFusions(heroId) { const out = []; for (let i = 0; i < FUSIONS.length; i++) if (FUSIONS[i].hero === heroId) out.push(FUSIONS[i]); return out; }
-/* 이 스킬이 융합 재료면 짝과 레시피 반환 */
+/* ---------- 30차: 2단계 소환 합체 트리 지원 — 재료 조건을 스킬 maxLv(3/5) · 1차 융합 보유로 일반화 ---------- */
+function fusionReqLvOf(id) {
+  const u = UPGRADES[id];
+  if (!u) return 5;
+  if (u.fusion) return 1;      // 1차 융합 스킬은 '보유(활성)' 자체가 2차 재료 조건
+  return u.maxLv || 5;         // 30차 소환 4종은 maxLv 3, 기존 스킬은 5
+}
+function fusionMatStateOf(run, id) {
+  const u = UPGRADES[id];
+  if (!u) return { ok: false, lv: 0, req: 5, isFusion: false, active: false };
+  if (u.fusion) { const act = fusionActive(run, id); return { ok: act, lv: act ? 1 : 0, req: 1, isFusion: true, active: act }; }
+  const lv = (run && run.lv && run.lv[id]) || 0, req = u.maxLv || 5;
+  return { ok: lv >= req, lv: lv, req: req, isFusion: false, active: false };
+}
+/* 이 융합의 가능한 재료 조합 — bAlt 가 있으면 (a,b) / (a,bAlt) 두 조합 */
+function fusionCombosOf(f) {
+  const out = [{ a: f.a, b: f.b }];
+  if (f.bAlt) out.push({ a: f.a, b: f.bAlt });
+  return out;
+}
+/* 지금 이 융합을 만들 수 있는 재료 조합 (없으면 null) */
+function fusionReadyPairOf(run, f) {
+  if (!run || !f || fusionActive(run, f.id)) return null;
+  const cs = fusionCombosOf(f);
+  for (let i = 0; i < cs.length; i++) {
+    const c = cs[i];
+    if (materialFused(run, c.a) || materialFused(run, c.b)) continue;
+    const sa = fusionMatStateOf(run, c.a), sb = fusionMatStateOf(run, c.b);
+    if (sa.ok && sb.ok) return c;
+  }
+  return null;
+}
+/* 이 스킬이 재료가 될 수 있는 융합 후보 전부 (레벨업 배지 · 조합 힌트용) */
+function fusionOptionsOfMat(run, id) {
+  const out = [];
+  if (!run || !id || !run.hero) return out;
+  if (materialFused(run, id)) return out;
+  const su = UPGRADES[id] || {};
+  const req = su.fusion ? 1 : (su.maxLv || 5);
+  for (let i = 0; i < FUSIONS.length; i++) {
+    const f = FUSIONS[i];
+    if (f.hero !== run.hero.id) continue;
+    if (fusionActive(run, f.id)) continue;
+    if (f.tier >= 2 && !fusionActive(run, f.a)) continue;   // 2차 최종 합체는 1차 융합을 확보했을 때만 안내
+    const cs = fusionCombosOf(f);
+    for (let j = 0; j < cs.length; j++) {
+      const c = cs[j];
+      if (c.a !== id && c.b !== id) continue;
+      const partnerId = c.a === id ? c.b : c.a;
+      if (partnerId === id) continue;
+      if (materialFused(run, partnerId) && !fusionActive(run, partnerId)) continue;
+      const pst = fusionMatStateOf(run, partnerId);
+      out.push({ fusion: f, combo: c, partnerId: partnerId, partnerName: (UPGRADES[partnerId] && UPGRADES[partnerId].name) || partnerId,
+        partnerLv: pst.lv, partnerOk: !!pst.ok, partnerActive: !!pst.active, partnerIsFusion: !!pst.isFusion, partnerReq: pst.req, req: req, tier: f.tier || 1 });
+    }
+  }
+  return out;
+}
+/* 이 스킬이 융합 재료면 가장 잘 맞는 짝·레시피 반환 */
 function fusionHintOf(run, id) {
-  const f = FUSION_OF_MAT[id]; if (!f) return null;
-  if (!run || !run.hero || f.hero !== run.hero.id) return null;
-  if (fusionActive(run, f.id) || materialFused(run, id)) return null;
-  const partner = f.a === id ? f.b : f.a;
-  return { fusion: f, partner: partner, partnerLv: (run.lv && run.lv[partner]) || 0, partnerName: UPGRADES[partner].name };
+  const opts = fusionOptionsOfMat(run, id);
+  if (!opts.length) return null;
+  let best = opts[0];
+  for (let i = 1; i < opts.length; i++) {
+    const o = opts[i];
+    if (o.partnerOk && !best.partnerOk) best = o;
+    else if (o.partnerOk === best.partnerOk && (o.partnerLv > best.partnerLv || (o.partnerLv === best.partnerLv && o.tier > best.tier))) best = o;
+  }
+  return { fusion: best.fusion, partner: best.partnerId, partnerLv: best.partnerLv, partnerName: best.partnerName, partnerIsFusion: best.partnerIsFusion, partnerOk: best.partnerOk, tier: best.tier, req: best.req };
 }
 /* 보유 액티브 슬롯: 기본기 1 제외, 서브 액티브(비융합) + 융합 초월 슬롯 = 최대 6 */
 function activeSlotIds(run) {
@@ -10347,7 +10849,7 @@ function activeSlotIds(run) {
     if (!run.lv[id]) continue;
     const u = UPGRADES[id]; if (!u) continue;
     if (u.kind === 'sub' && !u.legacy) { if (!materialFused(run, id)) out.push(id); }
-    else if (u.fusion && fusionActive(run, id)) out.push(id);
+    else if (u.fusion && fusionActive(run, id) && !materialFused(run, id)) out.push(id);   // 30차: 1차 융합이 2차 최종 합체로 흡수되면 슬롯 압축(2→1)
   }
   return out;
 }
@@ -10474,7 +10976,12 @@ const SKILL_ICON_PATHS = {
   f_nebula: '<path d="M12 12a2 2 0 1 1 2-2 4 4 0 0 1-5 4 6 6 0 0 1 8-5"/><path d="M3 21L15 13"/><circle cx="18" cy="5" r="1"/>',
   f_plague: '<circle cx="12" cy="12" r="2.6"/><circle cx="8" cy="7" r="2.2"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/><circle cx="16" cy="17" r="2.2"/><path d="M12 9.4V5M9.5 13l-3-4M14.5 13l3-4M10 12.5l-4 3M14 12.5l4 3"/>',
   f_crimson: '<path d="M8 21v-4l-3-2V9l3-1 2-3h4l2 3 3 1v6l-3 2v4z"/><path d="M8.5 4.5L10 6l2-2.5L14 6l1.5-1.5"/><circle cx="10" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="14" cy="10" r="1" fill="currentColor" stroke="none"/><path d="M10 13.5h4"/>',
-  f_soulPierce: '<path d="M3 21L19 5"/><path d="M14 5h5v5"/><path d="M8 15c1.5-1.5 3.5-1.5 5 0M10 12c1-1 2.5-1 3.5 0"/><circle cx="5" cy="5" r="1.5"/><circle cx="18" cy="19" r="1"/>'
+  f_soulPierce: '<path d="M3 21L19 5"/><path d="M14 5h5v5"/><path d="M8 15c1.5-1.5 3.5-1.5 5 0M10 12c1-1 2.5-1 3.5 0"/><circle cx="5" cy="5" r="1.5"/><circle cx="18" cy="19" r="1"/>',
+  /* ── 30차: 디아2 조폭 네크 소환·2단계 합체 4종 ── */
+  skelMage: '<path d="M12 3a6 6 0 0 0-6 6c0 2.2 1 3.6 2.5 4.6V17h7v-3.4C17 12.6 18 11.2 18 9a6 6 0 0 0-6-6z"/><circle cx="10" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="14" cy="9" r="1" fill="currentColor" stroke="none"/><path d="M2 21L10 15M22 21L14 15"/><path d="M2 18l1-2 1 2M20 18l1-2 1 2"/>',
+  wraithKnight: '<path d="M12 3l6 3v6c0 4-2.8 6.8-6 9-3.2-2.2-6-5-6-9V6z"/><path d="M12 7v8M9 11h6"/><path d="M5 21c2-1 4-1 7 0M19 21c-2-1-4-1-7 0"/>',
+  f_skelGeneral: '<path d="M5 8l2.5 4L12 5l4.5 7L19 8l-1 10H6z"/><circle cx="9" cy="13" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1" fill="currentColor" stroke="none"/><path d="M3 21h18"/>',
+  f_undeadEmperor: '<path d="M4 8l2 4 3-6 3 6 3-6 3 6 2-4v11H4z"/><circle cx="9" cy="14" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="14" r="1.1" fill="currentColor" stroke="none"/><path d="M9 19h6M2 21h20"/>'
 };
 function skillIconToneOf(id) {
   const u = UPGRADES[id];
@@ -10505,7 +11012,9 @@ const SKILL_ART_COLS = 10, SKILL_ART_ROWS = 6;
 /* 개별 귀여운 PNG가 있는 고유 60종 (스킬 59종 + 범용 룬) */
 const SKILL_ART_UNIQUE = ['hero_knight', 'hammerdin', 'ironplate', 'luckyDie', 'whetstone', 'feather', 'magnet', 'spellbook', 'soulLantern', 'lifeAmulet', 'evo_deathblade', 'evo_arrowrain', 'f_stormJudgment', 'f_celestial', 'f_volcano', 'whirlwind', 'f_heavenRain', 'f_venomStorm', 'f_iceWind', 'hero_elf', 'f_thunderIce', 'f_hellHydra', 'f_nebula', 'hero_mage', 'f_plague', 'f_crimson', 'f_soulPierce', 'hero_necro', 'shockStun', 'chargeWave', 'earthquake', 'blessing', 'counterBarrier', 'holyCross', 'flameWave', 'swordRain', 'tripleArrow', 'strafe', 'guidedArrow', 'poisonArrow', 'earthBind', 'stormShot', 'naturesBlessing', 'evo_bonearmy', 'blizzard', 'frozenOrb', 'chainLightning', 'fireWall', 'disintegrate', 'hellfireNova', 'hydra', 'evo_meteor', 'corpseExplosion', 'boneSpear', 'bloodGolem', 'reaperScythe', 'poisonNova', 'vampiricTouch', 'soulHarvest', 'rune'];
 /* 개별 PNG가 없는 마이너 스킬 → 같은 직업/테마의 대표 귀여운 PNG 폴백 */
-const SKILL_ART_FALLBACK = {battleCry: 'hero_knight', thornsArmor: 'ironplate', titanSlam: 'earthquake', arrowRain: 'evo_arrowrain', frostArrow: 'f_iceWind', pierceLaser: 'stormShot', windBlades: 'f_iceWind', entangleRoot: 'earthBind', phoenixShot: 'hero_elf', immuneToHarm: 'counterBarrier', arcaneMissile: 'f_nebula', frostNova: 'frozenOrb', lightningStorm: 'chainLightning', timeWarp: 'f_nebula', manaShieldBurst: 'f_thunderIce', decrepify: 'f_plague', boneWall: 'boneSpear', bonePrison: 'f_soulPierce', deathCoil: 'soulHarvest', curseAmplify: 'f_plague', bloodMist: 'vampiricTouch', fireball: 'hero_mage', lightning: 'chainLightning', shield: 'counterBarrier', holyWeapon: 'holyCross', evo_glacier: 'blizzard', evo_thunder: 'chainLightning', evo_antaras: 'f_volcano', evo_bloodmoon: 'reaperScythe', evo_hellfire: 'hellfireNova', evo_sanctuary: 'blessing', heal: 'lifeAmulet'};
+const SKILL_ART_FALLBACK = {battleCry: 'hero_knight', thornsArmor: 'ironplate', titanSlam: 'earthquake', arrowRain: 'evo_arrowrain', frostArrow: 'f_iceWind', pierceLaser: 'stormShot', windBlades: 'f_iceWind', entangleRoot: 'earthBind', phoenixShot: 'hero_elf', immuneToHarm: 'counterBarrier', arcaneMissile: 'f_nebula', frostNova: 'frozenOrb', lightningStorm: 'chainLightning', timeWarp: 'f_nebula', manaShieldBurst: 'f_thunderIce', decrepify: 'f_plague', boneWall: 'boneSpear', bonePrison: 'f_soulPierce', deathCoil: 'soulHarvest', curseAmplify: 'f_plague', bloodMist: 'vampiricTouch', fireball: 'hero_mage', lightning: 'chainLightning', shield: 'counterBarrier', holyWeapon: 'holyCross', evo_glacier: 'blizzard', evo_thunder: 'chainLightning', evo_antaras: 'f_volcano', evo_bloodmoon: 'reaperScythe', evo_hellfire: 'hellfireNova', evo_sanctuary: 'blessing', heal: 'lifeAmulet',
+  /* 30차: 디아2 조폭 네크 — 신규 소환 스킬·2단계 합체 아이콘 (기존 귀여운 PNG 폴백 · 파일 추가 0) */
+  skelMage: 'corpseExplosion', wraithKnight: 'soulHarvest', f_skelGeneral: 'evo_bonearmy', f_undeadEmperor: 'f_crimson'};
 function skillArtId(id) {
   if (!id) return 'rune';
   if (SKILL_ART_UNIQUE.indexOf(id) >= 0) return id;
@@ -10554,13 +11063,16 @@ function skPrevHtml(id, lv) {
 /* 융합 레시피의 짝꿍 상태 — { fusion, partnerId, partnerName, partnerLv, owned } (레시피 없음/융합 완료/재료 소진/다른 직업이면 null) */
 function fusionPairOf(run, id) {
   if (!run || !id) return null;
-  const f = FUSION_OF_MAT[id];
-  if (!f || !run.hero || f.hero !== run.hero.id) return null;
-  if (fusionActive(run, f.id) || materialFused(run, id)) return null;
-  const pid = f.a === id ? f.b : f.a;
-  const pu = UPGRADES[pid];
-  const plv = (run.lv && run.lv[pid]) || 0;
-  return { fusion: f, partnerId: pid, partnerName: pu ? pu.name : pid, partnerLv: plv, owned: plv > 0 };
+  const opts = fusionOptionsOfMat(run, id);
+  if (!opts.length) return null;
+  let o = opts[0];
+  for (let i = 1; i < opts.length; i++) {
+    const x = opts[i];
+    if (x.partnerOk && !o.partnerOk) o = x;
+    else if (x.partnerOk === o.partnerOk && (x.partnerLv > o.partnerLv || (x.partnerLv === o.partnerLv && x.tier > o.tier))) o = x;
+  }
+  return { fusion: o.fusion, partnerId: o.partnerId, partnerName: o.partnerName, partnerLv: o.partnerLv, owned: o.partnerOk || o.partnerLv > 0,
+    partnerOk: o.partnerOk, partnerIsFusion: o.partnerIsFusion, partnerReq: o.partnerReq, req: o.req, tier: o.tier };
 }
 /* 무기 5칸에 들어가는 보유 액티브 목록(액티브 슬롯 순서) — 서브 액티브 · 진화형 · 융합 초월 */
 function weaponSlotEntries(run) {
@@ -10666,8 +11178,10 @@ function pauseSkillCards(run) {
     if (h.evoId && UPGRADES[h.evoId]) {
       const pn = (UPGRADES[h.evoPartner] && UPGRADES[h.evoPartner].name) || h.evoPartner || '';
       const pl = run.lv[h.evoPartner] || 0;
-      if (pl >= 1) { hint = '✦ 진화 조건 충족: ' + pn + ' Lv.1 보유 — 주력기 Lv.5면 진화!'; hc = 'hot'; }
-      else { hint = '진화: Lv.5 + ' + pn + ' Lv.1 → ' + UPGRADES[h.evoId].name; }
+      const hMax = UPGRADES[h.skill].maxLv || 5;
+      if (materialFused(run, h.skill)) { hint = '☠️ 소환 진화 트리로 합체됨 — 군단 대장/망자의 황제로 계승'; hc = 'done'; }
+      else if (pl >= 1) { hint = '✦ 진화 조건 충족: ' + pn + ' Lv.1 보유 — 주력기 Lv.' + hMax + '면 진화!'; hc = 'hot'; }
+      else { hint = '진화: Lv.' + hMax + ' + ' + pn + ' Lv.1 → ' + UPGRADES[h.evoId].name; }
     }
     cards.push({ group: 'weapon', id: h.skill, name: u.name, glyph: u.glyph || '✦', color: u.color || '#ffd76a', lv: run.lv[h.skill] || 1, max: u.maxLv || 5,
       badge: '주력기', badgeCls: 'main', cls: 'psk-card psk-main', hint: hint, hintCls: hc });
@@ -10740,33 +11254,45 @@ function nameGwa(name) {
 function fusionCardBadgesOf(run, c) {
   const badges = [];
   if (!run || !c || c.id === 'heal' || c.paragon) return badges;
-  if (c.fusion) { badges.push({ cls: 'gold', text: '✨ 융합 완성!' }); return badges; }
-  const pr = fusionPairOf(run, c.id);
-  if (!pr || !pr.owned) return badges;
+  if (c.fusion) { badges.push({ cls: 'gold', text: (c.fusionTier >= 2) ? '✨ 2차 최종 합체!' : '✨ 융합 완성!' }); return badges; }
+  const opts = fusionOptionsOfMat(run, c.id);
+  if (!opts.length) return badges;
   const next = (c.next != null) ? c.next : ((run.lv[c.id] || 0) + 1);
-  const imminent = next >= 5 && pr.partnerLv >= 4;
-  if (imminent) badges.push({ cls: 'gold', text: '✨ 융합 완성 임박!' });
-  badges.push({ cls: 'sky', text: '🔗 ' + pr.partnerName + nameGwa(pr.partnerName) + ' 융합 가능' });
+  let gold = null, sky = null;
+  for (let i = 0; i < opts.length; i++) {
+    const o = opts[i];
+    const pOwned = o.partnerOk || o.partnerLv > 0;
+    if (!pOwned) continue;
+    const imminent = next >= o.req && (o.partnerOk || o.partnerLv >= Math.max(1, o.partnerReq - 1));
+    if (imminent && (!gold || o.tier >= 2)) gold = { cls: 'gold', text: o.tier >= 2 ? '✨ 2차 최종 합체 임박!' : '✨ 융합 완성 임박!' };
+    if (!sky || o.tier >= 2) sky = { cls: 'sky', text: '🔗 ' + o.partnerName + nameGwa(o.partnerName) + ' 융합 가능' };
+  }
+  if (gold) badges.push(gold);
+  if (sky) badges.push(sky);
   return badges;
 }
 
 /* 융합 발동: 두 재료를 1개의 초월 슬롯으로 합치고 빈 슬롯이 1개 생긴다 */
-function applyFusion(run, fid) {
+function applyFusion(run, fid, pair) {
   const f = FUSION_BY_ID[fid]; if (!f || !run) return false;
   if (run.fusions[fid]) return false;
+  let pa = (pair && pair.a) ? pair.a : f.a, pb = (pair && pair.b) ? pair.b : f.b;
+  if (!pair) { const rp = fusionReadyPairOf(run, f); if (rp) { pa = rp.a; pb = rp.b; } }
   if (!run.fusions) run.fusions = {};
   if (!run.fusedA) run.fusedA = {};
   if (!run.lv) run.lv = {};
-  run.fusions[fid] = { a: f.a, b: f.b, at: run.time || 0 };
-  run.fusedA[f.a] = fid; run.fusedA[f.b] = fid;
-  if (run.evoSkills) { delete run.evoSkills[f.a]; delete run.evoSkills[f.b]; }
+  run.fusions[fid] = { a: pa, b: pb, at: run.time || 0 };
+  run.fusedA[pa] = fid; run.fusedA[pb] = fid;
+  if (run.evoSkills) { delete run.evoSkills[pa]; delete run.evoSkills[pb]; }
   if (!run.evolved) run.evolved = {};
   run.lv[fid] = 1; run.evolved[fid] = true;
   if (!run.skillGrades) run.skillGrades = {};
-  run.skillGrades[fid] = Math.max(run.skillGrades[f.a] || 0, run.skillGrades[f.b] || 0);
-  if (run.subCd) { run.subCd[fid] = 0.6; run.subCd[f.a] = 0; run.subCd[f.b] = 0; }
-  const ev = UPGRADES[fid];
-  run.banner = { text: '융합 진화! ' + f.name, sub: UPGRADES[f.a].name + ' + ' + UPGRADES[f.b].name + ' → 초월 슬롯 1', kind: 'evo', dur: 2.4, icon: f.id };
+  run.skillGrades[fid] = Math.max(run.skillGrades[pa] || 0, run.skillGrades[pb] || 0);
+  if (run.subCd) { run.subCd[fid] = 0.6; run.subCd[pa] = 0; run.subCd[pb] = 0; }
+  const tier = f.tier || 1;
+  run.banner = tier >= 2
+    ? { text: '2차 최종 합체! ' + f.name, sub: UPGRADES[pa].name + ' + ' + UPGRADES[pb].name + ' → 전설 초월 슬롯 1', kind: 'evo', dur: 2.8, icon: f.id }
+    : { text: '융합 진화! ' + f.name, sub: UPGRADES[pa].name + ' + ' + UPGRADES[pb].name + ' → 초월 슬롯 1', kind: 'evo', dur: 2.4, icon: f.id };
   addParticlesBurst(run, run.player.x, run.player.y, 30, f.color, 240);
   run.fx.push({ type: 'levelup', x: run.player.x, y: run.player.y, t: 0, dur: 0.8, color: f.color });
   run.fx.push({ type: 'nova', x: run.player.x, y: run.player.y, r: 150, t: 0, dur: 0.5, color: f.color });
@@ -10776,12 +11302,21 @@ function applyFusion(run, fid) {
 }
 
 /* ---------- 10차: 액티브 슬롯 · 드래프트 · 융합 카드 ---------- */
-function fusionChoiceOf(run, f) {
+function fusionChoiceOf(run, f, pair) {
   const u = UPGRADES[f.id];
+  const pc = pair || fusionCombosOf(f)[0];
+  const reqA = fusionReqLvOf(pc.a), reqB = fusionReqLvOf(pc.b);
+  const nmA = UPGRADES[pc.a].name, nmB = UPGRADES[pc.b].name;
+  const lvTxt = function (id, r) { const st = fusionMatStateOf(run, id); return (UPGRADES[id].name + (st.isFusion ? (st.ok ? ' 보유' : '') : ' Lv.' + r)); };
+  const altTxt = (f.bAlt && pc.b === f.b) ? (' 또는 ' + UPGRADES[f.bAlt].name + ' Lv.' + fusionReqLvOf(f.bAlt)) : '';
+  const tier = f.tier || 1;
   return {
-    id: f.id, fusion: true, name: f.name, glyph: f.glyph, color: f.color, cur: 0, next: 1, isNew: true,
-    desc: u.desc(1), badge: '초월 융합', badgeCls: 'new', evo: '🌟 융합 진화: ' + f.name, evoReady: true,
-    hint: '✨ 초월 융합 · 재료 2개 합산 대비 압도적 화력 + 빈 슬롯 1개! (' + UPGRADES[f.a].name + ' Lv.5 + ' + UPGRADES[f.b].name + ' Lv.5)', hintHot: true,
+    id: f.id, fusion: true, fusionTier: tier, fusionPair: pc, fusionMatA: pc.a, fusionMatB: pc.b, name: f.name, glyph: f.glyph, color: f.color, cur: 0, next: 1, isNew: true,
+    desc: u.desc(1), badge: tier >= 2 ? '전설 · 2차 합체' : '초월 융합', badgeCls: 'new',
+    evo: tier >= 2 ? ('☠️ 2차 최종 합체: ' + f.name) : ('🌟 융합 진화: ' + f.name), evoReady: true,
+    hint: tier >= 2 ? ('💀 전설 2차 최종 합체! ' + nmA + ' + ' + lvTxt(pc.b, reqB) + altTxt)
+                    : ('✨ ' + (f.passive ? '소환 융합' : '초월 융합') + ' · ' + lvTxt(pc.a, reqA) + ' + ' + lvTxt(pc.b, reqB) + ' → 초월 슬롯 1칸 압축!'),
+    hintHot: true,
     grade: 0, gradeName: '', gradeColor: f.color, gradeMult: 1, jackpot: '', gradeUp: false,
   };
 }
@@ -10789,8 +11324,8 @@ function p10ProduceFusionPicks(run) {
   const out = []; const fs = heroFusions(run.hero.id);
   for (let i = 0; i < fs.length; i++) {
     const f = fs[i];
-    if (fusionActive(run, f.id)) continue;
-    if ((run.lv[f.a] || 0) >= 5 && (run.lv[f.b] || 0) >= 5) out.push(fusionChoiceOf(run, f));
+    const pair = fusionReadyPairOf(run, f);
+    if (pair) out.push(fusionChoiceOf(run, f, pair));
   }
   return out;
 }
@@ -10930,20 +11465,25 @@ function updatePatch10(run, dt) {
       }
     }
   }
-  // ── 본 프리즌: 뼈 창 우리 — 속박 + 지속 피해 ──
+  // ── 30차 본 프리즌: 갈비뼈 감옥 — 완전 속박 + 지속 피해 · 0.55초마다 속박 재갱신(기존 0.12초) · 종료 시 뼈 파편 폭발 ──
   for (let i = run.prisons.length - 1; i >= 0; i--) {
     const pr = run.prisons[i]; pr.t += dt;
-    if (pr.t >= pr.dur) { run.prisons.splice(i, 1); continue; }
-    if (pr.target && !pr.target.dead) { pr.x = pr.target.x; pr.y = pr.target.y; }
+    if (pr.t >= pr.dur) { run.prisons.splice(i, 1); releaseBonePrison(run, pr, true); continue; }
     pr.tickCd -= dt;
     if (pr.tickCd <= 0) {
-      pr.tickCd = 0.25;
-      const list = queryEnemies(run, pr.x, pr.y, pr.r + 10, []);
+      const step = pr.rootRefresh || 0.55;
+      pr.tickCd = step;
+      const list = queryEnemies(run, pr.x, pr.y, pr.r + 14, []);
       for (let j = 0; j < list.length; j++) {
         const e = list[j]; if (e.dead) continue;
-        if (Math.hypot(e.x - pr.x, e.y - pr.y) > pr.r + e.r) continue;
-        hurtEnemy(run, e, pr.dps * 0.25, Math.atan2(e.y - pr.y, e.x - pr.x), 0);
-        if (!e.dead) e.rootT = Math.max(e.rootT || 0, e.isBoss || e.isMidBoss ? 0.12 : 0.3);
+        if (Math.hypot(e.x - pr.x, e.y - pr.y) > pr.r + e.r + 4) continue;
+        hurtEnemy(run, e, pr.dps * step, Math.atan2(e.y - pr.y, e.x - pr.x), 0);
+        if (!e.dead) {
+          e.rootT = Math.max(e.rootT || 0, step);   // 0.55초 재갱신 — 보스/중보도 완전 속박 유지
+          e.prisoned = true; e.kbx = 0; e.kby = 0; e.dash = null;
+          if (e.prisonRef !== pr) { e.prisonRef = pr; if (pr.targets.indexOf(e) < 0) pr.targets.push(e); }
+          if ((e.isBoss || e.isMidBoss) && e.cast && e.cast.type === 'dash') e.cast = null;
+        }
       }
     }
   }
@@ -11339,27 +11879,12 @@ function updatePatch10Skills(run, dt) {
       sc.boneWall = boneWallCd(lv) * p.cdrMul;
     }
   }
-  /* 💀 2. 본 프리즌 */
+  /* 💀 2. 본 프리즌 — 30차: 끌어모아 가두기 (반경 130 → 갈비뼈 감옥 반경 40 · 최대 8~12마리) */
   lv = L.bonePrison || 0;
   if (lv > 0) {
     if (p10Cd(run, 'bonePrison', 1.6, dt)) {
-      const pn = bonePrisonCount(lv), pcands = [];
-      for (let i = 0; i < run.enemies.length; i++) {
-        const e = run.enemies[i]; if (e.dead) continue;
-        const d = Math.hypot(e.x - p.x, e.y - p.y); if (d > 420) continue;
-        pcands.push({ e: e, w: d - (e.isBoss ? 260 : (e.isMidBoss || e.elite ? 180 : 0)) });
-      }
-      pcands.sort(function (a, b) { return a.w - b.w; });
-      const ptg = pcands.slice(0, pn);
-      if (ptg.length) {
-        const dur = bonePrisonDur(lv), dmg = (p.atk * bonePrisonMul(lv) + 3 * lv) * gm('bonePrison') * heroSkillMul(run, 'bonePrison');
-        for (let ti = 0; ti < ptg.length; ti++) {
-          const tgt = ptg[ti].e;
-          if (run.prisons.length >= 6) run.prisons.shift();
-          run.prisons.push({ x: tgt.x, y: tgt.y, t: 0, dur: dur, r: bonePrisonRad(lv), tickCd: 0.05, dps: dmg, target: tgt, seed: hash01(tgt.uid * 1.7) });
-          if (!tgt.dead) tgt.rootT = Math.max(tgt.rootT || 0, tgt.isBoss || tgt.isMidBoss ? dur * 0.4 : dur);
-          run.fx.push({ type: 'boneprison', p10: 1, x: tgt.x, y: tgt.y, r: bonePrisonRad(lv), t: 0, dur: 0.5, color: '#e8e0c8' });
-        }
+      const made = castBonePrison(run, lv);
+      if (made > 0) {
         sfx('skBone');   // 18차: 뼈 감옥 — 뼈 우리
         sc.bonePrison = bonePrisonCd(lv) * p.cdrMul;
       } else sc.bonePrison = 0.15;
@@ -11429,6 +11954,7 @@ function updatePatch10Skills(run, dt) {
   for (let i = 0; i < fs.length; i++) {
     const f = fs[i];
     if (!fusionActive(run, f.id)) continue;
+    if (f.passive || f.tier >= 2) continue;   // 30차: 소환 진화 트리(해골 군단 대장·망자의 황제)는 상시 소환형 — updateMinions 가 유지
     if (f.id === 'f_crimson') {
       // 진홍의 군주 골렘 — 주기적 전장 광역 흡혈 파동 (19차: 딜 ×1.45 · 범위 ×1.30 · 쿨 ×0.83)
       if (p10Cd(run, f.id, 1.0, dt)) {
@@ -11869,6 +12395,7 @@ function updatePatch10Projectiles(run, dt) {
     if (T === 'phoenix' && run.rng() < 0.9) addParticle(run, pr.x, pr.y, -pr.vx * 0.06 + (run.rng() - 0.5) * 46, -pr.vy * 0.06 + (run.rng() - 0.5) * 46, 0.34, 6 + run.rng() * 6, run.rng() < 0.5 ? '#ff8a3c' : '#ffd166');
     if (T === 'frostarrow' && run.rng() < 0.85) addParticle(run, pr.x, pr.y, -pr.vx * 0.05 + (run.rng() - 0.5) * 26, -pr.vy * 0.05 + (run.rng() - 0.5) * 26, 0.3, 5 + run.rng() * 4, run.rng() < 0.5 ? '#bfefff' : '#ffffff');
     if (T === 'soulspear' && run.rng() < 0.85) addParticle(run, pr.x, pr.y, -pr.vx * 0.05 + (run.rng() - 0.5) * 30, -pr.vy * 0.05 + (run.rng() - 0.5) * 30, 0.3, 5 + run.rng() * 4, run.rng() < 0.5 ? '#7dffd0' : '#ffffff');
+    if (T === 'elembolt' && run.rng() < 0.8) addParticle(run, pr.x, pr.y, -pr.vx * 0.05 + (run.rng() - 0.5) * 26, -pr.vy * 0.05 + (run.rng() - 0.5) * 26, 0.26, 4 + run.rng() * 3, pr.color);   // 30차: 해골 마법사 3원소 볼트 꼬리
     const list = queryEnemies(run, pr.x, pr.y, pr.r + 30, []);
     let removed = false;
     for (let j = 0; j < list.length; j++) {
@@ -11905,6 +12432,15 @@ function updatePatch10Projectiles(run, dt) {
         }
         if (pr.burn && !e.dead) applyBurn(e, pr.burn.dps, pr.burn.t);
         sfx('boom');
+        pr.hit.add(e.uid); pr.pierce--;
+        if (pr.pierce <= 0) { arr.splice(i, 1); removed = true; break; }
+      } else if (T === 'elembolt') {
+        hurtEnemy(run, e, pr.dmg, pr.ang || Math.atan2(pr.vy, pr.vx), 30, null);
+        if (!e.dead) {
+          if (pr.burn) applyBurn(e, pr.burn.dps, pr.burn.t);
+          if (pr.slow) { e.slowT = Math.max(e.slowT || 0, pr.slow.t); e.slowF = Math.max(e.slowF || 0, pr.slow.f); }
+          if (pr.poison) applyPoison(e, pr.poison.dps, pr.poison.t);
+        }
         pr.hit.add(e.uid); pr.pierce--;
         if (pr.pierce <= 0) { arr.splice(i, 1); removed = true; break; }
       } else if (T === 'soulspear') {
@@ -12287,20 +12823,90 @@ function drawPatch10Fx(c, f, e, prog, q) {
     c.fillStyle = hexA('#fff8e0', 0.7 * e); c.beginPath(); c.ellipse(0, 14, 18, 6, 0, 0, TAU); c.fill();
     c.restore();
   } else if (f.type === 'boneprison') {
+    // 30차: 갈비뼈 감옥 아치가 땅에서 솟아오름 — 흰 뼈 창살 아치 + 보랏빛 먼지
     c.save(); c.translate(f.x, f.y);
-    const grow = clamp(prog * 2.2, 0, 1);
-    const gg = c.createRadialGradient(0, 0, 0, 0, 0, f.r);
-    gg.addColorStop(0, hexA('#ff7a8a', 0.22 * e)); gg.addColorStop(0.7, hexA('#8a3a6a', 0.16 * e)); gg.addColorStop(1, hexA('#8a3a6a', 0));
-    c.fillStyle = gg; c.beginPath(); c.arc(0, 0, f.r, 0, TAU); c.fill();
-    for (let k = 0; k < 9; k++) {
-      const a = k * TAU / 9 + hash01(k * 2.1 + 0.4) * 0.2;
-      c.save(); c.translate(Math.cos(a) * f.r, Math.sin(a) * f.r * 0.76); c.rotate(a + Math.PI);
-      const len = (30 + 14 * hash01(k * 3.7)) * grow;
-      c.fillStyle = '#f2f8ec'; c.beginPath(); c.moveTo(0, -7); c.lineTo(len, 0); c.lineTo(0, 7); c.lineTo(-6, 0); c.closePath(); c.fill();
-      c.fillStyle = '#b8c0a8'; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.lineTo(0, 7); c.closePath(); c.fill();
+    const grow = clamp(prog * 1.9, 0, 1), fade = clamp(1.6 - prog * 1.2, 0, 1);
+    const R = f.r || 40, H = (50 + 10 * hash01((f.seed || 1) * 1.7)) * grow;
+    const gg = c.createRadialGradient(0, 2, 2, 0, 2, R * 1.6);
+    gg.addColorStop(0, hexA('#f2f8ec', 0.26 * fade)); gg.addColorStop(0.6, hexA('#b9a8e0', 0.12 * fade)); gg.addColorStop(1, 'rgba(180,160,240,0)');
+    c.fillStyle = gg; c.beginPath(); c.ellipse(0, 4, R * 1.6, R, 0, 0, TAU); c.fill();
+    for (let k = 0; k < 4; k++) {
+      const u = (k - 1.5) / 1.6, ox = u * R * 0.5, lift = H * (0.8 + 0.2 * (1 - Math.abs(u)));
+      c.strokeStyle = hexA(k % 2 ? '#fffdf2' : '#d8cfb4', 0.95 * fade); c.lineWidth = 4.4; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(-R * 0.92, 6); c.bezierCurveTo(-R * 0.7 + ox, -lift * 0.9, ox * 1.4, -lift * 1.42, R * 0.92, 6); c.stroke();
+    }
+    c.lineCap = 'butt';
+    c.restore();
+  } else if (f.type === 'prisonpull') {
+    // 끌려오는 뼈 사슬 — 시작점 → 감옥 중심
+    const dx = f.x2 - f.x1, dy = f.y2 - f.y1;
+    const sx1 = f.x1 + dx * prog * 0.8, sy1 = f.y1 + dy * prog * 0.8, sx2 = f.x1 + dx * (0.25 + 0.75 * prog), sy2 = f.y1 + dy * (0.25 + 0.75 * prog);
+    c.save(); c.lineCap = 'round';
+    c.strokeStyle = hexA('#8f8870', 0.5 * e); c.lineWidth = 5; c.beginPath(); c.moveTo(sx1, sy1); c.lineTo(sx2, sy2); c.stroke();
+    c.strokeStyle = hexA('#fffdf2', 0.9 * e); c.lineWidth = 2.4; c.beginPath(); c.moveTo(sx1, sy1); c.lineTo(sx2, sy2); c.stroke();
+    for (let k = 0; k < 3; k++) { const u = 0.3 + k * 0.22, px = f.x1 + dx * (u + prog * 0.25), py = f.y1 + dy * (u + prog * 0.25); c.fillStyle = hexA('#f2f8ec', 0.9 * e); c.beginPath(); c.arc(px, py, 2.6 - k * 0.5, 0, TAU); c.fill(); }
+    c.lineCap = 'butt'; c.restore();
+  } else if (f.type === 'boneprisonburst') {
+    // 종료 — 뼈 파편이 사방으로 튀는 폭발
+    c.save(); c.translate(f.x, f.y);
+    const R2 = f.r * (0.35 + 0.75 * prog);
+    const bg3 = c.createRadialGradient(0, 0, 0, 0, 0, R2);
+    bg3.addColorStop(0, hexA('#fffdf2', 0.85 * e * e)); bg3.addColorStop(0.5, hexA('#e8e0c8', 0.32 * e)); bg3.addColorStop(1, 'rgba(200,190,160,0)');
+    c.fillStyle = bg3; c.beginPath(); c.arc(0, 0, R2, 0, TAU); c.fill();
+    for (let k = 0; k < 14; k++) {
+      const a = k * TAU / 14 + hash01(k * 2.7 + (f.seed || 1)) * 0.4, d = R2 * (0.45 + 0.55 * hash01(k * 3.9 + 0.3));
+      c.save(); c.translate(Math.cos(a) * d, Math.sin(a) * d); c.rotate(a + prog * 4);
+      c.fillStyle = hexA(k % 2 ? '#fffdf2' : '#cfc8b0', 0.95 * e);
+      c.beginPath(); c.moveTo(9 * e + 3, 0); c.lineTo(0, -3.4 * e - 1); c.lineTo(-7 * e - 2, 0); c.lineTo(0, 3.4 * e + 1); c.closePath(); c.fill();
       c.restore();
     }
     c.restore();
+  } else if (f.type === 'wraithraise') {
+    // 유령 기사 소환 — 솟아오르는 청록 영혼 기둥
+    c.save(); c.translate(f.x, f.y);
+    const h2 = 78 * prog;
+    const lg = c.createLinearGradient(0, 10, 0, -h2);
+    lg.addColorStop(0, hexA('#9fe8ff', 0)); lg.addColorStop(0.4, hexA('#9fe8ff', 0.4 * e)); lg.addColorStop(1, hexA('#e8fbff', 0.85 * e * e));
+    c.fillStyle = lg; c.beginPath(); c.moveTo(-15, 8); c.quadraticCurveTo(-5, -h2 * 0.6, -2, -h2); c.lineTo(2, -h2); c.quadraticCurveTo(5, -h2 * 0.6, 15, 8); c.closePath(); c.fill();
+    const rg = c.createRadialGradient(0, 4, 2, 0, 4, f.r);
+    rg.addColorStop(0, hexA('#dff6ff', 0.55 * e)); rg.addColorStop(0.6, hexA('#9fe8ff', 0.2 * e)); rg.addColorStop(1, 'rgba(120,200,255,0)');
+    c.fillStyle = rg; c.beginPath(); c.ellipse(0, 4, f.r, f.r * 0.5, 0, 0, TAU); c.fill();
+    for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + f.t * 3, d = 8 + 20 * prog; c.fillStyle = hexA(k % 2 ? '#ffffff' : '#9fe8ff', 0.9 * e); c.beginPath(); c.arc(Math.cos(a) * d, 4 - prog * 40 + Math.sin(a) * d * 0.4, 2.6 - prog, 0, TAU); c.fill(); }
+    c.restore();
+  } else if (f.type === 'emperorCurse') {
+    // 망자의 황제 — 저주 파동: 검보랏빛 안개가 퍼지며 해골 문양이 스친다
+    c.save(); c.translate(f.x, f.y);
+    const cr = f.r * (0.3 + 0.7 * prog);
+    const cg = c.createRadialGradient(0, 0, cr * 0.15, 0, 0, cr);
+    cg.addColorStop(0, hexA('#c084fc', 0.08 * e)); cg.addColorStop(0.55, hexA('#7a3ad0', 0.26 * e)); cg.addColorStop(0.85, hexA('#c084fc', 0.32 * e * e)); cg.addColorStop(1, 'rgba(140,80,220,0)');
+    c.fillStyle = cg; c.beginPath(); c.arc(0, 0, cr, 0, TAU); c.fill();
+    for (let k = 0; k < 12; k++) {
+      const a = k * TAU / 12 + (f.seed || 1) + prog * 0.6, d = cr * 0.78;
+      c.fillStyle = hexA(k % 2 ? '#e9d0ff' : '#b06bff', 0.8 * e);
+      c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d * 0.8, 3.6 * e + 1, 0, TAU); c.fill();
+      c.fillStyle = hexA('#2a0a4a', 0.9 * e); c.beginPath(); c.arc(Math.cos(a) * d - 1, Math.sin(a) * d * 0.8, 1.3 * e, 0, TAU); c.fill();
+    }
+    c.restore();
+  } else if (f.type === 'wraithdash') {
+    // 유령 기사 돌진 잔상 — 청록 일섬 궤적
+    c.save(); c.translate(f.x, f.y); c.rotate(f.ang || 0);
+    const L2 = (f.len || 135) * (0.4 + 0.6 * prog);
+    const dg = c.createLinearGradient(0, 0, L2, 0);
+    dg.addColorStop(0, hexA(f.color || '#9fe8ff', 0.06)); dg.addColorStop(0.7, hexA(f.color || '#9fe8ff', 0.4 * e)); dg.addColorStop(1, hexA('#ffffff', 0.7 * e));
+    c.fillStyle = dg; c.beginPath(); c.moveTo(0, -12 * (1 - prog * 0.5)); c.lineTo(L2, 0); c.lineTo(0, 12 * (1 - prog * 0.5)); c.closePath(); c.fill();
+    c.restore();
+  } else if (f.type === 'wraithslash' || f.type === 'generalSlash' || f.type === 'emperorSlash') {
+    // 베기 호(弧) — 유령 기사(청록) · 군단 대장(황금) · 황제(보라) 광역 참격
+    const ang = f.ang || 0, R3 = (f.r || 52) * (0.7 + 0.35 * prog);
+    const col = f.color || '#9fe8ff';
+    c.save(); c.translate(f.x, f.y);
+    c.fillStyle = hexA(col, 0.34 * e);
+    c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, R3, ang - 0.95, ang + 0.95); c.closePath(); c.fill();
+    c.strokeStyle = hexA('#ffffff', 0.85 * e); c.lineWidth = 3.4; c.lineCap = 'round';
+    c.beginPath(); c.arc(0, 0, R3 * 0.92, ang - 0.8, ang + 0.8); c.stroke();
+    c.strokeStyle = hexA(col, 0.8 * e); c.lineWidth = 7;
+    c.beginPath(); c.arc(0, 0, R3, ang - 0.92, ang + 0.92); c.stroke();
+    c.lineCap = 'butt'; c.restore();
   } else if (f.type === 'rootchain') {
     const dx = f.x2 - f.x1, dy = f.y2 - f.y1, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
     c.save(); c.lineCap = 'round';
@@ -12466,42 +13072,47 @@ function drawPatch10Ground(c, run, q) {
     for (let k = 0; k < 3; k++) { const cyc = ((t * 1.1 + k * 0.33 + i * 0.17) % 1); c.fillStyle = hexA(k % 2 ? '#9fe8ff' : '#b48cff', (1 - cyc) * 0.75 * up); c.beginPath(); c.arc(-6 + k * 6, -h * 0.2 - cyc * 26, 2.2 - cyc * 1.1, 0, TAU); c.fill(); }
     c.restore(); c.restore();
   }
-  // ── 본 프리즌: 뼈 창 우리 (18차: 입체 음영 · 균열 · 저주 불꽃) ──
+  // ── 30차 본 프리즌: 타이트한 흰 뼈 갈비뼈 감옥 (반경 40px · 아치형 창살이 솟아오름) ──
   const prs = run.prisons || [];
   for (let i = 0; i < prs.length; i++) {
-    const pr = prs[i], up = clamp(pr.t / 0.2, 0, 1) * clamp((pr.dur - pr.t) / 0.25, 0, 1);
+    const pr = prs[i], up = clamp(pr.t / 0.18, 0, 1) * clamp((pr.dur - pr.t) / 0.25, 0, 1);
     if (up <= 0) continue;
+    const R = pr.r || 40, H = 52 * up;
     c.save(); c.translate(pr.x, pr.y);
-    const gg = c.createRadialGradient(0, 0, 0, 0, 0, pr.r + 12);
-    gg.addColorStop(0, hexA('#ff5a8a', 0.24 * up)); gg.addColorStop(0.45, hexA('#8a3ae0', 0.16 * up)); gg.addColorStop(0.8, hexA('#4a8aff', 0.1 * up)); gg.addColorStop(1, 'rgba(120,70,220,0)');
-    c.fillStyle = gg; c.beginPath(); c.arc(0, 0, pr.r + 12, 0, TAU); c.fill();
-    // 바닥 뼈 균열 점선 (원형 테두리 아님 — 감옥 바닥 표시)
-    c.strokeStyle = hexA('#d8d0b4', 0.32 * up); c.lineWidth = 1.6;
-    if (c.setLineDash) c.setLineDash([6, 5]);
-    c.beginPath(); c.ellipse(0, 4, pr.r * 0.84, pr.r * 0.5, 0, 0, TAU); c.stroke();
+    // 바닥 뼈 먼지 빛 (은은한 백색-보랏빛 — 원형 테두리 아님)
+    const gg = c.createRadialGradient(0, 2, 2, 0, 2, R * 1.5);
+    gg.addColorStop(0, hexA('#f2f8ec', 0.22 * up)); gg.addColorStop(0.55, hexA('#b9a8e0', 0.10 * up)); gg.addColorStop(1, 'rgba(180,160,240,0)');
+    c.fillStyle = gg; c.beginPath(); c.ellipse(0, 4, R * 1.5, R * 0.95, 0, 0, TAU); c.fill();
+    // 감옥 바닥 뼈 고리 (점선 타원)
+    c.strokeStyle = hexA('#e8e0c8', 0.42 * up); c.lineWidth = 1.6;
+    if (c.setLineDash) c.setLineDash([5, 4]);
+    c.beginPath(); c.ellipse(0, 4, R * 0.96, R * 0.52, 0, 0, TAU); c.stroke();
     if (c.setLineDash) c.setLineDash([]);
-    for (let k = 0; k < 9; k++) {
-      const a = k * TAU / 9 + hash01(k * 2.1 + pr.seed) * 0.24;
-      c.save(); c.translate(Math.cos(a) * pr.r, Math.sin(a) * pr.r * 0.76); c.rotate(a + Math.PI);
-      const len = (36 + 14 * hash01(k * 3.7 + pr.seed)) * up;
-      // 뼈 창 — 밝은 면 그라데이션 + 음영
-      const bgrad = c.createLinearGradient(0, -8, len, 8);
-      bgrad.addColorStop(0, '#ffffff'); bgrad.addColorStop(0.4, '#f2ecd8'); bgrad.addColorStop(0.8, '#b0a88c'); bgrad.addColorStop(1, '#7a745e');
-      c.fillStyle = bgrad; c.beginPath(); c.moveTo(0, -8); c.lineTo(len, 0); c.lineTo(0, 8); c.lineTo(-8, 0); c.closePath(); c.fill();
-      c.fillStyle = 'rgba(60,52,36,.34)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.lineTo(0, 8); c.closePath(); c.fill();
-      c.strokeStyle = hexA('#ffffff', 0.5 * up); c.lineWidth = 1.2; c.beginPath(); c.moveTo(2, -5); c.lineTo(len * 0.8, -0.6); c.stroke();
-      // 뼈 균열
-      c.strokeStyle = 'rgba(70,62,46,.72)'; c.lineWidth = 1; c.beginPath(); c.moveTo(len * 0.3, -2); c.lineTo(len * 0.45, 2); c.lineTo(len * 0.6, -1); c.stroke();
-      c.fillStyle = '#ffe0e6'; c.beginPath(); c.arc(len * 0.55, -3, 2, 0, TAU); c.fill();
-      c.fillStyle = hexA(k % 2 ? '#9fe8ff' : '#ff7a9a', 0.85 * up); c.beginPath(); c.arc(len * 0.55, -3, 1 + 0.4 * Math.sin(t * 6 + k), 0, TAU); c.fill();
-      c.restore();
+    // 뒤쪽 갈비뼈 아치 5겹 — 어두운 뼈 음영
+    for (let k = 0; k < 5; k++) {
+      const u = (k - 2) / 2, ox = u * R * 0.62, lift = H * (0.72 + 0.2 * (1 - Math.abs(u)));
+      c.strokeStyle = hexA('#8f8870', 0.85 * up); c.lineWidth = 4.2; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(-R * 0.9, 5); c.bezierCurveTo(-R * 0.7 + ox, -lift * 0.9, ox * 1.4, -lift * 1.42, R * 0.9, 5); c.stroke();
     }
+    // 앞쪽 갈비뼈 창살 4겹 — 밝은 흰 뼈 + 음영 + 하이라이트
+    for (let k = 0; k < 4; k++) {
+      const u = (k - 1.5) / 1.7, ox = u * R * 0.55, lift = H * (0.82 + 0.22 * (1 - Math.abs(u)));
+      const bg2 = c.createLinearGradient(-R, -lift, R, 0);
+      bg2.addColorStop(0, '#fffdf2'); bg2.addColorStop(0.5, '#e8e0c8'); bg2.addColorStop(1, '#9d9480');
+      c.strokeStyle = bg2; c.lineWidth = 5; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(-R * 0.92, 6); c.bezierCurveTo(-R * 0.72 + ox, -lift * 0.92, ox * 1.45, -lift * 1.46, R * 0.92, 6); c.stroke();
+      c.strokeStyle = hexA('#ffffff', 0.55 * up); c.lineWidth = 1.3;
+      c.beginPath(); c.moveTo(-R * 0.86, 2); c.bezierCurveTo(-R * 0.66 + ox, -lift * 0.96, ox * 1.4, -lift * 1.5, R * 0.86, 2); c.stroke();
+    }
+    // 꼭대기 척추 뼈 + 뼈마디
+    c.fillStyle = hexA('#f8f2de', 0.95 * up); c.beginPath(); c.ellipse(0, -H * 1.28, R * 0.30, R * 0.14, 0, 0, TAU); c.fill();
+    for (let k = 0; k < 5; k++) {
+      const u = (k - 2) / 2, bx = u * R * 0.56, by = -H * (0.44 + 0.34 * (1 - Math.abs(u)));
+      c.fillStyle = hexA(k % 2 ? '#fffdf2' : '#d8cfb4', 0.95 * up); c.beginPath(); c.arc(bx, by, 2.6, 0, TAU); c.fill();
+    }
+    // 뼈 틈으로 새어 나오는 저주 불티
+    for (let k = 0; k < 4; k++) { const cyc = ((pr.t * 1.1 + k * 0.25) % 1); c.fillStyle = hexA(k % 2 ? '#c9a8ff' : '#f2f8ec', (1 - cyc) * 0.75 * up); c.beginPath(); c.arc(Math.cos(k * 1.7 + (pr.seed || 1)) * R * 0.6, -H * 0.5 - cyc * 26, 2.4 - cyc * 1.2, 0, TAU); c.fill(); }
     c.restore();
-  }
-  // ── 뼈 기둥/감옥 위로 떠오르는 뼈 파편 불티 ──
-  for (let i = 0; i < prs.length; i++) {
-    const pr = prs[i];
-    for (let k = 0; k < 4; k++) { const cyc = ((pr.t * 0.9 + k * 0.25) % 1); const a = k * 1.7 + pr.seed; c.fillStyle = hexA('#f2f8ec', (1 - cyc) * 0.75); c.beginPath(); c.arc(pr.x + Math.cos(a) * pr.r * 0.8, pr.y + Math.sin(a) * pr.r * 0.5 - cyc * 30, 2.6 - cyc * 1.4, 0, TAU); c.fill(); }
   }
 }
 
@@ -12670,6 +13281,18 @@ function drawPatch10Proj(c, pr) {
       c.fillStyle = hexA('#b06bff', 0.5); c.beginPath(); c.moveTo(-6, 10); c.quadraticCurveTo(dir * 10, 24, dir * 4, 34); c.quadraticCurveTo(dir * 14, 20, 6, 10); c.closePath(); c.fill();
       c.restore();
     }
+  } else if (pr.type === 'elembolt') {
+    // 30차: 해골 마법사 3원소 볼트 — 화염(주황)·냉기(청록)·독(연둣빛) 구체 + 꼬리
+    const a = pr.ang || Math.atan2(pr.vy, pr.vx);
+    const col = pr.color || '#ff8a3c';
+    c.save(); c.translate(pr.x, pr.y); c.rotate(a);
+    const gl = c.createRadialGradient(0, 0, 1, 0, 0, pr.r + 10);
+    gl.addColorStop(0, hexA('#ffffff', 0.85)); gl.addColorStop(0.45, hexA(col, 0.6)); gl.addColorStop(1, hexA(col, 0));
+    c.fillStyle = gl; c.beginPath(); c.arc(0, 0, pr.r + 10, 0, TAU); c.fill();
+    c.fillStyle = hexA(col, 0.55); c.beginPath(); c.moveTo(pr.r * 0.5, -pr.r * 0.7); c.lineTo(-pr.r * 2.8, 0); c.lineTo(pr.r * 0.5, pr.r * 0.7); c.closePath(); c.fill();
+    c.fillStyle = hexA(col, 0.95); c.beginPath(); c.moveTo(pr.r * 1.4, 0); c.lineTo(0, -pr.r * 0.85); c.lineTo(-pr.r * 0.6, 0); c.lineTo(0, pr.r * 0.85); c.closePath(); c.fill();
+    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(pr.r * 0.25, 0, pr.r * 0.4, 0, TAU); c.fill();
+    c.restore();
   } else if (pr.type === 'soulspear') {
     const a = pr.ang || Math.atan2(pr.vy, pr.vx);
     c.save(); c.translate(pr.x, pr.y); c.rotate(a);
@@ -12956,27 +13579,67 @@ function renderRecipeList(runObj) {
   let h = '';
   for (let i = 0; i < fs.length; i++) {
     const f = fs[i];
+    if (f.tier >= 2) continue;   // 30차: 2차 최종 합체는 아래 2단계 트리 블록에서 표시
     const done = fusionActive(r, f.id);
+    const raReq = fusionReqLvOf(f.a), rbReq = fusionReqLvOf(f.b);
     const la = r.lv[f.a] || 0, lb = r.lv[f.b] || 0;
-    const ra = Math.min(5, la), rb = Math.min(5, lb);
-    const ready = !done && la >= 5 && lb >= 5;
+    const ra = Math.min(raReq, la), rb = Math.min(rbReq, lb);
+    const ready = !done && la >= raReq && lb >= rbReq && !materialFused(r, f.a) && !materialFused(r, f.b);
     const state = done ? '완성 ✓' : (ready ? '조합 가능!' : '진행 중');
     const stCls = done ? 'done' : (ready ? 'ready' : '');
-    const pA = 'Lv.' + ra + '/5' + (la >= 5 ? ' ✓' : '');
-    const pB = 'Lv.' + rb + '/5' + (lb >= 5 ? ' ✓' : '');
+    const pA = 'Lv.' + ra + '/' + raReq + (la >= raReq ? ' ✓' : '');
+    const pB = 'Lv.' + rb + '/' + rbReq + (lb >= rbReq ? ' ✓' : '');
     h += '<div class="rcard ' + stCls + '">' +
       '<div class="rhead"><span class="rgly">' + skillArtImg(f.id) + '</span>' +
       '<b class="rname">' + escHtml(f.name) + '</b><span class="rstate ' + stCls + '">' + state + '</span></div>' +
-      '<div class="rneed"><span class="rpart' + (la >= 5 ? ' ok' : '') + '">' + skillArtImg(f.a) + escHtml(UPGRADES[f.a].name) + ' <b>' + pA + '</b></span>' +
+      '<div class="rneed"><span class="rpart' + (la >= raReq ? ' ok' : '') + '">' + skillArtImg(f.a) + escHtml(UPGRADES[f.a].name) + ' <b>' + pA + '</b></span>' +
       '<span class="rplus">+</span>' +
-      '<span class="rpart' + (lb >= 5 ? ' ok' : '') + '">' + skillArtImg(f.b) + escHtml(UPGRADES[f.b].name) + ' <b>' + pB + '</b></span></div>' +
+      '<span class="rpart' + (lb >= rbReq ? ' ok' : '') + '">' + skillArtImg(f.b) + escHtml(UPGRADES[f.b].name) + ' <b>' + pB + '</b></span></div>' +
       '<div class="rdesc">' + escHtml(f.desc) + '</div></div>';
+  }
+  /* 30차: ☠️ 2단계 소환 진화 트리 (넥로맨서) — 1차 해골 군단 대장 → 2차 최종 망자의 황제 */
+  const gen = FUSION_BY_ID.f_skelGeneral, emp = FUSION_BY_ID.f_undeadEmperor;
+  if (r.hero && r.hero.id === 'necro' && gen && emp) {
+    const empFus = r.fusions && r.fusions.f_undeadEmperor;
+    const genDone = fusionActive(r, gen.id), empDone = fusionActive(r, emp.id);
+    const genUsed = !!(empFus || materialFused(r, gen.id));
+    const la = r.lv.hero_necro || 0, lb = r.lv.skelMage || 0;
+    const genReady = !genDone && !genUsed && la >= 3 && lb >= 3;
+    const genCls = (genDone || genUsed) ? 'done' : (genReady ? 'ready' : '');
+    const genState = genUsed ? '합체 ✓' : (genDone ? '완성 ✓' : (genReady ? '조합 가능!' : '진행 중'));
+    const empB = empFus ? empFus.b : null;
+    const wl = r.lv.wraithKnight || 0, bg = r.lv.bloodGolem || 0;
+    const genAvail = genDone && !empDone && !materialFused(r, 'f_skelGeneral');
+    const empReady = genAvail && (wl >= 3 || bg >= 3);
+    const empCls = empDone ? 'done' : (empReady ? 'ready' : '');
+    const empState = empDone ? '완성 ✓' : (empReady ? '조합 가능!' : '진행 중');
+    const partHtml = function (pid, ok, txt) {
+      return '<span class="rpart' + (ok ? ' ok' : '') + '">' + skillArtImg(pid) + escHtml(UPGRADES[pid].name) + ' <b>' + txt + '</b></span>';
+    };
+    const t1 = 'Lv.' + Math.min(3, la) + '/3' + (la >= 3 ? ' ✓' : ''), t2 = 'Lv.' + Math.min(3, lb) + '/3' + (lb >= 3 ? ' ✓' : '');
+    const gTxt = (genDone || empDone) ? '보유 ✓' : '미보유';
+    const wTxt = empB === 'bloodGolem' ? '합체 사용' : ('Lv.' + Math.min(3, wl) + '/3' + (wl >= 3 ? ' ✓' : ''));
+    const bTxt = empB === 'wraithKnight' ? '합체 사용' : ('Lv.' + Math.min(3, bg) + '/3' + (bg >= 3 ? ' ✓' : ''));
+    h += '<div class="rtree">' +
+      '<div class="rtree-title">☠️ 2단계 소환 진화 트리 <small>해골 병사·해골 마법사·유령 기사·블러드 골렘 = Lv.3 만렙</small></div>' +
+      '<div class="rcard rstage rstage1 ' + genCls + '">' +
+        '<div class="rhead"><span class="rstage-tag">1차 융합</span><span class="rgly">' + skillArtImg(gen.id) + '</span>' +
+        '<b class="rname">' + escHtml(gen.name) + '</b><span class="rstate ' + genCls + '">' + genState + '</span></div>' +
+        '<div class="rneed">' + partHtml('hero_necro', la >= 3, t1) + '<span class="rplus">+</span>' + partHtml('skelMage', lb >= 3, t2) + '</div>' +
+        '<div class="rdesc">' + escHtml(gen.desc) + '</div></div>' +
+      '<div class="rarrow" aria-hidden="true">▼</div>' +
+      '<div class="rcard rstage rstage2 ' + empCls + '">' +
+        '<div class="rhead"><span class="rstage-tag">2차 최종 합체</span><span class="rgly">' + skillArtImg(emp.id) + '</span>' +
+        '<b class="rname">' + escHtml(emp.name) + '</b><span class="rstate ' + empCls + '">' + empState + '</span></div>' +
+        '<div class="rneed">' + partHtml('f_skelGeneral', genDone || empDone, gTxt) + '<span class="rplus">+</span>' + partHtml('wraithKnight', wl >= 3 || empB === 'wraithKnight', wTxt) + '<span class="ror">또는</span>' + partHtml('bloodGolem', bg >= 3 || empB === 'bloodGolem', bTxt) + '</div>' +
+        '<div class="rdesc">' + escHtml(emp.desc) + '</div></div>' +
+      '</div>';
   }
   return h;
 }
 function openRecipeModal() {
   if (!run) return false;
-  const sub = $('recipeSub'); if (sub) sub.textContent = run.hero.name + ' · 융합 레시피 ' + heroFusions(run.hero.id).length + '종 · 재료 둘 다 Lv.5 → 초월 슬롯 1개';
+  const sub = $('recipeSub'); if (sub) sub.textContent = run.hero.name + ' · 융합 레시피 ' + heroFusions(run.hero.id).length + '종 · 재료 만렙(Lv.3/5) → 초월 슬롯 1개' + (run.hero.id === 'necro' ? ' · ☠️ 2단계 합체 트리' : '');
   const list = $('recipeList'); if (list) list.innerHTML = renderRecipeList(run);
   showEl('recipeScreen');
   return true;
@@ -13666,6 +14329,19 @@ function allyTint(src) {
     const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
     g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(90,220,150,0.42)'; g.fillRect(0, 0, cv.width, cv.height);
     IMG_ALLY[src] = cv; return cv;
+  } catch (e) { return null; }
+}
+
+const IMG_ALLY_COLOR = {};
+function allyTintColor(src, rgba) {
+  const key = src + '|' + rgba;
+  if (IMG_ALLY_COLOR[key]) return IMG_ALLY_COLOR[key];
+  const im = IMG[src]; if (!im || !im.width) return null;
+  try {
+    const cv = document.createElement('canvas'); cv.width = im.naturalWidth || im.width; cv.height = im.naturalHeight || im.height;
+    const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
+    g.globalCompositeOperation = 'source-atop'; g.fillStyle = rgba; g.fillRect(0, 0, cv.width, cv.height);
+    IMG_ALLY_COLOR[key] = cv; return cv;
   } catch (e) { return null; }
 }
 
@@ -14863,7 +15539,7 @@ function drawEnemy(c, run, e, q) {
     const wi = whiteImg(def.sprite);
     if (wi) drawSprite(c, wi, e.x, e.y, def.size * (e.elite ? 1.28 : 1), e.face < 0, clamp(e.flash / 0.14, 0, 1) * (isBoss ? 0.5 : 0.8), 0.8);
   }
-  if (e.rootT > 0) drawRootVines(c, e, run.time);
+  if (e.rootT > 0 && !e.prisoned) drawRootVines(c, e, run.time);   // 30차: 갈비뼈 감옥에 갇힌 적은 초록 덩굴 없이 흰 뼈 창살만
   if (e.curseT > 0) drawCurseSigil(c, e, run.time);
   if (e.skullT > 0) drawSkullMark(c, e, run.time);
   if (e.burn && e.burn.t > 0) {
@@ -14878,8 +15554,96 @@ function drawEnemy(c, run, e, q) {
 }
 
 function drawMinion(c, run, m, q) {
+  const k = m.extra ? 'skel' : (m.kind || 'skel');
+  const t = run.time || 0;
+  const bob = Math.sin(t * 4 + m.uid * 1.3) * 1.4;
+  if (k === 'emperor') {
+    /* 망자의 황제 — 칠흑 왕관 초대형 언데드 (리치 킹 원화 + 보랏빛 군주 오라 + 칠흑 왕관) */
+    if (q.shadows) { c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(m.x, m.y + 20, 30, 10, 0, 0, TAU); c.fill(); }
+    const gg = c.createRadialGradient(m.x, m.y - 12, 6, m.x, m.y - 12, 84);
+    gg.addColorStop(0, hexA('#c084fc', 0.4)); gg.addColorStop(0.5, hexA('#6a2ab0', 0.2)); gg.addColorStop(1, 'rgba(90,40,160,0)');
+    c.fillStyle = gg; c.beginPath(); c.arc(m.x, m.y - 12, 84, 0, TAU); c.fill();
+    c.save(); c.translate(m.x, m.y + 16); c.rotate(t * 0.8);
+    for (let j = 0; j < 8; j++) { const a = j * TAU / 8; c.fillStyle = hexA(j % 2 ? '#e9d0ff' : '#9a5aff', 0.5); c.beginPath(); c.arc(Math.cos(a) * 34, Math.sin(a) * 12, 2.6, 0, TAU); c.fill(); }
+    c.restore();
+    const im = allyTintColor('assets/boss_lichking.png', 'rgba(170,110,255,0.42)') || IMG['assets/boss_lichking.png'];
+    if (m.spawnT > 0) c.globalAlpha = clamp(1 - m.spawnT / 0.45, 0.25, 1);
+    drawSprite(c, im, m.x, m.y + bob * 0.6, 104, m.face < 0, 1, 0.8);
+    c.globalAlpha = 1;
+    const cy = m.y - 80 + bob * 0.6;
+    c.fillStyle = '#1a0f26'; c.strokeStyle = '#c9a8ff'; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(m.x - 18, cy + 10); c.lineTo(m.x - 20, cy - 8); c.lineTo(m.x - 9, cy + 1); c.lineTo(m.x, cy - 14); c.lineTo(m.x + 9, cy + 1); c.lineTo(m.x + 20, cy - 8); c.lineTo(m.x + 18, cy + 10); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#d8b4fe'; c.beginPath(); c.arc(m.x, cy - 4, 2.4, 0, TAU); c.fill();
+    return;
+  }
+  if (k === 'general') {
+    /* 해골 군단 대장 — 거대 해골 지휘관 + 황금 왕관 + 뼈 대검 */
+    if (q.shadows) { c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(m.x, m.y + 16, 22, 8, 0, 0, TAU); c.fill(); }
+    const gg = c.createRadialGradient(m.x, m.y - 6, 4, m.x, m.y - 6, 56);
+    gg.addColorStop(0, hexA('#ffe27a', 0.3)); gg.addColorStop(0.6, hexA('#b88a2a', 0.12)); gg.addColorStop(1, 'rgba(180,140,40,0)');
+    c.fillStyle = gg; c.beginPath(); c.arc(m.x, m.y - 6, 56, 0, TAU); c.fill();
+    const baseIm = allyTint('assets/mob_skeleton.png') || IMG['assets/mob_skeleton.png'];
+    if (m.spawnT > 0) c.globalAlpha = clamp(1 - m.spawnT / 0.45, 0.25, 1);
+    drawSprite(c, baseIm, m.x, m.y + bob * 0.5, 62, m.face < 0, 1, 0.8);
+    c.globalAlpha = 1;
+    const cy = m.y - 46 + bob * 0.5;
+    c.fillStyle = '#e8b84a'; c.beginPath(); c.moveTo(m.x - 12, cy + 7); c.lineTo(m.x - 13, cy - 5); c.lineTo(m.x - 5, cy + 1); c.lineTo(m.x, cy - 9); c.lineTo(m.x + 5, cy + 1); c.lineTo(m.x + 13, cy - 5); c.lineTo(m.x + 12, cy + 7); c.closePath(); c.fill();
+    c.fillStyle = '#ff5a4a'; c.beginPath(); c.arc(m.x, cy + 1, 1.8, 0, TAU); c.fill();
+    c.save(); c.translate(m.x + (m.face < 0 ? -1 : 1) * 16, m.y - 6); c.rotate((m.face < 0 ? -1 : 1) * -0.7 + Math.sin(t * 3 + m.uid) * 0.06);
+    c.fillStyle = '#f2f8ec'; c.fillRect(-2.4, -26, 4.8, 32); c.fillStyle = '#b8c0a8'; c.fillRect(0, -26, 2.4, 32);
+    c.restore();
+    return;
+  }
+  if (k === 'guard') {
+    /* 방패 해골 전사 (불사 근위대) */
+    if (q.shadows) { c.fillStyle = 'rgba(0,0,0,.32)'; c.beginPath(); c.ellipse(m.x, m.y + 8, 10, 3.8, 0, 0, TAU); c.fill(); }
+    c.fillStyle = hexA('#ffe27a', 0.14); c.beginPath(); c.ellipse(m.x, m.y + 2, 13, 8, 0, 0, TAU); c.fill();
+    const baseIm = allyTint('assets/mob_skeleton.png') || IMG['assets/mob_skeleton.png'];
+    if (m.spawnT > 0) c.globalAlpha = clamp(1 - m.spawnT / 0.35, 0.2, 1);
+    drawSprite(c, baseIm, m.x, m.y, 34, m.face < 0, 1, 0.8);
+    c.globalAlpha = 1;
+    const sx = m.x + (m.face < 0 ? -1 : 1) * 10;
+    c.fillStyle = '#e8e0c8'; c.strokeStyle = '#ffe27a'; c.lineWidth = 1.4;
+    c.beginPath(); c.ellipse(sx, m.y - 2, 6, 9, 0, 0, TAU); c.fill(); c.stroke();
+    c.fillStyle = '#8f8870'; c.beginPath(); c.arc(sx, m.y - 2, 1.8, 0, TAU); c.fill();
+    return;
+  }
+  if (k === 'mage' || k === 'squadMage') {
+    /* 해골 마법사 — 어두운 로브 + 허공에 떠 있는 3원소 오브 */
+    if (q.shadows) { c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(m.x, m.y + 8, 9, 3.4, 0, 0, TAU); c.fill(); }
+    const elem = SUMMON_ELEMS[(m.elemIdx != null ? m.elemIdx : (m.uid % 3)) % 3];
+    const col = SUMMON_ELEM_COL[elem] || '#ff8a3c';
+    const og = c.createRadialGradient(m.x, m.y, 2, m.x, m.y, 24);
+    og.addColorStop(0, hexA(col, 0.3)); og.addColorStop(1, hexA(col, 0));
+    c.fillStyle = og; c.beginPath(); c.arc(m.x, m.y, 24, 0, TAU); c.fill();
+    const baseIm = allyTint('assets/mob_skeleton.png') || IMG['assets/mob_skeleton.png'];
+    if (m.spawnT > 0) c.globalAlpha = clamp(1 - m.spawnT / 0.35, 0.2, 1);
+    drawSprite(c, baseIm, m.x, m.y, k === 'squadMage' ? 34 : 30, m.face < 0, 1, 0.8);
+    c.globalAlpha = 1;
+    c.fillStyle = 'rgba(24,16,40,.82)'; c.beginPath(); c.moveTo(m.x - 9, m.y + 8); c.lineTo(m.x, m.y - 18); c.lineTo(m.x + 9, m.y + 8); c.closePath(); c.fill();
+    c.fillStyle = hexA(col, 0.9); c.beginPath(); c.arc(m.x + (m.face < 0 ? -1 : 1) * 11, m.y - 12 + Math.sin(t * 4 + m.uid) * 2, 3.6, 0, TAU); c.fill();
+    c.fillStyle = hexA('#ffffff', 0.9); c.beginPath(); c.arc(m.x + (m.face < 0 ? -1 : 1) * 11 - 1, m.y - 13 + Math.sin(t * 4 + m.uid) * 2, 1.3, 0, TAU); c.fill();
+    return;
+  }
+  if (k === 'wraith' || k === 'cav') {
+    /* 유령 기사 / 유령 기병 — 반투명 청록 기사 (데스나이트 원화) + 영혼 불꽃 */
+    if (q.shadows) { c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(m.x, m.y + 10, 12, 4.4, 0, 0, TAU); c.fill(); }
+    const gg = c.createRadialGradient(m.x, m.y - 4, 2, m.x, m.y - 4, 42);
+    gg.addColorStop(0, hexA('#9fe8ff', 0.34)); gg.addColorStop(0.6, hexA('#3a8ad0', 0.14)); gg.addColorStop(1, 'rgba(80,160,230,0)');
+    c.fillStyle = gg; c.beginPath(); c.arc(m.x, m.y - 4, 42, 0, TAU); c.fill();
+    const wim = allyTintColor('assets/boss_deathknight.png', 'rgba(120,220,255,0.55)') || IMG['assets/boss_deathknight.png'];
+    if (m.spawnT > 0) c.globalAlpha = clamp(1 - m.spawnT / 0.4, 0.25, 1); else c.globalAlpha = 0.88 + 0.08 * Math.sin(t * 5 + m.uid);
+    drawSprite(c, wim, m.x, m.y + bob * 0.4, k === 'cav' ? 52 : 46, m.face < 0, 1, 0.8);
+    c.globalAlpha = 1;
+    if (k === 'cav') {
+      for (let j = 0; j < 3; j++) { const cyc = ((t * 1.6 + j * 0.33 + m.uid * 0.1) % 1); c.fillStyle = hexA('#9fe8ff', (1 - cyc) * 0.5); c.beginPath(); c.arc(m.x - (m.face < 0 ? -1 : 1) * (8 + cyc * 20), m.y + 4 + Math.sin(t * 6 + j) * 3, 3.4 - cyc * 1.8, 0, TAU); c.fill(); }
+    }
+    if (m.dash) { c.strokeStyle = hexA('#e8fbff', 0.8); c.lineWidth = 2.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(m.x - Math.cos(m.dash.ang) * 26, m.y - 4 - Math.sin(m.dash.ang) * 26); c.lineTo(m.x, m.y - 4); c.stroke(); c.lineCap = 'butt'; }
+    return;
+  }
+  /* 해골 병사 (기본 · 영혼 수확 임시 해골) */
   if (q.shadows) { c.fillStyle = 'rgba(0,0,0,.32)'; c.beginPath(); c.ellipse(m.x, m.y + 8, 9, 3.6, 0, 0, TAU); c.fill(); }
-  c.fillStyle = 'rgba(125,255,176,.16)'; c.beginPath(); c.ellipse(m.x, m.y + 2, 12, 8, 0, 0, TAU); c.fill();
+  c.fillStyle = m.extra ? 'rgba(160,220,255,.2)' : 'rgba(125,255,176,.16)'; c.beginPath(); c.ellipse(m.x, m.y + 2, 12, 8, 0, 0, TAU); c.fill();
   const im = allyTint('assets/mob_skeleton.png') || IMG['assets/mob_skeleton.png'];
   if (m.spawnT > 0) c.globalAlpha = clamp(1 - m.spawnT / 0.35, 0.2, 1);
   drawSprite(c, im, m.x, m.y, 32, m.face < 0, 1, 0.8);
@@ -15711,7 +16475,7 @@ function drawGolem(c, run, g, q) {
   const crimson = fusionActive(run, 'f_crimson');
   if (crimson) { const cg = c.createRadialGradient(g.x, g.y - 6, 6, g.x, g.y - 6, 58); cg.addColorStop(0, hexA('#ff2a4a', 0.34)); cg.addColorStop(0.6, hexA('#8a0f1e', 0.16)); cg.addColorStop(1, hexA('#8a0f1e', 0)); c.fillStyle = cg; c.beginPath(); c.arc(g.x, g.y - 6, 58, 0, TAU); c.fill(); }
   if (g.spawnT > 0) c.globalAlpha = clamp(1 - g.spawnT / 0.45, 0.25, 1);
-  drawSprite(c, im, g.x, g.y + (g.bob || 0) * 0.5, crimson ? 80 : 64, g.face < 0, 1, 0.8);
+  drawSprite(c, im, g.x, g.y + (g.bob || 0) * 0.5, fusionActive(run, 'f_undeadEmperor') ? 104 : (crimson ? 80 : 64), g.face < 0, 1, 0.8);
   c.globalAlpha = 1;
 }
 
@@ -20246,10 +21010,10 @@ function openLevelScreen() {
       (c.paragon ? '<span class="parglyph" style="color:' + c.color + '" aria-hidden="true">' + (c.glyph || '✦') + '</span>' : skPrevHtml(c.id, c.id !== 'heal' ? (c.next || 0) : 0)) +   // 28차: 귀여운 PNG 미리보기
       '<span class="cbody"><span class="ctop">' +
       (c.paragon ? '<span class="gname" style="color:' + c.color + '">무한 성장' + (c.cur ? ' ×' + c.cur : '') + '</span>'
-                : (c.fusion ? '<span class="gname fname">융합 진화</span>'
+                : (c.fusion ? '<span class="gname fname">' + (c.fusionTier >= 2 ? '2차 최종 합체' : '융합 진화') + '</span>'
                 : (c.id !== 'heal' ? '<span class="gname" style="color:' + gd.color + '">' + escHtml(gd.name) + (c.gradeUp && g > 0 ? ' ▲' : '') + '</span>' : ''))) +
       '<span class="cname' + (c.fusion ? ' fusion' : '') + '">' + escHtml(c.name) + '</span>' +
-      '<span class="clv ' + (c.fusion || c.evoReady ? 'evo' : c.badgeCls) + '">' + escHtml(c.fusion ? '초월 슬롯' : (c.evoReady ? '진화 준비' : c.badge)) + '</span></span>' +
+      '<span class="clv ' + (c.fusion || c.evoReady ? 'evo' : c.badgeCls) + '">' + escHtml(c.fusion ? (c.fusionTier >= 2 ? '전설 초월' : '초월 슬롯') : (c.evoReady ? '진화 준비' : c.badge)) + '</span></span>' +
       '<span class="cdesc">' + escHtml(c.desc) + '</span>' +
       (c.gain ? '<span class="cgain">▲ ' + escHtml(c.gain) + '</span>' : '');
     if (c.hint) html += '<span class="chint' + (c.hintHot ? ' hot' : '') + '">' + escHtml(c.hint) + '</span>';
@@ -21945,6 +22709,10 @@ const API = {
   rollGrade: rollGrade, rollOpt: rollOpt, makeItem: makeItem, cloneItem: cloneItem, validItem: validItem, dismantleValues: dismantleValues,
   spawnGround: spawnGround, rollDrops: rollDrops, pullAll: pullAll, applyMeringue: applyMeringue, collectGround: collectGround, updateGround: updateGround,
   spawnMinion: spawnMinion, minionTargetCount: minionTargetCount, corpseExplode: corpseExplode, updateMinions: updateMinions, applyBurn: applyBurn,
+  /* 30차 API: 다종 소환 편대(해골 마법사·유령 기사·해골 군단 대장·망자의 황제) */
+  necroSummonPlan: necroSummonPlan, summonAuraMul: summonAuraMul, summonDmgMul: summonDmgMul,
+  spawnSkelMage: spawnSkelMage, spawnWraithKnight: spawnWraithKnight, spawnSquadUnit: spawnSquadUnit, wraithKnightOnKill: wraithKnightOnKill,
+  castBonePrison: castBonePrison, releaseBonePrison: releaseBonePrison, allyTintColor: allyTintColor,
   commitLoot: commitLoot, itemName: itemName, itemMainText: itemMainText, itemMainStatShort: itemMainStatShort, itemMainStatVal: itemMainStatVal, itemShortStatAbbr: itemShortStatAbbr, itemOptsText: itemOptsText, optText: optText,
   ENH_AWAKE_MUL: ENH_AWAKE_MUL, enhAwakeShort: enhAwakeShort, enhJumpAwakeLine: enhJumpAwakeLine,
   equipItem: equipItem, equipItemAsClass: equipItemAsClass, unequipSlot: unequipSlot, toggleLock: toggleLock, dismantleItem: dismantleItem, enhanceCost: enhanceCost, enhanceItem: enhanceItem,
@@ -22011,6 +22779,8 @@ const API = {
   /* 19차: 융합 12종 초월 상향 API */
   FUSION_P19: FUSION_P19, FUSION_PARTNER_DRAFT_MUL: FUSION_PARTNER_DRAFT_MUL, fusionBoostOf: fusionBoostOf, fusionCastFlare: fusionCastFlare, p10DraftWeight: p10DraftWeight,
   heroFusions: heroFusions, fusionHintOf: fusionHintOf, activeSlotIds: activeSlotIds, activeSlotCount: activeSlotCount, applyFusion: applyFusion,
+  /* 30차 API: 2단계 소환 합체 트리 헬퍼 */
+  fusionReqLvOf: fusionReqLvOf, fusionMatStateOf: fusionMatStateOf, fusionCombosOf: fusionCombosOf, fusionReadyPairOf: fusionReadyPairOf, fusionOptionsOfMat: fusionOptionsOfMat, FUSION_ALTS_OF_MAT: FUSION_ALTS_OF_MAT,
   fusionChoiceOf: fusionChoiceOf, p10ProduceFusionPicks: p10ProduceFusionPicks, p10MaskLv: p10MaskLv,
   updatePatch10: updatePatch10, updatePatch10Skills: updatePatch10Skills, updatePatch10Projectiles: updatePatch10Projectiles,
   castFusionSkill: castFusionSkill, handlePatch10Scheduled: handlePatch10Scheduled, thornsBurst: thornsBurst,
@@ -22076,6 +22846,10 @@ Object.assign(API.FORMULAS, {
   arrowRainTicks: arrowRainTicks, frostArrowAoe: frostArrowAoe, frostArrowCount: frostArrowCount, frostArrowSlow: frostArrowSlow, frostArrowSlowDur: frostArrowSlowDur,
   pierceLaserBeams: pierceLaserBeams, windBladesHitCd: windBladesHitCd, phoenixShotCount: phoenixShotCount, hydraRate: hydraRate,
   frostNovaWaves: frostNovaWaves, timeWarpSlow: timeWarpSlow, manaShieldBurstWaves: manaShieldBurstWaves, bonePrisonCount: bonePrisonCount,
+  /* 30차: 디아2 조폭 네크 — 소환 압축·신규 소환·본 프리즌 리워크 수식 */
+  skelMageCount: skelMageCount, skelMageMul: skelMageMul, skelMageCd: skelMageCd,
+  wraithKnightCount: wraithKnightCount, wraithKnightMul: wraithKnightMul, wraithKnightChargeKills: wraithKnightChargeKills,
+  bonePrisonPullRad: bonePrisonPullRad, bonePrisonMaxTargets: bonePrisonMaxTargets, bonePrisonDurationFor: bonePrisonDurationFor,
 });
 API.skillGain = skillGain;
 if (typeof window !== 'undefined') window.__CH = API;
