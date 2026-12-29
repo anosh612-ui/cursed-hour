@@ -296,8 +296,8 @@ button{font-family:inherit;color:inherit}
 .fclose{width:38px;height:38px;min-width:38px;border-radius:10px;border:1px solid var(--line);background:rgba(18,36,28,.92);color:var(--txt);font-size:15px;font-weight:800;cursor:pointer;padding:0}
 .fclose:active{transform:scale(.94)}
 .fgold{font:600 10.5px/1.35 var(--font-num);color:#ffd98a;text-align:center;letter-spacing:.01em;word-break:keep-all}
-.ftabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-.ftab{min-height:40px;padding:0 2px;border-radius:10px;border:1px solid var(--line);background:rgba(12,24,18,.84);color:#b8cbbd;font-size:11.5px;font-weight:800;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;overflow:hidden}
+.ftabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.ftab{min-height:40px;padding:0 1px;border-radius:10px;border:1px solid var(--line);background:rgba(12,24,18,.84);color:#b8cbbd;font-size:11px;font-weight:800;letter-spacing:-.02em;cursor:pointer;white-space:nowrap;overflow:hidden}
 .ftab.on{background:linear-gradient(180deg,#3c3218,#241b0b);border-color:#a4823f;color:#ffe2a0}
 .fmsg{min-height:15px;font-size:11px;line-height:15px;text-align:center;color:#ffd98a;word-break:keep-all}
 .fbody{display:flex;flex-direction:column;gap:6px;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0;flex:1;padding-right:2px;overscroll-behavior:contain}
@@ -373,7 +373,7 @@ button{font-family:inherit;color:inherit}
   .forge-title{font-size:16px}
   .fclose{width:34px;height:34px;min-width:34px}
   .forge-panel{padding:9px 8px 9px;gap:5px}
-  .ftab{min-height:36px;font-size:11px}
+  .ftab{min-height:36px;font-size:10.5px}
   .fslot{min-height:64px}
   .fslot .fsglyph{font-size:22px}
   .sinfo b{font-size:13px}
@@ -799,6 +799,52 @@ button{font-family:inherit;color:inherit}
 /* ✦ 글리프가 없는 폰트 대비 — CSS로 그리는 삼각형 아이콘 */
 .sl-wake-ic{display:inline-block;width:0;height:0;border-left:11px solid #dfe7e0;border-top:7px solid transparent;border-bottom:7px solid transparent;flex:0 0 auto}
 .sl-note{position:relative;z-index:2;font-size:9.5px;color:#3d4842;letter-spacing:.04em;text-align:center}
+
+/* ================= 25차: 수호의 문양 — 다크 철·황동·금빛 각인 (캔버스 블러 없음) ================= */
+.emb-coinbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.emb-coin{display:flex;align-items:center;justify-content:center;gap:3px;min-height:28px;padding:0 3px;border-radius:8px;border:1px solid #6b5528;background:linear-gradient(180deg,#221c10,#120e08);font-size:10px;font-weight:800;color:#c9b68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emb-coin b{font:800 11.5px/1 var(--font-num);color:#ffe2a0}
+.emb-coin.gold b{color:#ffd166}
+.emb-coin.dust b{color:#cfc2ff}
+.emb-coin.shard b{color:#9fd8ff}
+.emb-res{display:flex;flex-direction:column;gap:3px;padding:7px 8px 6px;border-radius:11px;border:1px solid #8a6f36;background:linear-gradient(180deg,#23262e 0%,#15181e 45%,#0b0d11 100%);box-shadow:inset 0 1px 0 rgba(255,226,160,.18),inset 0 -8px 14px rgba(0,0,0,.5);min-width:0}
+.emb-res-h{display:flex;align-items:baseline;gap:6px;min-width:0}
+.emb-res-t{flex:1;min-width:0;font-size:12px;font-weight:900;color:#ffd98a;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emb-res-lv{font-size:11px;font-weight:900;color:#ffe9b0;padding:1px 7px;border-radius:999px;border:1px solid #a4823f;background:rgba(70,50,16,.75);white-space:nowrap}
+.emb-res-now{font-size:10px;line-height:1.4;color:#cfd8e3;word-break:keep-all}
+.emb-res-next{font-size:10.5px;line-height:1.4;color:#ffd166;font-weight:800;word-break:keep-all}
+.emb-res-next b{color:#fff0c2}
+.emb-res-bar{position:relative;height:6px;border-radius:999px;border:1px solid #5a4a22;background:rgba(0,0,0,.5);overflow:hidden}
+.emb-res-bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#a8823f,#ffd166)}
+.emb-list{display:flex;flex-direction:column;gap:5px}
+.emb-card{display:flex;gap:6px;padding:6px 7px;border-radius:11px;border:1px solid rgba(138,111,54,.6);background:linear-gradient(180deg,rgba(24,26,31,.96),rgba(10,12,15,.96));min-width:0}
+.emb-card.gate{border:1.5px dashed #e6c27a;background:linear-gradient(180deg,rgba(48,38,16,.92),rgba(14,12,8,.96))}
+.emb-ico{flex:0 0 28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;border:1px solid #8a6f36;background:radial-gradient(circle at 35% 28%, rgba(255,233,176,.28), rgba(20,18,14,.96) 62%);color:var(--ec,#ffd166)}
+.emb-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.emb-top{display:flex;align-items:center;gap:4px;min-width:0}
+.emb-name{font-size:12px;font-weight:900;color:#ffe2a0;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+.emb-lv{font:800 10px/1.2 var(--font-num);color:#fff3cf;white-space:nowrap}
+.emb-awake{font:800 9px/1.2 var(--font-num);color:#ffe27a;border:1px solid #a4823f;border-radius:999px;padding:1px 5px;background:rgba(70,50,16,.75);white-space:nowrap}
+.emb-awake.zero{color:#b8a36b;border-color:#5a4a22;background:rgba(30,24,10,.7)}
+.emb-btn{margin-left:auto;flex:0 0 auto;min-width:58px;max-width:86px;min-height:34px;padding:2px 5px;border-radius:9px;border:1px solid #8a6f36;background:linear-gradient(180deg,#3a2f14,#1c150a);color:#ffe2a0;font-weight:900;font-size:10px;line-height:1.15;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;white-space:nowrap;overflow:hidden}
+.emb-btn .emb-bt{font-weight:900;font-size:10px;line-height:1.15}
+.emb-btn .emb-bs{font-weight:700;font-size:8.5px;line-height:1.15;color:#d8c28e}
+.emb-btn.gate{border-color:#e6c27a;background:linear-gradient(180deg,#f0d08a,#a8823f);color:#1b1206}
+.emb-btn.gate .emb-bs{color:#3a2a0c}
+.emb-btn:disabled{opacity:.45}
+.emb-btn:active{transform:scale(.97)}
+.emb-now{font-size:9.5px;line-height:1.35;color:#dfe9d8;word-break:keep-all}
+.emb-next{font-size:9.5px;line-height:1.35;color:#9fb6a7;word-break:keep-all}
+.emb-card.gate .emb-next{color:#ffd98a;font-weight:800}
+.emb-cost{display:flex;flex-wrap:wrap;gap:3px;margin-top:1px}
+.emb-chip{display:inline-block;padding:0 5px;border-radius:7px;border:1px solid #4a5a52;background:rgba(8,16,12,.7);font-family:var(--font-num);font-size:9.5px;font-weight:700;line-height:1.55;color:#cfe2d4;white-space:nowrap}
+.emb-chip.lack{border-color:#7a4034;color:#ff9d8a}
+.emb-chip.gold{color:#ffe2a0;border-color:#8a6f36}
+.emb-chip.dust{color:#cfc2ff;border-color:#5b4f8a}
+.emb-chip.shard{color:#9fd8ff;border-color:#3d6b8a}
+.emb-pity{position:relative;height:15px;border-radius:999px;border:1px solid #8a6f36;background:rgba(0,0,0,.55);overflow:hidden;margin-top:2px}
+.emb-pity i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7a5a1c,#e6c27a)}
+.emb-pity span{position:relative;display:block;text-align:center;font-family:var(--font-num);font-size:8.5px;font-weight:800;line-height:13px;color:#fff3cf;letter-spacing:.01em;white-space:nowrap;overflow:hidden}
 </style>
 </head>
 <body>
@@ -1005,6 +1051,7 @@ button{font-family:inherit;color:inherit}
         <button class="ftab" id="ftabEnhance" type="button" data-tab="enhance">강화/축복</button>
         <button class="ftab" id="ftabSynth" type="button" data-tab="synth">합성/분해</button>
         <button class="ftab" id="ftabPets" type="button" data-tab="pets">마법인형</button>
+        <button class="ftab" id="ftabEmblem" type="button" data-tab="emblem">문양</button>
       </div>
       <div class="fmsg" id="forgeMsg"></div>
       <div id="forgeBody" class="fbody"></div>
@@ -2440,6 +2487,180 @@ const UNIQUE_OPTS = [
   { stat: 'atkSpeedPct', val: 7, label: '유일 · 폭풍의 손놀림' },
 ];
 const STAT_CAPS = { cdrPct: 45, healOnHit: 6 };
+
+/* =========================================================================
+   25차: 리니지식 `수호의 문양` 5종 — 확정 성장 + 매 10레벨 각성 관문 돌파(확률 · 천장) + 수호 공명
+   · 일반 레벨(lv % 10 !== 9): 100% 확정 성공 — 골드 + (Lv.4부터) 마력 가루
+   · 관문(lv % 10 === 9, 9→10 · 19→20 …): 골드 + 가루 + 주문서 조각, 확률 도전
+     tier1 60% · tier2 45% · tier3 35% · tier4+ 28% — 실패 시 레벨 하락·파괴 절대 없음
+     실패할 때마다 emblemPity +1(축복 게이지 +34%) → 3회 실패면 다음 100% 천장 확정 · 성공 시 0 리셋
+   · 상한 없음(Lv.1 → ∞) — 골드 지수 + 다항, 가루 다항 곡선으로 무한 상승(안전 정수 캡)
+   · 수호 공명 = floor(min(5종 레벨)/10) 단계 — 단계마다 공격력 +5 · 최대 체력 +40 · 방어력 +4 · 골드 +4%
+   ========================================================================= */
+const EMBLEM_KEYS = ['atk', 'def', 'hp', 'crit', 'greed'];
+const EMBLEM_PITY_STEP = 0.34;      // 관문 실패 1회당 축성 게이지 +34%
+const EMBLEM_PITY_MAX = 3;          // 3회 실패 시 다음 도전 100% 천장
+const EMBLEM_MAX_LEVEL = 1000000;   // 저장 정수 안전 상한 (실질 무한)
+const EMBLEM_CAPS = { bossDmgPct: 80, dmgReducePct: 25, potionHealPct: 0.60, critChance: 0.15, evadeDur: 3.0, dropPct: 30, highGradeBonus: 1.0 };
+const EMBLEM_DEFS = {
+  atk:   { key: 'atk',   name: '파괴의 문양', glyph: '⚔', color: '#ff8a66', tagline: '레벨당 공격력 +1.5 · 10각성마다 보스 피해 +4% (최대 +80%)' },
+  def:   { key: 'def',   name: '철벽의 문양', glyph: '🛡', color: '#7fb8ff', tagline: '레벨당 방어력 +1.2 · 10각성마다 받는 피해 감소 +2% (합계 상한 25%)' },
+  hp:    { key: 'hp',    name: '생명의 문양', glyph: '❤', color: '#ff7096', tagline: '레벨당 최대 체력 +16 · 10각성마다 물약 회복량 +6% (최대 60%)' },
+  crit:  { key: 'crit',  name: '광기의 문양', glyph: '🔥', color: '#ffc24a', tagline: '레벨당 치명타 피해 +1.5% · 2레벨마다 치명타 확률 +0.3% · 10각성마다 EVADE 지속 +0.2초' },
+  greed: { key: 'greed', name: '탐욕의 문양', glyph: '💰', color: '#ffd166', tagline: '레벨당 골드 +1.2% · 드랍 확률 +0.6% · 10각성마다 고등급 가중치 +4%' },
+};
+
+function emblemNormalizeLevels(o) {
+  const out = {};
+  for (let i = 0; i < EMBLEM_KEYS.length; i++) {
+    const k = EMBLEM_KEYS[i], v = o && o[k];
+    out[k] = (isFiniteNum(v) && v > 0) ? Math.min(EMBLEM_MAX_LEVEL, Math.floor(v)) : 0;
+  }
+  return out;
+}
+function emblemNormalizePity(o) {
+  const out = {};
+  for (let i = 0; i < EMBLEM_KEYS.length; i++) {
+    const k = EMBLEM_KEYS[i], v = o && o[k];
+    out[k] = isFiniteNum(v) ? Math.max(0, Math.min(EMBLEM_PITY_MAX, Math.floor(v))) : 0;
+  }
+  return out;
+}
+function emblemLevelOf(k, em) {
+  const src = em || (save && save.emblems) || {};
+  const v = src[k];
+  return (isFiniteNum(v) && v > 0) ? Math.floor(v) : 0;
+}
+function emblemPityOf(k) {
+  const v = (save && save.emblemPity) ? save.emblemPity[k] : 0;
+  return isFiniteNum(v) ? Math.max(0, Math.min(EMBLEM_PITY_MAX, Math.floor(v))) : 0;
+}
+function emblemIsGate(lv) { return lv > 0 && lv % 10 === 9; }
+function emblemGateTier(lv) { return Math.floor((lv + 1) / 10); }
+function emblemGateBaseChance(tier) {
+  tier = Math.max(1, Math.floor(tier || 1));
+  if (tier === 1) return 0.60;
+  if (tier === 2) return 0.45;
+  if (tier === 3) return 0.35;
+  return 0.28;
+}
+/* 무한 비용 곡선 — 골드: 800·1.085^lv + 450·lv · 가루(Lv.4+): 5 + 1.1·lv^1.35 · 조각(관문): 10 + 12·tier */
+function emblemCost(lv) {
+  lv = Math.max(0, Math.floor(isFiniteNum(lv) ? lv : 0));
+  const gate = emblemIsGate(lv);
+  const tier = gate ? emblemGateTier(lv) : Math.floor(lv / 10);
+  const goldRaw = 800 * Math.pow(1.085, lv) + lv * 450;
+  const gold = Math.min(9007199254740991, Math.round(goldRaw));
+  const dust = lv >= 4 ? Math.min(1000000000, Math.round(5 + Math.pow(lv, 1.35) * 1.1)) : 0;
+  const shards = gate ? Math.min(999999, Math.round(10 + tier * 12)) : 0;
+  return { gold: gold, dust: dust, shards: shards, gate: gate, gateTier: gate ? tier : 0, tier: tier };
+}
+function emblemChanceOf(k) {
+  const lv = emblemLevelOf(k);
+  if (!emblemIsGate(lv)) return 1;
+  const tier = emblemGateTier(lv);
+  const base = emblemGateBaseChance(tier);
+  const pity = emblemPityOf(k);
+  return Math.min(1, base + pity * EMBLEM_PITY_STEP);
+}
+/* 5종 문양 + 수호 공명 → recalc()·UI 공용 영구 스탯 요약 */
+function emblemStatsOf(em) {
+  const L = em || {};
+  const lvOf = function (k) { const v = L[k]; return (isFiniteNum(v) && v > 0) ? Math.floor(v) : 0; };
+  const a = lvOf('atk'), d = lvOf('def'), h = lvOf('hp'), c = lvOf('crit'), g = lvOf('greed');
+  const aT = Math.floor(a / 10), dT = Math.floor(d / 10), hT = Math.floor(h / 10), cT = Math.floor(c / 10), gT = Math.floor(g / 10);
+  const resTier = Math.floor(Math.min(a, d, h, c, g) / 10);
+  return {
+    lv: { atk: a, def: d, hp: h, crit: c, greed: g },
+    tier: { atk: aT, def: dT, hp: hT, crit: cT, greed: gT },
+    atkFlat: Math.round(a * 1.5 * 100) / 100,
+    bossDmgPct: Math.min(EMBLEM_CAPS.bossDmgPct, aT * 4),
+    defFlat: Math.round(d * 1.2 * 100) / 100,
+    dmgReducePct: Math.min(EMBLEM_CAPS.dmgReducePct, dT * 2),
+    hpFlat: h * 16,
+    potionHealPct: Math.min(EMBLEM_CAPS.potionHealPct, CFG.POTION_HEAL * (1 + hT * 0.06)),
+    critChance: Math.min(EMBLEM_CAPS.critChance, Math.floor(c / 2) * 0.003),
+    critDmg: Math.round(c * 0.015 * 1000) / 1000,
+    evadeDur: Math.min(EMBLEM_CAPS.evadeDur, cT * 0.2),
+    goldPct: Math.round(g * 1.2 * 100) / 100,
+    dropPct: Math.min(EMBLEM_CAPS.dropPct, Math.round(g * 0.6 * 100) / 100),
+    highGradeMul: 1 + Math.min(EMBLEM_CAPS.highGradeBonus, gT * 0.04),
+    resTier: resTier,
+    resAtk: resTier * 5, resDef: resTier * 4, resHp: resTier * 40, resGoldPct: resTier * 4,
+  };
+}
+/* 탐욕의 문양 각성 — 고등급(전설 4·신화 5·유일 6) 가중치만 배율 */
+function emblemDropWeights(W, mul) {
+  if (!mul || mul <= 1) return W;
+  const out = W.slice();
+  for (let i = 4; i < out.length; i++) out[i] *= mul;
+  return out;
+}
+function emblemAwakenText(k, tier) {
+  if (k === 'atk') return '보스 피해 +' + Math.min(EMBLEM_CAPS.bossDmgPct, tier * 4) + '%';
+  if (k === 'def') return '받는 피해 감소 +' + Math.min(EMBLEM_CAPS.dmgReducePct, tier * 2) + '%';
+  if (k === 'hp') return '물약 회복 ' + (Math.round(Math.min(EMBLEM_CAPS.potionHealPct, CFG.POTION_HEAL * (1 + tier * 0.06)) * 1000) / 10) + '%';
+  if (k === 'crit') return 'EVADE 지속 +' + (Math.round(Math.min(EMBLEM_CAPS.evadeDur, tier * 0.2) * 10) / 10) + '초';
+  return '고등급 가중치 +' + Math.min(100, tier * 4) + '%';
+}
+/* [강화] / [각성 돌파] — rngFn 은 테스트용 주입 */
+function emblemUpgrade(key, rngFn) {
+  if (!save) return { ok: false, msg: '저장 데이터가 없습니다' };
+  if (EMBLEM_KEYS.indexOf(key) < 0) return { ok: false, msg: '알 수 없는 문양입니다' };
+  if (!save.emblems) save.emblems = emblemNormalizeLevels(null);
+  if (!save.emblemPity) save.emblemPity = emblemNormalizePity(null);
+  const lv = emblemLevelOf(key);
+  if (lv >= EMBLEM_MAX_LEVEL) return { ok: false, msg: '문양 레벨이 저장 안전 상한(Lv.' + fmtNum(EMBLEM_MAX_LEVEL) + ')에 도달했습니다' };
+  const cost = emblemCost(lv);
+  if (save.gold < cost.gold) return { ok: false, msg: '골드가 부족합니다 (' + fmtNum(cost.gold) + 'G 필요)' };
+  if (cost.dust > 0 && save.dust < cost.dust) return { ok: false, msg: '마력 가루가 부족합니다 (' + fmtNum(cost.dust) + '개 필요)' };
+  if (cost.shards > 0 && save.scrolls.shards < cost.shards) return { ok: false, msg: '주문서 조각이 부족합니다 (' + cost.shards + '개 필요)' };
+  save.gold -= cost.gold; save.dust -= cost.dust; if (cost.shards) save.scrolls.shards -= cost.shards;
+  const from = lv, to = lv + 1;
+  if (!cost.gate) {
+    save.emblems[key] = to;
+    persistSave(); renderForge(); sfx('forgeOk');
+    return { ok: true, success: true, guaranteed: true, gate: false, emblem: key, from: from, to: to, cost: cost, rate: 1, pity: 0 };
+  }
+  const tier = cost.gateTier, base = emblemGateBaseChance(tier);
+  const pityBefore = emblemPityOf(key);
+  const rate = Math.min(1, base + pityBefore * EMBLEM_PITY_STEP);
+  const rng = rngFn || Math.random;
+  const roll = rng();
+  const success = roll < rate;
+  let pity;
+  if (success) { save.emblems[key] = to; pity = 0; }
+  else { pity = Math.min(EMBLEM_PITY_MAX, pityBefore + 1); }
+  save.emblemPity[key] = pity;
+  const nextRate = success ? 1 : Math.min(1, base + pity * EMBLEM_PITY_STEP);
+  persistSave(); renderForge(); sfx(success ? 'bless' : 'forgeFail');
+  return { ok: true, success: success, guaranteed: rate >= 1, gate: true, emblem: key, from: from, to: to, cost: cost, rate: rate, baseRate: base, roll: roll, pityBefore: pityBefore, pity: pity, tier: tier, nextRate: nextRate };
+}
+function emblemNumText(v) { return String(Math.round(v * 100) / 100); }
+function emblemEffectLine(k, st) {
+  if (k === 'atk') return '지금: 공격력 +' + emblemNumText(st.atkFlat) + ' · 보스 피해 +' + st.bossDmgPct + '%';
+  if (k === 'def') return '지금: 방어력 +' + emblemNumText(st.defFlat) + ' · 받는 피해 감소 +' + st.dmgReducePct + '%';
+  if (k === 'hp') return '지금: 최대 체력 +' + st.hpFlat + ' · 물약 회복 ' + (Math.round(st.potionHealPct * 1000) / 10) + '%';
+  if (k === 'crit') return '지금: 치명타 피해 +' + emblemNumText(st.critDmg * 100) + '% · 치명타 확률 +' + emblemNumText(st.critChance * 100) + '%' + (st.tier.crit > 0 ? ' · EVADE +' + emblemNumText(st.evadeDur) + '초' : '');
+  return '지금: 골드 +' + emblemNumText(st.goldPct) + '% · 드랍 +' + emblemNumText(st.dropPct) + '% · 고등급 +' + Math.round((st.highGradeMul - 1) * 100) + '%';
+}
+function emblemNextLine(k, lv) {
+  if (emblemIsGate(lv)) {
+    const tier = emblemGateTier(lv), nl = lv + 1;
+    if (k === 'atk') return '★각성 Lv.' + nl + ': 보스 피해 +' + Math.min(EMBLEM_CAPS.bossDmgPct, tier * 4) + '% (최대 +' + EMBLEM_CAPS.bossDmgPct + '%)';
+    if (k === 'def') return '★각성 Lv.' + nl + ': 받는 피해 감소 +' + Math.min(EMBLEM_CAPS.dmgReducePct, tier * 2) + '% (합계 상한 ' + EMBLEM_CAPS.dmgReducePct + '%)';
+    if (k === 'hp') return '★각성 Lv.' + nl + ': 물약 회복 ' + (Math.round(Math.min(EMBLEM_CAPS.potionHealPct, CFG.POTION_HEAL * (1 + tier * 0.06)) * 1000) / 10) + '% (최대 60%)';
+    if (k === 'crit') return '★각성 Lv.' + nl + ': EVADE 지속 +' + emblemNumText(Math.min(EMBLEM_CAPS.evadeDur, tier * 0.2)) + '초 (최대 3.0초)';
+    return '★각성 Lv.' + nl + ': 고등급 가중치 +' + Math.min(100, tier * 4) + '% (최대 +100%)';
+  }
+  const nl = lv + 1;
+  if (k === 'atk') return '다음 Lv.' + nl + ': 공격력 +1.5 → +' + emblemNumText(nl * 1.5);
+  if (k === 'def') return '다음 Lv.' + nl + ': 방어력 +1.2 → +' + emblemNumText(nl * 1.2);
+  if (k === 'hp') return '다음 Lv.' + nl + ': 최대 체력 +16 → +' + (nl * 16);
+  if (k === 'crit') { const critUp = Math.floor(nl / 2) > Math.floor(lv / 2) && Math.floor(nl / 2) * 0.003 <= EMBLEM_CAPS.critChance + 1e-9; return '다음 Lv.' + nl + ': 치명타 피해 +1.5%' + (critUp ? ' · 치명타 확률 +0.3%' : ''); }
+  return '다음 Lv.' + nl + ': 골드 +1.2%' + (nl * 0.6 <= EMBLEM_CAPS.dropPct ? ' · 드랍 +0.6%' : '');
+}
+
 const GRADE_WEIGHTS = {   // 12차 하드코어: 전설·영웅을 한 번 더 깐깐하게 — 각 행 합계 정확히 100
   mob:   [72, 21, 5.5, 1.38, 0.1115, 0.008, 0.0005],
   elite: [36, 35, 22, 6.2, 0.745, 0.05, 0.005],
@@ -2791,6 +3012,8 @@ function defaultSave() {
     scrolls: { normal: 0, blessed: 0, shards: 0 },
     inventory: [], equipped: {}, equippedWeapons: emptyEquippedWeapons(), pets: [], petDex: {},
     pity: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+    emblems: { atk: 0, def: 0, hp: 0, crit: 0, greed: 0 },       // 25차: 수호의 문양 5종 영구 레벨(상한 없음 · Lv.1 → ∞)
+    emblemPity: { atk: 0, def: 0, hp: 0, crit: 0, greed: 0 },    // 25차: 각성 관문 축복 게이지(실패 누적 0~3 · 3이면 다음 100% 천장)
     nextUid: 1,
     bestTime: 0, runs: 0, clears: 0,
     mapClears: { island: 0, gludio: 0, dragon: 0, tower: 0 },
@@ -2838,6 +3061,23 @@ function validateSave(o) {
       if (!PETS[migratePetId(pk)]) return { ok: false, error: 'petDex 펫 id 오류' };
       const pv = o.petDex[pk];
       if (!Number.isInteger(pv) || pv < 0 || pv > 5) return { ok: false, error: 'petDex 성급 오류' };
+    }
+  }
+  /* 25차: 수호의 문양 저장(선택 필드 — 구세이브에는 없고 normalizeSave 가 0으로 초기화) */
+  if (o.emblems != null) {
+    if (typeof o.emblems !== 'object' || Array.isArray(o.emblems)) return { ok: false, error: 'emblems 형식 오류' };
+    for (const ek in o.emblems) {
+      if (EMBLEM_KEYS.indexOf(ek) < 0) return { ok: false, error: 'emblems 문양 키 오류' };
+      const ev = o.emblems[ek];
+      if (!isFiniteNum(ev) || ev < 0 || Math.floor(ev) !== ev) return { ok: false, error: 'emblems 값 오류' };
+    }
+  }
+  if (o.emblemPity != null) {
+    if (typeof o.emblemPity !== 'object' || Array.isArray(o.emblemPity)) return { ok: false, error: 'emblemPity 형식 오류' };
+    for (const epk in o.emblemPity) {
+      if (EMBLEM_KEYS.indexOf(epk) < 0) return { ok: false, error: 'emblemPity 문양 키 오류' };
+      const epv = o.emblemPity[epk];
+      if (!isFiniteNum(epv) || epv < 0 || epv > EMBLEM_PITY_MAX || Math.floor(epv) !== epv) return { ok: false, error: 'emblemPity 값 오류' };
     }
   }
   if (o.mapClears != null) {
@@ -2915,6 +3155,8 @@ function normalizeSave(o) {
     scrolls: { normal: o.scrolls.normal, blessed: o.scrolls.blessed, shards: o.scrolls.shards },
     inventory: inv, equipped: eq, equippedWeapons: ew, pets: pets, petDex: petDexOut,
     pity: pity,
+    emblems: emblemNormalizeLevels(o.emblems),
+    emblemPity: emblemNormalizePity(o.emblemPity),
     nextUid: isFiniteNum(o.nextUid) && o.nextUid >= 1 ? o.nextUid : 1,
     bestTime: o.bestTime, runs: o.runs, clears: o.clears, mapClears: mc,
     difficulty: (typeof o.difficulty === 'string' && DIFFICULTIES[o.difficulty]) ? o.difficulty : 'normal',
@@ -3045,6 +3287,14 @@ function compactSave(saveObj) {
     while (c.length < 20) c.push(0);   // 보통 난이도면 칸 19 를 0(=normal)으로 채워 위치 고정
     c.push(mpPets); c.push(mpDex);
   }
+  // 25차: 수호의 문양(칸 22 = 5종 레벨, 칸 23 = 축복 게이지) — 문양이 전부 0이면 예전과 바이트 동일, 있을 때만 뒤에 안전 추가
+  let embAny = false;
+  for (let i = 0; i < EMBLEM_KEYS.length; i++) { const ek = EMBLEM_KEYS[i]; if ((n.emblems[ek] || 0) > 0 || (n.emblemPity[ek] || 0) > 0) { embAny = true; break; } }
+  if (embAny) {
+    while (c.length < 22) c.push(0);
+    c.push(EMBLEM_KEYS.map(function (k) { return n.emblems[k] || 0; }));
+    c.push(EMBLEM_KEYS.map(function (k) { return n.emblemPity[k] || 0; }));
+  }
   return JSON.stringify(c);
 }
 
@@ -3078,8 +3328,14 @@ function expandSave(text) {
   if (c.length > 21 && Array.isArray(c[21])) for (let i = 0; i < PET_MP_ORDER.length && i < c[21].length; i++) { const v = clamp(c[21][i] | 0, 0, 5); if (v > 0) petDex[PET_MP_ORDER[i]] = v; }
   // 22차: 난이도(칸 19 — 구 코드에는 없어 'normal')
   const difficulty = (c.length > 19 && DIFF_ORDER[c[19]] && c[19] > 0) ? DIFF_ORDER[c[19]] : 'normal';
+  // 25차: 칸 22(문양 레벨)·칸 23(축복 게이지) — 구 코드(19/20/22칸)에는 없어 모두 0으로 정상 복원
+  const emblems = {};
+  if (c.length > 22 && Array.isArray(c[22])) for (let i = 0; i < EMBLEM_KEYS.length && i < c[22].length; i++) { const v = Math.floor(c[22][i] | 0); if (v > 0) emblems[EMBLEM_KEYS[i]] = v; }
+  const emblemPity = {};
+  if (c.length > 23 && Array.isArray(c[23])) for (let i = 0; i < EMBLEM_KEYS.length && i < c[23].length; i++) { const v = clamp(c[23][i] | 0, 0, EMBLEM_PITY_MAX); if (v > 0) emblemPity[EMBLEM_KEYS[i]] = v; }
   return {
     v: c[0], gold: c[1], dust: c[2], scrolls: scrolls, inventory: inventory, equipped: eq, equippedWeapons: ew, pets: pets, petDex: petDex, pity: pity,
+    emblems: emblems, emblemPity: emblemPity,
     nextUid: c[9], bestTime: c[10], runs: c[11], clears: c[12], mapClears: mapClears, difficulty: difficulty, settings: settings,
     createdAt: c[15], updatedAt: c[16]
   };
@@ -3378,27 +3634,28 @@ function recalc(run) {
   const pg = function (id) { return SKILL_GRADE_MULT[(run.skillGrades && run.skillGrades[id]) || 0] || 1; };
   const pb = petStats(run.pet);
   const pc = petCollectionStats(save);   // 20차: 도감 컬렉션(보유 최고 성급 영구 패시브) — pets 비면 전부 0
+  const em = emblemStatsOf(save && save.emblems);   // 25차: 수호의 문양 5종 + 수호 공명 — 영구 스탯
   const map = run.map || MAPS.island;
   // 21차: 만렙 후 무한 성장(패러곤) 각인 — 이번 판 실제 스탯에 즉시 누적
   const pgAtk = paragonCount(run, 'paragon_atk'), pgHaste = paragonCount(run, 'paragon_haste'), pgCrit = paragonCount(run, 'paragon_crit');
   const pgVital = paragonCount(run, 'paragon_vital'), pgGreed = paragonCount(run, 'paragon_greed');
   const luckyLv = L.luckyDie || 0;
   p.eq = eq;
-  p.atk = (h.atk + eq.atkFlat + pc.atkFlat) * (1 + 0.12 * (L.whetstone || 0) * pg('whetstone') + eq.atkPct / 100) * (1 + pb.atkPct / 100);
+  p.atk = (h.atk + eq.atkFlat + pc.atkFlat + em.atkFlat + em.resAtk) * (1 + 0.12 * (L.whetstone || 0) * pg('whetstone') + eq.atkPct / 100) * (1 + pb.atkPct / 100);
   p.atkSpeed = h.atkSpeed * (1 + 0.08 * (L.feather || 0) * pg('feather') + eq.atkSpeedPct / 100 + pb.atkSpeedPct / 100 + pc.atkSpeedPct / 100);   // 16차 미니 폴른 + 20차 도감 컬렉션
-  p.def = Math.min(120, (h.def + 4 * (L.ironplate || 0) * pg('ironplate') + eq.defFlat + pc.defFlat) * (1 + pb.defPct / 100));
-  p.dmgReduce = Math.min(0.25, ((eq.dmgReducePct || 0) + pc.dmgReducePct + (pb.dmgReducePct || 0)) / 100);   // 19차 고강화 갑옷 각성 + 20차 올컬렉션 + 21차 펫 오라
+  p.def = Math.min(120, (h.def + 4 * (L.ironplate || 0) * pg('ironplate') + eq.defFlat + pc.defFlat + em.defFlat + em.resDef) * (1 + pb.defPct / 100));
+  p.dmgReduce = Math.min(0.25, ((eq.dmgReducePct || 0) + pc.dmgReducePct + (pb.dmgReducePct || 0) + em.dmgReducePct) / 100);   // 19차 고강화 갑옷 각성 + 20차 올컬렉션 + 21차 펫 오라 + 25차 철벽의 문양(합계 25% 캡)
   p.pickup = CFG.PICKUP_BASE * (1 + 0.25 * (L.magnet || 0) * pg('magnet') + eq.pickupPct / 100 + pb.pickupPct / 100);
   p.speed = h.speed * (1 + eq.speedPct / 100 + pc.speedPct / 100);
-  const baseHp = h.maxHp + eq.hpFlat + pc.maxHpFlat + 25 * pgVital + 10 * (L.soulLantern || 0) * pg('soulLantern');
+  const baseHp = h.maxHp + eq.hpFlat + pc.maxHpFlat + em.hpFlat + em.resHp + 25 * pgVital + 10 * (L.soulLantern || 0) * pg('soulLantern');
   p.maxHp = Math.round(baseHp * (1 + eq.maxHpPct / 100 + 0.12 * (L.lifeAmulet || 0) * pg('lifeAmulet') + pb.maxHpPct / 100)) + (run.bonusMaxHp || 0);
   if (prevMax > 0 && p.maxHp > prevMax) p.hp = Math.min(p.maxHp, p.hp + (p.maxHp - prevMax));
   if (p.hp > p.maxHp) p.hp = p.maxHp;
-  p.critChance = CFG.CRIT_CHANCE + eq.critPct / 100 + 0.04 * luckyLv * pg('luckyDie') + pb.critPct / 100 + pc.critPct / 100;
-  p.critMult = CFG.CRIT_MULT + eq.critDmgPct / 100 + pc.critDmgPct / 100;
+  p.critChance = CFG.CRIT_CHANCE + eq.critPct / 100 + 0.04 * luckyLv * pg('luckyDie') + pb.critPct / 100 + pc.critPct / 100 + em.critChance;
+  p.critMult = CFG.CRIT_MULT + eq.critDmgPct / 100 + pc.critDmgPct / 100 + em.critDmg;
   p.cdrMul = 1 - Math.min(STAT_CAPS.cdrPct, eq.cdrPct + 6 * (L.spellbook || 0) * pg('spellbook') + pb.cdrPct + pc.cdrPct) / 100;
   p.xpMul = 1 + eq.xpPct / 100 + pb.xpPct / 100;
-  p.goldMul = (1 + eq.goldPct / 100 + 0.05 * luckyLv * pg('luckyDie') + pb.goldPct / 100 + pc.goldPct / 100) * map.goldMul;
+  p.goldMul = (1 + eq.goldPct / 100 + 0.05 * luckyLv * pg('luckyDie') + pb.goldPct / 100 + pc.goldPct / 100 + em.goldPct / 100 + em.resGoldPct / 100) * map.goldMul;
   p.dmgMul = 1 + pb.dmgPct / 100;           // (공용) 모든 피해 +
   p.skillRangeMul = 1 + pb.rangePct / 100;  // 16차 미니 라그나로스: 스킬 범위 +
   p.petSlowPct = pb.enemySlowPct;           // 16차 아이스 퀸: 적 이동속도 둔화
@@ -3407,8 +3664,11 @@ function recalc(run) {
   p.healOnHit = Math.min(STAT_CAPS.healOnHit, eq.healOnHit);
   p.minionMul = minionMul(L.hero_necro || 1, p.evo === 'evo_bonearmy') * (1 + 0.15 * (L.soulLantern || 0) * pg('soulLantern')) * pg('hero_necro');
   p.regen = 0.5 * (L.lifeAmulet || 0) * pg('lifeAmulet');
-  p.bossDmg = 1 + pb.bossDmgPct / 100;
-  p.lootMul = 1 + 0.05 * luckyLv * pg('luckyDie');
+  p.bossDmg = 1 + pb.bossDmgPct / 100 + em.bossDmgPct / 100;
+  p.lootMul = 1 + 0.05 * luckyLv * pg('luckyDie') + em.dropPct / 100;
+  p.potionHealPct = em.potionHealPct;   // 25차 생명의 문양 — 물약 회복량(최대 60%)
+  p.evadeDurBonus = em.evadeDur;        // 25차 광기의 문양 — EVADE(저스트 회피) 버프 지속 +(최대 3.0초)
+  p.emblemHighGrade = em.highGradeMul;  // 25차 탐욕의 문양 — 고등급(전설·신화·유일) 가중치 배율(최대 ×2)
   // ---------- 4직업 고유 패시브 ----------
   const hps = HERO_PASSIVES[h.id] || null;
   if (hps && hps.id === 'elf') {
@@ -3649,7 +3909,7 @@ function triggerPerfectDodge(run) {
   const dg = run.dodge || (run.dodge = makeDodgeState());
   if (dg.perfectDone) return false;
   dg.perfectDone = true; dg.perfects = (dg.perfects || 0) + 1;
-  dg.justT = CFG.DODGE_PERFECT_DUR;                                  // 치명타 100% + 공격력 +45% (2.5초)
+  dg.justT = CFG.DODGE_PERFECT_DUR + ((run.player && run.player.evadeDurBonus) || 0);   // 25차: 광기의 문양 각성 — EVADE 지속 +0.2초/10각성                                  // 치명타 100% + 공격력 +45% (2.5초)
   dg.flash = CFG.DODGE_PERFECT_FLASH;                                // 화면 테두리 황금/시안 플래시
   dg.iframe = Math.max(dg.iframe, CFG.DODGE_PERFECT_IFRAME);         // 추가 무적 0.35초
   dg.cd = Math.max(0, dg.cd - CFG.DODGE_PERFECT_CDR);                // 쿨다운 즉시 1.5초 감소
@@ -3738,7 +3998,8 @@ function usePotion(run) {
   if (run.potions.count <= 0) return { ok: false, reason: 'empty' };
   if (run.potions.cd > 0) return { ok: false, reason: 'cooldown', cd: run.potions.cd };
   if (p.hp >= p.maxHp - 0.5) return { ok: false, reason: 'full' };
-  const heal = Math.min(p.maxHp - p.hp, p.maxHp * CFG.POTION_HEAL);
+  const potionPct = p.potionHealPct != null ? p.potionHealPct : CFG.POTION_HEAL;   // 25차: 생명의 문양 각성 — 물약 회복량 %
+  const heal = Math.min(p.maxHp - p.hp, p.maxHp * potionPct);
   p.hp += heal; run.potions.count--; run.potions.cd = CFG.POTION_CD;
   addText(run, p.x, p.y - 44, '+' + Math.round(heal), '#8dffb0', 15, false);
   addParticlesBurst(run, p.x, p.y - 10, 8, '#8dffb0', 90);
@@ -8265,7 +8526,7 @@ function rollDrops(run, e, scale) {
   const scrollChanceMul = (map.scrollMul || 1) * lootMul * scl;
   if (e.isBoss) {
     const R = DROP_RATES.boss;
-    const W = diffDropWeights(mapDropWeights(GRADE_WEIGHTS.boss, map), diffD);
+    const W = emblemDropWeights(diffDropWeights(mapDropWeights(GRADE_WEIGHTS.boss, map), diffD), (run.player && run.player.emblemHighGrade) || 1);   // 25차: 탐욕의 문양 각성 — 고등급 가중치
     let count = R.items;
     if (itemChanceMul > 1 && r() < itemChanceMul - 1) count += 1;
     for (let i = 0; i < count; i++) {
@@ -8279,7 +8540,7 @@ function rollDrops(run, e, scale) {
     return;
   }
   const R = e.elite ? DROP_RATES.elite : DROP_RATES.mob;
-  const W = diffDropWeights(mapDropWeights(e.elite ? GRADE_WEIGHTS.elite : GRADE_WEIGHTS.mob, map), diffD);
+  const W = emblemDropWeights(diffDropWeights(mapDropWeights(e.elite ? GRADE_WEIGHTS.elite : GRADE_WEIGHTS.mob, map), diffD), (run.player && run.player.emblemHighGrade) || 1);   // 25차: 탐욕의 문양 각성 — 고등급 가중치
   if (r() < Math.min(1, R.item * itemChanceMul)) {
     const slot = SLOT_IDS[Math.floor(r() * SLOT_IDS.length)];
     const grade = rollGrade(r, W);
@@ -17313,6 +17574,77 @@ function forgePetsHtml() {
   return h;
 }
 
+
+/* ================= 25차: 문양 탭 UI (다크 철·황동·금빛 각인) ================= */
+function emblemCardHtml(k, st) {
+  const def = EMBLEM_DEFS[k];
+  const lv = st.lv[k], tier = st.tier[k];
+  const cost = emblemCost(lv);
+  const gate = cost.gate;
+  const rate = emblemChanceOf(k);
+  const pct = Math.round(rate * 100);
+  const pity = emblemPityOf(k);
+  const okGold = save.gold >= cost.gold, okDust = save.dust >= cost.dust, okShard = save.scrolls.shards >= cost.shards;
+  const afford = okGold && okDust && okShard;
+  let h = '<div class="emb-card' + (gate ? ' gate' : '') + '" data-emblem="' + k + '" style="--ec:' + def.color + '">' +
+    '<div class="emb-ico" aria-hidden="true">' + def.glyph + '</div><div class="emb-main">' +
+    '<div class="emb-top"><span class="emb-name">' + escHtml(def.name) + '</span><span class="emb-lv">Lv.' + lv + '</span>' +
+    '<span class="emb-awake' + (tier > 0 ? '' : ' zero') + '">★' + tier + '</span>' +
+    '<button class="emb-btn' + (gate ? ' gate' : '') + '" data-act="emb" data-key="' + k + '" type="button"' + (afford ? '' : ' disabled') +
+    (gate ? ' title="실패해도 하락·파괴 없음 · 실패 시 축복 게이지 +34%"' : ' title="100% 확정 성공"') + '>' +
+    (gate ? '<span class="emb-bt">각성 돌파 ' + pct + '%</span><span class="emb-bs">· 천장 ' + pity + '/3</span>'
+          : '<span class="emb-bt">강화</span><span class="emb-bs">확정</span>') + '</button></div>' +
+    '<div class="emb-now">' + escHtml(emblemEffectLine(k, st)) + '</div>' +
+    '<div class="emb-next">' + escHtml(emblemNextLine(k, lv)) + '</div>' +
+    '<div class="emb-cost">' +
+      '<span class="emb-chip gold' + (okGold ? '' : ' lack') + '">' + fmtNum(cost.gold) + ' G</span>' +
+      (cost.dust > 0 ? '<span class="emb-chip dust' + (okDust ? '' : ' lack') + '">가루 ' + fmtNum(cost.dust) + '</span>' : '') +
+      (cost.shards > 0 ? '<span class="emb-chip shard' + (okShard ? '' : ' lack') + '">조각 ' + cost.shards + '</span>' : '') +
+    '</div>';
+  if (gate) h += '<div class="emb-pity"><i style="width:' + pct + '%"></i><span>축복 게이지 ' + Math.min(100, Math.round(pity * 34)) + '% · 성공 ' + pct + '% · 천장 ' + pity + '/3</span></div>';
+  h += '</div></div>';
+  return h;
+}
+function forgeEmblemHtml() {
+  const st = emblemStatsOf(save && save.emblems);
+  const minLv = Math.min.apply(null, EMBLEM_KEYS.map(function (k) { return st.lv[k]; }));
+  const resTier = st.resTier, nextTier = resTier + 1, needLv = nextTier * 10;
+  const remain = Math.max(0, needLv - minLv);
+  const resPct = Math.min(100, Math.round(((minLv - resTier * 10) / 10) * 100));
+  let h = '';
+  h += '<div class="emb-coinbar" aria-label="현재 재화">' +
+    '<span class="emb-coin gold">골드 <b>' + fmtNum(save.gold) + '</b> G</span>' +
+    '<span class="emb-coin dust">가루 <b>' + fmtNum(save.dust) + '</b></span>' +
+    '<span class="emb-coin shard">조각 <b>' + fmtNum(save.scrolls.shards) + '</b></span></div>';
+  h += '<div class="emb-res" aria-label="수호 공명">' +
+    '<div class="emb-res-h"><span class="emb-res-t">🛡 수호 공명</span><span class="emb-res-lv">' + resTier + '단계</span></div>' +
+    '<div class="emb-res-now">' + (resTier > 0
+      ? ('지금: 공격력 +' + (resTier * 5) + ' · 최대 체력 +' + (resTier * 40) + ' · 방어력 +' + (resTier * 4) + ' · 골드 +' + (resTier * 4) + '%')
+      : '아직 공명 0단계 — 5종 문양 모두 Lv.10 달성 시 1단계 발동') + '</div>' +
+    '<div class="emb-res-next">다음 ' + nextTier + '단계: <b>5종 모두 Lv.' + needLv + '</b> · 최소 Lv.' + minLv + ' (' + remain + '레벨 남음)</div>' +
+    '<div class="emb-res-bar"><i style="width:' + resPct + '%"></i></div></div>';
+  h += '<div class="emb-list">';
+  for (let i = 0; i < EMBLEM_KEYS.length; i++) h += emblemCardHtml(EMBLEM_KEYS[i], st);
+  h += '</div>';
+  h += '<div class="fhint">일반 레벨은 <b>100% 확정 성공</b>, 매 10레벨 관문(<b>9→10 · 19→20 …</b>)만 확률 도전입니다. <b>실패해도 레벨 하락·파괴는 없고</b> 축복 게이지가 +34%씩 쌓여 3회 실패 시 다음 도전이 100% 천장으로 확정 돌파됩니다. 레벨 상한은 없습니다 (Lv.1 → ∞).</div>';
+  return h;
+}
+function showEmblemDrama(res) {
+  if (!res || !res.ok || !res.gate || !res.success) return null;
+  const def = EMBLEM_DEFS[res.emblem]; if (!def) return null;
+  const el = $('enhFx'); if (!el) return res;
+  const n = 14; let rays = '';
+  for (let i = 0; i < n; i++) rays += '<i style="--a:' + Math.round(i * 360 / n) + 'deg"></i>';
+  el.innerHTML = '<div class="enf-flash"></div><div class="enf-beam"></div><div class="enf-rays">' + rays + '</div>' +
+    '<div class="enf-card"><div class="enf-title">★ 각성 돌파!</div><div class="enf-lv">' + escHtml(def.name) + ' Lv.' + res.to + ' · ★' + res.tier + '</div>' +
+    '<div class="enf-sub">' + escHtml(emblemAwakenText(res.emblem, res.tier)) + ' 영구 각성!</div><div class="enf-tip">탭하면 닫힙니다</div></div>';
+  el.className = 'bless';
+  sfx('enhBless');
+  if (typeof clearTimeout === 'function') clearTimeout(enhFxTimer);
+  if (typeof setTimeout === 'function') enhFxTimer = setTimeout(function () { hideEnhanceDrama(); }, 2400);
+  return res;
+}
+
 function renderForge() {
   if (!save) return;
   const g = $('forgeGold');
@@ -17322,9 +17654,10 @@ function renderForge() {
     if (forgeTab === 'enhance') body.innerHTML = forgeEnhanceHtml();
     else if (forgeTab === 'synth') body.innerHTML = forgeSynthHtml();
     else if (forgeTab === 'pets') body.innerHTML = forgePetsHtml();
+    else if (forgeTab === 'emblem') body.innerHTML = forgeEmblemHtml();
     else body.innerHTML = forgeEquipHtml();
   }
-  const tabs = { equip: $('ftabEquip'), enhance: $('ftabEnhance'), synth: $('ftabSynth'), pets: $('ftabPets') };
+  const tabs = { equip: $('ftabEquip'), enhance: $('ftabEnhance'), synth: $('ftabSynth'), pets: $('ftabPets'), emblem: $('ftabEmblem') };
   for (const k in tabs) if (tabs[k]) tabs[k].classList.toggle('on', k === forgeTab);
   const badge = $('forgeBadge'); if (badge) badge.textContent = String(save.inventory.length);
   const msg = $('forgeMsg'); if (msg) msg.textContent = forgeMsg || '';
@@ -17340,7 +17673,7 @@ function closeForge() {
   hideEl('synthScreen'); hideEl('itemScreen'); hideEl('forgeScreen'); refreshTitle(); sfx('click');
 }
 function switchForgeTab(tab) {
-  const next = (tab === 'enhance' || tab === 'synth' || tab === 'pets') ? tab : 'equip';
+  const next = (tab === 'enhance' || tab === 'synth' || tab === 'pets' || tab === 'emblem') ? tab : 'equip';
   if (next !== forgeTab) { forgeFilter = null; forgeSel = []; equipFilter = null; if (next !== 'pets') petSel = null; }
   forgeTab = next;
   hideEl('synthScreen'); synthResult = null; itemModal = null; hideEl('itemScreen');
@@ -17364,6 +17697,15 @@ function toggleForgeSel(uid) {
 function forgeMsgFor(res) {
   if (!res) return '';
   if (!res.ok) return (res.msg || '할 수 없습니다') + '!';
+  /* 25차: 수호의 문양 결과 문구 */
+  if (res.emblem) {
+    const def = EMBLEM_DEFS[res.emblem], nm = def ? def.name : '문양';
+    if (res.gate) {
+      if (res.success) return '★ 각성 돌파 성공! ' + nm + ' Lv.' + res.from + ' → Lv.' + res.to + ' (★' + res.tier + ' 각성)';
+      return '돌파 실패… ' + nm + ' Lv.' + res.from + ' 유지 · 하락·파괴 없음 · 축복 게이지 +34% (천장 ' + res.pity + '/3 · 다음 ' + Math.round(res.nextRate * 100) + '%)';
+    }
+    return nm + ' Lv.' + res.from + ' → Lv.' + res.to + ' (확정 성공)';
+  }
   if (res.mergeAll) return '전체 합성 완료! ' + res.mergeAll + '회 성급 승급';
   if (res.from !== undefined && res.to !== undefined && !res.pet) {
     if (res.success) return (res.blessed ? '축복 강화 성공! ' : '강화 성공! ') + '+' + res.from + ' → +' + res.to;
@@ -17438,6 +17780,8 @@ function onForgeClick(ev) {
   else if (act === 'ppick') { petSel = PETS[el.dataset.pet] ? el.dataset.pet : null; forgeMsg = ''; renderForge(); sfx('card'); return; }
   else if (act === 'pclose') { petSel = null; forgeMsg = ''; renderForge(); sfx('click'); return; }
   else if (act === 'pmergeall') { res = mergeAllPets(); forgeMsg = forgeMsgFor(res); renderForge(); refreshTitle(); return; }
+  /* 25차: 수호의 문양 — [강화] / [각성 돌파] */
+  else if (act === 'emb') { res = emblemUpgrade(el.dataset.key || ''); forgeMsg = forgeMsgFor(res); renderForge(); refreshTitle(); if (res && res.ok) showEmblemDrama(res); return; }
   forgeMsg = forgeMsgFor(res);
   renderForge(); refreshTitle();
 }
@@ -18140,6 +18484,7 @@ function wireScreens() {
   $('ftabEnhance').addEventListener('click', function () { switchForgeTab('enhance'); });
   $('ftabSynth').addEventListener('click', function () { switchForgeTab('synth'); });
   const ftp = $('ftabPets'); if (ftp) ftp.addEventListener('click', function () { switchForgeTab('pets'); });
+  const fte = $('ftabEmblem'); if (fte) fte.addEventListener('click', function () { switchForgeTab('emblem'); });
   $('forgeBody').addEventListener('click', onForgeClick);
   const spnl = $('synthPanel'); if (spnl) spnl.addEventListener('click', onSynthClick);
   // 6차 패치: 아이템 상세 모달 · 강화 연출 · 절전 자동사냥 버튼
@@ -18501,6 +18846,12 @@ const API = {
   DIFF_ORDER: DIFF_ORDER, DIFFICULTIES: DIFFICULTIES, difficultyOf: difficultyOf, refreshDiffPills: refreshDiffPills,
   makeDodgeState: makeDodgeState, dodgeReady: dodgeReady, tryDodge: tryDodge, triggerPerfectDodge: triggerPerfectDodge, useDodgeRun: useDodgeRun,
   mobGoldMul: mobGoldMul, mobDropMul: mobDropMul, rollDrops: rollDrops, mapDropWeights: mapDropWeights, diffDropWeights: diffDropWeights,
+  /* 25차: 수호의 문양 5종 · 무한 레벨 · 각성 관문 천장 · 수호 공명 API */
+  EMBLEM_KEYS: EMBLEM_KEYS, EMBLEM_DEFS: EMBLEM_DEFS, EMBLEM_CAPS: EMBLEM_CAPS, EMBLEM_PITY_STEP: EMBLEM_PITY_STEP, EMBLEM_PITY_MAX: EMBLEM_PITY_MAX, EMBLEM_MAX_LEVEL: EMBLEM_MAX_LEVEL,
+  emblemLevelOf: emblemLevelOf, emblemPityOf: emblemPityOf, emblemNormalizeLevels: emblemNormalizeLevels, emblemNormalizePity: emblemNormalizePity,
+  emblemIsGate: emblemIsGate, emblemGateTier: emblemGateTier, emblemGateBaseChance: emblemGateBaseChance, emblemCost: emblemCost,
+  emblemChanceOf: emblemChanceOf, emblemStatsOf: emblemStatsOf, emblemDropWeights: emblemDropWeights, emblemAwakenText: emblemAwakenText, emblemUpgrade: emblemUpgrade,
+  emblemEffectLine: emblemEffectLine, emblemNextLine: emblemNextLine, emblemCardHtml: emblemCardHtml, forgeEmblemHtml: forgeEmblemHtml, showEmblemDrama: showEmblemDrama,
 };
 /* 13차: 단계 성장 공식 · 레벨업 델타 텍스트 노출 (테스트 · 감사 스크립트용) */
 Object.assign(API.FORMULAS, {
