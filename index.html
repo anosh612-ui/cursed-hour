@@ -10027,6 +10027,9 @@ function skillIconSvg(id, tone) {
 
 /* ---------- 28차: 🍬 메이플·브롤 귀여운 PNG 스킬 아이콘 — 9칸바·일시정지·레벨업·조합표·배너 공용 ---------- */
 const SKILL_ART_DIR = 'assets/skills/';
+/* 미니앱 파일 상한(80개) 대응 — 60종을 10×6 아틀라스 한 장으로도 보유 (개별 PNG 로드 실패 시 폴백) */
+const SKILL_ART_ATLAS = 'assets/skills_atlas.png';
+const SKILL_ART_COLS = 10, SKILL_ART_ROWS = 6;
 /* 개별 귀여운 PNG가 있는 고유 60종 (스킬 59종 + 범용 룬) */
 const SKILL_ART_UNIQUE = ['hero_knight', 'hammerdin', 'ironplate', 'luckyDie', 'whetstone', 'feather', 'magnet', 'spellbook', 'soulLantern', 'lifeAmulet', 'evo_deathblade', 'evo_arrowrain', 'f_stormJudgment', 'f_celestial', 'f_volcano', 'whirlwind', 'f_heavenRain', 'f_venomStorm', 'f_iceWind', 'hero_elf', 'f_thunderIce', 'f_hellHydra', 'f_nebula', 'hero_mage', 'f_plague', 'f_crimson', 'f_soulPierce', 'hero_necro', 'shockStun', 'chargeWave', 'earthquake', 'blessing', 'counterBarrier', 'holyCross', 'flameWave', 'swordRain', 'tripleArrow', 'strafe', 'guidedArrow', 'poisonArrow', 'earthBind', 'stormShot', 'naturesBlessing', 'evo_bonearmy', 'blizzard', 'frozenOrb', 'chainLightning', 'fireWall', 'disintegrate', 'hellfireNova', 'hydra', 'evo_meteor', 'corpseExplosion', 'boneSpear', 'bloodGolem', 'reaperScythe', 'poisonNova', 'vampiricTouch', 'soulHarvest', 'rune'];
 /* 개별 PNG가 없는 마이너 스킬 → 같은 직업/테마의 대표 귀여운 PNG 폴백 */
@@ -10042,7 +10045,29 @@ function skillArtId(id) {
 }
 function skillArtSrc(id) { return SKILL_ART_DIR + skillArtId(id) + '.png'; }
 function skillArtImg(id, cls) {
-  return '<img class="sk-art' + (cls ? ' ' + cls : '') + '" src="' + skillArtSrc(id) + '" alt="" draggable="false">';
+  const a = skillArtId(id);
+  return '<img class="sk-art' + (cls ? ' ' + cls : '') + '" src="' + SKILL_ART_DIR + a + '.png" alt="" draggable="false" data-art="' + a + '">';
+}
+/* 개별 PNG가 없는 환경(미니앱 80파일 상한)에서 <img class="sk-art"> 가 404를 만나면 아틀라스 셀로 전환 */
+function skillArtUseAtlas(img) {
+  if (!img || img.getAttribute('data-atlas')) return false;
+  let a = img.getAttribute('data-art') || '';
+  let idx = SKILL_ART_UNIQUE.indexOf(a);
+  if (idx < 0) { a = 'rune'; idx = SKILL_ART_UNIQUE.indexOf('rune'); }
+  img.setAttribute('data-atlas', '1');
+  const col = idx % SKILL_ART_COLS, row = Math.floor(idx / SKILL_ART_COLS);
+  img.style.backgroundImage = "url('" + SKILL_ART_ATLAS + "')";
+  img.style.backgroundRepeat = 'no-repeat';
+  img.style.backgroundSize = (SKILL_ART_COLS * 100) + '% ' + (SKILL_ART_ROWS * 100) + '%';
+  img.style.backgroundPosition = (col * 100 / (SKILL_ART_COLS - 1)) + '% ' + (row * 100 / (SKILL_ART_ROWS - 1)) + '%';
+  img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  return true;
+}
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('error', function (ev) {
+    const t = ev && ev.target;
+    if (t && t.tagName === 'IMG' && String(t.className || '').indexOf('sk-art') >= 0) skillArtUseAtlas(t);
+  }, true);
 }
 /* 레벨업 카드 52×52 미리보기 — 귀여운 PNG + Lv.1~5 성장 눈금 오버레이 */
 function skPrevHtml(id, lv) {
@@ -13103,6 +13128,7 @@ function loadAssets() {
   srcs['assets/skill_deathcoil.png'] = 1;   // 18차: 네크로 죽음의 고리 원화
   srcs['assets/skill_holycross.png'] = 1;   // 18차: 기사 홀리 크로스 원화
   for (let i = 0; i < SKILL_ART_UNIQUE.length; i++) srcs[SKILL_ART_DIR + SKILL_ART_UNIQUE[i] + '.png'] = 1;   // 28차: 🍬 귀여운 PNG 스킬 아이콘 60종 선탑재
+  srcs[SKILL_ART_ATLAS] = 1;   // 28차: 미니앱 80파일 상한 대비 10×6 아틀라스 폴백
   for (const k in SLOT_ICON) srcs[SLOT_ICON[k]] = 1;   // 11차: 부위 공용 아이콘 4종도 전수 등록 (assets/*.png 누락 0)
   for (const src in srcs) {
     (function (s) {
@@ -21118,7 +21144,7 @@ const API = {
   /* 27.4차: 극악 헬지옥 받피감 · 황동·은빛 고대 문양 SVG 아이콘 */
   enemyDamageMul: enemyDamageMul, skillIconSvg: skillIconSvg, skillIconInner: skillIconInner, skillIconToneOf: skillIconToneOf,
   /* 28차: 🍬 메이플·브롤 귀여운 PNG 스킬 아이콘 API */
-  skillArtId: skillArtId, skillArtSrc: skillArtSrc, skillArtImg: skillArtImg, skPrevHtml: skPrevHtml, SKILL_ART_DIR: SKILL_ART_DIR, SKILL_ART_UNIQUE: SKILL_ART_UNIQUE, SKILL_ART_FALLBACK: SKILL_ART_FALLBACK,
+  skillArtId: skillArtId, skillArtSrc: skillArtSrc, skillArtImg: skillArtImg, skPrevHtml: skPrevHtml, skillArtUseAtlas: skillArtUseAtlas, SKILL_ART_DIR: SKILL_ART_DIR, SKILL_ART_UNIQUE: SKILL_ART_UNIQUE, SKILL_ART_FALLBACK: SKILL_ART_FALLBACK, SKILL_ART_ATLAS: SKILL_ART_ATLAS, SKILL_ART_COLS: SKILL_ART_COLS, SKILL_ART_ROWS: SKILL_ART_ROWS,
   SKILL_ICON_PATHS: SKILL_ICON_PATHS, SKILL_ICON_TONE: SKILL_ICON_TONE, SKILL_ICON_FALLBACK: SKILL_ICON_FALLBACK, SKILL_ICON_ALIAS: SKILL_ICON_ALIAS,
   makeDodgeState: makeDodgeState, dodgeReady: dodgeReady, tryDodge: tryDodge, triggerPerfectDodge: triggerPerfectDodge, useDodgeRun: useDodgeRun,
   mobGoldMul: mobGoldMul, mobDropMul: mobDropMul, rollDrops: rollDrops, mapDropWeights: mapDropWeights, diffDropWeights: diffDropWeights,
