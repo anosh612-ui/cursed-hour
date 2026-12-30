@@ -1737,6 +1737,176 @@ button{font-family:inherit;color:inherit}
   .market-body .pr-chip{min-height:34px}
   .market-body .pr-start{min-height:42px}
 }
+/* ============ 39차: 🪙 암시장 에볼루션 리워크 — 칩-퍼스트 · 대형 스퀴즈 오버레이 · 라이브 VIP 테이블 ============ */
+.market-fs{font-size:14px}
+/* --- 상단 1줄 상태 (잔액 | 총 베팅 | +100만) --- */
+.market-body .bn-top{gap:5px;flex-wrap:nowrap}
+.bn-total{display:inline-flex;align-items:center;gap:3px;padding:3px 7px;border-radius:999px;border:1px solid rgba(230,194,122,.42);background:rgba(26,20,8,.86);color:#ffe2a0;font-size:10px;line-height:1.25;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.bn-total b{font-family:var(--font-num);color:#fff3c9}
+.market-body .bn-gold,.market-body .bn-sbbtn{height:24px;min-height:24px;padding:0 7px;font-size:10px;display:inline-flex;align-items:center}
+/* --- 칩 스택 배지 (실제 카지노 칩 점 + 금액) --- */
+.bn-cdot{display:inline-block;flex:0 0 auto;width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.16)}
+.bn-cdot.c1{background:radial-gradient(circle at 35% 30%,#fff6d8,#e8c87a 60%,#a4823f)}
+.bn-cdot.c5{background:radial-gradient(circle at 35% 30%,#ffd2c0,#e2564a 60%,#8e2018)}
+.bn-cdot.c10{background:radial-gradient(circle at 35% 30%,#d8ecff,#4b9be6 60%,#17497e)}
+.bn-cdot.c50{background:radial-gradient(circle at 35% 30%,#e2ffe8,#3fbf72 60%,#14522f)}
+.bn-cdot.c100{background:radial-gradient(circle at 35% 30%,#f0e2ff,#9a6ae0 60%,#42257a)}
+.bn-bstack{display:none;align-items:center;justify-content:center;gap:3px;min-width:0;max-width:100%;margin-top:1px;padding:1px 5px;border-radius:999px;border:1px solid rgba(255,215,120,.85);background:linear-gradient(180deg,rgba(72,54,16,.98),rgba(30,22,6,.98));box-shadow:0 0 8px rgba(255,205,100,.28);white-space:nowrap;overflow:hidden}
+.bn-bstack.empty{display:none}
+.bn-bet.on .bn-bstack{display:inline-flex}
+.bn-bstack .bn-bpill{display:inline-flex;align-items:center;gap:2px;min-width:0;overflow:hidden}
+.bn-bstack b{font:900 10px/1.2 var(--font-num);color:#fff3c9;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bn-bet.on .bn-bpay{color:#fff6d0}
+/* --- 베팅 스팟 (탭 = 선택 칩 즉시 스태킹) --- */
+.bn-spots{grid-template-columns:repeat(3,minmax(0,1fr))}
+.market-body .bn-spots .bn-bet{min-height:46px;padding:3px 3px 3px;justify-content:center;gap:0;transition:transform .08s ease-out}
+.bn-bet.on{animation:bnStackPop .22s ease-out}
+@keyframes bnStackPop{0%{transform:scale(1)}45%{transform:scale(1.05)}100%{transform:scale(1)}}
+/* --- 칩 트레이 (기본 1개 선택 · 금빛 링) --- */
+.market-body .bn-chips{gap:4px}
+.market-body .bn-chip{display:flex;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:0 3px;border-radius:9px;font-size:10.5px;font-weight:800;min-width:0;overflow:hidden}
+.bn-chip>.bn-cdot{width:10px;height:10px}
+.bn-chip>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.bn-chip.on{border-color:#ffd76a;color:#fff3c9;background:linear-gradient(180deg,#6b5418,#2e2309);box-shadow:0 0 0 2px rgba(255,215,106,.75),0 0 10px rgba(255,205,100,.32)}
+.bn-chip.on:disabled{opacity:.7}
+/* --- 보조 1줄 (되돌리기 · 2× · 재베팅 · 초기화/새로 걸기) --- */
+.bn-secrow{display:flex;gap:4px;min-width:0}
+.bn-sbtn{flex:1 1 0;min-width:0;min-height:30px;padding:0 2px;border-radius:9px;border:1px solid var(--line);background:rgba(18,36,28,.92);color:#dfe9d8;font-size:10.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;font-family:inherit}
+.bn-sbtn:disabled{opacity:.34}
+.bn-sbtn:active:not(:disabled){transform:scale(.96)}
+/* --- 전체 폭 골드 CTA --- */
+.market-body .bn-deal.bn-cta{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:46px;padding:4px 10px;border-radius:12px;border:1px solid #a4823f;background:linear-gradient(180deg,#f4d795,#cfa64f 62%,#a8823f);color:#1b1206;cursor:pointer;font-family:inherit;font-size:15px}
+.bn-cta-main{font:900 15.5px/1.2 var(--font-body);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bn-cta-sub{font:700 9.5px/1.2 var(--font-body);color:#4a3410;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.market-body .bn-deal.bn-cta:disabled{opacity:.5;filter:grayscale(.55)}
+.bn-cta:disabled .bn-cta-sub{opacity:.95}
+.bn-cta:active:not(:disabled){transform:scale(.985)}
+/* --- 펠트: 절대 찌그러지지 않게 (내부 카드 침범 금지) --- */
+.bn-wrap{overflow:visible}
+.market-body .bn-felt{flex:1 0 auto;overflow:visible;justify-content:center}
+.market-body .bn-felt .bn-hands{flex:0 0 auto;min-height:var(--bnch)}
+.bn-hand{overflow:visible}
+.bn-cards{overflow:visible}
+.market-body .bn-roadbox{flex:0 0 auto;padding:3px 6px 4px;gap:2px}
+.market-body .bn-roadhead{font-size:9.5px;line-height:1.25}
+.market-body .bn-road{grid-template-rows:repeat(6,10px);grid-auto-columns:10px;background-size:10px 10px}
+.market-body .bn-rc{width:10px;height:10px}
+.bn-rc.b::before,.bn-rc.p::before{inset:1px;border-width:1.5px}
+.bn-rc.t::after{left:1px;right:1px;height:1.5px}
+.market-body .bn-dealer-img{height:84px;max-width:104px}
+.market-body .bn-dealer-l{max-width:110px}
+.market-body .bn-vipbadge{font-size:7.5px;line-height:1.45;margin-top:-2px}
+.market-body .bn-bubble{font-size:10.5px;margin-bottom:10px;padding:4px 8px}
+.market-body .bn-htot{min-width:44px;padding:0 9px;font-size:12px;line-height:1.4}
+.market-body .bn-res{padding:3px 8px 4px;gap:0}
+.market-body .bn-res-main{font-size:12px;line-height:1.25}
+.market-body .bn-res-sub{font-size:10px;line-height:1.25}
+.market-body .bn-cut{padding:2px 8px;font-size:9.5px;line-height:1.3}
+/* --- 대형 스퀴즈 오버레이 (에볼루션 스타일 · 화면 중앙) --- */
+.bn-sqmodal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:calc(var(--safe-t) + 14px) 16px calc(var(--safe-b) + 18px);background:rgba(2,14,10,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:bnSqIn .16s ease-out}
+@keyframes bnSqIn{from{opacity:0}to{opacity:1}}
+.bn-sq-close{position:absolute;top:calc(var(--safe-t) + 10px);right:calc(var(--safe-r) + 12px);width:42px;height:42px;border-radius:50%;border:1px solid rgba(230,194,122,.55);background:rgba(12,10,4,.86);color:#ffe2a0;font-size:16px;font-weight:800;cursor:pointer;line-height:1}
+.bn-sq-close:active{transform:scale(.94)}
+.bn-sqmodal-inner{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:340px;min-width:0}
+.bn-sq-label{font:800 12.5px/1.3 var(--font-body);color:#d9e8dc;text-align:center;white-space:nowrap}
+.bn-sq-label b{font-family:var(--font-num);color:#ffe2a0;font-size:15px}
+.bn-sq-label b i{font-style:normal;font-size:11px;opacity:.8}
+.bn-sq-label .vs{opacity:.55;font-size:10.5px;margin:0 3px}
+.bn-sq-hint{display:inline-flex;align-items:center;gap:4px;font:800 11.5px/1.2 var(--font-body);color:#ffe6ae;padding:3px 10px;border-radius:999px;border:1px solid rgba(230,194,122,.6);background:rgba(26,18,4,.9);animation:bnSqBob 1.25s ease-in-out infinite;transition:opacity .18s}
+.bn-sq-hint.fade{opacity:0}
+.bn-sq-arrow{font-size:13px;line-height:1}
+@keyframes bnSqBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.bn-sq-wrap{--bncw:clamp(150px,46.5vw,196px);--bnch:calc(var(--bncw) * 1.45);display:flex;align-items:center;justify-content:center;width:var(--bncw);height:var(--bnch);flex:0 0 auto}
+.bn-sq-wrap .bn-slot{width:var(--bncw);height:var(--bnch);border-radius:12px}
+.bn-sq-wrap .bn-card{border-radius:12px;border-width:2px}
+.bn-sq-wrap .bn-idx{font-size:calc(var(--bnch) * .125)}
+.bn-sq-wrap .bn-idx i{font-size:calc(var(--bnch) * .095)}
+.bn-sq-wrap .bn-idx.tl{top:8px;left:9px}
+.bn-sq-wrap .bn-idx.br{bottom:8px;right:9px}
+.bn-sq-wrap .bn-pip{font-size:calc(var(--bnch) * .38)}
+.bn-sq-wrap .bn-cover{border-radius:11px;box-shadow:inset 0 0 0 3px rgba(16,8,8,.92),inset 0 0 0 5px rgba(196,150,80,.62)}
+.bn-sq-wrap .bn-cover::after{font-size:calc(var(--bnch) * .23)}
+.bn-sq-wrap .bn-edge{font-size:calc(var(--bnch) * .095)}
+.bn-sq-wrap .bn-shade{height:40px;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.62))}
+.bn-sqbar{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-width:0;padding:0 2px}
+.bn-sq-pct{flex:1 1 auto;min-width:0;font:800 10.5px/1.3 var(--font-body);color:#cbe0d0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bn-sq-pct b{font-family:var(--font-num);color:#ffe2a0}
+.market-body .bn-openbtn.bn-sq-open{flex:0 0 auto;min-height:44px;padding:0 18px;font-size:13px;border-radius:11px}
+/* --- 경주장: 칩-퍼스트 카드 · 전체 폭 CTA --- */
+.pr-lane{position:absolute;top:3px;left:3px;min-width:15px;height:15px;padding:0 3px;border-radius:5px;background:rgba(12,18,12,.92);border:1px solid rgba(230,194,122,.5);color:#ffe2a0;font:900 9px/14px var(--font-num);text-align:center}
+.market-body .pr-card{position:relative;gap:1px;padding-top:7px}
+.market-body .pr-card.on{border-color:#ffd76a;box-shadow:0 0 0 1px rgba(255,215,106,.75),0 0 12px rgba(255,205,100,.3)}
+.market-body .pr-card-odds{font-size:14px}
+.pr-card-bet{display:block;max-width:100%;margin-top:1px;padding:1px 4px;border-radius:6px;border:1px solid rgba(255,215,120,.85);background:linear-gradient(180deg,rgba(72,54,16,.98),rgba(30,22,6,.98));color:#fff3c9;font:900 8.5px/1.35 var(--font-num);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.market-body .pr-chip{display:flex;align-items:center;justify-content:center;gap:4px;min-height:34px}
+.pr-chip>.bn-cdot{width:10px;height:10px}
+.pr-chip>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pr-chip.on{border-color:#ffd76a;color:#fff3c9;background:linear-gradient(180deg,#6b5418,#2e2309);box-shadow:0 0 0 2px rgba(255,215,106,.7)}
+.market-body .pr-start.pr-cta{flex:0 0 auto;width:100%;min-height:50px;padding:0 12px;border-radius:12px;border:1px solid #a4823f;background:linear-gradient(180deg,#f4d795,#cfa64f 62%,#a8823f);color:#1b1206;font-size:14.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.market-body .pr-start.pr-cta:disabled{opacity:.5;filter:grayscale(.55)}
+/* 412×780(Chrome 주소창) · 360×740 — 한 화면에 100% 겹침 없이 */
+@media (max-height: 860px){
+  .market-body .bn-wrap{gap:4px}
+  .market-body .bn-dealer-img{height:72px;max-width:94px}
+  .market-body .bn-dealer-l{max-width:100px}
+  .market-body .bn-bubble{font-size:10px;margin-bottom:8px;padding:3px 7px}
+  .market-body .bn-road{grid-template-rows:repeat(6,9px);grid-auto-columns:9px;background-size:9px 9px}
+  .market-body .bn-rc{width:9px;height:9px}
+  .market-body .bn-rc.b::before,.market-body .bn-rc.p::before{inset:1px;border-width:1px}
+  .market-body .bn-roadhead{font-size:9px}
+  .market-body .bn-spots .bn-bet{min-height:44px}
+  .bn-bstack b{font-size:9.5px}
+  .market-body .bn-chip{min-height:32px;font-size:10px}
+  .bn-sbtn{min-height:28px;font-size:10px}
+  .market-body .bn-deal.bn-cta{min-height:44px}
+  .bn-cta-main{font-size:14.5px}
+  .market-body .bn-hand{padding:3px 3px 3px;gap:2px}
+  .market-body .bn-hhead{min-height:14px}
+  .market-body .bn-htot{min-width:40px;padding:0 8px;font-size:11.5px}
+  .market-body .pr-card-sp{height:32px;width:38px}
+  .market-body .pr-card{padding:6px 3px 5px}
+  .pr-card-bet{font-size:8px}
+  .market-body .pr-start.pr-cta{min-height:46px;font-size:13.5px}
+  .market-body .pr-chip{min-height:32px;font-size:10.5px}
+}
+@media (max-height: 800px){
+  .market-body .bn-wrap{gap:3px}
+  .market-body .bn-cut{font-size:9px;padding:1px 6px}
+  .market-body .bn-dealer-img{height:64px;max-width:86px}
+  .market-body .bn-dealer-l{max-width:92px}
+  .market-body .bn-bubble{font-size:9.5px;margin-bottom:6px}
+  .market-body .bn-htot{font-size:11px;min-width:36px;padding:0 7px}
+  .market-body .bn-res-main{font-size:11.5px}
+  .market-body .bn-res-sub{font-size:9.5px}
+}
+@media (max-height: 760px){
+  .market-body .bn-road{grid-template-rows:repeat(6,8px);grid-auto-columns:8px;background-size:8px 8px}
+  .market-body .bn-rc{width:8px;height:8px}
+  .market-body .bn-dealer-img{height:58px;max-width:80px}
+  .market-body .bn-spots .bn-bet{min-height:42px}
+  .market-body .bn-chip{min-height:30px;font-size:9.5px}
+  .bn-chip>.bn-cdot{width:9px;height:9px}
+  .bn-bstack b{font-size:9px}
+  .bn-sbtn{min-height:27px;font-size:9.5px}
+  .market-body .bn-deal.bn-cta{min-height:44px}
+  .bn-cta-main{font-size:14px}
+  .bn-cta-sub{font-size:9px}
+  .market-body .pr-card-sp{height:28px;width:34px}
+  .pr-card-nm{font-size:9.5px}
+  .market-body .pr-card-odds{font-size:12px}
+  .market-body .pr-start.pr-cta{min-height:44px;font-size:13px}
+}
+@media (max-width: 380px){
+  .bn-total{font-size:9.5px;padding:2px 5px}
+  .bn-bstack b{font-size:9px}
+  .bn-cta-main{font-size:13.5px}
+  .pr-card-bet{font-size:7.5px}
+}
+@media (max-height: 700px){
+  .bn-sq-wrap{--bncw:150px}
+  .market-body .bn-sq-hint{font-size:10.5px;padding:2px 8px}
+}
+
 </style>
 </head>
 <body>
@@ -1977,6 +2147,7 @@ button{font-family:inherit;color:inherit}
     <div class="market-panel">
       <div class="market-head">
         <h2 class="ptitle market-title">🪙 암시장</h2>
+        <button id="marketFsBtn" class="fclose market-fs" type="button" aria-label="전체 화면 전환" title="전체 화면">⛶</button>
         <button id="marketCloseBtn" class="fclose" type="button" aria-label="닫기">✕</button>
       </div>
       <div id="marketBody" class="fbody market-body"></div>
@@ -22648,15 +22819,47 @@ function renderMarket() {
   if (body) body.innerHTML = prForgeHtml();
   prAfterRender();
 }
+/* 39차: 몰입 전체화면 — openMarket() 클릭(사용자 제스처) 안에서 브라우저 Fullscreen API 호출 (Chrome 주소창 숨김)
+   · Pickle 앱 웹뷰 등 미지원/거부 환경에서는 조용히 무시 · 헤더 ⛶ 버튼으로 수동 토글 가능 */
+function isImmersiveOn() {
+  try { return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement); } catch (e) { return false; }
+}
+function enterImmersive() {
+  try {
+    const de = document.documentElement;
+    if (!de || isImmersiveOn()) return false;
+    const req = de.requestFullscreen || de.webkitRequestFullscreen || de.webkitRequestFullScreen || de.msRequestFullscreen;
+    if (!req) return false;
+    const p = req.call(de, { navigationUI: 'hide' });
+    if (p && typeof p.catch === 'function') p.catch(function () {});
+    return true;
+  } catch (e) { return false; }
+}
+function exitImmersive() {
+  try {
+    if (!isImmersiveOn()) return false;
+    const ex = document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen || document.msExitFullscreen;
+    if (!ex) return false;
+    const p = ex.call(document);
+    if (p && typeof p.catch === 'function') p.catch(function () {});
+    return true;
+  } catch (e) { return false; }
+}
+function toggleImmersive() {
+  if (isImmersiveOn()) exitImmersive(); else enterImmersive();
+  sfx('click');
+}
 function openMarket() {
   if (!save) return;
   marketOpen = true;
+  enterImmersive();   // 39차: 사냥할 때처럼 주소창 없는 몰입 전체화면 (거부되면 무시)
   showEl('marketScreen');
   renderMarket(); sfx('click');
 }
 function closeMarket() {
   marketOpen = false;
-  prStop();   // 경주장 rAF · 바카라 스퀴즈 드래그 정리
+  prStop();   // 경주장 rAF · 바카라 스퀴즈 드래그 · 자동 정리 타이머 정리
+  exitImmersive();
   hideEl('marketScreen'); refreshTitle(); sfx('click');
 }
 function onMarketClick(ev) {
@@ -23144,6 +23347,7 @@ function exitSleep() {
 
 function startRun(heroId) {
   if (!save) return;
+  exitImmersive();   // 39차: 암시장 몰입 전체화면에서 바로 사냥으로 넘어갈 때 정리
   if (SB.active) sbExit();   // 32차: 수련장 중 새 일반 판 요청 → 수련장 종료 후 정상 시작
   if (sleepState.active) exitSleep();
   // 어떤 경로로든 새 판을 시작하기 전에, 남아 있는 이전 판이 있으면 반드시 정산한다.
@@ -23169,6 +23373,7 @@ function startRun(heroId) {
 
 function goTitle() {
   prStop();   // 36차: 🏇 경주장 rAF 정리
+  exitImmersive();   // 39차: 암시장 몰입 전체화면 정리
   if (marketOpen) { marketOpen = false; hideEl('marketScreen'); }   // 38.1차: 🪙 암시장 모달 정리
   if (SB.active) { sbExit(); return; }   // 32차: 수련장 종료 요청은 sbExit 로
   if (sleepState.active) exitSleep();
@@ -23578,6 +23783,7 @@ function wireScreens() {
   $('codeCloseBtn').addEventListener('click', function () { hideEl('codeScreen'); refreshTitle(); sfx('click'); });
   $('forgeCloseBtn').addEventListener('click', closeForge);
   const mktx = $('marketCloseBtn'); if (mktx) mktx.addEventListener('click', closeMarket);   // 38.1차: 🪙 암시장 닫기
+  const mktfs = $('marketFsBtn'); if (mktfs) mktfs.addEventListener('click', toggleImmersive);   // 39차: 몰입 전체화면 토글
   const mktbody = $('marketBody'); if (mktbody) mktbody.addEventListener('click', onMarketClick);
   $('ftabEquip').addEventListener('click', function () { switchForgeTab('equip'); });
   $('ftabEnhance').addEventListener('click', function () { switchForgeTab('enhance'); });
@@ -25875,12 +26081,12 @@ const PR = {
   img: null, vipImg: null, canvas: null, ctx: null,
   vw: 0, vh: 300, dpr: 1, camPx: 0,
   phase: 'idle', racers: [], cast: [], castAudit: null,
-  t: 0, duration: 10, pick: -1, bet: 0, bubble: null, result: null,
+  t: 0, duration: 10, pick: -1, bet: 0, chipSel: 10000, bubble: null, result: null,
   events: [], fired: [], cheers: [], cheerTimer: 0, leaderIdx: -1, winnerIdx: 0,
   rafId: 0, rafActive: false, lastTs: 0, paused: false,
   rng: Math.random, goldBefore: 0,
   cd: 0, cdStep: -1, fs: false, finAt: 0, raceNo: 0, sandboxRace: false, sandboxRaces: 0, sandboxGold: null,   // 36.1차: 카운트다운 · 전체화면 · 체험 골드(메모리 전용)
-  draws: { frames: 0, crowdSeen: {}, vipDraws: 0, cheerDraws: 0, cheerTexts: {}, weaponDraws: 0, vipCheerDraws: 0, torchDraws: 0, railDraws: 0, fxDraws: 0, confettiDraws: 0 }
+  draws: { frames: 0, crowdSeen: {}, vipDraws: 0, cheerDraws: 0, cheerTexts: {}, weaponDraws: 0, vipCheerDraws: 0, torchDraws: 0, railDraws: 0, fxDraws: 0, confettiDraws: 0, rankDraws: 0, laneFxDraws: 0 }
 };
 
 function prUnlocked(s) {
@@ -26156,7 +26362,7 @@ function prNewRace(seed) {
   PR.phase = 'idle'; PR.t = 0; PR.camPx = 0; PR.pick = -1; PR.bet = 0; PR.bubble = null; PR.result = null;
   PR.fired = []; PR.cheers = []; PR.cheerTimer = 0; PR.leaderIdx = -1; PR.paused = false;
   PR.fs = false; PR.cd = 0; PR.cdStep = -1; PR.finAt = 0; PR.sandboxRace = false;   // 36.1차: 다시 달리기 → 베팅 화면(인라인)으로 복귀
-  PR.draws = { frames: 0, crowdSeen: {}, vipDraws: 0, cheerDraws: 0, cheerTexts: {}, weaponDraws: 0, vipCheerDraws: 0, torchDraws: 0, railDraws: 0, fxDraws: 0, confettiDraws: 0 };
+  PR.draws = { frames: 0, crowdSeen: {}, vipDraws: 0, cheerDraws: 0, cheerTexts: {}, weaponDraws: 0, vipCheerDraws: 0, torchDraws: 0, railDraws: 0, fxDraws: 0, confettiDraws: 0, rankDraws: 0, laneFxDraws: 0 };
   return true;
 }
 function prAllLineCount() {
@@ -26178,7 +26384,34 @@ function prMakeBubble(i) {
   }
   return { idx: i, text: text, cond: r.cond.id, at: Date.now() };
 }
-function prPick(i) {
+function prAmtLabel(v) {
+  const n = Math.max(0, Math.floor(Number(v) || 0));
+  if (n >= 10000 && n % 1000 === 0) {
+    const w = n / 10000;
+    return (Math.abs(w - Math.round(w)) < 1e-9 ? String(Math.round(w)) : (Math.round(w * 10) / 10).toFixed(1)) + '만';
+  }
+  return fmtNum(n);
+}
+/* 39차: 칩-퍼스트 (바카라와 같은 조작 문법) — 칩 선택 → 펫 카드 탭 = 즉시 스태킹 */
+function prEnsureChipSel() {
+  const G = prGold();
+  const chips = prChipListForGold(G);
+  const cur = PR.chipSel;
+  if (cur === 'all') { if (G > 0) return; }
+  else {
+    for (let i = 0; i < chips.length; i++) if (!chips[i].all && chips[i].amt === Number(cur)) return;
+  }
+  let pickv = null;
+  for (let i = 0; i < chips.length; i++) if (!chips[i].all && chips[i].amt <= G) { pickv = chips[i].amt; break; }
+  PR.chipSel = pickv != null ? pickv : 'all';
+}
+function prSelChipAmt() {
+  const G = prGold();
+  prEnsureChipSel();
+  if (PR.chipSel === 'all') return Math.max(0, G - Math.max(0, Math.floor(PR.bet || 0)));
+  return Math.max(0, Math.floor(Number(PR.chipSel) || 0));
+}
+function prPick(i) {   // 캔버스 위 펫 탭: 베팅 없이 응원 주자 선택 + 말풍선 (오터치 방지)
   if (PR.phase !== 'idle') return false;
   const idx = Number(i); if (!(idx >= 0 && idx < PR.racers.length)) return false;
   PR.pick = idx;
@@ -26187,7 +26420,36 @@ function prPick(i) {
   renderMarket();
   return true;
 }
-function prSetBet(amt) {
+function prCardTap(i) {   // 카드 탭: 주자 선택 + 선택한 칩 즉시 스태킹 (같은 카드 다시 탭 = 추가 누적)
+  if (PR.phase !== 'idle') return false;
+  const idx = Number(i); if (!(idx >= 0 && idx < PR.racers.length)) return false;
+  const G = prGold();
+  const switched = PR.pick !== idx;
+  if (switched) { PR.pick = idx; PR.bet = 0; PR.bubble = prMakeBubble(idx); }
+  const amt = prSelChipAmt();
+  const cur = Math.max(0, Math.floor(isFiniteNum(PR.bet) ? PR.bet : 0));
+  if (!(amt > 0)) {
+    if (switched) { if (typeof sfx === 'function') sfx('card'); renderMarket(); }
+    return switched;
+  }
+  if (cur + amt > G) {
+    const rem = G - cur;
+    if (rem > 0) PR.bet = G;
+    else { if (typeof sfx === 'function') sfx('bnDeny'); return false; }
+  } else PR.bet = cur + amt;
+  if (typeof sfx === 'function') sfx(switched ? 'card' : 'bnChip');
+  renderMarket();
+  return true;
+}
+function prSelectChip(amt) {
+  if (PR.phase !== 'idle') return false;
+  PR.chipSel = (amt === 'all') ? 'all' : Number(amt);
+  prEnsureChipSel();
+  if (typeof sfx === 'function') sfx('click');
+  renderMarket();
+  return true;
+}
+function prSetBet(amt) {   // 36차 API 호환 — 총 베팅액 직접 설정
   if (PR.phase !== 'idle') return false;
   const G = prGold();   // 36.1차: ?test=1 은 체험 골드, 실사용자는 save.gold 그대로
   let v = (amt === 'all' || amt === '전액') ? G : Number(amt);
@@ -26198,15 +26460,16 @@ function prSetBet(amt) {
   renderMarket();
   return true;
 }
+
 function prStart() {
   if (!prUnlocked() || PR.phase !== 'idle') return false;
-  if (!(PR.pick >= 0 && PR.pick < PR.racers.length)) return false;
   const sbx = prIsSandbox();
   const G = prGold();
   let bet = Math.floor(PR.bet);
   if (!(bet >= 0)) bet = 0;
   if (bet > G) bet = G;
-  if (sbx) { /* ?test=1: 가상 체험 골드만 사용 · bet 0 이면 무료 관전 출발 · save/localStorage 무변 */ }
+  if (bet > 0 && !(PR.pick >= 0 && PR.pick < PR.racers.length)) return false;   // 39차: 베팅 시 응원 주자 필수 · 무료 관전은 주자 없이도 출전
+  if (sbx) { /* ?test=1: 가상 체험 골드만 사용 · bet 0 이면 무료 관전 출발(주자 미선택 허용) · save/localStorage 무변 */ }
   else if (!(bet > 0) || bet > save.gold) return false;
   PR.bet = bet;
   PR.goldBefore = G;
@@ -26224,7 +26487,7 @@ function prStart() {
   }
   PR.phase = 'countdown'; PR.cd = 0; PR.cdStep = -1; PR.finAt = 0; PR.fs = true;   // 36.1차: 3·2·1 카운트다운 + 전체화면 확장
   PR.t = 0; PR.camPx = 0; PR.result = null; PR.fired = []; PR.cheers = []; PR.leaderIdx = -1; PR.cheerTimer = 0;
-  PR.draws = { frames: 0, crowdSeen: {}, vipDraws: 0, cheerDraws: 0, cheerTexts: {}, weaponDraws: 0, vipCheerDraws: 0, torchDraws: 0, railDraws: 0, fxDraws: 0, confettiDraws: 0 };
+  PR.draws = { frames: 0, crowdSeen: {}, vipDraws: 0, cheerDraws: 0, cheerTexts: {}, weaponDraws: 0, vipCheerDraws: 0, torchDraws: 0, railDraws: 0, fxDraws: 0, confettiDraws: 0, rankDraws: 0, laneFxDraws: 0 };
   PR.bubble = null; PR.paused = false;
   if (!sbx) persistSave();
   renderMarket();
@@ -26461,6 +26724,26 @@ function prNameTag(c, sx, bottomY, text, color, bg) {
   c.fillStyle = color; c.textAlign = 'center'; c.textBaseline = 'middle';
   c.fillText(text, bx + bw / 2, by + bh / 2 + 0.5, bw - 4);
   c.restore();
+}
+function prRankPill(c, sx, bottomY, rank, isPick, isLeader) {
+  c.save();
+  const txt = rank + '\uC704';
+  c.font = '900 9px -apple-system, "Apple SD Gothic Neo", sans-serif';
+  const tw = c.measureText(txt).width;
+  const bw = Math.ceil(tw + 12), bh = 14;
+  const bx = clamp(sx - bw / 2, 2, (PR.vw || 340) - bw - 2);
+  let by = bottomY - bh; if (by < 2) by = 2;
+  prRRect(c, bx, by, bw, bh, 7);
+  c.fillStyle = isLeader ? 'rgba(255,224,140,.96)' : 'rgba(10,12,8,.88)';
+  c.fill();
+  c.lineWidth = isPick ? 1.8 : 1;
+  c.strokeStyle = isPick ? '#ffe27a' : (isLeader ? '#8a6a33' : 'rgba(230,194,122,.45)');
+  c.stroke();
+  c.fillStyle = isLeader ? '#1b1206' : '#ffe9c0';
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(txt, bx + bw / 2, by + bh / 2 + 0.5);
+  c.restore();
+  return { x: bx, y: by, w: bw, h: bh };
 }
 function prActiveEventAt(t) {
   let ev = null;
@@ -26710,8 +26993,17 @@ function prDrawFrame() {
     }
   }
 
-  /* 5) 출전 펫 4마리 */
+  /* 5) 출전 펫 4마리 — 39차: 레이스 중 실시간 순위 필 + 내 픽 황금 레인 하이라이트 */
   const slots = prLineupSlots(L);
+  let rankOf = null;
+  if (racing && !cdOn) {
+    const ord = []; for (let k = 0; k < PR.racers.length; k++) ord.push(k);
+    ord.sort(function (a, b) { return (compM[b] || 0) - (compM[a] || 0); });
+    rankOf = [];
+    for (let k = 0; k < ord.length; k++) rankOf[ord[k]] = k + 1;
+    PR.draws.rankDraws = (PR.draws.rankDraws | 0) + 1;
+  }
+  PR.lastRanks = rankOf;
   for (let i = 0; i < PR.racers.length; i++) {
     const r = PR.racers[i];
     const lane = L.lanes[i];
@@ -26721,12 +27013,25 @@ function prDrawFrame() {
     if (moving) sx = PR_START_PAD + compM[i] * PR_PX_PER_M - camPx;
     else sx = slots[i].x;
     const size = L.racerSize;
+    const mine = PR.pick === i;
+    if (moving && mine) {   // 39차: 내가 건 펫의 레인에 은은한 황금 하이라이트
+      const ly = lane.top + 2, lh = lane.bot - lane.top - 4;
+      const lg = c.createLinearGradient(0, ly, 0, ly + lh);
+      lg.addColorStop(0, 'rgba(255,214,110,0)'); lg.addColorStop(0.5, 'rgba(255,214,110,.17)'); lg.addColorStop(1, 'rgba(255,214,110,0)');
+      c.save();
+      c.fillStyle = lg; c.fillRect(0, ly, W, lh);
+      const pul = 0.5 + 0.32 * Math.sin(animT * 5.5);
+      c.strokeStyle = 'rgba(255,224,140,' + pul.toFixed(3) + ')'; c.lineWidth = 1.4;
+      c.beginPath(); c.moveTo(0, ly); c.lineTo(W, ly); c.moveTo(0, ly + lh); c.lineTo(W, ly + lh); c.stroke();
+      c.restore();
+      PR.draws.laneFxDraws = (PR.draws.laneFxDraws | 0) + 1;
+    }
     c.save();
     c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.ellipse(sx, feetY + 1, size * 0.36, size * 0.11, 0, 0, TAU); c.fill();
     c.restore();
-    if (PR.pick === i) {
+    if (mine) {
       const gr = c.createRadialGradient(sx, feetY, 1, sx, feetY, size * 0.9);
-      gr.addColorStop(0, 'rgba(255,220,120,.42)'); gr.addColorStop(1, 'rgba(255,220,120,0)');
+      gr.addColorStop(0, moving ? 'rgba(255,220,120,.58)' : 'rgba(255,220,120,.42)'); gr.addColorStop(1, 'rgba(255,220,120,0)');
       c.save(); c.translate(sx, feetY); c.scale(1, 0.42); c.fillStyle = gr; c.beginPath(); c.arc(0, 0, size * 0.9, 0, TAU); c.fill(); c.restore();
     }
     const im = IMG[r.sprite];
@@ -26744,7 +27049,17 @@ function prDrawFrame() {
       drawSprite(c, im, 0, 0, size, false, 1, 1.0);
       c.restore();
     }
-    prNameTag(c, sx, feetY - size - 2, r.name, PR.pick === i ? '#ffe2a0' : '#e8dcc0', PR.pick === i ? 'rgba(70,50,14,.95)' : 'rgba(8,10,8,.78)');
+    if (moving && mine) {   // 39차: 내 펫 둘레 은은한 황금 링 (이중 스트로크 — shadowBlur 미사용)
+      c.save();
+      const pul2 = 0.36 + 0.18 * Math.sin(animT * 5.5);
+      c.strokeStyle = 'rgba(255,226,140,' + pul2.toFixed(3) + ')'; c.lineWidth = 5;
+      c.beginPath(); c.ellipse(sx, feetY - size * 0.5, size * 0.42, size * 0.54, 0, 0, TAU); c.stroke();
+      c.strokeStyle = 'rgba(255,236,170,' + (pul2 + 0.5).toFixed(3) + ')'; c.lineWidth = 1.8;
+      c.beginPath(); c.ellipse(sx, feetY - size * 0.5, size * 0.42, size * 0.54, 0, 0, TAU); c.stroke();
+      c.restore();
+    }
+    prNameTag(c, sx, feetY - size - 2, r.name, mine ? '#ffe2a0' : '#e8dcc0', mine ? 'rgba(70,50,14,.95)' : 'rgba(8,10,8,.78)');
+    if (rankOf) prRankPill(c, sx, feetY - size - 13, rankOf[i], mine, rankOf[i] === 1);
   }
 
   /* 5.5) 36.1차: 스퍼트 금빛 불꽃 잔불 · 삐끗! 먼지 퍼프 — 이벤트 시간에서 절차적으로 생성(시크에도 동일) */
@@ -26811,7 +27126,7 @@ function prDrawFrame() {
   if (!racing) {
     c.font = '700 9px -apple-system, "Apple SD Gothic Neo", sans-serif';
     c.fillStyle = 'rgba(255,226,160,.78)';
-    c.fillText('출전한 펫을 탭하면 컨디션을 속삭여요!', W / 2, 16);
+    c.fillText('펫 탭 = 컨디션 · 카드 탭 = 베팅', W / 2, 16);
   } else {
     const ev = prActiveEventAt(t);
     if (cdOn) {
@@ -26909,14 +27224,17 @@ function prDrawFrame() {
 /* ── 허브 탭 UI ── */
 function prChipsHtml() {
   const G = prGold();   // 36.1차: ?test=1 은 체험 골드(1,000,000 G), 실사용자는 save.gold
+  prEnsureChipSel();
   const chips = prChipListForGold(G);
   const idle = PR.phase === 'idle';
   let h = '';
   for (let i = 0; i < chips.length; i++) {
     const c = chips[i];
-    const active = PR.bet === c.amt && ((c.all && PR.bet === Math.floor(G) && PR.bet > 0) || !c.all);
-    const dis = !idle || c.amt <= 0 || (c.amt > G);
-    h += '<button class="pr-chip' + (active ? ' on' : '') + '" type="button" data-act="prchip" data-amt="' + (c.all ? 'all' : String(c.amt)) + '"' + (dis ? ' disabled' : '') + '>' + c.label + '</button>';
+    const active = c.all ? (PR.chipSel === 'all') : (PR.chipSel === c.amt);
+    const dis = !idle || (c.all ? G <= 0 : (c.amt <= 0 || c.amt > G));
+    const dot = c.all ? 'c100' : (c.amt >= 500000 ? 'c50' : c.amt >= 100000 ? 'c10' : c.amt >= 50000 ? 'c5' : 'c1');
+    h += '<button class="pr-chip' + (active ? ' on' : '') + '" type="button" data-act="prchip" data-amt="' + (c.all ? 'all' : String(c.amt)) + '"' + (dis ? ' disabled' : '') + '>' +
+      '<i class="bn-cdot ' + dot + '"></i><span>' + String(c.label).replace(' G', '') + '</span></button>';
   }
   return h;
 }
@@ -26960,6 +27278,7 @@ function prRaceForgeHtml() {
   if (!PR.racers || !PR.racers.length) prNewRace();
   const sbx = prIsSandbox();
   const G = prGold();
+  prEnsureChipSel();
   const rec = (save && save.petRace) || { races: 0, wins: 0, bestWin: 0 };
   const idle = PR.phase === 'idle';
   const fsOn = prFsOn();
@@ -26981,32 +27300,34 @@ function prRaceForgeHtml() {
   h += '<div class="pr-cards" id="prCards">';
   for (let i = 0; i < PR.racers.length; i++) {
     const r = PR.racers[i];
-    h += '<button class="pr-card' + (PR.pick === i ? ' on' : '') + '" type="button" data-act="prpick" data-i="' + i + '"' + (idle ? '' : ' disabled') + ' aria-label="' + escHtml(r.name) + ' 응원 베팅">' +
+    const on = PR.pick === i;
+    const hasBet = on && PR.bet > 0;
+    h += '<button class="pr-card' + (on ? ' on' : '') + '" type="button" data-act="prpick" data-i="' + i + '"' + (idle ? '' : ' disabled') + ' aria-label="' + escHtml(r.name) + ' 응원 베팅">' +
+      '<span class="pr-lane" aria-hidden="true">' + (i + 1) + '</span>' +
       '<img class="pr-card-sp" src="' + r.sprite + '" alt="" draggable="false">' +
       '<span class="pr-card-nm">' + escHtml(r.name) + '</span>' +
-      '<span class="pr-card-cond" style="color:' + r.cond.color + ';background:' + r.cond.bg + '">' + r.cond.label + '</span>' +
+      (hasBet
+        ? '<span class="pr-card-bet" id="prCardBet' + i + '">' + escHtml(prAmtLabel(PR.bet) + ' G · 적중 +' + prAmtLabel(Math.round(PR.bet * r.odds)) + ' G') + '</span>'
+        : '<span class="pr-card-cond" style="color:' + r.cond.color + ';background:' + r.cond.bg + '">' + r.cond.label + '</span>') +
       '<span class="pr-card-odds">' + r.odds.toFixed(1) + 'x</span></button>';
   }
   h += '</div>';
   h += '<div class="pr-chips" id="prChips">' + prChipsHtml() + '</div>';
-  const canStart = idle && PR.pick >= 0 && (sbx ? (PR.bet >= 0 && PR.bet <= G) : (PR.bet > 0 && PR.bet <= G));
-  let info;
-  if (PR.pick >= 0) {
-    const r = PR.racers[PR.pick];
-    if (sbx && PR.bet <= 0) info = '🎯 <b>' + escHtml(r.name) + '</b> · 🧪 <b>무료 관전 출발</b> (칩을 누르면 체험 골드로 베팅)';
-    else info = '🎯 <b>' + escHtml(r.name) + '</b> · 베팅 <b id="prBet">' + fmtNum(PR.bet) + '</b> G → 적중 시 <b id="prPayout">' + fmtNum(Math.round(PR.bet * r.odds)) + '</b> G (' + r.odds.toFixed(1) + 'x)';
-  } else {
-    info = sbx ? '펫을 탭해 응원할 주자를 고르고, 금액 칩을 눌러 🧪 체험 골드로 베팅하세요' : '펫을 탭해 응원할 주자를 고르고, 금액 칩을 눌러 베팅하세요';
-  }
-  h += '<div class="pr-betrow"><div class="pr-betinfo" id="prBetInfo">' + info + '</div>' +
-       '<button class="pr-start" id="prStartBtn" type="button" data-act="prstart"' + (canStart ? '' : ' disabled') + '>🚩 출발!</button></div>';
+  const canStart = idle && (sbx
+    ? (PR.bet >= 0 && PR.bet <= G && (PR.bet === 0 || PR.pick >= 0))
+    : (PR.pick >= 0 && PR.bet > 0 && PR.bet <= G && PR.bet <= save.gold));
+  let cta;
+  if (PR.bet > 0 && PR.pick >= 0 && PR.racers[PR.pick]) cta = '🏇 ' + (PR.pick + 1) + '번 ' + PR.racers[PR.pick].name + ' 출발! (' + prAmtLabel(PR.bet) + ' G)';
+  else cta = '👀 무료 관전 출발!';
+  h += '<button class="pr-start pr-cta" id="prStartBtn" type="button" data-act="prstart"' + (canStart ? '' : ' disabled') + '>' + escHtml(cta) + '</button>';
   h += '</div>';
   return h;
 }
+
 function prOnAction(act, el) {
-  if (act === 'prmode') { prSubMode = (el && el.dataset && el.dataset.mode === 'bacc') ? 'bacc' : 'race'; if (prSubMode === 'bacc' && BN.phase !== 'squeeze') { BN.vipFace = 'idle'; BN.vipLine = BN_VIP_LINES.idle; } if (typeof sfx === 'function') sfx('click'); renderMarket(); return true; }   // 37차: 경주장↔바카라 모드 필
-  if (act === 'prpick') { prPick(Number(el.dataset.i)); return true; }
-  if (act === 'prchip') { prSetBet(el.dataset.amt === 'all' ? 'all' : Number(el.dataset.amt)); return true; }
+  if (act === 'prmode') { prSubMode = (el && el.dataset && el.dataset.mode === 'bacc') ? 'bacc' : 'race'; if (prSubMode === 'bacc' && BN.phase !== 'squeeze') { BN.vipFace = 'idle'; BN.vipLine = BN_VIP_LINES.idle; } if (prSubMode === 'race') bnStop(); if (typeof sfx === 'function') sfx('click'); renderMarket(); return true; }   // 37차: 경주장↔바카라 모드 필 · 39차: 경주 전환 시 바카라 자동정리 타이머 취소
+  if (act === 'prpick') { prCardTap(Number(el.dataset.i)); return true; }
+  if (act === 'prchip') { prSelectChip(el.dataset.amt === 'all' ? 'all' : Number(el.dataset.amt)); return true; }
   if (act === 'prstart') { prStart(); return true; }
   if (act === 'prretry') { prRetry(); return true; }
   if (act === 'prsandboxgold') { if (prIsSandbox()) { PR.sandboxGold = PR_SANDBOX_GOLD; if (typeof sfx === 'function') sfx('ding'); renderMarket(); } return true; }
@@ -27063,7 +27384,7 @@ function prGetState() {
     unlocked: prUnlocked(), phase: PR.phase, cd: PR.cd || 0, fs: prFsOn(), fsReq: !!PR.fs, raceNo: PR.raceNo | 0,
     sandbox: prIsSandbox(), sandboxGold: prIsSandbox() ? prGold() : null, virtualGold: prIsSandbox() ? prGold() : null,
     t: PR.t, duration: PR.duration, leadM: leadM,
-    pick: PR.pick, bet: PR.bet, paused: PR.paused, rafActive: PR.rafActive, rafId: PR.rafId || 0,
+    pick: PR.pick, bet: PR.bet, chipSel: PR.chipSel, paused: PR.paused, rafActive: PR.rafActive, rafId: PR.rafId || 0,
     gold: save ? save.gold : 0, petRace: { races: rec.races | 0, wins: rec.wins | 0, bestWin: rec.bestWin | 0 },
     racers: racers, distinct: (function () { const o = {}; let n = 0; for (let i = 0; i < racers.length; i++) if (!o[racers[i].id]) { o[racers[i].id] = 1; n++; } return n; })(),
     bubble: PR.bubble, events: PR.events.map(function (e) { return { t: e.t, kind: e.kind, text: e.text, racer: e.racer }; }),
@@ -27074,8 +27395,17 @@ function prGetState() {
       vipDraws: PR.draws.vipDraws, cheerDraws: PR.draws.cheerDraws, cheerTexts: Object.keys(PR.draws.cheerTexts),
       weaponDraws: PR.draws.weaponDraws, vipCheerDraws: PR.draws.vipCheerDraws,
       torchDraws: PR.draws.torchDraws | 0, railDraws: PR.draws.railDraws | 0, fxDraws: PR.draws.fxDraws | 0,
-      spurtDraws: PR.draws.spurtDraws | 0, dustDraws: PR.draws.dustDraws | 0, confettiDraws: PR.draws.confettiDraws | 0
+      spurtDraws: PR.draws.spurtDraws | 0, dustDraws: PR.draws.dustDraws | 0, confettiDraws: PR.draws.confettiDraws | 0,
+      rankDraws: PR.draws.rankDraws | 0, laneFxDraws: PR.draws.laneFxDraws | 0
     },
+    liveRanks: (function () {
+      if (PR.phase !== 'racing' && PR.phase !== 'finished') return null;
+      const pos = prPositionsAt(PR.t); const ord = []; for (let k = 0; k < pos.length; k++) ord.push(k);
+      ord.sort(function (a, b) { return pos[b] - pos[a]; });
+      const rk = []; for (let k = 0; k < ord.length; k++) rk[ord[k]] = k + 1;
+      return rk;
+    })(),
+    ctaText: (typeof document !== 'undefined' && document.getElementById('prStartBtn')) ? document.getElementById('prStartBtn').textContent.replace(/\s+/g, ' ').trim() : null,
     layout: L, canvas: PR.canvas ? { w: PR.canvas.width, h: PR.canvas.height, cssW: PR.vw, cssH: PR.vh, dpr: PR.dpr } : null,
     poolCount: prAllLineCount()
   };
@@ -27098,14 +27428,17 @@ const BN_PAY = { P: 2.0, B: 1.95, T: 9.0 };
 const BN_PROB = { P: 44.62, B: 45.86, T: 9.52 };
 const BN_RANK_LBL = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 const BN_SUIT_LBL = ['♠', '♥', '♦', '♣'];
-const BN_VIP_LINES = { idle: '어디에 걸어 볼래?', squeeze: '천천히… 살짝만!', win: '대박~!!', lose: '아쉽네… 한 판 더?', push: '비겼네… 한 판 더?' };
+const BN_VIP_LINES = { idle: '어디에 걸어 볼래?', squeeze: '천천히… 살짝만!', win: '대박~!!', lose: '아쉽네… 한 판 더?', push: '비겼네… 한 판 더?', ready: '다음 판 준비됐어요! 베팅해 주세요' };
 const BN_CHIPS = [10000, 50000, 100000, 500000];
+const BN_AUTO_CLEAR_MS = 2600;           // 39차: 정산 후 2.6초 뒤 딜러가 알아서 다음 판 준비
 let prSubMode = 'race';     // 37차: 경주장 탭 내부 모드 ('race' | 'bacc')
 
 const BN = {
   shoe: [], pos: 0, shuffles: 0, cutNotice: false, rng: null, forced: null,
   phase: 'idle',            // 'idle' | 'squeeze' | 'result'
   side: null, bet: 0, lastSide: null, lastBet: 0, hint: '',
+  /* 39차: 칩-퍼스트 멀티 베팅 — PLAYER/BANKER 택1 + TIE 동시 허용 · 되돌리기 스택 · 자동 정리 타이머 */
+  bets: { P: 0, B: 0, T: 0 }, chipSel: 10000, undo: [], lastBets: null, fresh: false, autoT: 0,
   hand: null, result: null,
   sq: 0, sqDrag: false, sqY0: 0, sqH0: 0, sqPass: false, lastRelease: null,
   road: [], hands: 0, winsP: 0, winsB: 0, ties: 0,
@@ -27127,6 +27460,50 @@ function bnCard(r, s) { return { r: r, s: s, v: bnCardVal(r) }; }
 function bnRankLabel(r) { return BN_RANK_LBL[r] || String(r); }
 function bnSuitLabel(s) { return BN_SUIT_LBL[s] || '♠'; }
 function bnIsRed(c) { return !!c && (c.s === 1 || c.s === 2); }
+
+/* ── 39차: 칩-퍼스트 베팅 상태 헬퍼 ────────────────────────────────────── */
+function bnBetsCopy(src) {
+  const b = src || BN.bets || {};
+  return {
+    P: Math.max(0, Math.floor(isFiniteNum(b.P) ? b.P : 0)),
+    B: Math.max(0, Math.floor(isFiniteNum(b.B) ? b.B : 0)),
+    T: Math.max(0, Math.floor(isFiniteNum(b.T) ? b.T : 0))
+  };
+}
+function bnBetsTotal(b) { const x = b || BN.bets; return Math.max(0, Math.floor((x.P || 0) + (x.B || 0) + (x.T || 0))); }
+function bnTotal() { return bnBetsTotal(BN.bets); }
+function bnMainSide() { const b = BN.bets; if (b.P > 0) return 'P'; if (b.B > 0) return 'B'; if (b.T > 0) return 'T'; return null; }
+function bnSyncBet() { BN.bet = bnTotal(); BN.side = bnMainSide(); }
+function bnEnsureChipSel() {
+  const gold = bnGold();
+  if (BN.chipSel === 'all') { if (gold > 0) return; }
+  else { const v = Number(BN.chipSel); if (v > 0 && v <= gold) return; }
+  let pick = 0;
+  for (let i = 0; i < BN_CHIPS.length; i++) { if (BN_CHIPS[i] <= gold) { pick = BN_CHIPS[i]; break; } }
+  BN.chipSel = pick > 0 ? pick : 'all';
+}
+function bnSelChipAmt() {
+  bnEnsureChipSel();
+  const gold = bnGold();
+  if (BN.chipSel === 'all') return Math.max(0, gold - bnTotal());
+  return Math.max(0, Math.floor(Number(BN.chipSel) || 0));
+}
+function bnPushUndo() {
+  if (!BN.undo) BN.undo = [];
+  BN.undo.push(bnBetsCopy());
+  if (BN.undo.length > 60) BN.undo.shift();
+}
+function bnCancelAuto() {
+  if (BN.autoT) { try { clearTimeout(BN.autoT); } catch (e) {} BN.autoT = 0; }
+}
+function bnClearRound() {   // 카드·결과만 정리(베팅·칩 선택 유지) → idle
+  BN.hand = null; BN.result = null; BN.phase = 'idle';
+  BN.sq = 0; BN.sqDrag = false; BN.sqPass = false; BN.lastRelease = null; BN.fresh = false;
+  if (bnVipActive()) { BN.vipFace = 'idle'; BN.vipLine = BN_VIP_LINES.idle; }
+}
+function bnResetForAction() {   // result(자동정리 대기) 중 베팅 조작 → 타이머 취소 + 옛 카드 즉시 정리
+  if (BN.phase === 'result') { bnCancelAuto(); bnClearRound(); }
+}
 
 /* ── 정통 8덱(416장) 슈 · 컷 카드 ───────────────────────────────────────── */
 function bnShuffleNew(rng) {
@@ -27231,7 +27608,8 @@ function bnRoadBoxHtml() {
     }
   }
   return '<div class="bn-roadbox" id="bnRoadBox">' +
-    '<div class="bn-roadhead"><span class="bn-roadttl">🂠 빅 로드</span><span class="bn-roadleg">🔴 뱅커 · 🔵 플레이어 · 🟢 타이</span></div>' +
+    '<div class="bn-roadhead"><span class="bn-roadttl">🂠 빅 로드</span>' +
+    '<span class="bn-roadleg" id="bnRoadLeg">🂠 <b id="bnShoeCnt">' + fmtNum(bnRemaining()) + '</b>장 · 🔴 <b id="bnRecB">' + BN.winsB + '</b> · 🔵 <b id="bnRecP">' + BN.winsP + '</b> · 🟢 <b id="bnRecT">' + BN.ties + '</b></span></div>' +
     '<div class="bn-roadwrap" id="bnRoadWrap"><div class="bn-road" id="bnRoad">' + cells + '</div>' +
     (BN.road.length ? '' : '<span class="bn-road-empty" id="bnRoadEmpty">첫 판을 기다리는 중…</span>') + '</div></div>';
 }
@@ -27255,6 +27633,9 @@ function bnSqCardHtml(c) {
     '<div class="bn-cover" aria-hidden="true"></div>' +
     '</div></div>';
 }
+function bnBackCardHtml() {   // 39차: 테이블 슬롯에 놓이는 뒷면 카드 (스퀴즈는 중앙 대형 오버레이에서)
+  return '<div class="bn-slot"><div class="bn-card bn-backcard"><div class="bn-cover" aria-hidden="true"></div></div></div>';
+}
 function bnEmptySlotHtml() { return '<div class="bn-slot empty" aria-hidden="true"></div>'; }
 function bnHandTotals(side) {
   const h = BN.hand;
@@ -27275,7 +27656,7 @@ function bnHandHtml(side) {
     const arr = isP ? h.p : h.b;
     for (let i = 0; i < arr.length; i++) {
       const hidden = BN.phase === 'squeeze' && h.sqSide === side && i === h.sqIdx;
-      cards += hidden ? bnSqCardHtml(arr[i]) : bnCardHtml(arr[i]);
+      cards += hidden ? bnBackCardHtml() : bnCardHtml(arr[i]);
     }
   }
   const tt = bnHandTotals(side);
@@ -27305,44 +27686,130 @@ function bnResultHtml() {
   const r = BN.result; if (!r) return '';
   const wName = r.winner === 'T' ? '🤝 타이' : (r.winner === 'P' ? '🔵 PLAYER 승리' : '🔴 BANKER 승리');
   const nat = r.natural ? ' · 내추럴!' : '';
-  const mySide = r.side === 'P' ? 'PLAYER' : r.side === 'B' ? 'BANKER' : 'TIE';
-  let line2, cls;
-  if (r.kind === 'win') { cls = 'win'; line2 = '✅ ' + mySide + ' 적중 +' + fmtNum(r.net) + ' G'; }
-  else if (r.kind === 'push') { cls = 'push'; line2 = '↩️ 타이 — 베팅 원금 ' + fmtNum(r.stake) + ' G 반환'; }
-  else { cls = 'lose'; line2 = '❌ ' + mySide + ' · −' + fmtNum(r.stake) + ' G'; }
-  return '<div class="bn-res ' + cls + '" id="bnResult" data-kind="' + r.kind + '">' +
+  const SIDE_NM = { P: 'PLAYER', B: 'BANKER', T: 'TIE' };
+  const lines = (r.lines && r.lines.length) ? r.lines : (r.side ? [{ side: r.side, stake: r.stake, ret: r.ret, net: r.net, kind: r.kind }] : []);
+  let line2 = '';
+  if (lines.length <= 1) {
+    const mySide = r.side === 'P' ? 'PLAYER' : r.side === 'B' ? 'BANKER' : 'TIE';
+    if (r.kind === 'win') line2 = '✅ ' + mySide + ' 적중 +' + fmtNum(r.net) + ' G';
+    else if (r.kind === 'push') line2 = '↩️ 타이 — 베팅 원금 ' + fmtNum(r.stake) + ' G 반환';
+    else line2 = '❌ ' + mySide + ' · −' + fmtNum(r.stake) + ' G';
+  } else {
+    const parts = [];
+    for (let k = 0; k < lines.length; k++) {
+      const L = lines[k], nm = SIDE_NM[L.side] || L.side;
+      if (L.kind === 'win') parts.push('✅ ' + nm + ' +' + fmtNum(L.net) + ' G');
+      else if (L.kind === 'push') parts.push('↩️ ' + nm + ' 원금 ' + fmtNum(L.stake) + ' G 반환');
+      else parts.push('❌ ' + nm + ' −' + fmtNum(L.stake) + ' G');
+    }
+    const head = r.kind === 'win' ? ('✅ 적중 +' + fmtNum(r.net) + ' G')
+      : r.kind === 'push' ? ('↩️ 원금 ' + fmtNum(r.stake) + ' G 반환')
+      : ('❌ −' + fmtNum(Math.max(0, -r.net)) + ' G');
+    line2 = head + ' · ' + parts.join(' · ');
+  }
+  return '<div class="bn-res ' + r.kind + '" id="bnResult" data-kind="' + r.kind + '">' +
     '<div class="bn-res-main">' + wName + nat + ' <span class="bn-res-score">' + r.pT + ' : ' + r.bT + '</span></div>' +
     '<div class="bn-res-sub">' + line2 + '</div></div>';
 }
-function bnBetBtnHtml(side, name, mult, prob, cls) {
-  const on = BN.side === side;
-  const dis = BN.phase === 'squeeze';
-  return '<button class="bn-bet ' + cls + (on ? ' on' : '') + '" type="button" data-act="bnside" data-side="' + side + '" id="bnBet' + side + '"' + (dis ? ' disabled' : '') + '>' +
-    '<span class="bn-bname">' + name + '</span>' +
-    '<b class="bn-bpay">' + mult + '</b>' +
-    '<small class="bn-bprob">' + prob + '</small>' +
-    '</button>';
+
+/* ── 39차: 칩 스택 배지 · 베팅 스팟 · 칩 트레이 · CTA ──────────────────── */
+function bnChipDotsHtml(amt) {
+  let rem = Math.max(0, Math.floor(amt));
+  let out = '', n = 0;
+  if (rem >= 1000000 && n < 4) { out += '<i class="bn-cdot c100"></i>'; n++; rem -= 1000000; }
+  const dens = [[500000, 'c50'], [100000, 'c10'], [50000, 'c5'], [10000, 'c1']];
+  for (let k = 0; k < dens.length && n < 4; k++) {
+    while (rem >= dens[k][0] && n < 4) { out += '<i class="bn-cdot ' + dens[k][1] + '"></i>'; rem -= dens[k][0]; n++; }
+  }
+  if (n === 0) out += '<i class="bn-cdot c100"></i>';
+  return out;
+}
+function bnStackHtml(side) {
+  const amt = BN.bets[side] || 0;
+  if (!(amt > 0)) return '<span class="bn-bstack empty" id="bnStack' + side + '" aria-hidden="true"></span>';
+  return '<span class="bn-bstack" id="bnStack' + side + '"><span class="bn-bpill">' + bnChipDotsHtml(amt) + '<b>' + escHtml(prAmtLabel(amt)) + ' G</b></span></span>';
+}
+function bnBetsHtml() {
+  const dis = BN.phase === 'squeeze' ? ' disabled' : '';
+  const mk = function (side, name, mult, prob, cls) {
+    const on = (BN.bets[side] || 0) > 0;
+    return '<button class="bn-bet ' + cls + (on ? ' on' : '') + '" type="button" data-act="bnside" data-side="' + side + '" id="bnBet' + side + '"' + dis + '>' +
+      '<span class="bn-bname">' + name + '</span>' +
+      '<b class="bn-bpay">' + mult + '</b>' +
+      '<small class="bn-bprob">' + prob + '</small>' +
+      bnStackHtml(side) + '</button>';
+  };
+  return mk('P', 'PLAYER', '2.0×', '44.62%', 'p') + mk('T', 'TIE', '9.0×', '9.52%', 't') + mk('B', 'BANKER', '1.95×', '45.86%', 'b');
 }
 function bnChipsHtml() {
+  bnEnsureChipSel();
   const dis = BN.phase === 'squeeze' ? ' disabled' : '';
-  const mk = function (amt, label) {
-    return '<button class="bn-chip" type="button" data-act="bnchip" data-amt="' + amt + '" id="bnChip' + amt + '"' + dis + '>' + label + '</button>';
+  const gold = bnGold();
+  const mk = function (amt, label, dotCls) {
+    const on = (amt === 'all') ? BN.chipSel === 'all' : BN.chipSel === amt;
+    const lack = (amt === 'all') ? (gold <= 0) : (gold < amt);
+    return '<button class="bn-chip' + (on ? ' on' : '') + '" type="button" data-act="bnchip" data-amt="' + amt + '" id="bnChip' + amt + '"' + (dis || lack ? ' disabled' : '') + '>' +
+      '<i class="bn-cdot ' + dotCls + '"></i><span>' + label + '</span></button>';
   };
-  let h = '';
-  for (let i = 0; i < BN_CHIPS.length; i++) h += mk(BN_CHIPS[i], (BN_CHIPS[i] / 10000) + '만');
-  h += mk('all', '전액');
+  return mk(BN_CHIPS[0], '1만', 'c1') + mk(BN_CHIPS[1], '5만', 'c5') + mk(BN_CHIPS[2], '10만', 'c10') + mk(BN_CHIPS[3], '50만', 'c50') + mk('all', '전액', 'c100');
+}
+function bnSecRowHtml() {
+  const sq = BN.phase === 'squeeze';
+  const dis = sq ? ' disabled' : '';
+  const isRes = BN.phase === 'result';
+  const undDis = (dis || !(BN.undo && BN.undo.length)) ? ' disabled' : '';
+  const dblDis = (dis || !(bnTotal() > 0)) ? ' disabled' : '';
+  const lbT = BN.lastBets ? bnBetsTotal(BN.lastBets) : 0;
+  const rebDis = (dis || !(lbT > 0)) ? ' disabled' : '';
+  let h = '<button class="bn-sbtn" type="button" data-act="bnundo" id="bnUndoBtn"' + undDis + '>↩ 되돌리기</button>' +
+          '<button class="bn-sbtn" type="button" data-act="bndouble" id="bnDoubleBtn"' + dblDis + '>2×</button>' +
+          '<button class="bn-sbtn" type="button" data-act="bnrebet" id="bnRebetBtn"' + rebDis + '>재베팅</button>';
+  if (isRes) h += '<button class="bn-sbtn" type="button" data-act="bnnewbet" id="bnClearBtn"' + dis + '>새로 걸기</button>';
+  else h += '<button class="bn-sbtn" type="button" data-act="bnclear" id="bnClearBtn"' + dis + '>초기화</button>';
   return h;
 }
-function bnInfoHtml() {
-  if (BN.hint) return '<span class="bn-hint" id="bnHint">' + escHtml(BN.hint) + '</span>';
-  if (BN.phase === 'squeeze') return '🂠 카드를 <b>위로</b> 끌어 살짝 엿보세요 — <b>58%</b> 넘겨 놓으면 <b>착!</b> 오픈';
-  const nm = BN.side === 'P' ? 'PLAYER' : BN.side === 'B' ? 'BANKER' : 'TIE';
-  if (BN.side && BN.bet > 0) {
-    const mult = BN_PAY[BN.side];
-    return '🎯 <b>' + nm + '</b> · 베팅 <b>' + fmtNum(BN.bet) + '</b> G → 적중 시 <b>' + fmtNum(Math.round(BN.bet * mult)) + '</b> G (' + mult.toFixed(2) + '×)';
+function bnCtaHtml() {
+  const gold = bnGold();
+  const total = bnTotal();
+  const sq = BN.phase === 'squeeze';
+  const res = BN.phase === 'result';
+  let main = '딜 시작!', sub = '', act = 'bndeal', enabled = false;
+  if (sq) {
+    main = '딜 시작!'; sub = '';
+  } else if (res && total > 0 && total <= gold) {
+    main = '재베팅 · ' + prAmtLabel(total) + ' G'; act = 'bnrebetdeal'; enabled = true;
+  } else if (total > 0 && total <= gold) {
+    main = '딜 시작! (' + fmtNum(total) + ' G)'; act = 'bndeal'; enabled = true;
+  } else if (total > 0) {
+    main = '딜 시작! (' + fmtNum(total) + ' G)'; sub = '체험 골드가 부족합니다';
+  } else {
+    main = '딜 시작!'; sub = '칩을 선택하고 구역을 탭하세요';
   }
-  if (BN.side) return '🎯 ' + nm + ' 선택 — 칩을 눌러 금액을 올려 주세요';
-  return 'PLAYER · BANKER · TIE 중 하나를 고르고 칩을 눌러 베팅하세요';
+  if (BN.hint && !sq) sub = BN.hint;
+  return '<button class="bn-deal bn-cta" type="button" id="bnDealBtn" data-act="' + act + '" data-mode="' + (act === 'bnrebetdeal' ? 'rebet' : 'deal') + '"' + (enabled ? '' : ' disabled') + '>' +
+    '<span class="bn-cta-main">' + escHtml(main) + '</span>' +
+    (sub ? '<span class="bn-cta-sub">' + escHtml(sub) + '</span>' : '') + '</button>';
+}
+function bnSqModalHtml() {
+  if (BN.phase !== 'squeeze' || !BN.hand) return '';
+  const h = BN.hand;
+  const arr = h.sqSide === 'P' ? h.p : h.b;
+  const card = arr[h.sqIdx];
+  if (!card) return '';
+  const tp = bnHandTotals('P'), tb = bnHandTotals('B');
+  const pTxt = String(tp.tot) + (tp.hidden ? ' <i>+ ?</i>' : '');
+  const bTxt = String(tb.tot) + (tb.hidden ? ' <i>+ ?</i>' : '');
+  return '<div class="bn-sqmodal" id="bnSqModal" role="dialog" aria-label="스퀴즈 — 위로 끌어 카드 열기">' +
+    '<button class="bn-sq-close" id="bnSqCloseBtn" type="button" data-act="bnsqclose" aria-label="암시장 닫기">✕</button>' +
+    '<div class="bn-sqmodal-inner">' +
+      '<div class="bn-sq-label" id="bnSqLabel"><span>PLAYER</span> <b>' + pTxt + '</b> <span class="vs">vs</span> <span>BANKER</span> <b>' + bTxt + '</b></div>' +
+      '<div class="bn-sq-hint" id="bnSqHint"><span class="bn-sq-arrow">↑</span> 위로 끌어 열기</div>' +
+      '<div class="bn-sq-wrap">' + bnSqCardHtml(card) + '</div>' +
+      '<div class="bn-sqbar" id="bnSqBar">' +
+        '<span class="bn-sq-pct" id="bnSqPctWrap">지금 <b id="bnSqPct">0%</b> · <b>58%</b> 넘겨 놓으면 <b>착!</b></span>' +
+        '<button class="bn-openbtn bn-sq-open" id="bnOpenBtn" type="button" data-act="bnopen">즉시 오픈</button>' +
+      '</div>' +
+    '</div></div>';
 }
 
 /* ── 비-?test=1: 🔜 곧 오픈 예정 티저 (입장·베팅 불가) ──────────────────── */
@@ -27359,35 +27826,28 @@ function bnTeaserHtml() {
 /* ── ?test=1: 플레이 가능한 테이블 ──────────────────────────────────────── */
 function bnForgeHtml() {
   if (!bnIsSandbox()) return bnTeaserHtml();
+  bnEnsureChipSel();
+  bnSyncBet();
   const gold = bnGold();
   const phase = BN.phase;
-  const sqing = phase === 'squeeze';
-  const canDeal = !sqing && !!BN.side && BN.bet > 0 && BN.bet <= gold;
-  const dis = sqing ? ' disabled' : '';
+  const total = bnTotal();
   let h = '<div class="bn-wrap" id="bnWrap" data-phase="' + phase + '" data-vip="' + (bnVipActive() ? '1' : '0') + '" data-sandbox="1">';
-  h += '<div class="bn-top"><span class="bn-gold" id="bnGoldPill">🧪 체험 골드 <b id="bnGold">' + fmtNum(gold) + '</b> G</span>' +
-       '<button class="bn-sbbtn" id="bnSandboxBtn" type="button" data-act="bnsandboxgold" aria-label="체험 골드 100만 충전">+100만 테스트</button></div>';
-  h += '<div class="bn-meta"><span class="bn-shoe" id="bnShoeCnt">🂠 슈 잔여 <b>' + fmtNum(bnRemaining()) + '</b>장</span>' +
-       '<span class="bn-rec" id="bnRec">🔴 뱅 <b>' + BN.winsB + '</b> · 🔵 플 <b>' + BN.winsP + '</b> · 🟢 타이 <b>' + BN.ties + '</b></span></div>';
+  h += '<div class="bn-top" id="bnTop">' +
+       '<span class="bn-gold" id="bnGoldPill">🧪 잔고 <b id="bnGold">' + fmtNum(gold) + '</b> G</span>' +
+       '<span class="bn-total" id="bnTotalPill">총 베팅 <b id="bnTotalBet">' + fmtNum(total) + '</b> G</span>' +
+       '<button class="bn-sbbtn" id="bnSandboxBtn" type="button" data-act="bnsandboxgold" aria-label="체험 골드 100만 충전">+100만</button></div>';
   if (BN.cutNotice) h += '<div class="bn-cut" id="bnCutNotice">🂠 컷 카드 · 셔플 — 새 8덱(416장) 슈를 열었습니다</div>';
   h += bnRoadBoxHtml();
   h += '<div class="bn-felt" id="bnFelt">' + bnDealerHtml() +
        '<div class="bn-hands">' + bnHandHtml('P') + bnHandHtml('B') + '</div>' +
-       (sqing ? '<div class="bn-sqbar" id="bnSqBar"><div class="bn-sqhint" id="bnSqHint">☝ 위로 끌어 올려 스퀴즈 — <b>58%</b> 넘겨 놓으면 <b>착!</b> · 지금 <b id="bnSqPct">0%</b></div>' +
-                '<button class="bn-openbtn" id="bnOpenBtn" type="button" data-act="bnopen">즉시 오픈</button></div>' : '') +
        (phase === 'result' ? bnResultHtml() : '') +
        '</div>';
-  h += '<div class="bn-bets" id="bnBets">' + bnBetBtnHtml('P', 'PLAYER', '2.0×', '44.62%', 'p') +
-       bnBetBtnHtml('T', 'TIE', '9.0×', '9.52%', 't') + bnBetBtnHtml('B', 'BANKER', '1.95×', '45.86%', 'b') + '</div>';
-  h += '<div class="bn-info" id="bnInfo">' + bnInfoHtml() + '</div>';
+  h += '<div class="bn-bets bn-spots" id="bnBets">' + bnBetsHtml() + '</div>';
   h += '<div class="bn-chips" id="bnChips">' + bnChipsHtml() + '</div>';
-  h += '<div class="bn-actrow">' +
-       '<button class="bn-abtn" type="button" data-act="bnrebet" id="bnRebetBtn"' + dis + '>재베팅</button>' +
-       '<button class="bn-abtn" type="button" data-act="bndouble" id="bnDoubleBtn"' + dis + '>2배</button>' +
-       '<button class="bn-abtn" type="button" data-act="bnclear" id="bnClearBtn"' + dis + '>초기화</button>' +
-       '<button class="bn-deal" type="button" id="bnDealBtn" data-act="bndeal"' + (canDeal ? '' : ' disabled') + '>딜 시작!</button>' +
-       '</div>';
+  h += '<div class="bn-secrow" id="bnSecRow">' + bnSecRowHtml() + '</div>';
+  h += bnCtaHtml();
   h += '</div>';
+  h += bnSqModalHtml();
   return h;
 }
 
@@ -27400,70 +27860,128 @@ function bnRerender() {
   if (b2 && top > 0) { try { b2.scrollTop = top; } catch (e) {} }
 }
 function bnCanBet() { return BN.phase !== 'squeeze'; }
-function bnPickSide(side) {
+
+/* 39차: 구역 탭 = 선택한 칩을 즉시 스태킹 (PLAYER ↔ BANKER 배타 이동 · TIE 동시 허용) */
+function bnSpotTap(side) {
   if (!bnCanBet() || !bnIsSandbox()) return false;
   if (side !== 'P' && side !== 'B' && side !== 'T') return false;
-  BN.side = side; BN.hint = '';
-  if (typeof sfx === 'function') sfx('bnChip');
-  bnRerender();
-  return true;
-}
-function bnAddChip(amt) {
-  if (!bnCanBet() || !bnIsSandbox()) return false;
+  const wasRes = (BN.phase === 'result');
+  bnResetForAction();
+  if (wasRes) { BN.bets = { P: 0, B: 0, T: 0 }; BN.undo = []; }   // 39차: 정산 직후 탭은 '새 판'으로 깨끗하게 시작
   const gold = bnGold();
-  if (!BN.side) { BN.hint = '먼저 PLAYER · BANKER · TIE 중 하나에 걸어 주세요'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
-  const cur = Math.max(0, Math.floor(isFiniteNum(BN.bet) ? BN.bet : 0));
-  const next = (amt === 'all') ? gold : Math.min(gold, cur + Math.max(0, Math.floor(Number(amt) || 0)));
-  if (!(next > 0)) return false;
-  BN.bet = next; BN.hint = '';
+  const b = BN.bets;
+  const total = bnTotal();
+  const opp = side === 'P' ? 'B' : (side === 'B' ? 'P' : null);
+  if (opp && (b[opp] || 0) > 0) {            // 반대편 스택을 통째로 이동 (추가 칩 없이 깔끔 전환)
+    bnPushUndo();
+    b[side] = (b[side] || 0) + b[opp]; b[opp] = 0;
+    BN.hint = ''; bnSyncBet();
+    if (typeof sfx === 'function') sfx('bnChip');
+    bnRerender(); return true;
+  }
+  const chip = bnSelChipAmt();
+  if (!(chip > 0)) { BN.hint = '체험 골드가 부족합니다'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
+  if (total + chip > gold) { BN.hint = '체험 골드가 부족합니다'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
+  bnPushUndo();
+  b[side] = (b[side] || 0) + chip;
+  BN.hint = ''; bnSyncBet();
   if (typeof sfx === 'function') sfx('bnChip');
-  bnRerender();
-  return true;
+  bnRerender(); return true;
+}
+function bnPickSide(side) { return bnSpotTap(side); }   // 37차 API 호환 별칭
+function bnSelectChip(amt) {
+  if (BN.phase === 'squeeze' || !bnIsSandbox()) return false;
+  if (amt !== 'all') { const v = Number(amt); if (!(v > 0)) return false; }
+  BN.chipSel = (amt === 'all') ? 'all' : Number(amt);
+  bnEnsureChipSel();
+  BN.hint = '';
+  if (typeof sfx === 'function') sfx('click');
+  bnRerender(); return true;
+}
+function bnAddChip(amt) { return bnSelectChip(amt); }   // 37차 API 호환 별칭
+function bnUndo() {
+  if (!bnCanBet() || !bnIsSandbox()) return false;
+  bnResetForAction();
+  if (!BN.undo || !BN.undo.length) { BN.hint = '되돌릴 칩이 없습니다'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
+  BN.bets = bnBetsCopy(BN.undo.pop());
+  BN.hint = ''; bnSyncBet();
+  if (typeof sfx === 'function') sfx('click');
+  bnRerender(); return true;
 }
 function bnClear() {
   if (!bnCanBet() || !bnIsSandbox()) return false;
-  BN.bet = 0; BN.hint = '';
+  bnResetForAction();
+  BN.bets = { P: 0, B: 0, T: 0 }; BN.undo = []; BN.hint = ''; BN.fresh = false;
+  bnSyncBet();
   if (typeof sfx === 'function') sfx('click');
-  bnRerender();
-  return true;
+  bnRerender(); return true;
 }
 function bnDouble() {
   if (!bnCanBet() || !bnIsSandbox()) return false;
+  bnResetForAction();
   const gold = bnGold();
-  if (!BN.side || !(BN.bet > 0)) { BN.hint = '2배: 먼저 베팅 금액을 올려 주세요'; bnRerender(); return false; }
-  const dbl = BN.bet * 2;
-  if (dbl > gold) { BN.hint = '2배 불가 — 체험 골드가 부족합니다'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
-  BN.bet = dbl; BN.hint = '';
+  const total = bnTotal();
+  if (!(total > 0)) { BN.hint = '2×: 먼저 베팅 금액을 올려 주세요'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
+  if (total * 2 > gold) { BN.hint = '2배 불가 — 체험 골드가 부족합니다'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
+  bnPushUndo();
+  BN.bets = { P: BN.bets.P * 2, B: BN.bets.B * 2, T: BN.bets.T * 2 };
+  BN.hint = ''; bnSyncBet();
   if (typeof sfx === 'function') sfx('bnChip');
-  bnRerender();
-  return true;
+  bnRerender(); return true;
 }
 function bnRebet() {
   if (!bnCanBet() || !bnIsSandbox()) return false;
-  if (!BN.lastSide || !(BN.lastBet > 0)) { BN.hint = '재베팅: 아직 기록이 없습니다'; bnRerender(); return false; }
+  bnResetForAction();
+  const lb = BN.lastBets ? bnBetsCopy(BN.lastBets) : null;
+  const lt = lb ? bnBetsTotal(lb) : 0;
+  if (!lt) { BN.hint = '재베팅: 아직 기록이 없습니다'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
   const gold = bnGold();
-  BN.side = BN.lastSide; BN.bet = Math.min(BN.lastBet, gold); BN.hint = '';
+  if (lt > gold) { BN.hint = '재베팅 불가 — 체험 골드가 부족합니다'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
+  bnPushUndo();
+  BN.bets = lb;
+  BN.hint = ''; bnSyncBet();
   if (typeof sfx === 'function') sfx('bnChip');
-  bnRerender();
-  return true;
+  bnRerender(); return true;
+}
+function bnRebetDeal() {
+  if (!bnCanBet() || !bnIsSandbox()) return false;
+  const lb = BN.lastBets ? bnBetsCopy(BN.lastBets) : bnBetsCopy();
+  const lt = bnBetsTotal(lb);
+  if (!(lt > 0) || lt > bnGold()) { BN.hint = '재베팅 불가 — 체험 골드가 부족합니다'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
+  bnCancelAuto();
+  BN.bets = lb; bnSyncBet();
+  return bnDeal();
+}
+function bnNewBet() {
+  if (!bnCanBet() || !bnIsSandbox()) return false;
+  bnCancelAuto();
+  bnClearRound();
+  BN.bets = { P: 0, B: 0, T: 0 }; BN.undo = []; BN.hint = ''; BN.fresh = true;
+  bnSyncBet();
+  if (typeof sfx === 'function') sfx('click');
+  bnRerender(); return true;
 }
 function bnDeal() {
   if (!bnIsSandbox()) return false;
   if (BN.phase === 'squeeze') return false;
+  bnCancelAuto();
   const gold = bnGold();
-  if (!BN.side || !(BN.bet > 0) || BN.bet > gold) { BN.hint = '먼저 베팅할 곳과 금액을 정해 주세요'; bnRerender(); return false; }
+  const bets = bnBetsCopy();
+  const total = bnBetsTotal(bets);
+  if (!(total > 0) || total > gold) { BN.hint = '먼저 칩을 올려 주세요'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
   const reshuffled = bnEnsureShoe();
   const h = bnEvalPunto(BN.shoe, BN.pos);
   if (!h) return false;
   BN.pos = h.pos;
-  h.side = BN.side; h.stake = BN.bet;
-  BN.sandboxGold = gold - BN.bet;          // 가상 골드만 차감 — save.gold · 기기 저장 절대 미접촉
+  h.side = bnMainSide(); h.stake = total; h.bets = bets;
+  BN.sandboxGold = gold - total;          // 가상 골드만 차감 — save.gold · 기기 저장 절대 미접촉
   BN.hand = h; BN.result = null;
   BN.phase = 'squeeze';
   BN.sq = 0; BN.sqDrag = false; BN.sqPass = false; BN.lastRelease = null;
-  BN.lastSide = h.side; BN.lastBet = h.stake;
-  BN.hint = '';
+  BN.lastBets = bnBetsCopy(bets); BN.lastSide = h.side; BN.lastBet = total;
+  BN.undo = []; BN.hint = ''; BN.fresh = false;
   BN.cutNotice = !!reshuffled;
+  bnSyncBet();
   if (bnVipActive()) { BN.vipFace = 'idle'; BN.vipLine = BN_VIP_LINES.squeeze; }
   if (reshuffled && typeof sfx === 'function') sfx('bnShuffle');
   if (typeof sfx === 'function') sfx('bnDeal');
@@ -27474,39 +27992,72 @@ function bnOpenCard() {
   if (BN.phase !== 'squeeze' || !BN.hand) return false;
   if (!bnIsSandbox()) return false;
   const h = BN.hand;
-  const res = bnSettle(h.winner, h.side, h.stake);
-  BN.sandboxGold = bnGold() + res.ret;     // 가상 골드만 가산 — save.gold · 기기 저장 절대 미접촉
-  BN.result = { winner: h.winner, side: h.side, stake: h.stake, ret: res.ret, net: res.net, kind: res.kind, natural: !!h.natural, pT: h.pT, bT: h.bT };
+  const bets = h.bets ? bnBetsCopy(h.bets) : bnBetsCopy();
+  let ret = 0, staked = 0, lines = [];
+  const sides = ['P', 'B', 'T'];
+  for (let k = 0; k < sides.length; k++) {
+    const sd = sides[k], st = bets[sd] || 0;
+    if (!(st > 0)) continue;
+    const rr = bnSettle(h.winner, sd, st);
+    ret += rr.ret; staked += st;
+    lines.push({ side: sd, stake: st, ret: rr.ret, net: rr.net, kind: rr.kind });
+  }
+  const net = ret - staked;
+  BN.sandboxGold = bnGold() + ret;         // 가상 골드만 가산 — save.gold · 기기 저장 절대 미접촉
+  BN.result = {
+    winner: h.winner, side: h.side, stake: staked, ret: ret, net: net,
+    kind: net > 0 ? 'win' : (net === 0 ? 'push' : 'lose'),
+    natural: !!h.natural, pT: h.pT, bT: h.bT, bets: bets, lines: lines
+  };
   BN.phase = 'result';
-  BN.sq = 1; BN.sqDrag = false; BN.sqPass = false; BN.bet = 0; BN.hint = '';
+  BN.sq = 1; BN.sqDrag = false; BN.sqPass = false; BN.hint = ''; BN.fresh = false;
   bnPushRoad(h.winner);
   BN.hands++;
   if (h.winner === 'P') BN.winsP++; else if (h.winner === 'B') BN.winsB++; else BN.ties++;
   if (bnVipActive()) {
-    const cheer = (res.net > 0 || h.natural);
+    const cheer = (net > 0 || h.natural);
     BN.vipFace = cheer ? 'win' : 'idle';
-    BN.vipLine = cheer ? BN_VIP_LINES.win : (res.net === 0 ? BN_VIP_LINES.push : BN_VIP_LINES.lose);
+    BN.vipLine = cheer ? BN_VIP_LINES.win : (net === 0 ? BN_VIP_LINES.push : BN_VIP_LINES.lose);
   }
   if (typeof sfx === 'function') sfx('bnSnap');
-  if (res.net > 0) { if (typeof sfx === 'function') sfx('bnWin'); }
-  else if (res.net === 0) { if (typeof sfx === 'function') sfx('bnPush'); }
+  if (net > 0) { if (typeof sfx === 'function') sfx('bnWin'); }
+  else if (net === 0) { if (typeof sfx === 'function') sfx('bnPush'); }
   else { if (typeof sfx === 'function') sfx('bnLose'); }
   bnRerender();
   return true;
 }
+/* 39차: 정산 2.6초 뒤 딜러가 알아서 테이블 정리 → 다음 판 베팅 대기 */
+function bnScheduleAutoClear() {
+  bnCancelAuto();
+  if (typeof setTimeout !== 'function') return;
+  BN.autoT = setTimeout(function () {
+    BN.autoT = 0;
+    if (!marketOpen || prSubMode !== 'bacc') return;
+    if (BN.phase !== 'result' || !bnIsSandbox()) return;
+    bnClearRound();
+    BN.bets = { P: 0, B: 0, T: 0 }; BN.undo = []; BN.hint = ''; BN.fresh = false;
+    bnSyncBet();
+    if (bnVipActive()) { BN.vipFace = 'idle'; BN.vipLine = BN_VIP_LINES.ready; }
+    bnRerender();
+  }, BN_AUTO_CLEAR_MS);
+}
 function bnOnAction(act, el) {
-  if (act === 'bnside') { bnPickSide(el.dataset.side); return true; }
-  if (act === 'bnchip') { bnAddChip(el.dataset.amt === 'all' ? 'all' : Number(el.dataset.amt)); return true; }
+  if (act === 'bnside') { bnSpotTap(el.dataset.side); return true; }
+  if (act === 'bnchip') { bnSelectChip(el.dataset.amt === 'all' ? 'all' : Number(el.dataset.amt)); return true; }
+  if (act === 'bnundo') { bnUndo(); return true; }
   if (act === 'bnrebet') { bnRebet(); return true; }
+  if (act === 'bnrebetdeal') { bnRebetDeal(); return true; }
+  if (act === 'bnnewbet') { bnNewBet(); return true; }
   if (act === 'bndouble') { bnDouble(); return true; }
   if (act === 'bnclear') { bnClear(); return true; }
   if (act === 'bndeal') { bnDeal(); return true; }
   if (act === 'bnopen') { bnOpenCard(); return true; }
   if (act === 'bnsandboxgold') { if (bnIsSandbox()) { BN.sandboxGold = BN_SANDBOX_GOLD; if (typeof sfx === 'function') sfx('ding'); bnRerender(); } return true; }
+  if (act === 'bnsqclose') { closeMarket(); return true; }   // 39차: 오버레이 위 닫기 — 헤더를 덮어도 나갈 수 있게
   return false;
 }
 
-/* ── 손가락 스퀴즈 (위로 끌면 열리고, 내리면 덮이고, 손 떼면 판정) ──────── */
+/* ── 손가락 스퀴즈 (중앙 대형 카드 · 위로 끌면 아래→위로 열리고, 손 떼면 판정) ──────── */
 function bnApplySq() {
   const sq = Math.max(0, Math.min(1, isFiniteNum(BN.sq) ? BN.sq : 0));
   const pct = document.getElementById('bnSqPct'); if (pct) pct.textContent = Math.round(sq * 100) + '%';
@@ -27540,6 +28091,7 @@ function bnSqDown(ev) {
   BN.sqH0 = Math.max(44, rect.height || 64);
   BN.sq = 0; BN.sqPass = false;
   el.classList.remove('anim');
+  const hnt = document.getElementById('bnSqHint'); if (hnt) hnt.classList.add('fade');   // 39차: 첫 터치에 ↑ 힌트 페이드아웃
   if (!bnWinListenersOn) {
     window.addEventListener('pointermove', bnSqMove, { passive: false });
     window.addEventListener('pointerup', bnSqUp);
@@ -27590,6 +28142,7 @@ function bnSqUp() {
   } catch (e) {}
 }
 function bnStop() {
+  bnCancelAuto();   // 39차: 자동 정리 타이머 누수 방지
   if (bnWinListenersOn) {
     try {
       window.removeEventListener('pointermove', bnSqMove);
@@ -27606,20 +28159,25 @@ function bnAfterRender() {
   const el = document.getElementById('bnSqCard');
   if (el && !el._bnBound) { el._bnBound = true; el.addEventListener('pointerdown', bnSqDown); }
   bnApplySq();
+  /* 39차: 결과 화면이 떠 있는데 타이머가 없으면(재진입 등) 자동 정리를 다시 무장 */
+  if (BN.phase === 'result' && !BN.autoT && marketOpen && prSubMode === 'bacc' && bnIsSandbox()) bnScheduleAutoClear();
 }
 function bnGetState() {
   const h = BN.hand;
   const hasDoc = (typeof document !== 'undefined');
+  const ctaEl = hasDoc ? document.getElementById('bnDealBtn') : null;
   return {
     phase: BN.phase, sandbox: bnIsSandbox(), sandboxGold: bnGold(), gold: (typeof save !== 'undefined' && save) ? save.gold : 0,
-    side: BN.side, bet: BN.bet, lastSide: BN.lastSide, lastBet: BN.lastBet, hint: BN.hint || '',
+    side: BN.side, bet: BN.bet, total: bnTotal(), bets: bnBetsCopy(), chipSel: BN.chipSel, undoLen: BN.undo ? BN.undo.length : 0,
+    lastSide: BN.lastSide, lastBet: BN.lastBet, lastBets: BN.lastBets ? bnBetsCopy(BN.lastBets) : null, hint: BN.hint || '',
+    autoPending: !!BN.autoT, autoMs: BN_AUTO_CLEAR_MS,
     shoeLen: BN.shoe ? BN.shoe.length : 0, pos: BN.pos, remaining: bnRemaining(), shuffles: BN.shuffles, cutNotice: !!BN.cutNotice,
     sq: BN.sq, sqOpen: BN_SQ_OPEN, sqDrag: BN.sqDrag, lastRelease: BN.lastRelease || null,
     vipActive: bnVipActive(), vipFace: BN.vipFace, vipLine: bnVipLineNow(),
     hand: h ? {
       p: h.p.map(function (c) { return c.r + ':' + c.s; }), b: h.b.map(function (c) { return c.r + ':' + c.s; }),
       pT: h.pT, bT: h.bT, pT0: h.pT0, bT0: h.bT0, natural: !!h.natural, pDrew: !!h.pDrew, bDrew: !!h.bDrew,
-      winner: h.winner, sqSide: h.sqSide, sqIdx: h.sqIdx, side: h.side, stake: h.stake
+      winner: h.winner, sqSide: h.sqSide, sqIdx: h.sqIdx, side: h.side, stake: h.stake, bets: h.bets ? bnBetsCopy(h.bets) : null
     } : null,
     result: BN.result,
     road: BN.road.map(function (col) { return col.map(function (c) { return { side: c.side, tie: c.tie || 0 }; }); }),
@@ -27628,7 +28186,10 @@ function bnGetState() {
     subMode: prSubMode,
     vipDealerDom: hasDoc ? !!document.querySelector('.bn-dealer') : false,
     sqCardDom: hasDoc ? !!document.getElementById('bnSqCard') : false,
-    dealDis: (hasDoc && document.getElementById('bnDealBtn')) ? document.getElementById('bnDealBtn').disabled : null,
+    sqModalDom: hasDoc ? !!document.getElementById('bnSqModal') : false,
+    dealDis: hasDoc && document.getElementById('bnDealBtn') ? document.getElementById('bnDealBtn').disabled : null,
+    ctaText: ctaEl ? ctaEl.textContent.replace(/\s+/g, ' ').trim() : null,
+    ctaMode: ctaEl ? (ctaEl.dataset.mode || '') : null,
     teaserDom: hasDoc ? !!document.getElementById('bnTeaser') : false,
     wrapDom: hasDoc ? !!document.getElementById('bnWrap') : false
   };
@@ -27975,6 +28536,9 @@ Object.assign(API, {
   prSeek: prSeek, prFinishNow: prFinishNow, prGetState: prGetState, prDrawFrame: prDrawFrame, prAfterRender: prAfterRender,
   prChipListForGold: prChipListForGold, prSampleRanking: prSampleRanking, prAuditCast: prAuditCast, prAllLineCount: prAllLineCount,
   prOnAction: prOnAction, prOnCanvasTap: prOnCanvasTap, petRaceNormalize: petRaceNormalize,
+  /* 39차 API: 칩-퍼스트 경주 · 몰입 전체화면 */
+  prCardTap: prCardTap, prSelectChip: prSelectChip, prAmtLabel: prAmtLabel, prEnsureChipSel: prEnsureChipSel, prSelChipAmt: prSelChipAmt,
+  enterImmersive: enterImmersive, exitImmersive: exitImmersive, isImmersiveOn: isImmersiveOn, toggleImmersive: toggleImmersive,
   /* 36.1차 API: ?test=1 체험 골드 · 전체화면 경주 · 카운트다운 · 결승 색종이 */
   prIsSandbox: prIsSandbox, prGold: prGold, prEndCountdown: prEndCountdown, prFsOn: prFsOn, prAnimating: prAnimating, prUpdateFsBar: prUpdateFsBar, prFsBarHtml: prFsBarHtml, PR_SANDBOX_GOLD: PR_SANDBOX_GOLD,
 });
@@ -27987,6 +28551,9 @@ Object.assign(API, {
   bnForgeHtml: bnForgeHtml, bnTeaserHtml: bnTeaserHtml, bnOnAction: bnOnAction,
   bnDeal: bnDeal, bnPickSide: bnPickSide, bnAddChip: bnAddChip, bnRebet: bnRebet, bnDouble: bnDouble, bnClear: bnClear,
   bnOpenCard: bnOpenCard, bnApplySq: bnApplySq, bnSqDown: bnSqDown, bnSqMove: bnSqMove, bnSqUp: bnSqUp, bnStop: bnStop, bnAfterRender: bnAfterRender, bnGetState: bnGetState,
+  /* 39차 API: 칩-퍼스트 멀티 베팅 · 되돌리기 · 자동 정리 · 대형 스퀴즈 오버레이 */
+  bnSpotTap: bnSpotTap, bnSelectChip: bnSelectChip, bnUndo: bnUndo, bnRebetDeal: bnRebetDeal, bnNewBet: bnNewBet,
+  bnScheduleAutoClear: bnScheduleAutoClear, bnCtaHtml: bnCtaHtml, bnSqModalHtml: bnSqModalHtml, BN_AUTO_CLEAR_MS: BN_AUTO_CLEAR_MS,
   getPrSubMode: function () { return prSubMode; }, setPrSubMode: function (m) { prSubMode = (m === 'bacc') ? 'bacc' : 'race'; }
 });
 if (typeof window !== 'undefined') window.__CH = API;
