@@ -142,7 +142,7 @@ button{font-family:inherit;color:inherit}
 .dpill.locked{color:#7f9386;border-color:#263d33;background:rgba(8,16,12,.7)}
 .dpill.locked b{opacity:.82}
 .dpill.locked:active{transform:none}
-.diffhint{margin:-4px 0 0;text-align:center;font-size:9.5px;line-height:1.3;color:#e0c690;word-break:keep-all}
+.diffhint{margin:2px 0 1px;text-align:center;font-size:8.5px;line-height:1.3;color:#e0c690;word-break:keep-all}
 .pdiff{margin:0;text-align:center;font-size:11.5px;font-weight:800;color:#ffd98a;word-break:keep-all}
 
 /* ============ Screens ============ */
@@ -181,10 +181,10 @@ button{font-family:inherit;color:inherit}
 .mpill.riftpill.sel{border-color:#c084fc;background:linear-gradient(180deg,#4c1d95,#2a1250);color:#f7edff;box-shadow:0 0 0 1px rgba(192,132,252,.65),0 0 12px rgba(168,85,247,.35)}
 .mpill[hidden]{display:none}
 .fsetres{padding:5px 8px;border-radius:9px;border:1px solid rgba(253,224,71,.45);background:rgba(60,44,14,.45);color:#ffe6ae;font-size:11px;font-weight:800;line-height:1.35;text-align:center;word-break:keep-all}
-.maphint{margin:-5px 0 0;text-align:center;font-size:9.5px;line-height:1.3;color:#93a899;word-break:keep-all}
+.maphint{margin:2px 0 1px;text-align:center;font-size:9.5px;line-height:1.3;color:#93a899;word-break:keep-all}
 .maphint.lock{color:#e0a86a}
-.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.hcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 6px 7px;border-radius:14px;border:1.5px solid var(--line);
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.hcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 6px 5px;border-radius:14px;border:1.5px solid var(--line);
   background:linear-gradient(180deg,rgba(26,48,38,.92),rgba(10,19,15,.96));cursor:pointer;text-align:center;min-height:44px;min-width:0;overflow:hidden}
 .hcard:active{transform:scale(.985)}
 .hcard.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 26px rgba(230,194,122,.22)}
@@ -369,8 +369,8 @@ button{font-family:inherit;color:inherit}
   #titleScreen h1{font-size:30px}
   .stat{padding:3px 4px 3px}
   .stat b{font-size:16px}
-  .hero-grid{gap:6px}
-  .hcard{padding:5px 5px 5px}
+  .hero-grid{gap:4px}
+  .hcard{padding:3px 5px 3px}
   .hcard .hstage{height:36px}
   .hcard .hstage img{height:36px}
   .hcard .hname{font-size:16px}
@@ -382,8 +382,8 @@ button{font-family:inherit;color:inherit}
   .title-wrap{gap:1px}   /* 29차: 3맵·드랍 힌트 2줄 압축 대응 */
   .dpill{min-height:34px}
   .dpill i{font-size:7.5px}
-  .maphint{font-size:9px;line-height:1.25;margin-top:-4px}
-  .diffhint{font-size:8.5px;line-height:1.25;margin-top:-3px}
+  .maphint{font-size:9px;line-height:1.25;margin:2px 0 1px}
+  .diffhint{font-size:8px;line-height:1.25;margin:2px 0 1px}
   .startbtn{min-height:46px;font-size:19px}
 }
 @media (min-height: 720.01px) and (max-height: 760px){
@@ -394,8 +394,8 @@ button{font-family:inherit;color:inherit}
   #titleScreen h1{font-size:30px}
   .stat{padding:3px 4px 3px}
   .stat b{font-size:16px}
-  .hero-grid{gap:6px}
-  .hcard{padding:5px 5px 5px}
+  .hero-grid{gap:4px}
+  .hcard{padding:3px 5px 3px}
   .hcard .hstage{height:36px}
   .hcard .hstage img{height:36px}
   .hcard .hname{font-size:16px}
@@ -407,19 +407,21 @@ button{font-family:inherit;color:inherit}
   .title-wrap{gap:1px}   /* 29차: 3맵·드랍 힌트 2줄 압축 대응 */
   .dpill{min-height:34px}
   .dpill i{font-size:7.5px}
-  .maphint{font-size:9px;line-height:1.25;margin-top:-4px}
-  .diffhint{font-size:8.5px;line-height:1.25;margin-top:-3px}
+  .maphint{font-size:9px;line-height:1.25;margin:2px 0 1px}
+  .diffhint{font-size:8px;line-height:1.25;margin:2px 0 1px}
   .startbtn{min-height:46px;font-size:19px}
 }
 @media (max-height: 620px){
-  #titleScreen{padding-bottom:calc(var(--safe-b) + 10px)}
+  #titleScreen{padding-bottom:calc(var(--safe-b) + 9px)}
   .emblem{display:none}
   .tagline{display:none}
   #titleScreen h1{font-size:28px}
-  .hcard{padding:4px 4px 4px}
+  .hero-grid{gap:3px}
+  .hcard{padding:2px 4px 2px}
   .hcard .hstage{height:34px}
   .hcard .hstage img{height:34px}
   .hcard .hname{font-size:15px}
+  .hcard .hstat{margin-top:2px}
   .hcard .hsub{display:none}
   .hcard .hpass{font-size:9px;padding:1px 3px;margin-top:1px}
   .stat{padding:2px 3px 2px}
@@ -429,11 +431,9 @@ button{font-family:inherit;color:inherit}
   .stat span{font-size:9.5px}
   .tbtn{padding:0 10px;font-size:11.5px}
   .mpill{font-size:10px;min-height:40px}
-  .maphint{font-size:9.5px;margin-top:-3px}
   .dpill{min-height:32px}
   .dpill b{font-size:12px}
   .dpill i{font-size:8px}
-  .diffhint{font-size:9px;margin-top:-3px}
   .forge-title{font-size:16px}
   .fclose{width:34px;height:34px;min-width:34px}
   .forge-panel{padding:9px 8px 9px;gap:5px}
@@ -443,8 +443,8 @@ button{font-family:inherit;color:inherit}
   .sinfo b{font-size:13px}
   /* 29차: 3맵 힌트·드랍 힌트(2줄) 압축 대응 — 320x568 한 화면 유지 */
   .title-wrap{gap:1px}
-  .maphint{font-size:9px;line-height:1.25;margin-top:-4px}
-  .diffhint{font-size:8.5px;line-height:1.25;margin-top:-4px}
+  .maphint{font-size:9px;line-height:1.25;margin:2px 0 1px}
+  .diffhint{font-size:8px;line-height:1.25;margin:2px 0 1px}
   .dpill i{font-size:7.5px}
 }
 
@@ -1418,7 +1418,7 @@ button{font-family:inherit;color:inherit}
       <div class="title-head">
         <div class="emblem">⚔️</div>
         <h1>저주의 시간</h1>
-        <p class="tagline">리니지 × 디아블로 · 뱀서류 RPG</p>
+        <p class="tagline">리니지 × 디아블로 × 와우 · 서바이벌 RPG</p>
       </div>
       <div class="statrow">
         <div class="stat"><span>보유 골드</span><b id="tGold">0</b></div>
@@ -1480,7 +1480,7 @@ button{font-family:inherit;color:inherit}
         <button class="dpill locked" type="button" data-diff="hell" aria-label="지옥 난이도 — 🔒 보통 난이도 1회 클리어 시 해금 (최고 드랍 신화 0.15%, 유일 0%)"><b>🔒 지옥</b><i>신화 0.15%</i></button>
         <button class="dpill locked" type="button" data-diff="inferno" aria-label="불지옥 난이도 — 🔒 지옥 난이도 1회 클리어 시 해금 (최고 드랍 유일 0.05%)"><b>🔒 불지옥</b><i>유일 0.05%</i></button>
       </div>
-      <p class="diffhint" id="diffHint">보통 — 몹×0.85·공×0.78·보스×0.72·골드×1.0·물량×0.66 · 드랍 전설 0.3% · 보스 ×6</p>
+      <p class="diffhint" id="diffHint">보통: 몹×0.85·공×0.78·보스×0.72·골드×1.0·물량×0.66|전설0.3%·신화·유일0%|보스×6</p>
       <button id="startBtn" class="startbtn" type="button">모험 시작</button>
       <div class="title-foot">
         <button id="forgeBtn" class="linkbtn forge-link" type="button" aria-label="장비·강화">⚒️ 장비·강화 <i id="forgeDot" class="fgdot off" aria-hidden="true"></i><b id="forgeBadge" class="fgbadge">0</b></button>
@@ -19941,7 +19941,8 @@ function refreshDiffPills() {
   if (h) {
     const lk = DIFF_DROP[id], topN = GRADES[lk.maxGrade].name, locks = [];
     for (let g = lk.maxGrade + 1; g < GRADES.length; g++) locks.push(GRADES[g].name);
-    h.textContent = D.name + ' — ' + D.hint + ' · 드랍 ' + topN + ' ' + fmtRatePct(lk.topRate) + (locks.length ? ' · ' + locks.join('·') + ' 0%' : '') + ' · 보스 ×' + lk.bossBonus;
+    /* 33.1차: 360px 이상 1줄 유지 — 구분 '|' 압축, 드랍 등급/확률·보스 배율 꼬리 고아 줄바꿈 제거 */
+    h.textContent = D.name + ': ' + D.hint + '|' + topN + fmtRatePct(lk.topRate) + (locks.length ? '·' + locks.join('·') + '0%' : '') + '|보스×' + lk.bossBonus;
   }
 }
 function fmtRatePct(r) { return String(Math.round(r * 100000) / 1000) + '%'; }
