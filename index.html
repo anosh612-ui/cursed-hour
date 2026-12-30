@@ -22861,6 +22861,58 @@ function frame(ts) {
   render();
 }
 
+/* =========================================================================
+   34.3차: 🍜 신년 깜짝 패치 — 1번 청자 사기 그릇 떡국 물약 버튼 (2027-01-01 ~ 2027-01-03 KST 자동 한정)
+   · 한국시간(UTC+9) 기준 2027-01-01 00:00 ~ 2027-01-03 23:59:59 만 떡국 아이콘 → 2027-01-04 00:00 KST 자동 원복
+   · URL ?tteokguk=1 → 오늘 바로 미리보기(true) · ?tteokguk=0 → 강제 원본(false)
+   · 아이콘은 128×128 투명 WebP(약 6KB)를 data: URI 로 인라인 내장 (추가 파일 0개 · 미니앱 79/80 유지)
+   · 기존 assets/icon_potion.png · srcs['assets/icon_potion.png']=1 은 절대 삭제/변경하지 않는다 — 기간 종료 후 100% 원복
+   ========================================================================= */
+const TTEOCKGUK_ICON_URI = 'data:image/webp;base64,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';
+const POTION_ICON_SRC_DEFAULT = 'assets/icon_potion.png';
+function isTteokgukSeason(nowMs) {
+  // 1) URL 쿼리 오버라이드 (?tteokguk=1 미리보기 / ?tteokguk=0 강제 원본)
+  try {
+    if (typeof location !== 'undefined' && location && location.search) {
+      const parts = String(location.search).replace(/^\?/, '').split('&');
+      for (let i = 0; i < parts.length; i++) {
+        const kv = parts[i].split('=');
+        if (kv[0] === 'tteokguk') {
+          if (kv[1] === '1') return true;
+          if (kv[1] === '0') return false;
+        }
+      }
+    }
+  } catch (e) {}
+  // 2) 한국시간(KST = UTC+9) 날짜가 2027-01-01 ~ 2027-01-03 사이일 때만 true
+  const kstMs = (nowMs == null ? Date.now() : nowMs) + 9 * 3600 * 1000;
+  const d = new Date(kstMs);
+  return d.getUTCFullYear() === 2027 && d.getUTCMonth() === 0 && d.getUTCDate() >= 1 && d.getUTCDate() <= 3;
+}
+function potionIconSrcFor(nowMs) {
+  return isTteokgukSeason(nowMs) ? TTEOCKGUK_ICON_URI : POTION_ICON_SRC_DEFAULT;
+}
+function applyTteokgukSeasonIcon(nowMs) {
+  const btn = (typeof document !== 'undefined' && document) ? document.getElementById('potionBtn') : null;
+  const img = btn && btn.querySelector ? btn.querySelector('img.picon') : null;
+  const tteok = isTteokgukSeason(nowMs);
+  if (img) {
+    const src = tteok ? TTEOCKGUK_ICON_URI : POTION_ICON_SRC_DEFAULT;
+    if (img.getAttribute && img.getAttribute('src') !== src) img.setAttribute('src', src);
+    if (img.src !== src) img.src = src;
+  }
+  if (btn) {
+    if (tteok) {
+      btn.setAttribute('title', '새해 떡국 (체력 회복)');
+      btn.setAttribute('aria-label', '새해 떡국 (체력 회복)');
+    } else {
+      if (btn.removeAttribute) btn.removeAttribute('title');
+      btn.setAttribute('aria-label', '체력 물약 사용');
+    }
+  }
+  return tteok;
+}
+
 function initUI() {
   canvas = $('game'); if (!canvas) return;
   ctx = canvas.getContext('2d'); if (!ctx) return;
@@ -22875,6 +22927,7 @@ function initUI() {
   }
   if (ld.source === 'default') { save.createdAt = Date.now(); persistSave(); }
   loadAssets();
+  applyTteokgukSeasonIcon();   // 34.3차: 신년 떡국 버튼 — KST 2027-01-01~01-03 만 떡국 아이콘(그 외엔 기존 icon_potion.png)
   if (HERO_SPRITE_VER) {   // 31.1차: 타이틀 4직업 카드 이미지도 같은 ?v=311 로 캐시 무효화
     const him = document.querySelectorAll('#heroGrid .hstage img');
     for (let i = 0; i < him.length; i++) { const hs = him[i].getAttribute('src') || ''; if (hs && hs.indexOf('?') < 0) him[i].setAttribute('src', hs + HERO_SPRITE_VER); }
@@ -24986,6 +25039,11 @@ Object.assign(API, {
 Object.assign(API, {
   mobKillCurve: mobKillCurve, syncHellfireVignette: syncHellfireVignette,
   RIFT_EARLY_WEAK_MOBS: RIFT_EARLY_WEAK_MOBS, RIFT_DEMON_POOL: RIFT_DEMON_POOL,
+});
+/* 34.3차 API: 신년 청자 떡국 버튼 시즌 스위치 */
+Object.assign(API, {
+  isTteokgukSeason: isTteokgukSeason, potionIconSrcFor: potionIconSrcFor, applyTteokgukSeasonIcon: applyTteokgukSeasonIcon,
+  TTEOCKGUK_ICON_URI: TTEOCKGUK_ICON_URI, POTION_ICON_SRC_DEFAULT: POTION_ICON_SRC_DEFAULT,
 });
 if (typeof window !== 'undefined') window.__CH = API;
 
