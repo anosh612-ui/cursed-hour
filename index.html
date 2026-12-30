@@ -1297,6 +1297,34 @@ button{font-family:inherit;color:inherit}
 .rk-genesis{display:inline-block;margin-right:3px;padding:0 4px;border-radius:6px;font:900 9px/1.55 var(--font-num);letter-spacing:.01em;color:#20160a;background:linear-gradient(90deg,#fde68a,#fef3c7,#fbbf24);border:1px solid #fff7c2;white-space:nowrap;box-shadow:0 0 8px rgba(253,224,71,.45);vertical-align:1px}
 .srvrow .nm .rk-genesis{font-size:8.5px;padding:0 3px}
 
+/* ===== 34.1차: 👑 창세의 신검 히든 예언 — 장비창 진행 바(해금 후에만 노출) & 최초 해금 배너 ===== */
+.gen-status{position:relative;display:flex;flex-direction:column;gap:5px;padding:9px 10px 10px;border-radius:13px;overflow:hidden;border:1px solid rgba(253,230,138,.42);
+  background:linear-gradient(180deg,rgba(30,24,14,.94),rgba(12,10,6,.96));box-shadow:inset 0 0 22px rgba(253,224,110,.08)}
+.gen-status::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(70% 90% at 12% 0%,rgba(253,224,110,.16),transparent 70%)}
+.gs-top{position:relative;display:flex;align-items:center;gap:6px;min-width:0}
+.gs-crown{font-size:13px;line-height:1;filter:drop-shadow(0 0 6px rgba(253,224,110,.7))}
+.gs-name{flex:1;min-width:0;font-family:var(--font-display);font-weight:900;font-size:12.5px;letter-spacing:.02em;color:#f6e3a8;text-shadow:0 1px 2px rgba(0,0,0,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-num{flex:0 0 auto;font-family:var(--font-num);font-weight:900;font-size:13px;color:#ffe9a8;letter-spacing:.02em}
+.gs-sub{position:relative;font-size:9.5px;line-height:1.35;color:#bfb38f;word-break:keep-all}
+.gs-bar{position:relative;display:block;height:7px;border-radius:999px;overflow:hidden;background:rgba(8,7,4,.9);border:1px solid rgba(253,230,138,.22)}
+.gs-bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#8a6a2a,#f1d27a 55%,#fff3c4);box-shadow:0 0 8px rgba(253,224,110,.5);transition:width .35s ease}
+.gs-chks{position:relative;display:flex;gap:4px}
+.gs-chk{flex:1;min-width:0;padding:2px 0;border-radius:7px;text-align:center;font-size:9px;font-weight:800;letter-spacing:-.01em;color:#7f7866;border:1px solid rgba(140,124,80,.28);background:rgba(10,9,6,.6);white-space:nowrap;overflow:hidden}
+.gs-chk.on{color:#20160a;border-color:#f6dd94;background:linear-gradient(180deg,#f7e3a4,#d8b25e)}
+.gen-status.ready{border-color:rgba(253,230,138,.72)}
+#genesisProphecy{position:fixed;left:0;right:0;top:calc(var(--safe-t) + 13%);z-index:65;display:flex;justify-content:center;padding:0 14px;pointer-events:none}
+#genesisProphecy .gp-card{position:relative;pointer-events:auto;cursor:pointer;max-width:min(92vw,410px);width:100%;display:flex;align-items:center;gap:10px;padding:12px 13px 11px 12px;border-radius:14px;overflow:hidden;
+  border:1px solid rgba(253,230,138,.58);background:linear-gradient(160deg,rgba(36,27,12,.97),rgba(11,9,5,.98));
+  box-shadow:0 0 0 1px rgba(120,90,30,.35),0 12px 34px rgba(0,0,0,.62),inset 0 0 26px rgba(253,224,110,.10);
+  animation:gpIn .45s cubic-bezier(.16,1.2,.3,1) both}
+#genesisProphecy .gp-card::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(75% 110% at 15% 0%,rgba(253,224,110,.22),transparent 62%),radial-gradient(60% 90% at 100% 100%,rgba(120,160,255,.08),transparent 70%)}
+#genesisProphecy .gp-crown{position:relative;flex:0 0 40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:25px;line-height:1;border-radius:11px;border:1px solid rgba(253,230,138,.5);background:radial-gradient(circle at 50% 40%,rgba(253,224,110,.32),rgba(60,44,14,.5) 70%);filter:drop-shadow(0 0 10px rgba(253,224,110,.55))}
+#genesisProphecy .gp-text{position:relative;flex:1;min-width:0}
+#genesisProphecy .gp-title{font-family:var(--font-display);font-weight:900;font-size:13.5px;line-height:1.32;letter-spacing:.01em;color:#ffe9a8;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 12px rgba(253,224,110,.35);word-break:keep-all}
+#genesisProphecy .gp-sub{margin-top:3px;font-size:10.5px;line-height:1.4;font-weight:700;color:#d8c79a;word-break:keep-all}
+#genesisProphecy .gp-tap{margin-top:4px;font-size:8.5px;font-weight:800;letter-spacing:.05em;color:#8f835f}
+@keyframes gpIn{0%{opacity:0;transform:translateY(-14px) scale(.96)}100%{opacity:1;transform:none}}
+
 /* ============ 32차: 🔒 비밀 수련장 (?test=1 전용 GM 패널) — DOM 은 게이트 ON 일 때만 생성 ============ */
 .sbbtn{width:100%;min-height:40px;margin-top:1px;border-radius:12px;border:1px dashed #8a7a3a;background:rgba(26,22,8,.72);color:#ffe9a0;font:800 12.5px/1 var(--font-body);letter-spacing:.03em;cursor:pointer}
 .sbbtn:active{transform:scale(.98)}
@@ -1602,6 +1630,17 @@ button{font-family:inherit;color:inherit}
   <div id="enhFx" class="hidden" role="status" aria-live="assertive"></div>
   <!-- 29.1차: 마법인형 10연 소환 — 한 화면 5×2 결과 팝업 -->
   <div id="pet10Fx" class="hidden" role="dialog" aria-modal="true" aria-label="마법인형 10연 소환 결과"></div>
+  <!-- 34.1차: 👑 창세의 신검 히든 예언 배너 — 첫 +9 유일 / 첫 불지옥 클리어 순간 1회 (탭 닫기 · 자동 닫힘 · 전투 방해 0) -->
+  <div id="genesisProphecy" class="hidden" role="status" aria-live="polite" aria-label="봉인된 태초의 무기">
+    <div class="gp-card">
+      <span class="gp-crown" aria-hidden="true">👑</span>
+      <div class="gp-text">
+        <div class="gp-title">봉인된 태초의 무기가 공명합니다…</div>
+        <div class="gp-sub">나머지 직업의 +9 유일 무기를 모두 모으세요</div>
+        <div class="gp-tap">탭해서 닫기</div>
+      </div>
+    </div>
+  </div>
 
   <!-- 6차 패치: 절전 모드 자동사냥 (순수 검정 OLED 오버레이) -->
   <section id="sleepOverlay" class="hidden" aria-label="절전 자동사냥">
@@ -4117,6 +4156,69 @@ function genesisStatusLine(saveObj) {
   if (genesisReady(s)) return '👑 태초 · 창세의 신검 해금! — 장비창에서 수령';
   return '';
 }
+/* ===== 34.1차: 👑 창세의 신검 히든 예언 — 해금 전에는 장비창에도 아무것도 노출하지 않는다 =====
+   해금 트리거(최초 1회): ① 첫 불지옥(inferno) 클리어 ② 아무 직업 전용 무기 +9 유일 최초 달성(강화/드랍/합성/장착 체크)
+   구세이브는 normalizeSave 가 보유·4/4·불지옥 클리어·+9 유일 보유 시 자동 true 로 조용히 해금해 둔다(배너 없음). */
+const GENESIS_CLASS_SHORT = { knight: '기사', elf: '요정', mage: '법사', necro: '네크로' };
+const genesisProphecyState = { shown: 0, visible: false, text: '' };
+let genesisProphecyTimer = 0;
+function genesisHintCount(saveObj) {
+  const p = genesisClassProgress(saveObj); let cnt = 0;
+  for (let i = 0; i < WEAPON_CLASSES.length; i++) if (p[WEAPON_CLASSES[i]]) cnt++;
+  return cnt;
+}
+/* 해금 조건(파생 가능 상태): 신검 보유·4/4 ready·불지옥 클리어 기록·아무 직업 +9 유일 보유 */
+function genesisHintDerived(saveObj) {
+  const s = saveObj || save;
+  if (!s) return false;
+  if (genesisOwned(s) || genesisReady(s)) return true;
+  if (s.diffClears && (s.diffClears.inferno | 0) >= 1) return true;
+  const p = genesisClassProgress(s);
+  return !!(p.knight || p.elf || p.mage || p.necro);
+}
+function genesisHintCondition(saveObj) { return genesisHintDerived(saveObj || save); }
+function showGenesisProphecy() {
+  genesisProphecyState.shown++;
+  genesisProphecyState.visible = true;
+  genesisProphecyState.text = '👑 봉인된 태초의 무기가 공명합니다… 나머지 직업의 +9 유일 무기를 모두 모으세요';
+  if (typeof document !== 'undefined' && document.getElementById) {
+    const el = document.getElementById('genesisProphecy');
+    if (el && el.classList) {
+      el.classList.remove('hidden'); el.classList.add('show');
+      if (typeof clearTimeout === 'function') clearTimeout(genesisProphecyTimer);
+      if (typeof setTimeout === 'function') genesisProphecyTimer = setTimeout(hideGenesisProphecy, 6500);
+      return true;
+    }
+  }
+  return false;
+}
+function hideGenesisProphecy() {
+  genesisProphecyState.visible = false;
+  if (typeof document !== 'undefined' && document.getElementById) {
+    const el = document.getElementById('genesisProphecy');
+    if (el && el.classList) { el.classList.remove('show'); el.classList.add('hidden'); }
+  }
+  return true;
+}
+function genesisUnlockHint(reason) {
+  if (!save || save.genesisHintUnlocked) return false;
+  save.genesisHintUnlocked = true;
+  persistSave();
+  if (reason !== 'migrate') {
+    showGenesisProphecy();
+    /* 장비창(장비창 탭)이 열려 있으면 진행 바를 바로 갱신 */
+    if (typeof document !== 'undefined' && document.getElementById && typeof renderForge === 'function' && forgeTab === 'equip') {
+      const fs = document.getElementById('forgeScreen');
+      if (fs && fs.classList && !fs.classList.contains('hidden')) renderForge();
+    }
+  }
+  return true;
+}
+function genesisCheckHintUnlock(reason) {
+  if (!save || save.genesisHintUnlocked) return false;
+  if (!genesisHintCondition(save)) return false;
+  return genesisUnlockHint(reason || 'cond');
+}
 /* 29차: 패시브 천상의 심판 — 난이도·방어와 무관한 '최대 체력 비율' 피해(성광 기둥 강림, 위력 무변) */
 function genesisAuraFrac(e) {
   if (!e) return GENESIS.aura.fracMob;
@@ -4324,6 +4426,7 @@ function defaultSave() {
     /* 27차: 온라인 프로필 — 닉네임(2~10자)·자동 #4자리 태그·uid·알림 띠 ON/OFF·보스 보상 수령 기록 */
     online: { nick: '', tag: '', uid: '', feedOn: true, lastResTier: 0, raidPending: 0, claimedBossId: '' },
     genesis: { owned: false, equipped: false },   // 29차: 👑 태초 · 창세의 신검(계정 공용 — 4직업 전용 무기 전부 +9 유일 달성 시 해금)
+    genesisHintUnlocked: false,   // 34.1차: 👑 창세의 신검 히든 예언 해금(첫 불지옥 클리어 또는 아무 직업 +9 유일 최초 달성 — 해금 전 장비창 비노출)
     transcendPity: {},   // 33차: +11/+12 초월 연성 실패 누적 천장 (uid_next → 횟수)
     riftTier: 1, riftMode: false,   // 33차: 심연의 균열 최고 해금 단수(1~100) · 5분 속전속결 모드 토글
     _prologueDone: false,   // 33.3차: 첫 판 30초 각성 프롤로그 계정당 최초 1회 잠금(구세이브 호환 — 없으면 normalizeSave 가 false)
@@ -4420,6 +4523,8 @@ function validateSave(o) {
     if (on.raidPending != null && (!isFiniteNum(on.raidPending) || on.raidPending < 0 || Math.floor(on.raidPending) !== on.raidPending)) return { ok: false, error: 'online.raidPending 값 오류' };
     if (on.claimedBossId != null && (typeof on.claimedBossId !== 'string' || on.claimedBossId.length > 24)) return { ok: false, error: 'online.claimedBossId 형식 오류' };
   }
+  /* 34.1차: 창세의 신검 히든 예언 해금 여부(선택 필드) */
+  if (o.genesisHintUnlocked != null && typeof o.genesisHintUnlocked !== 'boolean') return { ok: false, error: 'genesisHintUnlocked 형식 오류' };
   /* 29차: 창세의 신검(선택 필드 — 구세이브에는 없고 normalizeSave 가 기본값으로 채운다) */
   if (o.genesis != null) {
     if (typeof o.genesis !== 'object' || Array.isArray(o.genesis)) return { ok: false, error: 'genesis 형식 오류' };
@@ -4479,7 +4584,7 @@ function normalizeSave(o) {
   for (let i = 0; i < pets.length; i++) pushDex(pets[i].id, petStars(pets[i]));
   const petDexOut = {};
   for (let i = 0; i < PET_ALL_ORDER.length; i++) if (dexTmp[PET_ALL_ORDER[i]]) petDexOut[PET_ALL_ORDER[i]] = dexTmp[PET_ALL_ORDER[i]];   // 24차: 48종 전체 순서로 고정
-  return {
+  const out = {
     v: CFG.VERSION,
     gold: o.gold, dust: o.dust || 0,
     scrolls: { normal: o.scrolls.normal, blessed: o.scrolls.blessed, shards: o.scrolls.shards },
@@ -4509,7 +4614,11 @@ function normalizeSave(o) {
     riftTier: isFiniteNum(o.riftTier) ? clamp(Math.floor(o.riftTier), 1, 100) : 1,
     riftMode: !!o.riftMode,
     _prologueDone: !!o._prologueDone,   // 33.3차: 프롤로그 1회 잠금(구세이브에는 없음 → false 유지)
+    genesisHintUnlocked: false,   // 34.1차: 아래에서 계산
   };
+  /* 34.1차: 창세의 신검 히든 예언 — 구세이브 자동 해금(보유·4/4·불지옥 클리어·+9 유일 보유) */
+  out.genesisHintUnlocked = (o.genesisHintUnlocked === true) || genesisHintDerived(out);
+  return out;
 }
 
 function hashFnv(str) {
@@ -4655,6 +4764,11 @@ function compactSave(saveObj) {
     while (c.length < 26) c.push(0);
     c.push([dcl.normal | 0, dcl.hell | 0, dcl.inferno | 0, (n.hellClears || 0) | 0]);
   }
+  // 34.1차: 창세의 신검 히든 예언 해금(칸 27 = 1) — 해금 전이거나 조건만으로 재계산(보유·4/4·불지옥 클리어·+9 유일)되는 상태면 예전과 바이트 동일
+  if (n.genesisHintUnlocked && !genesisHintDerived(n)) {
+    while (c.length < 27) c.push(0);
+    c.push(1);
+  }
   return JSON.stringify(c);
 }
 
@@ -4720,9 +4834,11 @@ function expandSave(text) {
   // 32.2차: 난이도별 클리어 기록(칸 26) — 구 코드에는 없어 모두 0
   const diffClears = { normal: 0, hell: 0, inferno: 0 }; let hellClears = 0;
   if (c.length > 26 && Array.isArray(c[26])) { diffClears.normal = c[26][0] | 0; diffClears.hell = c[26][1] | 0; diffClears.inferno = c[26][2] | 0; hellClears = c[26][3] | 0; }
+  // 34.1차: 창세의 신검 히든 예언 해금(칸 27 = 1) — 구 코드에는 없어 false
+  const genesisHintUnlocked = (c.length > 27 && c[27] === 1);
   return {
     v: c[0], gold: c[1], dust: c[2], scrolls: scrolls, inventory: inventory, equipped: eq, equippedWeapons: ew, pets: pets, petDex: petDex, pity: pity,
-    emblems: emblems, emblemPity: emblemPity, online: online, genesis: genesis,
+    emblems: emblems, emblemPity: emblemPity, online: online, genesis: genesis, genesisHintUnlocked: genesisHintUnlocked,
     nextUid: c[9], bestTime: c[10], runs: c[11], clears: c[12], mapClears: mapClears, diffClears: diffClears, hellClears: hellClears, difficulty: difficulty, settings: settings,
     createdAt: c[15], updatedAt: c[16]
   };
@@ -5277,6 +5393,7 @@ function updatePlayer(run, dt) {
     if (p.hp > 0 && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * naturesBlessingHeal(run.lv.naturesBlessing || 1) * dt);
   }
   if (p.whirlT > 0) p.whirlT = Math.max(0, p.whirlT - dt);
+  if (p.counterBarrierT > 0) p.counterBarrierT = Math.max(0, p.counterBarrierT - dt);   // 34.1차: 카운터 배리어 지속시간 만료(판 내내 영구 유지 버그 수정)
   // 요정 질풍 스텝: 1초 이상 멈추지 않고 이동(카이팅)하면 공속·이속 버프 스택(최대 +18%)
   const hps = heroPassiveOf(run);
   let elfMul = 1;
@@ -8434,6 +8551,7 @@ function killEnemy(run, e) {
         if (!save.diffClears || typeof save.diffClears !== 'object') save.diffClears = { normal: 0, hell: 0, inferno: 0 };
         save.diffClears[dId] = (save.diffClears[dId] || 0) + 1;
         if (dId === 'hell') save.hellClears = (save.hellClears || 0) + 1;
+        if (dId === 'inferno') genesisUnlockHint('inferno');   // 34.1차: 첫 불지옥 클리어 → 창세의 신검 히든 예언 해금
       }
       dropHalpasReward(run, e);
       // 군주의 부름으로 소환된 부활체도 함께 소멸
@@ -17386,7 +17504,23 @@ function drawBeamCastCircle(c, run) {
 
 function drawPlayer(c, run, q) {
   const p = run.player, hero = run.hero;
-  if (q.shadows) { c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(p.x, p.y + 11, 17, 6.8, 0, 0, TAU); c.fill(); }
+  /* 34.1차: 전 직업 '1번 잔잔' 걷기 모션 — 아주 낮은 바운스(1.5px) + 미세 스쿼시&스트레치 ±1.8% + 진행 방향 미세 기울기
+     + 발밑 그림자 연동 + 착지 순간 옅은 흙먼지 1개 · 정지 중에는 은은한 호흡(±1.2%/±1.5%) · 판정/히트박스/오라 좌표 불변 */
+  const inX = (run.input && run.input.x) || 0, inY = (run.input && run.input.y) || 0;
+  const moving = Math.hypot(inX, inY) > 0.08;
+  const dodging = !!(run.dodge && run.dodge.t > 0);
+  const walkT = run.time || 0;
+  const walkPhase = walkT * 11.5;
+  const walkStep = (moving && !dodging) ? Math.abs(Math.sin(walkPhase)) : 0;
+  const shK = 1 - 0.06 * walkStep;
+  if (q.shadows) { c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(p.x, p.y + 11, 17 * shK, 6.8 * shK, 0, 0, TAU); c.fill(); }
+  // 착지 순간(step < 0.14 · 2박자라 약 0.27초 간격) — 작은 반투명 흙먼지 1개(알파 0.25~0.35)
+  if (moving && !dodging && walkStep < 0.14) {
+    const dk = 1 - walkStep / 0.14;
+    const dustDir = p.facing >= 0 ? -1 : 1;
+    c.fillStyle = hexA('#c9b893', 0.25 + 0.10 * dk);
+    c.beginPath(); c.ellipse(p.x + dustDir * (7 + 6 * dk), p.y + 12, 4.6 + 2.2 * dk, 2.2, 0, 0, TAU); c.fill();
+  }
   // 22차: 회피 구르기 궤적 — 시안(일반) / 황금(저스트 회피) 이동선
   const dgP = run.dodge;
   if (dgP && dgP.t > 0) {
@@ -17424,7 +17558,29 @@ function drawPlayer(c, run, q) {
   }
   drawBeamCastCircle(c, run);   // 32.1차: 디스인티그레이트 시전 마법진 — 영웅 스프라이트 뒤(발밑) 레이어
   const blink = p.hurtCd > 0 && Math.floor(p.hurtCd * 30) % 2 === 0;
-  drawSprite(c, IMG[hero.sprite], p.x, p.y, hero.size, p.facing < 0, blink ? 0.5 : 1, 0.8);
+  // 34.1차: 4직업 원본 그림이 전부 왼쪽(↙)을 바라보므로 — 오른쪽 이동(p.facing > 0)일 때 좌우 반전! (구: p.facing < 0 → 1글자 수정)
+  const heroFlip = p.facing > 0;
+  const footY = p.y + 11;   // 스쿼시·기울기 피벗 = 발밑(그림자 중심)
+  c.save();
+  if (dodging) {
+    // 회피 중에는 바운스 없이 미세한 전진 기울기만
+    const dTilt = (p.facing >= 0 ? 1 : -1) * 0.06;
+    c.translate(p.x, footY); c.rotate(dTilt); c.translate(-p.x, -footY);
+    drawSprite(c, IMG[hero.sprite], p.x, p.y, hero.size, heroFlip, blink ? 0.5 : 1, 0.8);
+  } else if (moving) {
+    // 이동 중: 부드러운 2박자 걷기 — 낮은 바운스(lift 1.5px) + 미세 스쿼시&스트레치(sq 0.018) + 아주 살짝 기울기(±0.025rad + 0.011 파동)
+    const lift = walkStep * 1.5;
+    const sW = 0.018 * (1 - 2 * walkStep);
+    const tilt = (p.facing >= 0 ? 1 : -1) * (0.025 + 0.011 * Math.sin(walkPhase * 2));
+    c.translate(p.x, footY); c.scale(1 + sW, 1 - sW); c.rotate(tilt); c.translate(-p.x, -footY);
+    drawSprite(c, IMG[hero.sprite], p.x, p.y - lift, hero.size, heroFlip, blink ? 0.5 : 1, 0.8);
+  } else {
+    // 정지 중: 은은한 호흡
+    const breath = Math.sin(walkT * 2.8);
+    c.translate(p.x, footY); c.scale(1 + 0.012 * breath, 1 - 0.015 * breath); c.translate(-p.x, -footY);
+    drawSprite(c, IMG[hero.sprite], p.x, p.y, hero.size, heroFlip, blink ? 0.5 : 1, 0.8);
+  }
+  c.restore();
   drawEquipAura(c, run, q, 'front');
   drawWeaponEnhAura(c, run, q, 'front');
   drawGenesisHalo(c, run, q, 'front');
@@ -18790,7 +18946,7 @@ function drawFxLayer(c, run, q) {
       // 22차: 회피 잔상(애프터이미지) — 영웅 실루엣을 시안/황금 반투명으로 남긴다
       const hImg = (IMG && run.hero) ? IMG[run.hero.sprite] : null;
       c.save(); c.globalAlpha = 0.36 * e;
-      if (hImg) { c.save(); c.translate(f.x, f.y); c.scale(f.facing < 0 ? -1 : 1, 1); c.drawImage(hImg, -run.hero.size / 2, -run.hero.size * 0.5, run.hero.size, run.hero.size); c.restore(); }
+      if (hImg) { c.save(); c.translate(f.x, f.y); c.scale(f.facing > 0 ? -1 : 1, 1); c.drawImage(hImg, -run.hero.size / 2, -run.hero.size * 0.5, run.hero.size, run.hero.size); c.restore(); }   // 34.1차: 원본이 왼쪽을 보므로 오른쪽(facing > 0)일 때만 반전
       c.fillStyle = hexA(f.color || '#9fe0ff', 0.24 * e); c.beginPath(); c.ellipse(f.x, f.y, 15, 22, 0, 0, TAU); c.fill();
       c.restore();
     } else if (f.type === 'dodgering') {
@@ -19949,6 +20105,7 @@ function commitLoot(r) {
       }
     }
   }
+  if (moved > 0) genesisCheckHintUnlock('loot');   // 34.1차: 드랍 장비에 +9 유일이 있으면 히든 예언 체크
   const sc = r.loot.scrolls;
   if (sc) {
     if (sc.normal) { save.scrolls.normal += sc.normal; sc.normal = 0; }
@@ -20066,14 +20223,14 @@ function equipItem(uid, asClass) {
     ew[wc] = it;
     if (prev) save.inventory.push(prev);
     syncEquippedWeaponMirror(save);
-    persistSave(); sfx('forgeOk'); renderForge();
+    persistSave(); sfx('forgeOk'); genesisCheckHintUnlock('equip'); renderForge();
     return { ok: true, slot: 'weapon', uid: it.uid, cls: wc, switched: wasHero !== active, replaced: prev ? prev.uid : 0 };
   }
   const prev = save.equipped[it.slot] || null;
   save.inventory.splice(idx, 1);
   save.equipped[it.slot] = it;
   if (prev) save.inventory.push(prev);
-  persistSave(); sfx('forgeOk'); renderForge();
+  persistSave(); sfx('forgeOk'); genesisCheckHintUnlock('equip'); renderForge();
   return { ok: true, slot: it.slot, uid: it.uid, replaced: prev ? prev.uid : 0 };
 }
 /* 11차: 그 직업으로 전환 + 그 직업의 전용 무기 장착칸에 장착 — 가방 `요정 장착` · 상세 모달 `요정으로 장착` */
@@ -20221,6 +20378,7 @@ function enhanceItem(uid, blessed, rngFn) {
     } else to = from + 1;
   } else if (from >= 7) { to = from - 1; down = true; }
   it.enh = to;
+  genesisCheckHintUnlock('enhance');   // 34.1차: 아무 직업 전용 무기 +9 유일 최초 달성 → 히든 예언 해금
   persistSave(); renderForge();
   sfx(success ? (blessed ? 'bless' : 'forgeOk') : 'forgeFail');
   const enhRes = { ok: true, success: success, down: down, from: from, to: to, cost: cost, blessed: !!blessed, rate: rate };
@@ -20287,6 +20445,7 @@ function synthesize(uids, rngFn, targetHeroId) {
     if (SYNTH_PITY[g] > 0) save.pity[g] = Math.min(SYNTH_PITY[g], (chk.pity || 0) + 1);
   }
   save.inventory.push(out);
+  genesisCheckHintUnlock('synth');   // 34.1차: 합성 결과 +9 유일 체크
   persistSave(); renderForge();
   sfx(success ? 'synth' : 'forgeFail');
   return { ok: true, success: success, guaranteed: !!chk.guaranteed, item: out, grade: g, slot: slot, enhInherited: success ? enhInherited : 0, pity: save.pity[g] || 0,
@@ -20546,17 +20705,29 @@ function equippedSlotItem(sl, activeCls) {
 function genesisForgeHtml() {
   if (!save) return '';
   const owned = genesisOwned(save), ready = genesisReady(save);
-  if (!owned && !ready) return '';
   if (!owned) {
+    /* 34.1차: 히든 예언(genesisHintUnlocked) 해금 전에는 장비창에 아무것도 노출하지 않는다 — 스포일러 0 */
+    const unlocked = !!save.genesisHintUnlocked || ready;
+    if (!unlocked) return '<div id="genesisStatusLine" class="hidden" hidden aria-hidden="true"></div>';
     const prog = genesisClassProgress(save);
-    let chk = '';
-    for (let i = 0; i < WEAPON_CLASSES.length; i++) { const c = WEAPON_CLASSES[i]; chk += '<span class="gb-chk' + (prog[c] ? ' on' : '') + '">' + WEAPON_CLASS_NAME[c] + ' ✓</span>'; }
-    return '<div class="genesis-banner" role="status" aria-live="polite">' +
-      '<div class="gb-ic"><img src="' + GENESIS.icon + '" alt="" draggable="false"></div>' +
-      '<div class="gb-body"><div class="gb-title">👑 태초 · 창세의 신검 — 해금!</div>' +
-      '<div class="gb-sub">4직업 전용 무기 전부 +9 유일 달성 · 계정 공용 · 4직업 전원 동시 착용</div>' +
-      '<div class="gb-chks">' + chk + '</div></div>' +
-      '<button class="gb-claim" type="button" data-act="genesisClaim">✦ 신검 받기</button></div>';
+    let count = 0, chk = '';
+    for (let i = 0; i < WEAPON_CLASSES.length; i++) { const c = WEAPON_CLASSES[i]; if (prog[c]) count++; }
+    if (ready) {
+      for (let i = 0; i < WEAPON_CLASSES.length; i++) { const c = WEAPON_CLASSES[i]; chk += '<span class="gb-chk' + (prog[c] ? ' on' : '') + '">' + WEAPON_CLASS_NAME[c] + ' ✓</span>'; }
+      return '<div id="genesisStatusLine" class="genesis-banner" role="status" aria-live="polite">' +
+        '<div class="gb-ic"><img src="' + GENESIS.icon + '" alt="" draggable="false"></div>' +
+        '<div class="gb-body"><div class="gb-title">👑 태초 · 창세의 신검 — 해금!</div>' +
+        '<div class="gb-sub">4직업 전용 무기 전부 +9 유일 달성 · 계정 공용 · 4직업 전원 동시 착용</div>' +
+        '<div class="gs-bar" aria-hidden="true"><i style="width:100%"></i></div>' +
+        '<div class="gb-chks">' + chk + '</div></div>' +
+        '<button class="gb-claim" type="button" data-act="genesisClaim">✦ 신검 받기</button></div>';
+    }
+    for (let i = 0; i < WEAPON_CLASSES.length; i++) { const c = WEAPON_CLASSES[i]; chk += '<span class="gs-chk' + (prog[c] ? ' on' : '') + '">' + GENESIS_CLASS_SHORT[c] + '</span>'; }
+    return '<div id="genesisStatusLine" class="gen-status" role="status" aria-live="polite">' +
+      '<div class="gs-top"><span class="gs-crown" aria-hidden="true">👑</span><span class="gs-name">창세의 신검</span><span class="gs-num">' + count + '/4</span></div>' +
+      '<div class="gs-sub">기사·요정·법사·네크로 +9 유일 무기를 모두 모으세요</div>' +
+      '<div class="gs-bar" aria-hidden="true"><i style="width:' + (count * 25) + '%"></i></div>' +
+      '<div class="gs-chks">' + chk + '</div></div>';
   }
   const on = genesisActive(save);
   const w = genesisWeaponFor(heroClass());
@@ -22515,6 +22686,7 @@ function wireScreens() {
   const iscr = $('itemScreen'); if (iscr) iscr.addEventListener('click', onItemScreenClick);
   const efx = $('enhFx'); if (efx) efx.addEventListener('click', function () { hideEnhanceDrama(); });
   const p10x = $('pet10Fx'); if (p10x) p10x.addEventListener('click', onPet10Click);
+  const gpx = $('genesisProphecy'); if (gpx) gpx.addEventListener('click', function () { hideGenesisProphecy(); sfx('click'); });   // 34.1차: 히든 예언 배너 탭해서 닫기
   const psb = $('pauseSleepBtn'); if (psb) psb.addEventListener('click', function () { sfx('click'); enterSleep(); });
   const swb = $('sleepWakeBtn'); if (swb) swb.addEventListener('click', function () { exitSleep(); });
   const prb = $('pauseRecipeBtn'); if (prb) prb.addEventListener('click', function () { sfx('click'); openRecipeModal(); });
@@ -24716,6 +24888,8 @@ const API = {
   EMBLEM_GOLD_MUL: EMBLEM_GOLD_MUL, summonPet10: summonPet10, pet10TallyText: pet10TallyText, pet10TallyHtml: pet10TallyHtml,
   pet10CardHtml: pet10CardHtml, pet10PopupHtml: pet10PopupHtml, openPet10Popup: openPet10Popup, closePet10Popup: closePet10Popup, onPet10Click: onPet10Click,
   genesisForgeHtml: genesisForgeHtml, openGenesisModal: openGenesisModal, renderGenesisModal: renderGenesisModal,
+  genesisHintCount: genesisHintCount, genesisHintDerived: genesisHintDerived, genesisHintCondition: genesisHintCondition, genesisUnlockHint: genesisUnlockHint, genesisCheckHintUnlock: genesisCheckHintUnlock,
+  showGenesisProphecy: showGenesisProphecy, hideGenesisProphecy: hideGenesisProphecy, genesisProphecyState: genesisProphecyState, GENESIS_CLASS_SHORT: GENESIS_CLASS_SHORT,
   MAP_LEGACY_ORDER: MAP_LEGACY_ORDER, MAP_LEGACY_TO_NEW: MAP_LEGACY_TO_NEW, legacyMapClearsMerge: legacyMapClearsMerge, isLegacyMapClears: isLegacyMapClears, mapOf: mapOf,
   persistSave: persistSave, atomicSave: atomicSave,
   onlineUrl: onlineUrl, onlineRequest: onlineRequest, onlineGet: onlineGet, onlinePut: onlinePut, onlineTransact: onlineTransact,
