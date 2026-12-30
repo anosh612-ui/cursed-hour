@@ -1760,8 +1760,8 @@ const CFG = {
   POTION_CARRY_CAP: 6,       // 32.4차: 물약 최대 보유 상한 6개 신설 (무한 적체 방지 · 초과 획득 시 즉시 HP 20% 회복)
   PICKUP_BASE: 80,
   PICKUP_SPEED: 430,
-  /* 15차 대격변: 19:00 최종 끝판왕 살게라스(4막 탄막) 격파 = 완전 클리어 (생존 클리어는 22:00 안전장치) */
-  CLEAR_TIME: 1320,
+  /* 34.2차 15분 템포: 13:00 최종 끝판왕 살게라스(4막 탄막) 격파 = 완전 클리어 (생존 클리어는 15:00 안전장치) */
+  CLEAR_TIME: 900,
   CLEAR_BOSS: 'sargeras',
   /* 7차 대격변: 4계급 피라미드 — 중간 보스·거대 보스 컷인·최종 보스 4막 탄막 */
   MIDBOSS_FIRST: 70,
@@ -1819,7 +1819,7 @@ const CFG = {
   DODGE_PERFECT_DUR: 2.5,        // 저스트 회피 버프 지속(초) — 치명타 100%
   DODGE_PERFECT_CDR: 1.7,        // 32.4차: 1.5 → 1.7초 (저스트 회피 시 잔여 쿨 2.7-1.7 = 1.0초 → 보스 2연속 콤보 대응)
   DODGE_PERFECT_IFRAME: 0.35,    // 저스트 회피: 추가 무적(초)
-  DODGE_PERFECT_STOP: 0.10,      // 저스트 회피: 짧은 히트스톱(초)
+  DODGE_PERFECT_STOP: 0,         // 34.2차: 저스트 회피 화면 정지(hitstop) 0초 — '!'·EVADE·테두리·사운드 연출만 유지
   DODGE_PERFECT_FLASH: 0.42,     // 저스트 회피: 화면 테두리 플래시(초)
   RAID_PIERCE: 0.5,              // 22차: 보스 필살기 뎀감 관통 — 4중 뎀감을 50%만 적용
   /* 23차: grid_bomb(체스판 격자 폭격) 대개조 + 신규 기믹 10종 */
@@ -3618,21 +3618,24 @@ const BOSSES = {
   sargeras:    { id: 'sargeras',    name: '살게라스',       title: 'FINAL · 최종 보스',         sprite: 'assets/boss_sargeras.png',    hp: 90000, atk: 80, speed: 72, r: 64, size: 240, xp: 3200, gold: 3500, aura: '#ff3a1f', aura2: '#ffb04a', patterns: ['halpas', 'rhythm_quake', 'cross_blaster', 'meteor_dive'],                  tier: 18, final: true },
 };
 
-/* 15차 확정 타임라인: 스테이지 보스 12종은 1:00~12:00 매 분 정각(1:1:1 교차),
-   최종 6대장은 13:00부터 (13:00 · 14:10 · 15:20 · 16:30 · 17:40) → 19:00 최종 끝판왕 `살게라스` 격파 = 클리어 */
+/* 34.2차 15분 템포 타임라인: 18보스 전원 유지 · 약 42~46초 간격(1:1:1 교차)
+   스테이지 보스 12종 0:40~8:22 (40·82·124·166·208·250·292·334·376·418·460·502)
+   최종 6대장 9:04~12:08 (544·590·636·682·728·780) → 13:00 최종 끝판왕 `살게라스` 격파 = 클리어 (15:00 생존 안전장치) */
 const BOSS_SCHEDULE = [
-  { t: 60, id: 'baphomet' }, { t: 120, id: 'butcher' }, { t: 180, id: 'lichking' },
-  { t: 240, id: 'kurtz' }, { t: 300, id: 'andariel' }, { t: 360, id: 'illidan' },
-  { t: 420, id: 'deathknight' }, { t: 480, id: 'duriel' }, { t: 540, id: 'ragnaros' },
-  { t: 600, id: 'grimreaper' }, { t: 660, id: 'izual' }, { t: 720, id: 'oldgod' },
-  { t: 780, id: 'radahn' }, { t: 850, id: 'diablo' }, { t: 920, id: 'deathwing' },
-  { t: 990, id: 'halpas' }, { t: 1060, id: 'baal' }, { t: 1140, id: 'sargeras' },
+  { t: 40, id: 'baphomet' }, { t: 82, id: 'butcher' }, { t: 124, id: 'lichking' },
+  { t: 166, id: 'kurtz' }, { t: 208, id: 'andariel' }, { t: 250, id: 'illidan' },
+  { t: 292, id: 'deathknight' }, { t: 334, id: 'duriel' }, { t: 376, id: 'ragnaros' },
+  { t: 418, id: 'grimreaper' }, { t: 460, id: 'izual' }, { t: 502, id: 'oldgod' },
+  { t: 544, id: 'radahn' }, { t: 590, id: 'diablo' }, { t: 636, id: 'deathwing' },
+  { t: 682, id: 'halpas' }, { t: 728, id: 'baal' }, { t: 780, id: 'sargeras' },
 ];
 /* 클리어 후 계속 도전(무한 순환) — 리니지 → 디아 → 와우 1:1:1, 최종 보스 살게라스 재등장 */
 const INFINITE_CYCLE = ['halpas', 'diablo', 'sargeras'];
-/* 정기 무리 습격(Swarm Rush) — 0:45, 1:30, 2:30, 3:30 … 이후 매 60초 */
-const SWARM_SCHEDULE = [45, 90, 150, 210, 270, 330, 390, 450, 510, 570, 630, 690, 750, 810, 870, 930, 990, 1050, 1110, 1170, 1230];
-function swarmTimeAt(i) { const L = SWARM_SCHEDULE.length; return i < L ? SWARM_SCHEDULE[i] : SWARM_SCHEDULE[L - 1] + (i - L + 1) * 60; }
+/* 34.2차 15분 템포: 정기 무리 습격(Swarm Rush) — 기존 22분 시간표에 ×(900/1320) 압축(최소 25초) → 0:31, 1:01, 1:42, 2:23 … 이후 매 42초 */
+const SWARM_SCHEDULE = [31, 61, 102, 143, 184, 225, 266, 307, 348, 389, 430, 470, 511, 552, 593, 634, 675, 716, 757, 798, 839];
+/* 33차 심연의 균열(5분 모드)은 기존 45초~ 시간표 그대로 — 34.2차에서도 불변 */
+const SWARM_SCHEDULE_RIFT = [45, 90, 150, 210, 270, 330, 390, 450, 510, 570, 630, 690, 750, 810, 870, 930, 990, 1050, 1110, 1170, 1230];
+function swarmTimeAt(i, rift) { const A = rift ? SWARM_SCHEDULE_RIFT : SWARM_SCHEDULE; const L = A.length; return i < L ? A[i] : A[L - 1] + (i - L + 1) * (rift ? 60 : 42); }
 
 /* =========================================================================
    전리품 아이템 계산 (장비 스탯 · 옵션 · 분해 가치)
@@ -3905,7 +3908,7 @@ function toggleRiftMode() {
   const tier = currentRiftTier(save);
   pushWorldTicker(save.riftMode
     ? ('🌀 [심연의 균열 ' + tier + '단] ON — 다음 판 5분 속전속결 보스 러시로 출격합니다!')
-    : '⚔️ [정규 19분 토벌] 모드로 전환되었습니다.', save.riftMode ? '#c084fc' : '#8fd6a8');
+    : '⚔️ [정규 15분 토벌] 모드로 전환되었습니다.', save.riftMode ? '#c084fc' : '#8fd6a8');
   return true;
 }
 
@@ -5144,6 +5147,7 @@ function recalc(run) {
       run.riftTier = currentRiftTier(save);
       run.riftBossCount = 0;
       run.nextBossAt = 50;
+      run.swarmAt = SWARM_SCHEDULE_RIFT[0]; run.swarmIdx = 0;   // 34.2차: 균열 5분 모드는 기존 무리 습격 시간표(45초~) 그대로
       run.banner = { text: '🌀 심연의 균열 ' + run.riftTier + '단 개방!', sub: '제한시간 5:00 · 보스 5연속 토벌 시 다음 단수 해금!', kind: 'boss', dur: 2.8 };
     } else if (typeof save !== 'undefined' && save && !save._prologueDone && (save.clears || 0) === 0 && (run.time || 0) < 2) {
       run.prologueAwakeT = 30.0;
@@ -5242,6 +5246,11 @@ function recalc(run) {
     p.goldMul *= rMul33;
     p.lootMul = (p.lootMul || 1) * Math.min(3.5, 1.25 + 0.02 * (run.riftTier || 1));
   }
+  /* 34.2차 15분 템포 성장 동기화: 일반 런 한정 XP ×1.45 — 15분(900초) 동안 22분(1320초) 수준의 레벨·골드 (1/0.6818 ≈ 1.45 배속)
+     ※ 심연의 균열(isRift)·수련장(isSandbox)은 제외 · XP 는 이 한 곳(p.xpMul)에서만 정확히 1회 적용
+     ※ 골드는 tempoGoldK(D) 로 골드 원천 값(몹·보스·분해)에 1회만 곱한다 — 코인 줍기에서 p.goldMul 이 한 번 더 곱해지는 기존 구조 때문에
+        p.goldMul 에 얹으면 실수령 골드가 (1.45)² ≈ 2.1배로 증폭되므로 의도한 정확히 ×1.45 가 되도록 원천 값에 적용 */
+  if (!run.isRift && !run.isSandbox) { p.xpMul *= 1.45; }
   if (run.prologueAwakeT && run.prologueAwakeT > 0) {
     p.atk *= 2.4; p.atkSpeed *= 1.85; p.critChance = Math.max(p.critChance, 0.55); p.speed *= 1.22;
   }
@@ -5437,7 +5446,7 @@ function updatePlayer(run, dt) {
    22차: 회피(구르기) & 저스트 회피
    — 현재 이동 방향(정지 시 마지막 입력 방향 → 바라보는 방향)으로 0.22초 무적 대시(약 152px)
    — 무적 프레임(0.28초) 중 아무 피격 판정(보스 기믹·투사체·근접)을 스쳐 지우면 '저스트 회피' 발동:
-     치명타 100% + 공격력 +45%(2.5초) · 쿨다운 즉시 -1.5초 · 추가 무적 0.35초 · 0.10초 히트스톱 · 황금/시안 테두리 플래시
+     치명타 100% + 공격력 +45%(2.5초) · 쿨다운 즉시 -1.5초 · 추가 무적 0.35초 · (34.2차) 히트스톱 0초 · 황금/시안 테두리 플래시
    =========================================================================== */
 function makeDodgeState() {
   return { cd: 0, cdMax: CFG.DODGE_CD, t: 0, dur: CFG.DODGE_DUR, speed: CFG.DODGE_DIST / CFG.DODGE_DUR,
@@ -5475,7 +5484,7 @@ function triggerPerfectDodge(run) {
   dg.flash = CFG.DODGE_PERFECT_FLASH;                                // 화면 테두리 황금/시안 플래시
   dg.iframe = Math.max(dg.iframe, CFG.DODGE_PERFECT_IFRAME);         // 추가 무적 0.35초
   dg.cd = Math.max(0, dg.cd - CFG.DODGE_PERFECT_CDR);                // 32.4차: 쿨다운 즉시 1.7초 감소
-  run.hitstop = Math.max(run.hitstop || 0, CFG.DODGE_PERFECT_STOP);  // 0.10초 히트스톱(슬로모 느낌)
+  run.hitstop = Math.max(run.hitstop || 0, CFG.DODGE_PERFECT_STOP);  // 34.2차: DODGE_PERFECT_STOP=0 → 화면 정지 0초 (연출은 '!'·EVADE·테두리·사운드만)
   run.camShake = Math.max(run.camShake || 0, 3);
   const p = run.player;
   // 23차: '저스트 회피!' → 거대 황금 '!' + 바로 아래 아주 작게 'EVADE · 반격 +45%'
@@ -5581,6 +5590,21 @@ function usePotion(run) {
 }
 
 /* ---------- 시간대별 스폰 ---------- */
+/* 34.2차 15분 템포 압축 — 일반맵·상시 3대 맵의 시간 참조 t를 기존 22분(1320초) 기준 시간으로 환산한다.
+   · tempoRef(t, D) = t × (1320 / 900) ≈ t × 1.4667 → 15분 t초의 몹 압박·강도·보상 커브가 기존 22분의 t×1.4667초 시점과 일치
+     (예: 13:00 살게라스 = 780초 → 1144초 기준 곡선 ≈ 기존 19:00 1140초 / 4:30 무리 정점 → 기존 6:36 정점)
+   · 심연의 균열(isRift, 5분 모드)·수련장(isSandbox)은 원래 시간 t 그대로 — 34.2차에서도 절대 불변 */
+const TEMPO_REF_K = 1320 / 900;
+function tempoRef(t, D) {
+  if (D && typeof D === 'object' && (D.isRift || D.isSandbox)) return t;
+  return (t || 0) * TEMPO_REF_K;
+}
+/* 34.2차 15분 템포: 일반 런 골드 획득 ×1.45 (골드 원천 값에 1회만 · 균열·수련장 ×1 불변) */
+const TEMPO_GOLD_K = 1.45;
+function tempoGoldK(D) {
+  if (D && typeof D === 'object' && (D.isRift || D.isSandbox)) return 1;
+  return TEMPO_GOLD_K;
+}
 /* 12차 하드코어 — 시간대(초)별 위협 배율: 5분까지 완만 → 6~7.5분 가파른 2차 곡선 → 8분 이후 완만한 선형 증가
    3분 1.00 · 5분 1.05 · 6분 1.12 · 7.5분 3.00 · 8분 3.60 · 12분 4.62 · 16분 5.52 */
 function hardcoreCurve(t) {
@@ -5602,13 +5626,13 @@ function mapOf(o) {
   if (o.settings && MAPS[o.settings.map]) return MAPS[o.settings.map];
   return MAPS.normal;
 }
-function mobAtkScale(t, D) { if (D && typeof D === 'object' && D.isRift) return 1.65 * Math.pow(1.016, (D.riftTier || 1) - 1); const rt = sbRefOf(t, D); return hardcoreCurve(rt) * difficultyOf(D).mobAtk * mapOf(D).mobAtkMul; }   // 32차: 수련장 판은 기준 시간(0초)으로 실제 난이도·맵 배율 그대로 · 33차: 심연의 균열 단수 스케일
-function bossAtkScale(t, D) { if (D && typeof D === 'object' && D.isRift) return 1.65 * Math.pow(1.016, (D.riftTier || 1) - 1); const rt = sbRefOf(t, D); return (1 + (hardcoreCurve(rt) - 1) * CFG.BOSS_ATK_CURVE) * difficultyOf(D).bossAtk * mapOf(D).mobAtkMul; }
-function mobHpScale(t, D) { if (D && typeof D === 'object' && D.isRift) return CFG.MOB_HP_MUL * 3.4 * Math.pow(1.052, (D.riftTier || 1) - 1); const rt = sbRefOf(t, D); return CFG.MOB_HP_MUL * (1 + (hardcoreCurve(rt) - 1) * CFG.MOB_HP_CURVE) * difficultyOf(D).mobHp * mapOf(D).mobHpMul; }
+function mobAtkScale(t, D) { if (D && typeof D === 'object' && D.isRift) return 1.65 * Math.pow(1.016, (D.riftTier || 1) - 1); const rt = tempoRef(sbRefOf(t, D), D); return hardcoreCurve(rt) * difficultyOf(D).mobAtk * mapOf(D).mobAtkMul; }   // 32차: 수련장 판은 기준 시간(0초)으로 실제 난이도·맵 배율 그대로 · 33차: 심연의 균열 단수 스케일
+function bossAtkScale(t, D) { if (D && typeof D === 'object' && D.isRift) return 1.65 * Math.pow(1.016, (D.riftTier || 1) - 1); const rt = tempoRef(sbRefOf(t, D), D); return (1 + (hardcoreCurve(rt) - 1) * CFG.BOSS_ATK_CURVE) * difficultyOf(D).bossAtk * mapOf(D).mobAtkMul; }
+function mobHpScale(t, D) { if (D && typeof D === 'object' && D.isRift) return CFG.MOB_HP_MUL * 3.4 * Math.pow(1.052, (D.riftTier || 1) - 1); const rt = tempoRef(sbRefOf(t, D), D); return CFG.MOB_HP_MUL * (1 + (hardcoreCurve(rt) - 1) * CFG.MOB_HP_CURVE) * difficultyOf(D).mobHp * mapOf(D).mobHpMul; }
 /* 27.4차: 극악 헬지옥 — 적이 받는 피해 감소(불지옥 0.45 → ×0.55). 일반·정예·중보·보스 공통 단일 배율
    29차: 맵 방어(말하는 섬 +15% · 오만의 탑 +25%)와 곱연산 — 예: 불지옥×오만의 탑 = 0.55 × 0.75 = 0.4125 */
 function enemyDamageMul(run) { const dr = difficultyOf(run).mobDmgReduce || 0; const mr = mapOf(run).defReduce || 0; return Math.max(0, (1 - dr) * (1 - mr)); }
-function bossHpScale(t, D) { if (D && typeof D === 'object' && D.isRift) return 9.5 * Math.pow(1.056, (D.riftTier || 1) - 1); const rt = sbRefOf(t, D); return (1 + (hardcoreCurve(rt) - 1) * CFG.BOSS_HP_CURVE) * difficultyOf(D).bossHp * mapOf(D).bossHpMul; }
+function bossHpScale(t, D) { if (D && typeof D === 'object' && D.isRift) return 9.5 * Math.pow(1.056, (D.riftTier || 1) - 1); const rt = tempoRef(sbRefOf(t, D), D); return (1 + (hardcoreCurve(rt) - 1) * CFG.BOSS_HP_CURVE) * difficultyOf(D).bossHp * mapOf(D).bossHpMul; }
 /* 매운맛 물량 보정: 초반은 정상 성장(1.0), 중반부터 서서히 낮춰 12분 Lv 45~52·골드 10,000~20,000G 유지 */
 function mobKillCurve(t, baseCurveOnly) {
   /* 33.3차: 5분 심연의 균열은 골드·드랍 커브를 바닥값 0.62 로 고정 — 시간 경과에 따른 수입 저하 제거
@@ -5624,12 +5648,13 @@ function mobKillCurve(t, baseCurveOnly) {
 /* 레벨 보정(역주행 방지): 이미 앞선 레벨은 개체 XP를 줄여 4직업 성장 격차를 줄인다 */
 function mobLevelDamp(level) { return level <= 18 ? 1 : Math.max(0.50, 1 - (level - 18) * 0.025); }
 function mobXpMul(t, level) { const base = CFG.MOB_XP_MUL * mobKillCurve(t, true) * mobLevelDamp(level != null ? level : 1); if (typeof run !== 'undefined' && run && run.isRift) return base * 3.6; return base; }   // 33차: 균열 XP ×3.6 가속 (33.3차: 골드·드랍 커브 바닥 0.62 와 분리 — XP 는 시간 커브 ×3.6 유지)
-function mobGoldMul(t, D) { return CFG.MOB_GOLD_MUL * mobKillCurve(t) * difficultyOf(D).gold; }     // 22차: 난이도 골드 ×1.0/1.85/3.1 (26차)
-function mobDropMul(t, D) { return CFG.MOB_DROP_MUL * mobKillCurve(t) * difficultyOf(D).drop; }     // 22차: 난이도 드랍 ×1.0/1.45/2.0 (26차)
+function mobGoldMul(t, D) { return CFG.MOB_GOLD_MUL * mobKillCurve(tempoRef(t, D)) * difficultyOf(D).gold * tempoGoldK(D); }     // 22차: 난이도 골드 ×1.0/1.85/3.1 (26차) · 34.2차: 15분 템포 tempoRef + 골드 ×1.45
+function mobDropMul(t, D) { return CFG.MOB_DROP_MUL * mobKillCurve(tempoRef(t, D)) * difficultyOf(D).drop; }     // 22차: 난이도 드랍 ×1.0/1.45/2.0 (26차) · 34.2차: 15분 템포 tempoRef
 /* 매운맛 스폰 간격: 0~60s 0.55→0.48 · 60~180s 0.45→0.32 · 180~300s 0.30→0.22 · 300s+ 0.20→0.12
    27.2차: 난이도 spawnMul 적용 — 보통 ×1.0(종전 그대로) · 지옥 ×0.72(약 1.4배 빠름) · 불지옥 ×0.45(약 2.2배 빠름) */
 function spawnIntervalAt(t, D) {
   const sp = (D === undefined) ? DIFFICULTIES.normal.spawnMul : (difficultyOf(D).spawnMul || 1);
+  t = (D && typeof D === 'object' && (D.isRift || D.isSandbox)) ? t : tempoRef(t, D) * (900 / 1320) + 1e-9;   // 34.2차: 15분 템포 — 22분 간격 곡선을 15분 시간표에 맞춰 눌러 담는다 (확산 시간 보존 · 균열·수련장 불변 · 1e-9 부동소수 경계 보정)
   let base;
   if (t < 60) base = 0.55 - t * (0.07 / 60);
   else if (t < 180) base = 0.45 - (t - 60) * (0.13 / 120);
@@ -5642,6 +5667,7 @@ function spawnIntervalAt(t, D) {
    27.2차: 난이도 swarmMul 적용 — 보통 ×1.0 · 지옥 ×1.45 · 불지옥 ×2.2 */
 function swarmTargetAt(t, D) {
   const sw = (D === undefined) ? DIFFICULTIES.normal.swarmMul : (difficultyOf(D).swarmMul || 1);
+  t = (D && typeof D === 'object' && (D.isRift || D.isSandbox)) ? t : tempoRef(t, D) * (900 / 1320) + 1e-9;   // 34.2차: 15분 템포 — 물량 곡선도 22분 것을 15분에 맞춰 눌러 담는다 (확산 시간 보존 · 균열·수련장 불변 · 1e-9 부동소수 경계 보정)
   let base;
   if (t < 30) base = 14;
   else if (t < 60) base = 14 + (t - 30) * (8 / 30);      // 14 → 22
@@ -5680,7 +5706,7 @@ function spawnMob(run, id, x, y, opts) {
   const hpMul = ((opts && opts.hpMul) || 1) * mobHpScale(run.time, run) * (elite ? 2.2 : 1);
   const e = {
     uid: run.uid++, kind: 'mob', isBoss: false, elite: elite, id: id, name: (elite ? '정예 ' : '') + m.name, x: x, y: y, r: m.r * (elite ? 1.15 : 1),
-    hp: m.hp * hpMul, maxHp: m.hp * hpMul, atk: m.atk * CFG.MOB_ATK_MUL * mobAtkScale(run.time, run) * (elite ? 1.25 : 1), speed: m.speed * (elite ? 1.04 : 1), xp: m.xp * mobXpMul(run.time, run.level) * (elite ? 2 : 1), gold: (m.gold || 0) * mobGoldMul(run.time, run) * (elite ? 3 : 1), color: m.color,
+    hp: m.hp * hpMul, maxHp: m.hp * hpMul, atk: m.atk * CFG.MOB_ATK_MUL * mobAtkScale(run.time, run) * (elite ? 1.25 : 1), speed: m.speed * (elite ? 1.04 : 1), xp: m.xp * mobXpMul(tempoRef(run.time, run), run.level) * (elite ? 2 : 1), gold: (m.gold || 0) * mobGoldMul(run.time, run) * (elite ? 3 : 1), color: m.color,
     kbx: 0, kby: 0, atkCd: 0.5 + run.rng() * 0.4, shootCd: m.ranged ? 1.1 + run.rng() * 1.1 : 0,
     slowT: 0, slowF: 0, shieldCd: 0, flash: 0, dead: false, face: 1, aim: 0, burn: null, stunT: 0,
     chargeCd: m.charge ? 1.2 + run.rng() * 1.6 : 0, dash: null, rootT: 0, rootDps: 0, curseT: 0, curseAmp: 0,
@@ -5689,7 +5715,7 @@ function spawnMob(run, id, x, y, opts) {
   return e;
 }
 function spawnMobFromPool(run, opts) {
-  const pool = poolAt(run.time);
+  const pool = poolAt(tempoRef(run.time, run));   // 34.2차: 몹 풀 전환(180·420초)도 15분 템포로 압축
   const id = pickWeighted(run, pool);
   const p = run.player;
   let a, R;
@@ -5702,7 +5728,7 @@ function spawnMobFromPool(run, opts) {
     R = run.viewR + 28 + run.rng() * 56;
   }
   let elite = false;
-  if (run.time >= 45 && run.lootRng && run.lootRng() < ELITE_CHANCE) elite = true;
+  if (tempoRef(run.time, run) >= 45 && run.lootRng && run.lootRng() < ELITE_CHANCE) elite = true;
   return spawnMob(run, id, p.x + Math.cos(a) * R, p.y + Math.sin(a) * R, elite ? { elite: true } : null);
 }
 /* 정기 무리 습격(Swarm Rush): 플레이어 주변 2~3갈래 부채꼴에서 10~20마리 떼거지 */
@@ -5712,7 +5738,7 @@ function swarmRush(run) {
   const swarmMul = difficultyOf(run).swarmMul || 1;
   const room = cap - run.enemies.length;
   if (room <= 0) return 0;
-  const bonus = Math.min(4, Math.floor(run.time / 180));
+  const bonus = Math.min(4, Math.floor(tempoRef(run.time, run) / 180));
   const baseN = CFG.SWARM_MIN + Math.floor(run.rng() * (CFG.SWARM_MAX - CFG.SWARM_MIN + 1)) + bonus;
   // 27.2차: 난이도 swarmMul — 지옥 ×1.45 · 불지옥 ×2.2 떼거지 (mobCap 상한 유지)
   const n = Math.min(room, Math.max(1, Math.round(baseN * swarmMul)));
@@ -5724,9 +5750,9 @@ function swarmRush(run) {
     const lane = i % lanes;
     const a = baseA + lane * (TAU / lanes) + (run.rng() - 0.5) * 0.22;
     const R = run.viewR + 28 + run.rng() * 90;
-    const id = pickWeighted(run, poolAt(run.time));
+    const id = pickWeighted(run, poolAt(tempoRef(run.time, run)));
     let elite = false;
-    if (run.time >= 45 && run.lootRng && run.lootRng() < ELITE_CHANCE * 0.7) elite = true;
+    if (tempoRef(run.time, run) >= 45 && run.lootRng && run.lootRng() < ELITE_CHANCE * 0.7) elite = true;
     spawnMob(run, id, p.x + Math.cos(a) * R, p.y + Math.sin(a) * R, elite ? { elite: true } : null);
     made++;
   }
@@ -5752,20 +5778,21 @@ function updateSpawning(run, dt) {
     pushWorldTicker('⏳ 심연의 균열 ' + (run.riftTier || 1) + '단 시간 초과! 장비를 더 단련해 재도전하세요.', '#fca5a5');
     return;
   }
-  // 정기 무리 습격 — 45초부터 45~60초 간격 (보스전 중에는 보류 → 보스 격파 직후 바로 몰려온다)
-  if (run.swarmAt == null) { run.swarmIdx = 0; run.swarmAt = SWARM_SCHEDULE[0]; }
+  // 34.2차: 정기 무리 습격 — 일반맵 0:31~ 매 42초(압축) · 균열은 기존 45초~ 매 60초 그대로 (보스전 중에는 보류)
+  if (run.swarmAt == null) { run.swarmIdx = 0; run.swarmAt = run.isRift ? SWARM_SCHEDULE_RIFT[0] : SWARM_SCHEDULE[0]; }
   if (!run.boss && run.time >= run.swarmAt) {
-    while (run.swarmAt <= run.time) { run.swarmIdx++; run.swarmAt = swarmTimeAt(run.swarmIdx); }
+    while (run.swarmAt <= run.time) { run.swarmIdx++; run.swarmAt = swarmTimeAt(run.swarmIdx, run.isRift); }
     swarmRush(run);
   }
   run.spawnTimer -= dt;
   let spawned = 0;
   const t = run.time;
+  const rtTempo = tempoRef(t, run);   // 34.2차: 무리(떼) 확률·크기 문턱도 15분 템포로 (균열·수련장 불변)
   // 보스전 중에도 긴장감 유지: 간격 증가 1.75 → 1.15
   const bossSlow = run.boss ? 1.15 : 1;
   // 시간대별 무리(떼) 스폰 확률·크기 — 30초부터 2~3마리, 180초+ 3~5마리, 300초+ 3~6마리
-  const packChance = t < 30 ? 0 : t < 60 ? 0.25 : t < 180 ? 0.32 : t < 300 ? 0.42 : 0.50;
-  const packSize = function () { return t < 180 ? 2 + Math.floor(run.rng() * 2) : t < 300 ? 2 + Math.floor(run.rng() * 3) : 3 + Math.floor(run.rng() * 3); };
+  const packChance = rtTempo < 30 ? 0 : rtTempo < 60 ? 0.25 : rtTempo < 180 ? 0.32 : rtTempo < 300 ? 0.42 : 0.50;
+  const packSize = function () { return rtTempo < 180 ? 2 + Math.floor(run.rng() * 2) : rtTempo < 300 ? 2 + Math.floor(run.rng() * 3) : 3 + Math.floor(run.rng() * 3); };
   // 밀집 시 스폰 압력 완화(소프트 캡) — 시간대별 목표 물량을 넘으면 간격을 늘려 충분한 물량을 유지하면서도 240 상한까지 쌓이게 한다
   // 보스전 중에는 목표 물량을 낮춰 '소규모 잡몹 압박'만 유지(보스에 집중할 여유를 준다)
   const cap = mobCapOf(run);   // 27.2차: 난이도 mobCap (보통 240 · 지옥 280 · 불지옥 360)
@@ -5790,12 +5817,12 @@ function spawnMidBoss(run, id, x, y) {
   const m = MIDBOSSES[id]; if (!m) return null;
   const p = run.player;
   if (x == null || y == null) { const a = run.rng() * TAU, R = 300 + run.rng() * 80; x = p.x + Math.cos(a) * R; y = p.y + Math.sin(a) * R; }
-  const hpMul = 1 + Math.max(0, sbRefOf(run.time, run) - 300) * 0.0045;
+  const hpMul = 1 + Math.max(0, tempoRef(sbRefOf(run.time, run), run) - 300) * 0.0045;
   const Dm = difficultyOf(run);
   const mapM = mapOf(run);
   const e = {
     uid: run.uid++, kind: 'midboss', isBoss: false, isMidBoss: true, id: id, name: m.name, x: x, y: y, r: m.r,
-    hp: m.hp * hpMul * Dm.bossHp * mapM.bossHpMul, maxHp: m.hp * hpMul * Dm.bossHp * mapM.bossHpMul, atk: m.atk * CFG.MOB_ATK_MUL * hardcoreCurve(sbRefOf(run.time, run)) * Dm.bossAtk * mapM.mobAtkMul, speed: m.speed,
+    hp: m.hp * hpMul * Dm.bossHp * mapM.bossHpMul, maxHp: m.hp * hpMul * Dm.bossHp * mapM.bossHpMul, atk: m.atk * CFG.MOB_ATK_MUL * hardcoreCurve(tempoRef(sbRefOf(run.time, run), run)) * Dm.bossAtk * mapM.mobAtkMul, speed: m.speed,
     xp: m.xp * mobLevelDamp(run.level), gold: m.gold * mobGoldMul(run.time, run) * CFG.BOSS_GOLD_MUL, color: m.aura, aura: m.aura, aura2: m.aura2,
     kbx: 0, kby: 0, slowT: 0, slowF: 0, shieldCd: 0, flash: 0, dead: false, face: 1, aim: 0, burn: null, stunT: 0,
     rootT: 0, rootDps: 0, curseT: 0, curseAmp: 0, patternIdx: 0, attackCd: 1.4 * Dm.bossCd, winding: false, cast: null, spiral: null, contactCd: 0, atkCd: 0,
@@ -5835,7 +5862,7 @@ function spawnBoss(run, id, hpMul) {
   const e = {
     uid: run.uid++, kind: 'boss', isBoss: true, id: id, name: b.name, title: b.title || '', final: !!b.final,
     x: p.x + Math.cos(a) * dist, y: p.y + Math.sin(a) * dist,
-    r: b.r, hp: b.hp * mul, maxHp: b.hp * mul, atk: b.atk * CFG.BOSS_ATK_MUL * bossAtkScale(run.time, run), speed: b.speed, xp: b.xp, gold: b.gold * CFG.BOSS_GOLD_MUL * Db.gold, color: b.aura, aura: b.aura, aura2: b.aura2,
+    r: b.r, hp: b.hp * mul, maxHp: b.hp * mul, atk: b.atk * CFG.BOSS_ATK_MUL * bossAtkScale(run.time, run), speed: b.speed, xp: b.xp, gold: b.gold * CFG.BOSS_GOLD_MUL * Db.gold * tempoGoldK(run), color: b.aura, aura: b.aura, aura2: b.aura2,
     kbx: 0, kby: 0, slowT: 0, slowF: 0, shieldCd: 0, flash: 0, dead: false, face: 1, aim: a, tier: b.tier, stunT: 0,
     patternIdx: 0, attackCd: 1.3 * Db.bossCd, winding: false, cast: null, spiral: null, contactCd: 0, atkCd: 0,
     rootT: 0, rootDps: 0, curseT: 0, curseAmp: 0,
@@ -5874,7 +5901,7 @@ function spawnBossAdd(run, id, hpAbs) {
   const e = {
     uid: run.uid++, kind: 'boss', isBoss: true, isAdd: true, id: id, name: b.name, title: b.title || '',
     x: p.x + Math.cos(a) * dist, y: p.y + Math.sin(a) * dist,
-    r: b.r, hp: hp, maxHp: hp, atk: b.atk * CFG.BOSS_ATK_MUL * 0.62 * bossAtkScale(run.time, run), speed: b.speed, xp: Math.round(b.xp * 0.4), gold: Math.round(b.gold * 0.4 * CFG.BOSS_GOLD_MUL * difficultyOf(run).gold),
+    r: b.r, hp: hp, maxHp: hp, atk: b.atk * CFG.BOSS_ATK_MUL * 0.62 * bossAtkScale(run.time, run), speed: b.speed, xp: Math.round(b.xp * 0.4), gold: Math.round(b.gold * 0.4 * CFG.BOSS_GOLD_MUL * difficultyOf(run).gold * tempoGoldK(run)),
     color: '#ff2a4a', aura: '#ff2a4a', aura2: '#ff8a5a',
     kbx: 0, kby: 0, slowT: 0, slowF: 0, shieldCd: 0, flash: 0, dead: false, face: 1, aim: a, tier: Math.min(4, b.tier), stunT: 0,
     patternIdx: 0, attackCd: 1.5, winding: false, cast: null, spiral: null, contactCd: 0, atkCd: 0,
@@ -5909,7 +5936,7 @@ function updateBossSpawns(run) {
   }
   run.nextBossIdx++;
   if (run.nextBossIdx < BOSS_SCHEDULE.length) run.nextBossAt = BOSS_SCHEDULE[run.nextBossIdx].t;
-  else run.nextBossAt = run.time + 120;
+  else run.nextBossAt = run.time + 82;   // 34.2차: 15분 템포 — 무한 순환 간격도 120 → 82초(×900/1320)
   spawnBoss(run, id, hpMul);
 }
 
@@ -8435,7 +8462,8 @@ function dropHalpasReward(run, e) {
   spawnGround(run, e.x - 70, e.y - 46, 'blessed');
   spawnGround(run, e.x + 4, e.y + 64, 'scroll');
   const bonusGold = 3000;
-  addCoin(run, e.x, e.y, bonusGold);
+  addCoin(run, e.x, e.y, bonusGold * tempoGoldK(run));   // 34.2차: 일반 런의 클리어 보너스 골드도 15분 템포 ×1.45
+
   run.fx.push({ type: 'goldBurst', x: e.x, y: e.y, r: 340, t: 0, dur: 1.15, color: '#ffe27a' });
   addParticlesBurst(run, e.x, e.y, 36, '#ffe27a', 420);
   addParticlesBurst(run, e.x, e.y, 22, '#fff6d0', 300);
@@ -10565,7 +10593,7 @@ function collectGround(run, g) {
     const invLen = save ? (save.inventory.length + run.loot.items.length) : 0;
     if (it.grade <= auto || (save && invLen >= CFG.INV_MAX)) {
       const d = dismantleValues(it);
-      const gold = Math.floor(d.gold * goldMulOf(run));
+      const gold = Math.floor(d.gold * goldMulOf(run) * tempoGoldK(run));   // 34.2차: 분해 골드도 15분 템포 ×1.45
       run.goldEarned += gold;
       const dmul = (run.map && run.map.dustMul) || 1;   // 29차: 말하는 섬 가루/조각 ×5.0
       run.loot.dust += Math.round(d.dust * dmul); run.loot.scrolls.shards += Math.round(d.shards * dmul);
@@ -11343,9 +11371,9 @@ function applyUpgrade(run, id) {
 
 /* ---------- 클리어 / 계속 도전 ---------- */
 function checkClear(run) {
-  if (run.isSandbox) return false;   // 32차: 수련장은 19:00 클리어/페이즈 전환 없음
+  if (run.isSandbox) return false;   // 32차: 수련장은 클리어/페이즈 전환 없음
   if (run.cleared) return false;
-  // 15차 대격변: 19:00 최종 끝판왕 `살게라스` 격파 = 완전 클리어 (생존 클리어는 22:00 안전장치)
+  // 34.2차 15분 템포: 13:00 최종 끝판왕 `살게라스` 격파 = 완전 클리어 (생존 클리어는 15:00 안전장치)
   if (run.time >= CFG.CLEAR_TIME || run.halpasKilled) {
     run.cleared = true; run.clearedAt = run.time;
     run.clearReason = run.halpasKilled ? CFG.CLEAR_BOSS : 'survive';
@@ -22297,7 +22325,7 @@ function startRun(heroId) {
   showEl('hud');
   _skillBarSig = '';   // 27.2차: 새 판 시작 시 9칸 미니바 강제 갱신
   updateSpeedBtn(); updateHud();
-  showBanner('저주의 시간이 시작된다', (run.diff && run.diff.id !== 'normal' ? '[' + run.diff.name + '] ' : '') + '1:00~12:00 매 분 보스 강림 → 19:00 최종 끝판왕 살게라스 격파!', 2.4);
+  showBanner('저주의 시간이 시작된다', (run.diff && run.diff.id !== 'normal' ? '[' + run.diff.name + '] ' : '') + '0:40~12:08 보스 18연전 강림 → 13:00 최종 끝판왕 살게라스 격파!', 2.4);
 }
 
 function goTitle() {
@@ -22395,7 +22423,7 @@ function openClearScreen() {
   clearShown = true;
   commitRun(run, { end: true });
   onlineOnRunEnd(run);   // 27차: 보스 딜 합산 · 랭킹 동기화
-  $('clearSub').textContent = (run.clearReason === 'halpas' || run.clearReason === 'sargeras') ? '살게라스 격파 — 완전 클리어!' : '22분 생존 — 클리어!';
+  $('clearSub').textContent = (run.clearReason === 'halpas' || run.clearReason === 'sargeras') ? '살게라스 격파 — 완전 클리어!' : '15분 생존 — 클리어!';
   $('clearTime').textContent = fmtTime(run.clearedAt || run.time);
   $('clearLv').textContent = 'Lv.' + run.level;
   $('clearKills').textContent = fmtNum(run.kills);
@@ -24844,6 +24872,9 @@ const API = {
   pauseSkillCards: pauseSkillCards, pskCardHtml: pskCardHtml, pauseSkillsHtml: pauseSkillsHtml, pauseSlotCountText: pauseSlotCountText,
   fusionCardBadgesOf: fusionCardBadgesOf, nameGwa: nameGwa, lowHpVignetteTier: lowHpVignetteTier, lowHpVignetteBlocked: lowHpVignetteBlocked, updateLowHpVignette: updateLowHpVignette,
   spawnIntervalAt: spawnIntervalAt, swarmTargetAt: swarmTargetAt, swarmRush: swarmRush, mobCapOf: mobCapOf, updateSpawning: updateSpawning,
+  SWARM_SCHEDULE: SWARM_SCHEDULE, SWARM_SCHEDULE_RIFT: SWARM_SCHEDULE_RIFT, swarmTimeAt: swarmTimeAt,
+  /* 34.2차 15분 템포 API */
+  TEMPO_REF_K: TEMPO_REF_K, TEMPO_GOLD_K: TEMPO_GOLD_K, tempoRef: tempoRef, tempoGoldK: tempoGoldK,
   FUSIONS: FUSIONS, FUSION_BY_ID: FUSION_BY_ID, FUSION_OF_MAT: FUSION_OF_MAT, fusionOfId: fusionOfId, fusionActive: fusionActive, materialFused: materialFused,
   /* 19차: 융합 12종 초월 상향 API */
   FUSION_P19: FUSION_P19, FUSION_PARTNER_DRAFT_MUL: FUSION_PARTNER_DRAFT_MUL, fusionBoostOf: fusionBoostOf, fusionCastFlare: fusionCastFlare, p10DraftWeight: p10DraftWeight,
