@@ -1608,8 +1608,8 @@ button{font-family:inherit;color:inherit}
     <div class="panel nick-panel">
       <h2 class="ptitle">👤 닉네임</h2>
       <p class="psub">서버 랭킹·협동 보스에 표시되는 이름이에요</p>
-      <input id="nickInput" class="nickinput" type="text" maxlength="10" placeholder="윤현규" autocomplete="off" spellcheck="false" aria-label="닉네임 입력">
-      <div class="nickprev" id="nickPrev">윤현규#0000</div>
+      <input id="nickInput" class="nickinput" type="text" maxlength="10" placeholder="닉네임 입력" autocomplete="off" spellcheck="false" aria-label="닉네임 입력">
+      <div class="nickprev" id="nickPrev">모험가#0000</div>
       <div class="nickerr" id="nickErr"></div>
       <div class="btnrow">
         <button class="pbtn primary" id="nickSaveBtn" type="button">저장</button>
@@ -23300,7 +23300,7 @@ function refreshNickPreview() {
   if (!inp || !prev || !save) return;
   const o = onlineEnsureProfile(save);
   const v = onlineCleanNick(inp.value);
-  prev.textContent = (v || '윤현규') + '#' + (o.tag || '0000');
+  prev.textContent = (v || '모험가') + '#' + (o.tag || '0000');
 }
 function openNickModal(after) {
   if (!save) return;
