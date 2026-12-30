@@ -129,6 +129,16 @@ button{font-family:inherit;color:inherit}
 .diffchip{display:inline-block;padding:0 5px;border-radius:6px;border:1px solid #3b5a4a;background:rgba(8,18,13,.85);font-size:9.5px;font-weight:800;line-height:15px;color:#a8d8b8;white-space:nowrap;letter-spacing:.02em}
 .diffchip.hell{color:#ffb37a;border-color:#7a4a2a;background:rgba(40,20,10,.85)}
 .diffchip.inferno{color:#ff8a7a;border-color:#8a2a22;background:rgba(46,10,8,.88)}
+/* 35차: HUD 현재 맵 · 난이도 1줄 배지 (시계와 같은 상단 행 · 난이도는 이 배지로 통합해 diffChip 은 숨김) */
+.hud-lv>.diffchip{display:none}
+.hud-lv>*{flex:0 0 auto}
+.hud-lv>#heroChip{flex:0 1 auto;min-width:0}
+.mapbadge{display:inline-block;padding:0 6px;border-radius:6px;border:1px solid #3b5a4a;background:rgba(8,18,13,.88);font-size:9.5px;font-weight:800;line-height:15px;color:#b6e3c6;white-space:nowrap;letter-spacing:.01em;flex:0 0 auto}
+.mapbadge.hell{color:#ffb37a;border-color:#7a4a2a;background:rgba(40,20,10,.88)}
+.mapbadge.inferno{color:#ff9a7a;border-color:#a03a22;background:rgba(48,12,8,.9)}
+.mapbadge.rift{color:#c9b0ff;border-color:#5a3b8a;background:rgba(22,12,40,.9)}
+.mapbadge.sandbox{color:#cfe0ff;border-color:#3b4a6a;background:rgba(10,16,28,.88)}
+@media (max-width:360px){ .mapbadge{font-size:9px;padding:0 4px} }
 /* 22차: 난이도 3단계 선택 (타이틀) */
 .diffs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .dpill{min-height:40px;padding:2px 3px;border-radius:11px;border:1px solid var(--line);background:rgba(12,24,18,.84);color:#cfe0d2;font-weight:800;font-size:12px;line-height:1.12;letter-spacing:-.01em;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;overflow:hidden;word-break:keep-all}
@@ -1385,7 +1395,9 @@ button{font-family:inherit;color:inherit}
 
 /* 33.3차: 지옥·불지옥·고단수 균열(25단+) 열기 비네팅 — 클릭·터치 방해 0 (pointer-events:none) */
 #ch33HeatVignette{position:fixed;inset:0;pointer-events:none;z-index:50;display:none;transition:box-shadow .4s}
-@keyframes ch33PulseHeat{0%,100%{opacity:.72}50%{opacity:1}}
+@keyframes ch33PulseHeat{0%,100%{opacity:.74}50%{opacity:1}}
+/* 35차 ②: 강렬한 지옥불 테두리 — 네 가장자리·귀퉁이만 뜨거운 적동-호박빛, 가운데 55% 는 100% 깨끗 */
+@keyframes ch33EmberFlick{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
 </style>
 </head>
 <body>
@@ -1399,7 +1411,7 @@ button{font-family:inherit;color:inherit}
   <div id="hud" class="hidden">
     <div class="hud-top">
       <div class="hud-left">
-        <div class="hud-lv"><span id="lvText">Lv.1</span><span id="heroChip">기사</span><span id="diffChip" class="diffchip">보통</span></div>
+        <div class="hud-lv"><span id="lvText">Lv.1</span><span id="heroChip">기사</span><span id="diffChip" class="diffchip">보통</span><span id="mapBadge" class="mapbadge">엘프의 정원 · 보통</span></div>
         <div class="hbar hpbar"><i id="hpFill"></i><span id="hpText">160 / 160</span></div>
         <div class="hbar xpbar"><i id="xpFill"></i></div>
       </div>
@@ -1501,8 +1513,8 @@ button{font-family:inherit;color:inherit}
         </button>
       </div>
       <div class="maps" id="mapRow" role="radiogroup" aria-label="사냥터·모드 선택">
-        <button class="mpill sel" type="button" data-map="normal">일반맵</button>
-        <button class="mpill locked" type="button" data-map="island">🔒 말하는 섬</button>
+        <button class="mpill sel" type="button" data-map="normal">엘프의 정원</button>
+        <button class="mpill locked" type="button" data-map="island">🔒 저주받은 성터</button>
         <button class="mpill locked" type="button" data-map="tower">🔒 오만의 탑</button>
         <button class="mpill riftpill" id="riftToggleBtn" type="button" aria-pressed="false" hidden style="display:none" title="심연의 균열 — 5분 속전속결">🌀 심연의 균열 1단</button>
       </div>
@@ -3077,8 +3089,8 @@ function getEquippedPet(saveObj) {
 function petBaseGradeOf(p) { const d = p && PETS[migratePetId(p.id)]; const g = (d && d.baseGrade != null) ? d.baseGrade : ((p && p.grade) | 0); return PET_GRADES[clamp(g | 0, 0, PET_GRADES.length - 1)] || PET_GRADES[0]; }
 function petDisplayName(p) { const d = PETS[migratePetId(p.id)]; const bg = petBaseGradeOf(p); return '[' + bg.name + '] ' + d.name + ' · ' + petStars(p) + '성'; }
 
-/* ---------- 29차: 3대 맵 압축 — 일반맵 · 말하는 섬 · 오만의 탑 (글루디오 던전·용의 계곡 제거) ----------
-   · 일반맵 = 기본/필수 파밍 구간(이전 기본 'island' 자리) · 말하는 섬 = 재화 도파민 · 오만의 탑 = 장비·엔드게임
+/* ---------- 29차: 3대 맵 압축 — 엘프의 정원 · 저주받은 성터 · 오만의 탑 (글루디오 던전·용의 계곡 제거) ----------
+   · 엘프의 정원 = 기본/필수 파밍 구간(이전 기본 'island' 자리) · 저주받은 성터 = 재화 도파민 · 오만의 탑 = 장비·엔드게임
    · 맵마다 몹 HP·공격·보스 HP·방어(받피감) 배율이 있고, 난이도(보통/지옥/불지옥) 배율과 곱연산된다
    · 보상 배율(골드·주문서·장비·축복·펫알·가루/조각·신화/유일 가중치·협동 보스 딜)도 맵별로 곱해진다 */
 const MAP_ORDER = ['normal', 'island', 'tower'];
@@ -3086,7 +3098,7 @@ const MAP_LEGACY_ORDER = ['island', 'gludio', 'dragon', 'tower'];             //
 const MAP_LEGACY_TO_NEW = { island: 'normal', gludio: 'normal', dragon: 'island', tower: 'tower' };
 const MAPS = {
   normal: {
-    id: 'normal', name: '일반맵', short: '일반맵', role: '기본 / 필수 파밍 구간', tint: null, shade: 0.30,
+    id: 'normal', name: '엘프의 정원', short: '엘프의 정원', role: '기본 / 필수 파밍 구간', tint: null, shade: 0.24,
     goldMul: 1.0, scrollMul: 1.0, itemMul: 1.0, blessedMul: 1.0, eggMul: 1.0, dustMul: 1.0, mythicMul: 1.0, coopBossDmgMul: 1.0,
     mobHpMul: 1.0, mobAtkMul: 1.0, bossHpMul: 1.0, defReduce: 0, highGrade: 1.0,
     particle: 'spore', color: '#8fd6a8',
@@ -3094,20 +3106,20 @@ const MAPS = {
     unlockText: '기본 오픈',
   },
   island: {
-    id: 'island', name: '말하는 섬', short: '말하는 섬', role: '재료·재화 도파민 폭발!', tint: 'rgba(18,66,40,0.30)', shade: 0.28,
+    id: 'island', name: '저주받은 성터', short: '저주받은 성터', role: '재료·재화 도파민 폭발!', tint: null, shade: 0.24,
     goldMul: 3.0, scrollMul: 3.2, itemMul: 1.0, blessedMul: 4.0, eggMul: 5.0, dustMul: 5.0, mythicMul: 1.0, coopBossDmgMul: 1.0,
     mobHpMul: 1.7, mobAtkMul: 1.30, bossHpMul: 1.9, defReduce: 0.08, highGrade: 1.0,
     particle: 'spore', color: '#8fd6a8',
     desc: '몹 HP×1.7·공×1.30·보스 HP×1.9·방어 +8% | 골드×3·주문서×3.2·축복×4·펫알×5·가루/조각×5',
-    unlockText: '일반맵 1회 클리어 또는 300초 생존',
+    unlockText: '엘프의 정원 1회 클리어 또는 300초 생존',
   },
   tower: {
-    id: 'tower', name: '오만의 탑', short: '오만의 탑', role: '장비·엔드게임 결전 성지!', tint: 'rgba(34,24,108,0.38)', shade: 0.26,
+    id: 'tower', name: '오만의 탑', short: '오만의 탑', role: '장비·엔드게임 결전 성지!', tint: null, shade: 0.22,
     goldMul: 4.5, scrollMul: 1.8, itemMul: 2.0, blessedMul: 2.0, eggMul: 1.0, dustMul: 2.0, mythicMul: 2.0, coopBossDmgMul: 2.5,
     mobHpMul: 2.8, mobAtkMul: 1.60, bossHpMul: 3.2, defReduce: 0.16, highGrade: 1.0,
     particle: 'rune', color: '#ffe08a',
     desc: '몹 HP×2.8·공×1.60·보스 HP×3.2·방어 +16% | 골드×4.5·주문서×1.8·장비×2.0·신화/유일×2.0·협동 보스 딜×2.5',
-    unlockText: '말하는 섬 클리어 또는 총 클리어 3회',
+    unlockText: '저주받은 성터 클리어 또는 총 클리어 3회',
   },
 };
 function mapClearsOf(saveObj, id) {
@@ -3127,12 +3139,12 @@ function selectedMapId(saveObj) {
   const id = s && s.settings && s.settings.map;
   return (id && MAPS[id] && mapUnlocked(s, id)) ? id : 'normal';
 }
-/* 29차: 구 4맵(말하는 섬 기본·글루디오·용의 계곡·오만의 탑) 세이브/CH2 안전 마이그레이션 — 클리어 횟수·기록 보존(합산) */
+/* 29차: 구 4맵(저주받은 성터 기본·글루디오·용의 계곡·오만의 탑) 세이브/CH2 안전 마이그레이션 — 클리어 횟수·기록 보존(합산) */
 function legacyMapClearsMerge(mc) {
   const out = { normal: 0, island: 0, tower: 0 };
   if (!mc || typeof mc !== 'object') return out;
   out.normal = (isFiniteNum(mc.island) ? mc.island : 0) + (isFiniteNum(mc.gludio) ? mc.gludio : 0) + (isFiniteNum(mc.dragon) ? mc.dragon : 0);
-  out.island = 0;   // 새 '말하는 섬' 클리어는 이 패치부터 기록
+  out.island = 0;   // 새 '저주받은 성터' 클리어는 이 패치부터 기록
   out.tower = isFiniteNum(mc.tower) ? mc.tower : 0;
   return out;
 }
@@ -3912,9 +3924,22 @@ function toggleRiftMode() {
   return true;
 }
 
-/* 33.3차: 지옥·불지옥·고단수 균열(25단+) 열기 비네팅 — 전투 중에만 표시(타이틀·수련장·수면 중 숨김)
-   · inferno(또는 riftTier >= 25): 붉은-주황 맥동 인셋 섀도우 · hell(또는 isRift): 은은한 주황 인셋 섀도우
+/* 33.3차 → 35차 ② 강렬한 지옥불 테두리: 지옥·불지옥·고단수 균열(25단+) 열기 비네팅 — 전투 중에만 표시(타이틀·수련장·수면 중 숨김)
+   · inferno(또는 riftTier >= 25): 뜨거운 적동-호박빛 가장자리 열기(강한 box-shadow + 귀퉁이 불티·그라데이션 프레임) · 가운데 55% 는 100% 깨끗
+   · hell(또는 isRift): 은은한 주황 인셋 섀도우
    · #ch33HeatVignette 는 pointer-events:none; z-index:50; position:fixed; inset:0 — 클릭·터치 방해 0 */
+const HEAT_VIGNETTE_INFERNO_SHADOW = 'inset 0 0 104px 10px rgba(255,104,24,0.50), inset 0 0 40px 4px rgba(255,176,70,0.34)';
+const HEAT_VIGNETTE_INFERNO_BG = [
+  'radial-gradient(circle at 8% 12%, rgba(255,220,140,.95) 0 1.2px, rgba(255,150,60,0) 4px)',
+  'radial-gradient(circle at 93% 9%, rgba(255,196,100,.9) 0 1.1px, rgba(255,140,50,0) 3.5px)',
+  'radial-gradient(circle at 5% 34%, rgba(255,176,86,.85) 0 1px, rgba(255,120,40,0) 3.5px)',
+  'radial-gradient(circle at 96% 41%, rgba(255,210,116,.9) 0 1.2px, rgba(255,150,60,0) 4px)',
+  'radial-gradient(circle at 7% 63%, rgba(255,190,94,.85) 0 1.1px, rgba(255,130,44,0) 3.5px)',
+  'radial-gradient(circle at 94% 69%, rgba(255,174,80,.85) 0 1px, rgba(255,120,40,0) 3.5px)',
+  'radial-gradient(circle at 10% 89%, rgba(255,216,130,.95) 0 1.2px, rgba(255,150,60,0) 4px)',
+  'radial-gradient(circle at 90% 91%, rgba(255,194,98,.9) 0 1.1px, rgba(255,140,50,0) 3.5px)',
+  'radial-gradient(ellipse 82% 70% at 50% 50%, rgba(0,0,0,0) 56%, rgba(255,96,20,0.09) 79%, rgba(255,138,42,0.32) 100%)',
+].join(', ');
 function syncHellfireVignette() {
   if (typeof document === 'undefined' || !document || typeof document.getElementById !== 'function') return;
   let el = document.getElementById('ch33HeatVignette');
@@ -3931,11 +3956,14 @@ function syncHellfireVignette() {
   const dId = run.isRift ? ((run.riftTier >= 25) ? 'inferno' : 'hell') : (typeof difficultyOf === 'function' ? difficultyOf(run).id : 'normal');
   if (dId === 'inferno') {
     el.style.display = 'block';
-    el.style.boxShadow = 'inset 0 0 96px rgba(220,38,38,0.36), inset 0 0 28px rgba(251,146,60,0.22)';
-    el.style.animation = 'ch33PulseHeat 2.8s ease-in-out infinite';
+    el.style.boxShadow = HEAT_VIGNETTE_INFERNO_SHADOW;
+    el.style.background = HEAT_VIGNETTE_INFERNO_BG;
+    el.style.animation = 'ch33PulseHeat 2.6s ease-in-out infinite';
+    el.style.opacity = '';
   } else if (dId === 'hell') {
     el.style.display = 'block';
     el.style.boxShadow = 'inset 0 0 68px rgba(234,88,12,0.22)';
+    el.style.background = 'none';
     el.style.animation = 'none';
     el.style.opacity = '0.85';
   } else {
@@ -4421,10 +4449,10 @@ function defaultSave() {
     emblemPity: { atk: 0, def: 0, hp: 0, crit: 0, greed: 0 },    // 25차: 각성 관문 축복 게이지(실패 누적 0~3 · 3이면 다음 100% 천장)
     nextUid: 1,
     bestTime: 0, runs: 0, clears: 0,
-    mapClears: { normal: 0, island: 0, tower: 0 },   // 29차: 3대 맵 압축(일반맵·말하는 섬·오만의 탑)
+    mapClears: { normal: 0, island: 0, tower: 0 },   // 29차: 3대 맵 압축(엘프의 정원·저주받은 성터·오만의 탑)
     diffClears: { normal: 0, hell: 0, inferno: 0 }, hellClears: 0,   // 32.2차: 난이도별 클리어 횟수(순차 해금 게이트용 · 지옥 클리어는 hellClears 에도 누적)
     difficulty: 'normal',   // 22차: 'normal' | 'hell' | 'inferno' (구세이브에는 없음 → normalizeSave 가 'normal' 로 채운다)
-    settings: { sound: true, bgm: true, quality: 'high', hero: 'knight', autoDismantle: -1, map: 'normal', pet: 0 },   // 29차: 기본 맵 = 일반맵
+    settings: { sound: true, bgm: true, quality: 'high', hero: 'knight', autoDismantle: -1, map: 'normal', pet: 0 },   // 29차: 기본 맵 = 엘프의 정원
     createdAt: 0, updatedAt: 0,
     /* 27차: 온라인 프로필 — 닉네임(2~10자)·자동 #4자리 태그·uid·알림 띠 ON/OFF·보스 보상 수령 기록 */
     online: { nick: '', tag: '', uid: '', feedOn: true, lastResTier: 0, raidPending: 0, claimedBossId: '' },
@@ -4570,7 +4598,7 @@ function normalizeSave(o) {
   if (ew[hero]) eq.weapon = ew[hero];
   const pity = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   if (o.pity) for (let g = 1; g <= 5; g++) { if (isFiniteNum(o.pity[g])) pity[g] = o.pity[g]; }
-  /* 29차: 3대 맵 압축 마이그레이션 — 구 4맵 세이브는 일반맵으로 합산(클리어 횟수 보존), 선택 맵도 안전 매핑 */
+  /* 29차: 3대 맵 압축 마이그레이션 — 구 4맵 세이브는 엘프의 정원으로 합산(클리어 횟수 보존), 선택 맵도 안전 매핑 */
   const legacyMap = isLegacyMapClears(o.mapClears);
   const mc = legacyMap ? legacyMapClearsMerge(o.mapClears) : { normal: 0, island: 0, tower: 0 };
   if (!legacyMap && o.mapClears) for (let i = 0; i < MAP_ORDER.length; i++) { const k = MAP_ORDER[i]; if (isFiniteNum(o.mapClears[k])) mc[k] = o.mapClears[k]; }
@@ -4794,7 +4822,7 @@ function expandSave(text) {
   // 24차: 칸 20 — 몬스터 39종 보유 목록 (구 코드에는 없는 확장 칸 → 없으면 빈 목록)
   if (c.length > 20 && Array.isArray(c[20])) for (let i = 0; i < c[20].length; i++) { const e = c[20][i]; if (!Array.isArray(e)) continue; const id = PET_MP_ORDER[e[1]]; if (id) pets.push({ uid: e[0], id: id, grade: e[2] }); }
   const pity = { 1: c[8][0], 2: c[8][1], 3: c[8][2], 4: c[8][3], 5: c[8][4] };
-  /* 29차: 구 4맵 CH2(c[13] 길이 4)는 일반맵 합산 + 선택 맵 안전 매핑, 새 CH2(길이 3)는 그대로 복원 */
+  /* 29차: 구 4맵 CH2(c[13] 길이 4)는 엘프의 정원 합산 + 선택 맵 안전 매핑, 새 CH2(길이 3)는 그대로 복원 */
   const st = c[14];
   const legacyCh2Map = c[13].length >= 4;
   let mapClears, mapSel;
@@ -5590,7 +5618,7 @@ function usePotion(run) {
 }
 
 /* ---------- 시간대별 스폰 ---------- */
-/* 34.2차 15분 템포 압축 — 일반맵·상시 3대 맵의 시간 참조 t를 기존 22분(1320초) 기준 시간으로 환산한다.
+/* 34.2차 15분 템포 압축 — 엘프의 정원·상시 3대 맵의 시간 참조 t를 기존 22분(1320초) 기준 시간으로 환산한다.
    · tempoRef(t, D) = t × (1320 / 900) ≈ t × 1.4667 → 15분 t초의 몹 압박·강도·보상 커브가 기존 22분의 t×1.4667초 시점과 일치
      (예: 13:00 살게라스 = 780초 → 1144초 기준 곡선 ≈ 기존 19:00 1140초 / 4:30 무리 정점 → 기존 6:36 정점)
    · 심연의 균열(isRift, 5분 모드)·수련장(isSandbox)은 원래 시간 t 그대로 — 34.2차에서도 절대 불변 */
@@ -5617,7 +5645,7 @@ function hardcoreCurve(t) {
   return P * 1.2 + (t - 480) * CFG.HC_POST;                                 // 8분+ 완만한 선형 증가
 }
 /* 22차: 난이도 배율(D = 난이도 id/객체/run, 없으면 'normal') — 기존 호출부(1인자)는 보통 ×1.0 그대로
-   29차: 맵 배율(일반맵 ×1.0 · 말하는 섬 몹 HP×2.2/공×1.6/보스 HP×2.5 · 오만의 탑 몹 HP×4.5/공×2.3/보스 HP×5.0)과 곱연산 */
+   29차: 맵 배율(엘프의 정원 ×1.0 · 저주받은 성터 몹 HP×2.2/공×1.6/보스 HP×2.5 · 오만의 탑 몹 HP×4.5/공×2.3/보스 HP×5.0)과 곱연산 */
 function mapOf(o) {
   if (!o) return MAPS.normal;
   if (typeof o === 'string') return MAPS[o] || MAPS.normal;
@@ -5630,7 +5658,7 @@ function mobAtkScale(t, D) { if (D && typeof D === 'object' && D.isRift) return 
 function bossAtkScale(t, D) { if (D && typeof D === 'object' && D.isRift) return 1.65 * Math.pow(1.016, (D.riftTier || 1) - 1); const rt = tempoRef(sbRefOf(t, D), D); return (1 + (hardcoreCurve(rt) - 1) * CFG.BOSS_ATK_CURVE) * difficultyOf(D).bossAtk * mapOf(D).mobAtkMul; }
 function mobHpScale(t, D) { if (D && typeof D === 'object' && D.isRift) return CFG.MOB_HP_MUL * 3.4 * Math.pow(1.052, (D.riftTier || 1) - 1); const rt = tempoRef(sbRefOf(t, D), D); return CFG.MOB_HP_MUL * (1 + (hardcoreCurve(rt) - 1) * CFG.MOB_HP_CURVE) * difficultyOf(D).mobHp * mapOf(D).mobHpMul; }
 /* 27.4차: 극악 헬지옥 — 적이 받는 피해 감소(불지옥 0.45 → ×0.55). 일반·정예·중보·보스 공통 단일 배율
-   29차: 맵 방어(말하는 섬 +15% · 오만의 탑 +25%)와 곱연산 — 예: 불지옥×오만의 탑 = 0.55 × 0.75 = 0.4125 */
+   29차: 맵 방어(저주받은 성터 +15% · 오만의 탑 +25%)와 곱연산 — 예: 불지옥×오만의 탑 = 0.55 × 0.75 = 0.4125 */
 function enemyDamageMul(run) { const dr = difficultyOf(run).mobDmgReduce || 0; const mr = mapOf(run).defReduce || 0; return Math.max(0, (1 - dr) * (1 - mr)); }
 function bossHpScale(t, D) { if (D && typeof D === 'object' && D.isRift) return 9.5 * Math.pow(1.056, (D.riftTier || 1) - 1); const rt = tempoRef(sbRefOf(t, D), D); return (1 + (hardcoreCurve(rt) - 1) * CFG.BOSS_HP_CURVE) * difficultyOf(D).bossHp * mapOf(D).bossHpMul; }
 /* 매운맛 물량 보정: 초반은 정상 성장(1.0), 중반부터 서서히 낮춰 12분 Lv 45~52·골드 10,000~20,000G 유지 */
@@ -5778,7 +5806,7 @@ function updateSpawning(run, dt) {
     pushWorldTicker('⏳ 심연의 균열 ' + (run.riftTier || 1) + '단 시간 초과! 장비를 더 단련해 재도전하세요.', '#fca5a5');
     return;
   }
-  // 34.2차: 정기 무리 습격 — 일반맵 0:31~ 매 42초(압축) · 균열은 기존 45초~ 매 60초 그대로 (보스전 중에는 보류)
+  // 34.2차: 정기 무리 습격 — 엘프의 정원 0:31~ 매 42초(압축) · 균열은 기존 45초~ 매 60초 그대로 (보스전 중에는 보류)
   if (run.swarmAt == null) { run.swarmIdx = 0; run.swarmAt = run.isRift ? SWARM_SCHEDULE_RIFT[0] : SWARM_SCHEDULE[0]; }
   if (!run.boss && run.time >= run.swarmAt) {
     while (run.swarmAt <= run.time) { run.swarmIdx++; run.swarmAt = swarmTimeAt(run.swarmIdx, run.isRift); }
@@ -10595,7 +10623,7 @@ function collectGround(run, g) {
       const d = dismantleValues(it);
       const gold = Math.floor(d.gold * goldMulOf(run) * tempoGoldK(run));   // 34.2차: 분해 골드도 15분 템포 ×1.45
       run.goldEarned += gold;
-      const dmul = (run.map && run.map.dustMul) || 1;   // 29차: 말하는 섬 가루/조각 ×5.0
+      const dmul = (run.map && run.map.dustMul) || 1;   // 29차: 저주받은 성터 가루/조각 ×5.0
       run.loot.dust += Math.round(d.dust * dmul); run.loot.scrolls.shards += Math.round(d.shards * dmul);
       if (sleepState.active && it.grade > auto) sleepOnItem(it, true);   // 절전 중 가방 가득으로 분해된 장비도 획득으로 집계
       addText(run, g.x, g.y - 16, '분해 +' + gold + 'G', '#c9b38a', 11, false);
@@ -15037,7 +15065,7 @@ function sfx(name) { Sfx.play(name); }
    ========================================================================= */
 const BGM_THEMES = {
   title: {
-    name: '말하는 섬의 서곡', bpm: 78, stepsPerBar: 8, barDur: 4,
+    name: '저주받은 성터의 서곡', bpm: 78, stepsPerBar: 8, barDur: 4,
     // Am – F – C – G | Am – Dm – E – Am  (하프시코드풍 아르페지오 + 따뜻한 패드)
     chords: [[57, 60, 64, 69], [53, 57, 60, 65], [48, 55, 60, 64], [55, 59, 62, 67], [57, 60, 64, 69], [50, 57, 62, 65], [52, 56, 59, 64], [57, 60, 64, 69]],
     arp: [0, 1, 2, 3, 2, 1, 2, 3], lead: [76, 0, 72, 0, 74, 0, 71, 0, 72, 0, 69, 0, 71, 0, 67, 0, 69, 0, 72, 0, 76, 0, 74, 0, 71, 0, 68, 0, 69, 0, 0, 0],
@@ -15160,13 +15188,17 @@ const BgmSynth = (function () {
 })();
 /* =========================================================================
    2026-12-27: 맵 전용 MP3 BGM 매니저 (〈audio〉 루프 · 크로스페이드 · 자장가 모드)
-   · 타이틀에서 고른 맵(말하는 섬·글루디오·용의 계곡·오만의 탑)마다 전용 MP3 를 부드럽게 전환
+   · 타이틀에서 고른 맵(저주받은 성터·글루디오·용의 계곡·오만의 탑)마다 전용 MP3 를 부드럽게 전환
    · 배경음 3단계 순환: ON(맵별 4곡) → 자장가(bgm_lullaby.mp3 만 재생 · 볼륨 ×0.65) → OFF
    · 보스전에서도 선택한 맵의 트랙을 끊기지 않고 유지, 일시정지·결과 화면에서도 이어서 재생
    · MP3 로드 실패 · Audio 미지원(샌드박스 dom_smoke 등) 환경에서는 위의 Web Audio 합성 BGM(BgmSynth) 으로 안전하게 폴백
    ========================================================================= */
+/* 35차: 새 맵별 BGM 4곡(96k) — 엘프의 정원=bgm_island · 저주받은 성터=bgm_gludio · 오만의 탑=bgm_tower · 심연의 균열=bgm_dragon (?v=35 캐시 버스팅)
+   · 자장가(bgm_lullaby.mp3)는 절대 건드리지 않는다 (?v 없음 · 원본 그대로) */
+const BGM_VER = '?v=35';
 const BGM_TRACKS = {
-  normal: 'assets/bgm_island.mp3', island: 'assets/bgm_island.mp3', gludio: 'assets/bgm_gludio.mp3', dragon: 'assets/bgm_dragon.mp3', tower: 'assets/bgm_tower.mp3',
+  normal: 'assets/bgm_island.mp3' + BGM_VER, island: 'assets/bgm_gludio.mp3' + BGM_VER, tower: 'assets/bgm_tower.mp3' + BGM_VER, rift: 'assets/bgm_dragon.mp3' + BGM_VER,
+  gludio: 'assets/bgm_gludio.mp3' + BGM_VER, dragon: 'assets/bgm_dragon.mp3' + BGM_VER,
   lullaby: 'assets/bgm_lullaby.mp3',
 };
 const BGM_VOL = 0.62;             // 일반 BGM 기준 볼륨 (부드럽고 듣기 좋게)
@@ -15211,10 +15243,13 @@ const Bgm = (function () {
   function audible() { return !!(settings && settings.sound && settings.bgm); }
   function mapKey() {
     try {
-      if (mode === 'game' && typeof run !== 'undefined' && run && run.mapId && BGM_TRACKS[run.mapId]) return run.mapId;
+      if (mode === 'game' && typeof run !== 'undefined' && run) {
+        if (run.isRift && BGM_TRACKS.rift) return 'rift';   // 35차: 심연의 균열 1~100단 공통 = bgm_dragon.mp3
+        if (run.mapId && BGM_TRACKS[run.mapId]) return run.mapId;
+      }
       if (save && typeof selectedMapId === 'function') { const id = selectedMapId(save); if (BGM_TRACKS[id]) return id; }
     } catch (e) {}
-    return 'island';
+    return 'normal';   // 35차: 기본 BGM = 엘프의 정원 (bgm_island.mp3?v=35)
   }
   function ensurePlayers() {
     if (players) return players;
@@ -15344,6 +15379,16 @@ const Bgm = (function () {
     tracks: BGM_TRACKS, switchTrack: switchTrack,
   };
 })();
+/* 35차: 타이틀 맵 선택 버튼 → 해당 맵 BGM 으로 부드럽게 자동 전환 (자장가 모드·소리 OFF 는 기존 우선순위 유지) */
+function bgmTitleMapSwitch(mapId) {
+  try {
+    if (!mapId || !BGM_TRACKS[mapId]) return false;
+    if (typeof bgmMode === 'function') { const m = bgmMode(); if (m === 'lullaby' || m === 'off') return false; }
+    if (typeof settings === 'undefined' || !settings || !settings.bgm || !settings.sound) return false;
+    Bgm.switchTrack(mapId);
+    return true;
+  } catch (e) { return false; }
+}
 /* 2026-12-27: 배경음 3단계 순환 토글 — ON(맵별 4곡) → 자장가(bgm_lullaby) → OFF → ON */
 function bgmToggle() {
   if (!settings) return false;
@@ -15466,17 +15511,87 @@ function loadAssets() {
     const fi = new Image();
     fi.onload = function () { floorImg = fi; };
     fi.onerror = function () { floorImg = null; };
-    fi.src = 'assets/floor_tile.jpg';
+    fi.src = 'assets/floor_tile.jpg?v=35';   // 35차: 10종 5×2 아틀라스 캐시 버스팅
   })();
 }
 
-/* 바닥 — 일러스트 타일(이끼 낀 룬 돌길)을 월드 좌표로 반복 + 어둡게 덮는 오버레이.
+/* =========================================================================
+   35차: 10종 전용 맵 바닥 5×2 아틀라스 (assets/floor_tile.jpg 2560×1024 · 셀 512×512)
+   row0: [normal_normal, normal_hell, normal_inferno, island_normal, island_hell]
+   row1: [island_inferno, tower_normal, tower_hell, tower_inferno, rift]
+   · 런타임: (isRift, mapId, diffId) 키로 512×512 셀을 오프스크린 캔버스에 잘라 createPattern('repeat') 캐시
+   · 불지옥 3종은 어두운 베일 shade 0.45 로 보스 장판 가독성 확보
+   ========================================================================= */
+const FLOOR_ATLAS = { cell: 512, cols: 5, rows: 2, w: 2560, h: 1024 };
+const FLOOR_CELLS = {
+  normal: { normal: { col: 0, row: 0, shade: 0.24 }, hell: { col: 1, row: 0, shade: 0.26 }, inferno: { col: 2, row: 0, shade: 0.45 } },
+  island: { normal: { col: 3, row: 0, shade: 0.24 }, hell: { col: 4, row: 0, shade: 0.26 }, inferno: { col: 0, row: 1, shade: 0.45 } },
+  tower:  { normal: { col: 1, row: 1, shade: 0.22 }, hell: { col: 2, row: 1, shade: 0.26 }, inferno: { col: 3, row: 1, shade: 0.45 } },
+  rift:   { normal: { col: 4, row: 1, shade: 0.28 } },
+};
+const _floorCellCache = {};   // key -> { canvas, pattern }
+function floorAtlasReady() {
+  return !!(floorImg && (floorImg.naturalWidth || floorImg.width || 0) >= FLOOR_ATLAS.w && (floorImg.naturalHeight || floorImg.height || 0) >= FLOOR_ATLAS.h);
+}
+/* 현재 런(또는 타이틀 null)의 바닥 셀 — { key, col, row, shade } */
+function floorCellOf(o) {
+  if (o && typeof o === 'object' && o.isRift) return { key: 'rift', col: FLOOR_CELLS.rift.normal.col, row: FLOOR_CELLS.rift.normal.row, shade: FLOOR_CELLS.rift.normal.shade };
+  let mapId = 'normal', diffId = 'normal';
+  if (o && typeof o === 'object') {
+    if (o.mapId && FLOOR_CELLS[o.mapId]) mapId = o.mapId;
+    else if (o.map && o.map.id && FLOOR_CELLS[o.map.id]) mapId = o.map.id;
+    try { diffId = difficultyOf(o).id; } catch (e) { diffId = 'normal'; }
+  } else if (typeof selectedMapId === 'function' && typeof save !== 'undefined' && save) {
+    mapId = selectedMapId(save) || 'normal';
+  }
+  const grp = FLOOR_CELLS[mapId] || FLOOR_CELLS.normal;
+  const useDiff = grp[diffId] ? diffId : 'normal';
+  const cell = grp[useDiff];
+  return { key: mapId + '_' + useDiff, col: cell.col, row: cell.row, shade: cell.shade };
+}
+function floorCellTile(key, col, row, ctxForPattern) {
+  let hit = _floorCellCache[key];
+  if (hit && hit.canvas) return hit;
+  if (!floorAtlasReady()) return null;
+  try {
+    const cv = document.createElement('canvas'); cv.width = FLOOR_ATLAS.cell; cv.height = FLOOR_ATLAS.cell;
+    const g = cv.getContext('2d'); if (!g) return null;
+    g.drawImage(floorImg, col * FLOOR_ATLAS.cell, row * FLOOR_ATLAS.cell, FLOOR_ATLAS.cell, FLOOR_ATLAS.cell, 0, 0, FLOOR_ATLAS.cell, FLOOR_ATLAS.cell);
+    let pat = null;
+    try { if (ctxForPattern) pat = ctxForPattern.createPattern(cv, 'repeat'); } catch (e2) { pat = null; }
+    hit = { canvas: cv, pattern: pat };
+    _floorCellCache[key] = hit;
+    return hit;
+  } catch (e) { return null; }
+}
+function floorCellTileFor(o, ctxForPattern) {
+  const cd = floorCellOf(o);
+  return floorCellTile(cd.key, cd.col, cd.row, ctxForPattern);
+}
+
+/* 바닥 — 35차: 맵·난이도별 512×512 셀을 월드 좌표 타일(512px)로 반복 + 어둡게 덮는 오버레이.
    타일이 아직 로드되지 않았거나 실패하면 예전 절차적 돌바닥(bgPattern)으로 자동 폴백. */
-function drawFloor(c, camX, camY, viewW, viewH, map) {
+function drawFloor(c, camX, camY, viewW, viewH, map, run) {
   const T = CFG.FLOOR_TILE;
   const fw = floorImg ? (floorImg.naturalWidth || floorImg.width || 0) : 0;
-  const shade = map && map.shade != null ? map.shade : CFG.FLOOR_SHADE;
-  if (floorImg && fw > 0) {
+  const atlas = floorAtlasReady();
+  const cellDef = floorCellOf(run === undefined ? null : run);
+  const shade = atlas ? cellDef.shade : (map && map.shade != null ? map.shade : CFG.FLOOR_SHADE);
+  const tile = (fw > 0) ? (atlas ? floorCellTile(cellDef.key, cellDef.col, cellDef.row, c) : null) : null;
+  if (tile && tile.pattern) {
+    c.fillStyle = tile.pattern; c.fillRect(camX, camY, viewW, viewH);   // 월드 좌표에 정렬된 반복 패턴
+    if (shade > 0) { c.fillStyle = 'rgba(5,12,9,' + shade + ')'; c.fillRect(camX, camY, viewW, viewH); }
+    if (map && map.tint) { c.fillStyle = map.tint; c.fillRect(camX, camY, viewW, viewH); }
+  } else if (tile) {
+    const x0 = Math.floor(camX / T) * T, y0 = Math.floor(camY / T) * T;
+    for (let y = y0; y < camY + viewH; y += T) {
+      for (let x = x0; x < camX + viewW; x += T) {
+        c.drawImage(tile.canvas, x, y, T, T);
+      }
+    }
+    if (shade > 0) { c.fillStyle = 'rgba(5,12,9,' + shade + ')'; c.fillRect(camX, camY, viewW, viewH); }
+    if (map && map.tint) { c.fillStyle = map.tint; c.fillRect(camX, camY, viewW, viewH); }
+  } else if (!atlas && fw > 0) {
     const x0 = Math.floor(camX / T) * T, y0 = Math.floor(camY / T) * T;
     for (let y = y0; y < camY + viewH; y += T) {
       for (let x = x0; x < camX + viewW; x += T) {
@@ -17108,6 +17223,7 @@ function drawGenesisHalo(c, run, q, layer) {
   const sp = GENESIS_HALO, nb = sp.nebula, t = run.time || 0;
   const cx = p.x, cy = p.y - 4, R = sp.ring;
   const front = layer === 'front';
+  const GEN_A_MUL = 0.45;   // 35차: 창세의 신검 오라 알파 ×0.45 (크기·반경은 그대로 — 은은하게)
   const breathe = 0.5 + 0.5 * Math.sin(t * 1.1);
   const drawStar4 = function (x, y, L, al, col) {
     if (al <= 0.02) return;
@@ -17142,7 +17258,7 @@ function drawGenesisHalo(c, run, q, layer) {
        · 부드러운 회전/맥동 + 은은한 알파 0.72~0.82 · 가산 lighter · 블러 0 */
     {
       const gsz = sp.auraSize * (1 + 0.03 * Math.sin(t * 0.9));
-      const galpha = 0.77 + 0.05 * Math.sin(t * 1.3);
+      const galpha = (0.77 + 0.05 * Math.sin(t * 1.3)) * GEN_A_MUL;   // 35차: ×0.45
       c.save(); c.globalCompositeOperation = 'lighter';
       drawVfxSprite(c, 'auraGenesis', cx, p.y + 10, gsz, gsz, t * 0.22, galpha, false);
       c.restore();
@@ -17150,17 +17266,17 @@ function drawGenesisHalo(c, run, q, layer) {
     /* 1) 천상 성운 후광 — 보라→시안→샴페인 골드 라디얼 그라데이션(은은한 호흡) */
     const HR = sp.haloR + 6 * breathe;
     const g = c.createRadialGradient(cx, cy, 2, cx, cy, HR);
-    g.addColorStop(0, hexA(nb[2], 0.34 + 0.08 * breathe));
-    g.addColorStop(0.28, hexA(nb[4], 0.24));
-    g.addColorStop(0.52, hexA(nb[0], 0.20 + 0.05 * breathe));
-    g.addColorStop(0.76, hexA(nb[1], 0.12));
+    g.addColorStop(0, hexA(nb[2], (0.34 + 0.08 * breathe) * GEN_A_MUL));
+    g.addColorStop(0.28, hexA(nb[4], 0.24 * GEN_A_MUL));
+    g.addColorStop(0.52, hexA(nb[0], (0.20 + 0.05 * breathe) * GEN_A_MUL));
+    g.addColorStop(0.76, hexA(nb[1], 0.12 * GEN_A_MUL));
     g.addColorStop(1, hexA(nb[1], 0));
     c.fillStyle = g; c.beginPath(); c.arc(cx, cy, HR, 0, TAU); c.fill();
 
     const CR = R * 0.94;
     const g2 = c.createRadialGradient(cx, cy, 1, cx, cy, CR);
-    g2.addColorStop(0, hexA('#ffffff', 0.20 + 0.10 * breathe));
-    g2.addColorStop(0.48, hexA(nb[3], 0.13 + 0.05 * breathe));
+    g2.addColorStop(0, hexA('#ffffff', (0.20 + 0.10 * breathe) * GEN_A_MUL));
+    g2.addColorStop(0.48, hexA(nb[3], (0.13 + 0.05 * breathe) * GEN_A_MUL));
     g2.addColorStop(1, hexA(nb[0], 0));
     c.fillStyle = g2; c.beginPath(); c.arc(cx, cy, CR, 0, TAU); c.fill();
 
@@ -17173,8 +17289,8 @@ function drawGenesisHalo(c, run, q, layer) {
       const lr = R * (0.72 + 0.10 * Math.cos(t * 0.8 + k * 2.1));
       const lg = c.createRadialGradient(lx, ly, 0, lx, ly, lr);
       const col = nb[k % 3];
-      lg.addColorStop(0, hexA(k % 2 ? nb[1] : nb[3], 0.15 + 0.07 * breathe));
-      lg.addColorStop(0.55, hexA(col, 0.08));
+      lg.addColorStop(0, hexA(k % 2 ? nb[1] : nb[3], (0.15 + 0.07 * breathe) * GEN_A_MUL));
+      lg.addColorStop(0.55, hexA(col, 0.08 * GEN_A_MUL));
       lg.addColorStop(1, hexA(col, 0));
       c.fillStyle = lg; c.beginPath(); c.arc(lx, ly, lr, 0, TAU); c.fill();
     }
@@ -17197,10 +17313,10 @@ function drawGenesisHalo(c, run, q, layer) {
         const wgt = ts * hs * Math.pow(Math.max(0, pm), 1.5);
         if (wgt < 0.015) continue;
         const angA = tail + span * p0, angB = tail + span * p1;
-        c.strokeStyle = hexA(A.col, Math.min(0.8, 0.42 * wgt));
+        c.strokeStyle = hexA(A.col, Math.min(0.8, 0.42 * wgt * GEN_A_MUL));
         c.lineWidth = A.w + 3.2 * wgt;
         c.beginPath(); c.ellipse(0, 0, rx, ry, 0, angA, angB); c.stroke();
-        c.strokeStyle = hexA(A.core, Math.min(0.95, 0.88 * wgt));
+        c.strokeStyle = hexA(A.core, Math.min(0.95, 0.88 * wgt * GEN_A_MUL));
         c.lineWidth = 1.0 + 1.5 * wgt;
         c.beginPath(); c.ellipse(0, 0, rx, ry, 0, angA, angB); c.stroke();
       }
@@ -17296,21 +17412,22 @@ function drawWeaponEnhAura(c, run, q, layer) {
   const col0 = tone.colors[0], col1 = tone.colors[1], light = tone.light;
   const breathe = 0.5 + 0.5 * Math.sin(t * 1.15 + e * 0.7);
   const front = layer === 'front';
+  const AURA_A_MUL = 0.45;   // 35차: 오라 반투명화 — 바닥 장판이 비쳐 보이도록 알파만 ×0.45 (크기 배율은 그대로)
 
   if (layer === 'back') {
     // 1) 다층 방사형 몽환 광채 — 바깥 헤일로 + 안쪽 빛무리 + 느리게 서로 반대로 도는 소용돌이 로브
     const HR = sp.haloR * gs + 5 * breathe;
     const g = c.createRadialGradient(cx, cy, 2, cx, cy, HR);
-    g.addColorStop(0, hexA(col0, sp.haloA * (0.78 + 0.22 * breathe)));
-    g.addColorStop(0.36, hexA(col0, sp.haloA * 0.58));
-    g.addColorStop(0.70, hexA(col1, sp.haloA * 0.26));
+    g.addColorStop(0, hexA(col0, sp.haloA * AURA_A_MUL * (0.78 + 0.22 * breathe)));
+    g.addColorStop(0.36, hexA(col0, sp.haloA * AURA_A_MUL * 0.58));
+    g.addColorStop(0.70, hexA(col1, sp.haloA * AURA_A_MUL * 0.26));
     g.addColorStop(1, hexA(col1, 0));
     c.fillStyle = g; c.beginPath(); c.arc(cx, cy, HR, 0, TAU); c.fill();
 
     const CR = R * 0.92;
     const g2 = c.createRadialGradient(cx, cy, 1, cx, cy, CR);
-    g2.addColorStop(0, hexA(light, 0.15 + 0.08 * breathe));
-    g2.addColorStop(0.5, hexA(col0, 0.09 + 0.05 * breathe));
+    g2.addColorStop(0, hexA(light, (0.15 + 0.08 * breathe) * AURA_A_MUL));
+    g2.addColorStop(0.5, hexA(col0, (0.09 + 0.05 * breathe) * AURA_A_MUL));
     g2.addColorStop(1, hexA(col0, 0));
     c.fillStyle = g2; c.beginPath(); c.arc(cx, cy, CR, 0, TAU); c.fill();
 
@@ -17322,8 +17439,8 @@ function drawWeaponEnhAura(c, run, q, layer) {
       const lx = cx + Math.cos(a) * rr, ly = cy + Math.sin(a) * rr * 0.72;
       const lr = R * (0.70 + 0.10 * Math.cos(t * 0.85 + k * 2.3));
       const lg = c.createRadialGradient(lx, ly, 0, lx, ly, lr);
-      lg.addColorStop(0, hexA(k % 2 ? col1 : light, sp.lobeA * (0.70 + 0.30 * breathe)));
-      lg.addColorStop(0.55, hexA(col0, sp.lobeA * 0.46));
+      lg.addColorStop(0, hexA(k % 2 ? col1 : light, sp.lobeA * AURA_A_MUL * (0.70 + 0.30 * breathe)));
+      lg.addColorStop(0.55, hexA(col0, sp.lobeA * AURA_A_MUL * 0.46));
       lg.addColorStop(1, hexA(col0, 0));
       c.fillStyle = lg; c.beginPath(); c.arc(lx, ly, lr, 0, TAU); c.fill();
     }
@@ -17334,8 +17451,8 @@ function drawWeaponEnhAura(c, run, q, layer) {
       const auraSpr = isUnique ? 'auraUnique' : sp.sprite;
       const AS = ENH_AURA_BASE * sp.scale * gs * (1 + 0.035 * Math.sin(t * 1.35));
       const ASW = 0.09 * Math.sin(t * 0.55 + e * 0.7);
-      drawVfxSprite(c, auraSpr, cx, p.y + 10, AS, AS, ASW, isUnique ? 0.92 : 0.95);
-      if (e >= 9) drawVfxSprite(c, auraSpr, cx, p.y + 10, AS * 0.78, AS * 0.78 * 0.92, -ASW * 1.7 + 0.5, e >= 10 ? 0.52 : 0.40);   // 이중 회전 링
+      drawVfxSprite(c, auraSpr, cx, p.y + 10, AS, AS, ASW, isUnique ? 0.38 : 0.36);   // 35차: 반투명화 0.92/0.95 → 0.38/0.36 (크기 AS 불변)
+      if (e >= 9) drawVfxSprite(c, auraSpr, cx, p.y + 10, AS * 0.78, AS * 0.78 * 0.92, -ASW * 1.7 + 0.5, e >= 10 ? 0.20 : 0.16);   // 35차 이중 회전 링 0.52/0.40 → 0.20/0.16
     }
     // 2) 얇고 매끄러운 회전 빛 궤적 호 2~3개 — 꼬리→머리로 밝아지고 양 끝은 부드럽게 사라지는 곡선(꺾은선 0)
     c.save(); c.lineCap = 'round';
@@ -17357,10 +17474,10 @@ function drawWeaponEnhAura(c, run, q, layer) {
         const wgt = ts * hs * Math.pow(Math.max(0, pm), 1.55);
         if (wgt < 0.012) continue;
         const angA = tail + span * p0, angB = tail + span * p1;
-        c.strokeStyle = hexA(col1, Math.min(0.85, 0.40 * wgt * sp.arcA));
+        c.strokeStyle = hexA(col1, Math.min(0.85, 0.40 * wgt * sp.arcA * AURA_A_MUL));
         c.lineWidth = 5.0 + 3.0 * wgt;
         c.beginPath(); c.ellipse(0, 0, rx, ry, 0, angA, angB); c.stroke();
-        c.strokeStyle = hexA(light, Math.min(0.95, 0.88 * wgt * sp.arcA));
+        c.strokeStyle = hexA(light, Math.min(0.95, 0.88 * wgt * sp.arcA * AURA_A_MUL));
         c.lineWidth = 1.0 + 1.5 * wgt;
         c.beginPath(); c.ellipse(0, 0, rx, ry, 0, angA, angB); c.stroke();
       }
@@ -18361,6 +18478,25 @@ function drawProjectiles(c, run, q) {
    17차 대격변: 레이드 15대 기믹 렌더 (지면 레이어 · 상단 레이어 · 분신/토템)
    — 예고(hazard)는 drawGroundFx, 활성 효과(run.raid)는 drawRaidGround/drawRaidTop 이 그린다.
    ========================================================================= */
+/* 35차: 보스 바닥 예고 장판 최상위 가시성 — 예고(telegraph)를 오라·캐릭터 위에 'lighter' 가산 합성으로 한 번 더 그린다.
+   · 어두운 안전칸 채움(rgba(8,24,20,…))은 가산에서 0에 가까워 화면을 어둡게 덮지 않고, 밝은 테두리·채움만 더 밝아진다.
+   · 판정·수치·타이밍은 절대 건드리지 않는 순수 렌더 패스. */
+function drawTelegraphTop(c, run, q) {
+  if (!c || !run) return;
+  const hs = run.hazards || [], rd = run.raid || [];
+  if (!hs.length && !rd.length) return;
+  if (hs.length) {
+    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.45;
+    drawGroundFx(c, run, q);
+    c.restore();
+  }
+  if (rd.length) {
+    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.45;
+    drawRaidGround(c, run, q);
+    c.restore();
+  }
+}
+
 function drawRaidGround(c, run, q) {
   const rd = run.raid || [];
   if (!rd.length) return;
@@ -19705,14 +19841,18 @@ function renderTitle() {
   const c = ctx;
   c.setTransform(DPR, 0, 0, DPR, 0, 0);
   c.fillStyle = '#0b1511'; c.fillRect(0, 0, VW, VH);
-  if (floorImg && (floorImg.naturalWidth || floorImg.width || 0) > 0) {
-    // 타이틀 뒤에도 새 바닥 타일을 옅게 (타일이 없으면 절차적 배경으로 폴백)
-    const T = Math.max(360, Math.min(520, Math.round(VW * 1.15)));
-    const ox = (titleT * 6) % T;
-    for (let y = -T; y < VH + T; y += T) for (let x = -ox; x < VW + T; x += T) c.drawImage(floorImg, x, y, T, T);
-  } else if (bgPattern) {
-    c.save(); c.translate(-((titleT * 9) % 256), -((titleT * 5) % 256));
-    c.fillStyle = bgPattern; c.fillRect(0, 0, VW + 256, VH + 256); c.restore();
+  {
+    // 35차: 타이틀 뒤에도 선택한 맵(보통)의 전용 바닥 셀을 옅게 (타일이 없으면 절차적 배경으로 폴백)
+    const tCell = floorCellOf(null);
+    const tTile = floorCellTile(tCell.key, tCell.col, tCell.row, c);
+    if (tTile && tTile.canvas) {
+      const T = Math.max(360, Math.min(520, Math.round(VW * 1.15)));
+      const ox = (titleT * 6) % T;
+      for (let y = -T; y < VH + T; y += T) for (let x = -ox; x < VW + T; x += T) c.drawImage(tTile.canvas, x, y, T, T);
+    } else if (bgPattern) {
+      c.save(); c.translate(-((titleT * 9) % 256), -((titleT * 5) % 256));
+      c.fillStyle = bgPattern; c.fillRect(0, 0, VW + 256, VH + 256); c.restore();
+    }
   }
   const tm = MAPS[selectedMapId(save)];
   const vg = c.createLinearGradient(0, 0, 0, VH);
@@ -19827,13 +19967,14 @@ function renderGame() {
   run.camera.x = camX; run.camera.y = camY;
   c.save();
   c.setTransform(DPR * Z, 0, 0, DPR * Z, -camX * DPR * Z, -camY * DPR * Z);
-  drawFloor(c, camX, camY, vw, vh, run.map);
+  drawFloor(c, camX, camY, vw, vh, run.map, run);   // 35차: 맵·난이도 전용 바닥 셀
   const vl = camX - 90, vr = camX + vw + 90, vt = camY - 110, vb = camY + vh + 110;
   drawGroundFx(c, run, q);
   drawRaidGround(c, run, q);
   drawGround(c, run, q);
   drawPickups(c, run, q);
   drawEntities(c, run, q, vl, vr, vt, vb);
+  drawTelegraphTop(c, run, q);   // 35차: 보스 바닥 예고 장판 — 오라·캐릭터 위로 선명한 테두리를 한 번 더 (lighter)
   drawRaidTop(c, run, q);
   drawBlizzardSnow(c, run, q);   // 블리자드·빙하 종말: 몬스터 위로 쏟아지는 하얀 눈
   drawProjectiles(c, run, q);
@@ -22471,6 +22612,22 @@ function updateLowHpVignette(r) {
   return tier;
 }
 
+/* 35차: HUD 맵 배지 문구 — 엘프의 정원 · 불지옥 / 저주받은 성터 · 보통 / 오만의 탑 · 지옥 / 심연의 균열 · 12단 / 수련장 */
+function mapBadgeText(r) {
+  if (!r) return '엘프의 정원 · 보통';
+  if (r.isSandbox) return '수련장';
+  if (r.isRift) return '심연의 균열 · ' + (r.riftTier || 1) + '단';
+  const m = (r.map && r.map.name) ? r.map : (MAPS[r.mapId] || MAPS.normal);
+  const D = difficultyOf(r);
+  return m.name + ' · ' + D.name;
+}
+function mapBadgeClass(r) {
+  if (r && r.isSandbox) return 'mapbadge sandbox';
+  if (r && r.isRift) return 'mapbadge rift';
+  const id = r ? difficultyOf(r).id : 'normal';
+  return 'mapbadge' + (id === 'inferno' ? ' inferno' : (id === 'hell' ? ' hell' : ''));
+}
+
 function updateHud() {
   if (!run) return;
   const p = run.player;
@@ -22509,6 +22666,8 @@ function updateHud() {
   }
   const dc = $('diffChip');
   if (dc) { const DD = difficultyOf(run); dc.textContent = DD.name; dc.className = 'diffchip' + (DD.id !== 'normal' ? ' ' + DD.id : ''); }
+  const mb = $('mapBadge');
+  if (mb) { const mt = mapBadgeText(run); if (mb.textContent !== mt) mb.textContent = mt; const mc = mapBadgeClass(run); if (mb.className !== mc) mb.className = mc; }
   const hf = $('hurtFlash');
   hf.style.opacity = (run.hitFlash > 0 && run.alive) ? String(Math.min(1, run.hitFlash * 3.5)) : '0';
   updateLowHpVignette(run);
@@ -22578,7 +22737,7 @@ function wireTitle() {
     if (!el || el === mr || !el.getAttribute) return;
     const id = el.getAttribute('data-map'); const m = MAPS[id]; if (!m) return;
     if (!mapUnlocked(save, id)) { flashNote('🔒 ' + m.name + ' — ' + m.unlockText + ' 필요'); sfx('click'); return; }
-    settings.map = id; persistSave(); refreshTitle(); sfx('pick'); Bgm.unlock();
+    settings.map = id; persistSave(); refreshTitle(); sfx('pick'); Bgm.unlock(); bgmTitleMapSwitch(id);   // 35차: 타이틀 맵 선택 시 해당 맵 BGM 자동 전환
   });
   const dr = $('diffRow');
   if (dr) dr.addEventListener('click', function (ev) {
@@ -25015,6 +25174,11 @@ Object.assign(API, {
   METEOR_TIERS: METEOR_TIERS, METEOR_FALL: METEOR_FALL, meteorPlan: meteorPlan, meteorRadius: meteorRadius,
   DISINT_VIS_SLIM: DISINT_VIS_SLIM, DISINT_VIS_ALPHA: DISINT_VIS_ALPHA, DISINT_CIRCLE_SCALE: DISINT_CIRCLE_SCALE, CRATER_VIS_SCALE: CRATER_VIS_SCALE, drawBeamCastCircle: drawBeamCastCircle,
   ENH_AURA_BASE: ENH_AURA_BASE, enhAuraSize: enhAuraSize, auraGradeScale: auraGradeScale, enhAuraOverScale: enhAuraOverScale, AURA_GRADE_SCALE: AURA_GRADE_SCALE, UNIQUE_AURA_TONE: UNIQUE_AURA_TONE, addElfTrailZone: addElfTrailZone,
+  /* 35차 API */
+  FLOOR_ATLAS: FLOOR_ATLAS, FLOOR_CELLS: FLOOR_CELLS, floorCellOf: floorCellOf, floorCellTileFor: floorCellTileFor, floorAtlasReady: floorAtlasReady,
+  mapBadgeText: mapBadgeText, mapBadgeClass: mapBadgeClass, drawTelegraphTop: drawTelegraphTop,
+  bgmTitleMapSwitch: bgmTitleMapSwitch, BGM_VER: BGM_VER,
+  HEAT_VIGNETTE_INFERNO_SHADOW: HEAT_VIGNETTE_INFERNO_SHADOW, HEAT_VIGNETTE_INFERNO_BG: HEAT_VIGNETTE_INFERNO_BG,
 });
 /* 32차: 🔒 비밀 수련장 (?test=1) API */
 Object.assign(API, {
