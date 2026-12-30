@@ -1355,6 +1355,9 @@ button{font-family:inherit;color:inherit}
 @media (max-height:700px){ #sbPanel{max-height:76vh} .sb-sk{min-height:32px} .sb-btn{min-height:32px} .sb-body{gap:6px} }
 @media (max-width:360px){ #sbDpsChip i{display:none} #sbDpsChip{padding:0 7px;gap:4px} .sb-btn{font-size:10.5px} }
 
+/* 33.3차: 지옥·불지옥·고단수 균열(25단+) 열기 비네팅 — 클릭·터치 방해 0 (pointer-events:none) */
+#ch33HeatVignette{position:fixed;inset:0;pointer-events:none;z-index:50;display:none;transition:box-shadow .4s}
+@keyframes ch33PulseHeat{0%,100%{opacity:.72}50%{opacity:1}}
 </style>
 </head>
 <body>
@@ -1363,6 +1366,7 @@ button{font-family:inherit;color:inherit}
   <div id="vignette"></div>
   <div id="hurtFlash"></div>
   <div id="lowHpVignette" aria-hidden="true"></div>
+  <div id="ch33HeatVignette" aria-hidden="true"></div>
 
   <div id="hud" class="hidden">
     <div class="hud-top">
@@ -2137,7 +2141,7 @@ const UPGRADES = {
   },
   evo_deathblade: {
     id: 'evo_deathblade', name: '데스블레이드 회오리', kind: 'evo', hero: 'knight', maxLv: 1, glyph: '✹', color: '#ff7b5a',
-    desc() { return '360° 회전 참격 · 공격력 255% + 12 · 적중한 피해의 12% 회복'; },
+    desc() { return '360° 초월 회전 참격 · 공격력 310% + 18 · 적중한 피해의 12% 회복'; },
   },
   hero_elf: {
     id: 'hero_elf', name: '엘븐 멀티샷', kind: 'hero', hero: 'elf', maxLv: 5, glyph: '🏹', color: '#a8f0a8',
@@ -3160,10 +3164,28 @@ function itemIconSrc(it, hc) {
 }
 function itemIconHtml(it, hc) { return '<img class="sicon" src="' + itemIconSrc(it, hc) + '" alt="" draggable="false">'; }
 function rollWeaponClass(rng, hc) {
-  /* 11차: 4직업 균등 25% / 25% / 25% / 25% — 어떤 직업으로 사냥해도 같은 확률 (hc 는 호환용 인자, 결과에 영향 0) */
-  const r = Math.max(0, Math.min(0.999999, rng ? rng() : Math.random()));
-  const k = Math.min(WEAPON_CLASSES.length - 1, Math.floor(r * WEAPON_CLASSES.length));
-  return WEAPON_CLASSES[k];
+  /* 33.3차: 전용 무기 스마트 40% 드랍 보정 (창세의 신검 수집 자동 연동)
+     · 일반 파밍 구간: 현재 플레이 직업 40%, 나머지 3직업 각 20%
+     · 현재 직업이 이미 +9 유일 무기를 보유(genesisClassProgress(save)[cur])하면 미보유 타 직업 무기에 60% 가중치
+     · hc 가 직업 코드가 아니면 현재 선택 직업(heroClass()) 기준 */
+  const u = Math.max(0, Math.min(0.999999, rng ? rng() : Math.random()));
+  const cur = (typeof isWeaponClass === 'function' && isWeaponClass(hc)) ? hc : (typeof heroClass === 'function' ? heroClass() : 'knight');
+  const prog = (typeof genesisClassProgress === 'function' && typeof save !== 'undefined' && save) ? genesisClassProgress(save) : null;
+
+  /* 현재 직업이 이미 +9 유일 무기를 보유 중이면, 아직 못 맞춘 타 직업 무기에 가중치 부여 */
+  if (prog && prog[cur]) {
+    const missing = WEAPON_CLASSES.filter(function (c) { return !prog[c]; });
+    if (missing.length > 0 && u < 0.60) {
+      return missing[Math.floor((u / 0.60) * missing.length) % missing.length];
+    }
+    return WEAPON_CLASSES[Math.min(WEAPON_CLASSES.length - 1, Math.floor(u * WEAPON_CLASSES.length))];
+  }
+
+  /* 일반 파밍 구간: 현재 플레이 직업 40%, 나머지 3직업 각 20% */
+  if (u < 0.40) return cur;
+  const others = WEAPON_CLASSES.filter(function (c) { return c !== cur; });
+  const idx = Math.min(others.length - 1, Math.floor(((u - 0.40) / 0.60) * others.length));
+  return others[idx];
 }
 function weaponBadgeHtml(it, hc) {
   if (!it || it.slot !== 'weapon') return '';
@@ -3846,6 +3868,37 @@ function toggleRiftMode() {
   return true;
 }
 
+/* 33.3차: 지옥·불지옥·고단수 균열(25단+) 열기 비네팅 — 전투 중에만 표시(타이틀·수련장·수면 중 숨김)
+   · inferno(또는 riftTier >= 25): 붉은-주황 맥동 인셋 섀도우 · hell(또는 isRift): 은은한 주황 인셋 섀도우
+   · #ch33HeatVignette 는 pointer-events:none; z-index:50; position:fixed; inset:0 — 클릭·터치 방해 0 */
+function syncHellfireVignette() {
+  if (typeof document === 'undefined' || !document || typeof document.getElementById !== 'function') return;
+  let el = document.getElementById('ch33HeatVignette');
+  if (!el) {
+    if (!document.body || typeof document.createElement !== 'function') return;
+    el = document.createElement('div');
+    el.id = 'ch33HeatVignette';
+    el.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:50;display:none;transition:box-shadow 0.4s;';
+    document.body.appendChild(el);
+  }
+  if (!el.style) return;
+  const activeRun = (typeof run !== 'undefined' && run && run.alive && !run.isSandbox && !(typeof sleepState !== 'undefined' && sleepState && sleepState.active));
+  if (!activeRun) { el.style.display = 'none'; return; }
+  const dId = run.isRift ? ((run.riftTier >= 25) ? 'inferno' : 'hell') : (typeof difficultyOf === 'function' ? difficultyOf(run).id : 'normal');
+  if (dId === 'inferno') {
+    el.style.display = 'block';
+    el.style.boxShadow = 'inset 0 0 96px rgba(220,38,38,0.36), inset 0 0 28px rgba(251,146,60,0.22)';
+    el.style.animation = 'ch33PulseHeat 2.8s ease-in-out infinite';
+  } else if (dId === 'hell') {
+    el.style.display = 'block';
+    el.style.boxShadow = 'inset 0 0 68px rgba(234,88,12,0.22)';
+    el.style.animation = 'none';
+    el.style.opacity = '0.85';
+  } else {
+    el.style.display = 'none';
+  }
+}
+
 /* 33차: +11/+12 초월 연성 제물 탐색 — 가방 내 잠금 해제·동일 부위·동일 등급·무강화(+0) 여분 장비 */
 function transcendFodderIdx(sv, it) {
   if (!sv || !it) return -1;
@@ -4271,6 +4324,7 @@ function defaultSave() {
     genesis: { owned: false, equipped: false },   // 29차: 👑 태초 · 창세의 신검(계정 공용 — 4직업 전용 무기 전부 +9 유일 달성 시 해금)
     transcendPity: {},   // 33차: +11/+12 초월 연성 실패 누적 천장 (uid_next → 횟수)
     riftTier: 1, riftMode: false,   // 33차: 심연의 균열 최고 해금 단수(1~100) · 5분 속전속결 모드 토글
+    _prologueDone: false,   // 33.3차: 첫 판 30초 각성 프롤로그 계정당 최초 1회 잠금(구세이브 호환 — 없으면 normalizeSave 가 false)
   };
 }
 
@@ -4452,6 +4506,7 @@ function normalizeSave(o) {
     transcendPity: (o.transcendPity && typeof o.transcendPity === 'object' && !Array.isArray(o.transcendPity)) ? o.transcendPity : {},
     riftTier: isFiniteNum(o.riftTier) ? clamp(Math.floor(o.riftTier), 1, 100) : 1,
     riftMode: !!o.riftMode,
+    _prologueDone: !!o._prologueDone,   // 33.3차: 프롤로그 1회 잠금(구세이브에는 없음 → false 유지)
   };
 }
 
@@ -4972,8 +5027,10 @@ function recalc(run) {
       run.riftBossCount = 0;
       run.nextBossAt = 50;
       run.banner = { text: '🌀 심연의 균열 ' + run.riftTier + '단 개방!', sub: '제한시간 5:00 · 보스 5연속 토벌 시 다음 단수 해금!', kind: 'boss', dur: 2.8 };
-    } else if (typeof save !== 'undefined' && save && (save.clears || 0) === 0 && (run.time || 0) < 2) {
+    } else if (typeof save !== 'undefined' && save && !save._prologueDone && (save.clears || 0) === 0 && (run.time || 0) < 2) {
       run.prologueAwakeT = 30.0;
+      save._prologueDone = true;   // 33.3차: 계정당 최초 1회만 — 재도전 시 다시 켜지지 않게 영구 잠금
+      if (typeof persistSave === 'function') persistSave();
       run.banner = { text: '⚡ 고대 영웅의 힘 각성! (30초)', sub: '저주에 봉인되기 전 전성기의 힘을 체험하라!', kind: 'boss', dur: 3.0 };
     }
   }
@@ -5070,6 +5127,9 @@ function recalc(run) {
   if (run.prologueAwakeT && run.prologueAwakeT > 0) {
     p.atk *= 2.4; p.atkSpeed *= 1.85; p.critChance = Math.max(p.critChance, 0.55); p.speed *= 1.22;
   }
+  /* 33.3차: 기사 가시 갑옷 — 장착 중 받는 피해 추가 감소 Lv당 +2%p (상한 36%까지 안전 확장) */
+  const thLv33 = (run && run.lv && run.lv.thornsArmor) ? (run.lv.thornsArmor | 0) : 0;
+  if (thLv33 > 0 && p) p.dmgReduce = Math.min(0.36, (p.dmgReduce || 0) + 0.02 * thLv33);
   return p;
 }
 
@@ -5431,7 +5491,10 @@ function mobHpScale(t, D) { if (D && typeof D === 'object' && D.isRift) return C
 function enemyDamageMul(run) { const dr = difficultyOf(run).mobDmgReduce || 0; const mr = mapOf(run).defReduce || 0; return Math.max(0, (1 - dr) * (1 - mr)); }
 function bossHpScale(t, D) { if (D && typeof D === 'object' && D.isRift) return 9.5 * Math.pow(1.056, (D.riftTier || 1) - 1); const rt = sbRefOf(t, D); return (1 + (hardcoreCurve(rt) - 1) * CFG.BOSS_HP_CURVE) * difficultyOf(D).bossHp * mapOf(D).bossHpMul; }
 /* 매운맛 물량 보정: 초반은 정상 성장(1.0), 중반부터 서서히 낮춰 12분 Lv 45~52·골드 10,000~20,000G 유지 */
-function mobKillCurve(t) {
+function mobKillCurve(t, baseCurveOnly) {
+  /* 33.3차: 5분 심연의 균열은 골드·드랍 커브를 바닥값 0.62 로 고정 — 시간 경과에 따른 수입 저하 제거
+     (XP 는 baseCurveOnly=true 로 시간 커브를 그대로 사용해 기존 33차 '균열 XP ×3.6' 배율을 보존) */
+  if (!baseCurveOnly && typeof run !== 'undefined' && run && run.isRift) return 0.62;
   if (t < 60) return 0.82;
   if (t < 120) return 0.82 - (t - 60) * (0.24 / 60);    // 60s 0.82 → 120s 0.58
   if (t < 180) return 0.58 - (t - 120) * (0.24 / 60);   // 120s 0.58 → 180s 0.34
@@ -5441,7 +5504,7 @@ function mobKillCurve(t) {
 }
 /* 레벨 보정(역주행 방지): 이미 앞선 레벨은 개체 XP를 줄여 4직업 성장 격차를 줄인다 */
 function mobLevelDamp(level) { return level <= 18 ? 1 : Math.max(0.50, 1 - (level - 18) * 0.025); }
-function mobXpMul(t, level) { const base = CFG.MOB_XP_MUL * mobKillCurve(t) * mobLevelDamp(level != null ? level : 1); if (typeof run !== 'undefined' && run && run.isRift) return base * 3.6; return base; }   // 33차: 균열 XP ×3.6 가속
+function mobXpMul(t, level) { const base = CFG.MOB_XP_MUL * mobKillCurve(t, true) * mobLevelDamp(level != null ? level : 1); if (typeof run !== 'undefined' && run && run.isRift) return base * 3.6; return base; }   // 33차: 균열 XP ×3.6 가속 (33.3차: 골드·드랍 커브 바닥 0.62 와 분리 — XP 는 시간 커브 ×3.6 유지)
 function mobGoldMul(t, D) { return CFG.MOB_GOLD_MUL * mobKillCurve(t) * difficultyOf(D).gold; }     // 22차: 난이도 골드 ×1.0/1.85/3.1 (26차)
 function mobDropMul(t, D) { return CFG.MOB_DROP_MUL * mobKillCurve(t) * difficultyOf(D).drop; }     // 22차: 난이도 드랍 ×1.0/1.45/2.0 (26차)
 /* 매운맛 스폰 간격: 0~60s 0.55→0.48 · 60~180s 0.45→0.32 · 180~300s 0.30→0.22 · 300s+ 0.20→0.12
@@ -5485,7 +5548,14 @@ function pickWeighted(run, pool) {
   for (let i = 0; i < pool.length; i++) { r -= pool[i][1]; if (r <= 0) return pool[i][0]; }
   return pool[pool.length - 1][0];
 }
+const RIFT_EARLY_WEAK_MOBS = { goblin: 1, murloc: 1, fallen: 1, skeleton: 1, orc: 1, kobold: 1, spatoi: 1 };
+const RIFT_DEMON_POOL = ['cowwarrior', 'infernal', 'burningsoul', 'lycan', 'darkelf', 'troll'];
 function spawnMob(run, id, x, y, opts) {
+  /* 33.3차: 5분 심연의 균열 5단 이상 — 초반 약체 몹은 정예 지옥 악마 풀로 승격 */
+  if (run && run.isRift && (run.riftTier || 1) >= 5 && RIFT_EARLY_WEAK_MOBS[id]) {
+    const rr = run.rng ? run.rng() : Math.random();
+    id = RIFT_DEMON_POOL[Math.floor(rr * RIFT_DEMON_POOL.length) % RIFT_DEMON_POOL.length];
+  }
   const m = MOBS[id];
   const elite = !!(opts && opts.elite);
   const hpMul = ((opts && opts.hpMul) || 1) * mobHpScale(run.time, run) * (elite ? 2.2 : 1);
@@ -8513,7 +8583,7 @@ function updateHeroSkill(run, dt) {
     const ang = Math.atan2(near.y - p.y, near.x - p.x);
     p.aim = ang; p.facing = Math.cos(ang) < 0 ? -1 : 1;
     if (isEvo) {
-      const dmg = (p.atk * 2.55 + 12) * hgm * kmul;   // 32.2차: 데스블레이드 회오리 255% + 12 (설명·계산 일치)
+      const dmg = (p.atk * 3.10 + 18) * hgm * kmul;   // 33.3차: 데스블레이드 회오리 310% + 18 (설명·계산 일치)
       const list = queryEnemies(run, p.x, p.y, range, []);
       let healed = 0, hitAny = false, ehx = p.x + Math.cos(ang) * range * 0.6, ehy = p.y + Math.sin(ang) * range * 0.6;
       for (let i = 0; i < list.length; i++) {
@@ -11447,7 +11517,7 @@ const P10_ACTIVES = [
   { id: 'holyCross', name: '홀리 크로스', kind: 'sub', cls: 'knight', maxLv: 5, glyph: '✝', color: '#ffd166',
     desc(lv) { return '전방으로 황금 십자가 참격 발사(관통 · 크기 ' + holyCrossSize(lv) + ')' + (holyCrossCount(lv) > 1 ? ' · 양옆 보조 십자가 2발(각 50%)' : '') + (holyCrossEcho(lv) > 0 ? ' · 후속 거대 십자가 +40%' : '') + ' · 공격력 ' + Math.round(holyCrossMul(lv) * 100) + '% + ' + (5 * lv) + ' · 재사용 ' + holyCrossCd(lv).toFixed(1) + '초'; } },
   { id: 'thornsArmor', name: '가시 갑옷', kind: 'sub', cls: 'knight', maxLv: 5, glyph: '🦔', color: '#ff6a5a',
-    desc(lv) { return '반경 ' + thornsArmorRad(lv) + ' 안에 적이 있으면 ' + thornsArmorCd(lv).toFixed(1) + '초마다 붉은 강철 가시가 사방으로 튕기며 반사(피격 시 즉시 반사도 유지) · 공격력 ' + Math.round(thornsArmorMul(lv) * 100) + '% + ' + (4 * lv) + ' · 재사용 ' + thornsArmorCd(lv).toFixed(1) + '초'; } },
+    desc(lv) { return '피격 반사 강화 + 장착 중 받는 피해 추가 감소 +' + (2 * lv) + '%p · 1초마다 주변 철가시 파동'; } },
   { id: 'flameWave', name: '화염 검풍', kind: 'sub', cls: 'knight', maxLv: 5, glyph: '🔥', color: '#ff7a2a',
     desc(lv) { return (flameWaveHalf(lv) >= 0.9 ? '넓은' : '좁은') + ' 부채꼴 화염 검기 파동(사거리 ' + flameWaveRad(lv) + ' · 각도 ' + Math.round(flameWaveHalf(lv) * 2 * 180 / Math.PI) + '°) · 공격력 ' + Math.round(flameWaveMul(lv) * 100) + '% + ' + (5 * lv) + ' + 화상' + (flameWaveWaves(lv) > 1 ? ' · 2연타 파동(2파 55%)' : '') + ' · 재사용 ' + flameWaveCd(lv).toFixed(1) + '초'; } },
   { id: 'titanSlam', name: '거인의 강타', kind: 'sub', cls: 'knight', maxLv: 5, glyph: '💢', color: '#d8a15a',
@@ -12280,6 +12350,27 @@ function updatePatch10(run, dt) {
     if (run.thornsCd <= 0) {
       const near = nearestEnemy(run, p.x, p.y, thornsArmorRad(L.thornsArmor) * heroRangeMul(run, 'thornsArmor'));
       if (near) thornsBurst(run, L.thornsArmor);
+    }
+    /* 33.3차: 1초 쿨 철가시 파동 — 반경 95+6×Lv · 피해 atk×(0.55+0.18×Lv)+def×1.5
+       · 수면 모드에서는 counter FX 생략 · 본문 hurtEnemy 직접 호출(재귀/ReferenceError 0건 · special=true 기존 가시 패턴) */
+    if (run.alive) {
+      run._thornPulseCd = (run._thornPulseCd || 0) - dt;
+      if (run._thornPulseCd <= 0) {
+        run._thornPulseCd = 1.0;
+        const thLv = L.thornsArmor | 0;
+        const R = 95 + 6 * thLv;
+        const dmg = p.atk * (0.55 + 0.18 * thLv) + (p.def || 0) * 1.5;
+        if (!(typeof sleepState !== 'undefined' && sleepState && sleepState.active)) {
+          run.fx.push({ type: 'counter', x: p.x, y: p.y, r: R, t: 0, dur: 0.28, color: '#cbd5e1' });
+        }
+        const list = queryEnemies(run, p.x, p.y, R + 18, []);
+        for (let i = 0; i < list.length; i++) {
+          const m = list[i]; if (!m || m.dead) continue;
+          if (Math.hypot(m.x - p.x, m.y - p.y) <= R + m.r) {
+            hurtEnemy(run, m, dmg, Math.atan2(m.y - p.y, m.x - p.x), 45, 'melee', true);
+          }
+        }
+      }
     }
   }
   // ── 피의 안개: 이동 경로에 검붉은 안개 장판 ──
@@ -22792,7 +22883,12 @@ function wireInput() {
   });
   window.addEventListener('keyup', function (ev) { keys[ev.key.toLowerCase()] = false; });
   window.addEventListener('blur', function () { keys = {}; });
+  /* 33.3차: 모바일 전화·카톡 전환 등 백그라운드 진입/페이지 이탈 시 세이브 강제 백업 — 기존 바인딩에 통합(리스너 중복 0) */
+  const ch33SafeFlushSave = function () {
+    try { if (typeof persistSave === 'function' && typeof save !== 'undefined' && save) persistSave(); } catch (err) {}
+  };
   document.addEventListener('visibilitychange', function () {
+    if (document.hidden) ch33SafeFlushSave();   // 33.3차: 화면 숨김 순간 즉시 강제 저장(전화·카톡 전환 안전망)
     // 6차 패치: 절전 자동사냥 중 — 화면이 꺼지거나 앱을 내려도 즉시 저장, 돌아오면 놓친 시간만큼 따라잡기
     if (sleepState.active) {
       if (document.hidden) { if (run) commitRun(run, { bankOnly: true }); Bgm.suspend(); }
@@ -22806,6 +22902,7 @@ function wireInput() {
     if (document.hidden) Bgm.suspend(); else Bgm.resume();
   });
   window.addEventListener('pagehide', function () {
+    ch33SafeFlushSave();   // 33.3차: 페이지 이탈 순간 즉시 강제 저장
     if (mode === 'game' && run) { commitRun(run, { bankOnly: true }); if (sleepState.active) sleepReleaseWakeLock(); }
   });
 }
@@ -22835,6 +22932,7 @@ function initTitleEmbers() {
 }
 
 function frame(ts) {
+  syncHellfireVignette();   // 33.3차: 지옥·불지옥·고단수 균열 열기 비네팅 동기화(전투 중에만 표시)
   if (sleepState.active) { lastTs = 0; return; }   // 6차 패치: 절전 중 rAF 60fps 게임 루프·renderGame 완전 정지
   requestAnimationFrame(frame);
   if (!lastTs) lastTs = ts;
@@ -24979,6 +25077,11 @@ Object.assign(API, {
   RIFT_BOSS_POOL: RIFT_BOSS_POOL, currentRiftTier: currentRiftTier, isRiftModeOn: isRiftModeOn, syncRiftToggleUi: syncRiftToggleUi, toggleRiftMode: toggleRiftMode,
   transcendFodderIdx: transcendFodderIdx, forgeHintState: forgeHintState, refreshForgeHint: refreshForgeHint,
   mobXpMul: mobXpMul, updateBossSpawns: updateBossSpawns, itemEnhanceButtonsState: itemEnhanceButtonsState,
+});
+/* 33.3차 API: 카본 FINAL SEAL 7종 직접 통합 — 스마트 무기 드랍 · 가시 갑옷 파동/받피감 · 균열 승격/커브 · 열기 비네팅 · 프롤로그 1회 잠금 */
+Object.assign(API, {
+  mobKillCurve: mobKillCurve, syncHellfireVignette: syncHellfireVignette,
+  RIFT_EARLY_WEAK_MOBS: RIFT_EARLY_WEAK_MOBS, RIFT_DEMON_POOL: RIFT_DEMON_POOL,
 });
 if (typeof window !== 'undefined') window.__CH = API;
 
