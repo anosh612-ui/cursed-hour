@@ -92,6 +92,15 @@ button{font-family:inherit;color:inherit}
 @keyframes blink{50%{opacity:.25}}
 #bossHpBar{width:110px;height:4px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
 #bossHpBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff7a4d,#ffd257);border-radius:2px}
+#bossBadge.dual{padding:3px 12px 4px;gap:2px}
+#bossBadge.dual #bossName{font-size:11px}
+#bossBadge.dual #bossHpBar{width:128px;height:5px}
+#boss2Row{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:1px;width:128px;max-width:100%}
+#boss2Row.hidden{display:none}
+.boss2-line{font-size:9.5px;line-height:1.12;color:#ffc4b8}
+.boss2-line i{width:6px;height:6px;background:#ff8a5a}
+#boss2HpBar{width:128px;height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+#boss2HpBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5a4d,#ffb347);border-radius:2px}
 
 #banner{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%) scale(.9);pointer-events:none;text-align:center;
   font-family:var(--font-display);font-weight:900;font-size:27px;line-height:1.25;color:#ffe6b8;
@@ -1669,6 +1678,11 @@ button{font-family:inherit;color:inherit}
     <div id="bossBadge" class="hidden">
       <div class="boss-line"><i></i><span id="bossName">도살자</span></div>
       <div id="bossHpBar"><i id="bossHpFill"></i></div>
+      <!-- 38차: 불지옥 듀얼 보스 2마리 활성 시에만 표시되는 얇은 보조 체력바(하단) -->
+      <div id="boss2Row" class="hidden">
+        <div class="boss-line boss2-line"><i></i><span id="boss2Name">도살자</span></div>
+        <div id="boss2HpBar"><i id="boss2HpFill"></i></div>
+      </div>
     </div>
     <div id="banner"></div>
     <div id="toast"></div>
@@ -6213,8 +6227,8 @@ function updateMidBossSpawns(run) {
   const Dm = difficultyOf(run);
   if (run.nextMidAt == null) { run.nextMidAt = (Dm.midFirst != null ? Dm.midFirst : CFG.MIDBOSS_FIRST); run.midIdx = 0; }
   if (run.time + 1e-9 < run.nextMidAt) return;
-  // 최종 보스 살게라스전(3막 소환 포함)에는 중간 보스가 끼어들지 않는다
-  if (run.boss && (run.boss.id === CFG.CLEAR_BOSS || run.boss.final)) { run.nextMidAt = run.time + 15; return; }
+  // 최종 보스 살게라스전(3막 소환 포함)에는 중간 보스가 끼어들지 않는다 (38차: 듀얼 보스 중 한 마리라도 최종 보스면 동일)
+  { const lbM = liveBossesOf(run); for (let i = 0; i < lbM.length; i++) if (lbM[i].id === CFG.CLEAR_BOSS || lbM[i].final) { run.nextMidAt = run.time + 15; return; } }
   let alive = 0; for (let i = 0; i < run.enemies.length; i++) if (run.enemies[i].isMidBoss && !run.enemies[i].dead) alive++;
   const n = ((run.midIdx % 3 === 1) && Dm.midPair !== false) ? 2 : 1;    // 1~2마리씩 (31.2차: 보통은 1마리씩)
   const midMax = (Dm.midMax != null) ? Dm.midMax : CFG.MIDBOSS_MAX;
@@ -6230,9 +6244,12 @@ function updateMidBossSpawns(run) {
 }
 
 /* ---------- 보스 릴레이 ---------- */
-function spawnBoss(run, id, hpMul) {
+function spawnBoss(run, id, hpMul, opts) {
   const b = BOSSES[id]; const p = run.player;
-  const a = run.rng() * TAU; const dist = Math.round(250 / CFG.WORLD_ZOOM);   // 줌아웃전과 같은 화면 거리감(250px) 유지
+  /* 38차: 듀얼 보스 2번째는 주 보스 정반대 지정 각도(opts.angle)로 스폰 · 초기 공격 타이머 엇박자(opts.stagger) */
+  const a = (opts && opts.angle != null) ? opts.angle : run.rng() * TAU;
+  const dist = Math.round(250 / CFG.WORLD_ZOOM);   // 줌아웃전과 같은 화면 거리감(250px) 유지
+  const stagger = (opts && opts.stagger) ? opts.stagger : 0;
   const Db = difficultyOf(run);
   const mul = (hpMul || 1) * bossHpScale(run.time, run);
   const e = {
@@ -6240,13 +6257,15 @@ function spawnBoss(run, id, hpMul) {
     x: p.x + Math.cos(a) * dist, y: p.y + Math.sin(a) * dist,
     r: b.r, hp: b.hp * mul, maxHp: b.hp * mul, atk: b.atk * CFG.BOSS_ATK_MUL * bossAtkScale(run.time, run), speed: b.speed, xp: b.xp, gold: b.gold * CFG.BOSS_GOLD_MUL * Db.gold * tempoGoldK(run), color: b.aura, aura: b.aura, aura2: b.aura2,
     kbx: 0, kby: 0, slowT: 0, slowF: 0, shieldCd: 0, flash: 0, dead: false, face: 1, aim: a, tier: b.tier, stunT: 0,
-    patternIdx: 0, attackCd: 1.3 * Db.bossCd, winding: false, cast: null, spiral: null, contactCd: 0, atkCd: 0,
+    patternIdx: 0, attackCd: 1.3 * Db.bossCd + stagger, winding: false, cast: null, spiral: null, contactCd: 0, atkCd: 0,
     rootT: 0, rootDps: 0, curseT: 0, curseAmp: 0,
   };
-  // 15차: 최종 끝판왕 살게라스 4막 탄막전 상태 초기화
-  if (id === CFG.CLEAR_BOSS) e.hal = { act: 1, cd: 2.2 * Db.bossCd, patIdx: 0, queue: [], spiral: null, callDone: false, phaseT: 0 };
+  // 15차: 최종 끝판왕 살게라스 4막 탄막전 상태 초기화 (38차: 2번째 보스면 엇박자 stagger 반영)
+  if (id === CFG.CLEAR_BOSS) e.hal = { act: 1, cd: 2.2 * Db.bossCd + stagger, patIdx: 0, queue: [], spiral: null, callDone: false, phaseT: 0 };
   run.enemies.push(e);
-  run.boss = e;
+  /* 38차: 듀얼 2번째 보스는 살아 있는 주 보스(run.boss)를 덮어쓰지 않는다 — 주 보스가 없을 때만 주 보스가 된다 */
+  if (!opts || !opts.secondary) run.boss = e;
+  else if (!run.boss || run.boss.dead) run.boss = e;
   run.bossLog.push({ t: run.time, id: id });
   // 매운맛: 보스 등장 포효 — 주변 잡몹을 바깥으로 날려 보내 보스전의 무대를 만든다(밀려난 잡몹은 잠시 얼어붙는다)
   for (let i = 0; i < run.enemies.length; i++) {
@@ -6264,6 +6283,8 @@ function spawnBoss(run, id, hpMul) {
   run.banner = b.final
     ? { text: '👑 ' + b.name + ' 강림!', sub: b.title + ' — 최종 결전', kind: 'boss', dur: 2.2 }
     : { text: '⚠️ ' + b.name + ' 등장!', sub: (b.title || '보스 경고') + ' — 예고 표시를 보고 피하라', kind: 'boss', dur: 2.0 };
+  /* 38차: 불지옥 듀얼 보스 2번째 — 정반대에서 덮쳐오는 양면 협공 배너 */
+  if (opts && opts.dual) run.banner = { text: '⚠️ ' + b.name + ' 등장!', sub: '⚔️ 양면 협공 — 정반대에서 덮쳐오는 두 번째 보스!', kind: 'boss', dur: 2.0 };
   run.camShake = Math.max(run.camShake || 0, b.final ? 10 : 6);
   sfx('bossWarn');
   return e;
@@ -6288,6 +6309,69 @@ function spawnBossAdd(run, id, hpAbs) {
   return e;
 }
 
+/* ---------- 38차: 불지옥(inferno) 전용 듀얼 보스 양면 협공 헬퍼 (최대 2마리) ---------- */
+const DUAL_BOSS_MAX = 2;               // 동시 활성 최대 2마리
+const DUAL_BOSS_MIN_SEP = 180;         // 두 보스 최소 이격 거리(px) — 이보다 가까우면 약한 반발력
+const DUAL_BOSS_OPP_JITTER = 0.87;     // 정반대 180° ± 25°(±0.435rad) 샌드위치 각도 지터
+const DUAL_BOSS_STAGGER_MIN = 1.2;     // 2번째 보스 초기 공격 타이머 오프셋 1.2~1.8초 엇박자
+const DUAL_BOSS_STAGGER_RANGE = 0.6;
+
+/* 살아 있는 스케줄 보스 목록(부활체 isAdd · 분신 제외, 최대 2마리) */
+function liveBossesOf(run) {
+  const out = [];
+  if (!run || !run.enemies || !run.enemies.length) return out;
+  /* 빠른 경로: 듀얼 대상이 아닌 난이도(보통·지옥·수련장·균열)는 기존처럼 run.boss 하나만 확인 */
+  if (!isDualBossRun(run)) {
+    if (run.boss && !run.boss.dead && run.boss.isBoss && !run.boss.isAdd) out.push(run.boss);
+    return out;
+  }
+  for (let i = 0; i < run.enemies.length; i++) {
+    const e = run.enemies[i];
+    if (!e || e.dead || !e.isBoss || e.isAdd) continue;
+    out.push(e);
+  }
+  return out;
+}
+function liveBossById(run, id) {
+  if (!run || !run.enemies) return null;
+  for (let i = 0; i < run.enemies.length; i++) {
+    const e = run.enemies[i];
+    if (e && !e.dead && e.isBoss && !e.isAdd && e.id === id) return e;
+  }
+  return null;
+}
+/* 38차: 불지옥(inferno) 일반 런 전용 — 수련장(isSandbox)·심연의 균열(isRift)은 기존 1마리 유지 */
+function isDualBossRun(run) {
+  if (!run || run.isSandbox || run.isRift) return false;
+  return difficultyOf(run).id === 'inferno';
+}
+/* 주 보스 b1 → 플레이어 p 를 잇는 각도의 정반대(180°) — 여기에 ± 25° 지터를 더해 샌드위치 스폰 */
+function dualBossOppAngle(b1, p) {
+  return Math.atan2(b1.y - p.y, b1.x - p.x) + Math.PI;
+}
+/* 38차: 두 보스가 180px 이하로 가까워지면 약한 반발력으로 겹침 방지 (속박된 보스는 밀리지 않음) */
+function separateDualBosses(run, dt) {
+  if (!run || !run.enemies) return 0;
+  let a = null, b = null;
+  for (let i = 0; i < run.enemies.length; i++) {
+    const e = run.enemies[i];
+    if (!e || e.dead || !e.isBoss || e.isAdd) continue;
+    if (!a) a = e; else if (!b) { b = e; break; }
+  }
+  if (!a || !b) return 0;
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const raw = Math.hypot(dx, dy);
+  const d = raw || 0.001;
+  if (d >= DUAL_BOSS_MIN_SEP) return 0;
+  const nx = raw > 0.01 ? dx / d : 1, ny = raw > 0.01 ? dy / d : 0;   // 완전히 겹친 예외 상황은 수평으로 분리
+  const push = Math.min((DUAL_BOSS_MIN_SEP - d) * 8 * dt, 360 * dt);   // 프레임당 최대 360px/s · 겹칠수록 부드럽게 강해짐
+  const aRoot = a.rootT > 0, bRoot = b.rootT > 0;
+  if (!aRoot && !bRoot) { a.x -= nx * push * 0.5; a.y -= ny * push * 0.5; b.x += nx * push * 0.5; b.y += ny * push * 0.5; }
+  else if (!aRoot) { a.x -= nx * push; a.y -= ny * push; }
+  else if (!bRoot) { b.x += nx * push; b.y += ny * push; }
+  return DUAL_BOSS_MIN_SEP - d;
+}
+
 function updateBossSpawns(run) {
   if (run.isSandbox) return;   // 32차: 수련장은 보스 타임라인 자동 스폰 없음
   /* 33차: 심연의 균열 — 50초 첫 보스, 격파 후 48초 간격으로 보스 5연속 (5번째는 살게라스) */
@@ -6300,7 +6384,13 @@ function updateBossSpawns(run) {
     spawnBoss(run, bossId, 1);
     return;
   }
-  if (run.boss) return;
+  /* 38차: 불지옥(inferno) 전용 듀얼 보스 — 최대 2마리 동시 활성 (보통·지옥은 기존처럼 1마리) */
+  const dual = isDualBossRun(run);
+  let live = null;
+  if (dual) {
+    live = liveBossesOf(run);
+    if (live.length >= DUAL_BOSS_MAX) return;   // 이미 2마리 생존 → 3번째는 보류 (nextBossIdx·nextBossAt 유지)
+  } else if (run.boss) return;
   if (run.time + 1e-9 < run.nextBossAt) return;
   let id, hpMul = 1;
   if (run.nextBossIdx < BOSS_SCHEDULE.length) {
@@ -6313,7 +6403,15 @@ function updateBossSpawns(run) {
   run.nextBossIdx++;
   if (run.nextBossIdx < BOSS_SCHEDULE.length) run.nextBossAt = BOSS_SCHEDULE[run.nextBossIdx].t;
   else run.nextBossAt = run.time + 82;   // 34.2차: 15분 템포 — 무한 순환 간격도 120 → 82초(×900/1320)
-  spawnBoss(run, id, hpMul);
+  /* 38차: 살아 있는 주 보스가 있으면 그 정반대(180° ± 25°) 샌드위치 스폰 + 초기 공격 타이머 1.2~1.8초 엇박자 */
+  let opts = null;
+  if (dual && live.length >= 1) {
+    const p = run.player;
+    const b1 = (run.boss && !run.boss.dead) ? run.boss : live[0];
+    const opp = dualBossOppAngle(b1, p) + (run.rng() - 0.5) * DUAL_BOSS_OPP_JITTER;
+    opts = { secondary: true, dual: true, angle: opp, stagger: DUAL_BOSS_STAGGER_MIN + run.rng() * DUAL_BOSS_STAGGER_RANGE };
+  }
+  spawnBoss(run, id, hpMul, opts);
 }
 
 /* ---------- 7차 대격변: 중간 보스 AI (오우거 · 드레이크) ---------- */
@@ -6612,6 +6710,7 @@ function updateEnemies(run, dt) {
     if (d < e.r + p.r + 2 && e.atkCd <= 0) { damagePlayer(run, e.atk); e.atkCd = 0.85; }
   }
   separateEnemies(run, dt);
+  separateDualBosses(run, dt);   // 38차: 불지옥 듀얼 보스 — 180px 이하로 가까워지면 약한 반발력으로 겹침 방지
 }
 
 function separateEnemies(run, dt) {
@@ -8362,8 +8461,11 @@ function raidAvoidInput(run, acc, opts) {
     }
     else if (h.type === 'prison_ring') { const dx = p.x - h.x, dy = p.y - h.y, d = Math.hypot(dx, dy) || 1; if (d < h.r + 4) { const ex = h.x + Math.cos(h.gapAng) * (h.r + 54), ey = h.y + Math.sin(h.gapAng) * (h.r + 54); add(ex - p.x, ey - p.y, 4.8); } }
   }
-  const boss = run.boss;
-  if (boss && !boss.dead && boss.shielded && boss.totems) {
+  /* 38차: 듀얼 보스 — 살아 있는 보스마다 무적 쉴드 토템 힌트 */
+  const bossesHint = liveBossesOf(run);
+  for (let bi = 0; bi < bossesHint.length; bi++) {
+    const boss = bossesHint[bi];
+    if (!boss.shielded || !boss.totems) continue;
     let best = null, bd = 1e9;
     for (let i = 0; i < boss.totems.length; i++) { const t = boss.totems[i]; if (!t || t.dead) continue; const d = Math.hypot(t.x - p.x, t.y - p.y); if (d < bd) { bd = d; best = t; } }
     if (best && baseD < 0.2) add(best.x - p.x, best.y - p.y, 1.8);
@@ -8935,7 +9037,12 @@ function killEnemy(run, e) {
     addOrb(run, e.x, e.y, e.xp);
     if (bg > 0) addCoin(run, e.x, e.y, bg);
     const def = BOSSES[e.id];
-    if (run.boss === e) run.boss = null;
+    if (run.boss === e) {
+      /* 38차: 듀얼 보스 — 주 보스 격파 시 살아 있는 다른 보스를 즉시 주 보스로 승계 (0마리일 때만 null) */
+      let nextB = null;
+      for (let i = 0; i < run.enemies.length; i++) { const o = run.enemies[i]; if (o && o !== e && !o.dead && o.isBoss && !o.isAdd) { nextB = o; break; } }
+      run.boss = nextB;
+    }
     run.bossKills++;
     if (e.cloning > 0) collapseClones(run, e);   // 17차: 분신술 분신 정리
     if (e.totems) { for (let ti = 0; ti < e.totems.length; ti++) { const tt = e.totems[ti]; if (tt && !tt.dead) tt.dead = true; } e.totems = null; e.shielded = false; }   // 17차: 수호 토템 정리
@@ -20289,7 +20396,7 @@ function drawCutin(c, run) {
 
 /* 7차: 할파스 4막 `암흑 일식` — 화면이 어두워지며 붉은 눈·균열·탄막만 선명하게 빛난다 */
 function drawHalpasEclipse(c, run, q, camX, camY, Z) {
-  const b = run.boss; if (!b || b.dead) return;
+  const b = liveBossById(run, CFG.CLEAR_BOSS); if (!b) return;   // 38차: 살게라스가 2번째 보스여도 암흑 일식 표시
   c.fillStyle = 'rgba(4,1,8,0.66)'; c.fillRect(0, 0, VW, VH);
   const bx = (b.x - camX) * Z, by = (b.y - camY) * Z;
   const rad = 280 * Z;
@@ -20354,7 +20461,7 @@ function renderGame() {
   c.restore();
   c.setTransform(DPR, 0, 0, DPR, 0, 0);
   // 7차: 할파스 4막 암흑 일식 · 화면 플래시 · 1.6초 거대 보스 컷인
-  const halB = (run.boss && !run.boss.dead && run.boss.id === CFG.CLEAR_BOSS) ? run.boss : null;
+  const halB = liveBossById(run, CFG.CLEAR_BOSS);   // 38차: 듀얼 보스 중 살게라스가 2번째여도 4막 암흑 일식 표시
   if (halB && halB.hal && halB.hal.act >= 4) drawHalpasEclipse(c, run, q, camX, camY, Z);
   if (run.halFlash > 0) { c.fillStyle = 'rgba(150,12,30,' + (0.42 * clamp(run.halFlash / 0.7, 0, 1)).toFixed(3) + ')'; c.fillRect(0, 0, VW, VH); }
   // 22차: 저스트 회피 화면 테두리 플래시 — 황금/시안 글로우
@@ -23105,11 +23212,22 @@ function updateHud() {
   $('xpFill').style.width = (clamp(run.xp / run.xpNext, 0, 1) * 100).toFixed(1) + '%';
   $('timer').textContent = fmtTime(run.time);
   const badge = $('bossBadge');
-  if (run.boss && !run.boss.dead) {
+  /* 38차: 불지옥 듀얼 보스 — 1마리면 기존 단일 체력바 그대로, 2마리일 때만 얇은 2줄(상단=주 보스 · 하단=보조) 미니 체력바 */
+  const liveB = liveBossesOf(run);
+  if (liveB.length) {
+    const bPri = (run.boss && !run.boss.dead) ? run.boss : liveB[0];
+    const bSec = liveB.length > 1 ? (liveB[0] === bPri ? liveB[1] : liveB[0]) : null;
     badge.classList.remove('hidden');
-    $('bossName').textContent = run.boss.name;
-    $('bossHpFill').style.width = (clamp(run.boss.hp / run.boss.maxHp, 0, 1) * 100).toFixed(1) + '%';
-  } else badge.classList.add('hidden');
+    badge.classList.toggle('dual', !!bSec);
+    $('bossName').textContent = bPri.name;
+    $('bossHpFill').style.width = (clamp(bPri.hp / bPri.maxHp, 0, 1) * 100).toFixed(1) + '%';
+    const row2 = $('boss2Row');
+    if (bSec) {
+      row2.classList.remove('hidden');
+      $('boss2Name').textContent = bSec.name;
+      $('boss2HpFill').style.width = (clamp(bSec.hp / bSec.maxHp, 0, 1) * 100).toFixed(1) + '%';
+    } else row2.classList.add('hidden');
+  } else { badge.classList.add('hidden'); badge.classList.remove('dual'); }
   const pb = $('potionBtn');
   $('potionCount').textContent = String(run.potions.count);
   const cdPct = run.potions.cd > 0 ? (run.potions.cd / CFG.POTION_CD) * 100 : 0;
@@ -27396,6 +27514,9 @@ const API = {
   healPoolCap: healPoolCap, spendHealPool: spendHealPool,
   addXp: addXp, produceChoices: produceChoices, decorateChoice: decorateChoice, applyUpgrade: applyUpgrade, checkEvolution: checkEvolution,
   mergeOrbs: mergeOrbs, spawnMob: spawnMob, spawnMobFromPool: spawnMobFromPool, spawnBoss: spawnBoss, damagePlayer: damagePlayer,
+  /* 38차: 불지옥 듀얼 보스 API */
+  updateBossSpawns: updateBossSpawns, liveBossesOf: liveBossesOf, liveBossById: liveBossById, isDualBossRun: isDualBossRun, separateDualBosses: separateDualBosses, dualBossOppAngle: dualBossOppAngle,
+  DUAL_BOSS_MAX: DUAL_BOSS_MAX, DUAL_BOSS_MIN_SEP: DUAL_BOSS_MIN_SEP, DUAL_BOSS_OPP_JITTER: DUAL_BOSS_OPP_JITTER, DUAL_BOSS_STAGGER_MIN: DUAL_BOSS_STAGGER_MIN, DUAL_BOSS_STAGGER_RANGE: DUAL_BOSS_STAGGER_RANGE,
   hurtEnemy: hurtEnemy, killEnemy: killEnemy, usePotion: usePotion, checkClear: checkClear, continueRun: continueRun,
   startBossAttack: startBossAttack, resolveHazard: resolveHazard, buildHash: buildHash, queryEnemies: queryEnemies, nearestEnemy: nearestEnemy,
   exportCode: exportCode, importCode: importCode, validateSave: validateSave, normalizeSave: normalizeSave, defaultSave: defaultSave,
