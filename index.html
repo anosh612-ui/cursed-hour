@@ -176,6 +176,11 @@ button{font-family:inherit;color:inherit}
 .mpill:active{transform:scale(.96)}
 .mpill.sel{border-color:var(--gold);background:linear-gradient(180deg,#3c3218,#1d1709);color:#ffe6ae;box-shadow:0 0 0 1px rgba(230,194,122,.5)}
 .mpill.locked{color:#7f9386;border-color:#263d33;background:rgba(8,16,12,.7)}
+.maps.rift-on{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mpill.riftpill{color:#e9d5ff;border-color:#6d4aa8;background:linear-gradient(180deg,rgba(44,24,74,.92),rgba(18,10,32,.92));font-size:10px;letter-spacing:-.02em}
+.mpill.riftpill.sel{border-color:#c084fc;background:linear-gradient(180deg,#4c1d95,#2a1250);color:#f7edff;box-shadow:0 0 0 1px rgba(192,132,252,.65),0 0 12px rgba(168,85,247,.35)}
+.mpill[hidden]{display:none}
+.fsetres{padding:5px 8px;border-radius:9px;border:1px solid rgba(253,224,71,.45);background:rgba(60,44,14,.45);color:#ffe6ae;font-size:11px;font-weight:800;line-height:1.35;text-align:center;word-break:keep-all}
 .maphint{margin:-5px 0 0;text-align:center;font-size:9.5px;line-height:1.3;color:#93a899;word-break:keep-all}
 .maphint.lock{color:#e0a86a}
 .hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -315,7 +320,11 @@ button{font-family:inherit;color:inherit}
 .coderow .pbtn{flex:1;min-height:46px;font-size:14px}
 
 /* ============ 장비 · 강화 · 합성 허브 ============ */
-.forge-link{display:inline-flex;align-items:center;gap:5px;color:#ffd98a;text-decoration:none;white-space:nowrap}
+.forge-link{display:inline-flex;align-items:center;gap:4px;color:#ffe6ae;text-decoration:none;white-space:nowrap;font-size:12.5px;font-weight:800;padding:0 10px;border-radius:999px;border:1px solid rgba(230,194,122,.55);background:linear-gradient(180deg,rgba(60,44,14,.92),rgba(24,17,6,.92));letter-spacing:-.01em}
+.forge-link.fg-pulse{animation:fgpulse 1.7s ease-in-out infinite}
+@keyframes fgpulse{0%,100%{box-shadow:0 0 0 1px rgba(230,194,122,.35),0 0 0 0 rgba(253,224,71,0);border-color:rgba(230,194,122,.55)}50%{box-shadow:0 0 0 1px rgba(253,224,71,.9),0 0 14px 2px rgba(253,224,71,.5);border-color:#fde047}}
+.fgdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4d4f;box-shadow:0 0 0 1px rgba(255,255,255,.55),0 0 8px #ff4d4f;flex:0 0 8px}
+.fgdot.off{display:none}
 .fgbadge{display:inline-block;min-width:19px;padding:1px 5px;border-radius:9px;background:#3b2a10;border:1px solid #93712f;color:#ffe2a0;font:700 11px/14px var(--font-num);text-align:center}
 #forgeScreen{background:rgba(3,7,5,.9);z-index:30}
 .forge-panel{max-width:430px;padding:11px 10px 11px;gap:7px;max-height:100%;overflow:hidden;margin:auto}
@@ -354,6 +363,31 @@ button{font-family:inherit;color:inherit}
 
 /* 짧은 화면(≤720px / ≤620px): 타이틀 한 화면에 들어오도록 압축 */
 @media (max-height: 720px){
+  #titleScreen{padding-bottom:calc(var(--safe-b) + 12px)}
+  .title-wrap{gap:2px}
+  .emblem{width:20px;height:20px;font-size:16px}
+  #titleScreen h1{font-size:30px}
+  .stat{padding:3px 4px 3px}
+  .stat b{font-size:16px}
+  .hero-grid{gap:6px}
+  .hcard{padding:5px 5px 5px}
+  .hcard .hstage{height:36px}
+  .hcard .hstage img{height:36px}
+  .hcard .hname{font-size:16px}
+  .hcard .hrole{display:none}
+  .hcard .hsub{display:none}
+  .hcard .hpass{margin-top:2px;padding:1px 4px}
+  .tagline{font-size:10px;margin-top:3px}
+  .mpill{min-height:42px}
+  .title-wrap{gap:1px}   /* 29차: 3맵·드랍 힌트 2줄 압축 대응 */
+  .dpill{min-height:34px}
+  .dpill i{font-size:7.5px}
+  .maphint{font-size:9px;line-height:1.25;margin-top:-4px}
+  .diffhint{font-size:8.5px;line-height:1.25;margin-top:-3px}
+  .startbtn{min-height:46px;font-size:19px}
+}
+@media (min-height: 720.01px) and (max-height: 760px){
+  /* 33차: 360×740 등 18.5:9 안드로이드에서도 타이틀 한 화면 — 721~760px 구간에 압축 타이틀 규칙 동일 적용 */
   #titleScreen{padding-bottom:calc(var(--safe-b) + 12px)}
   .title-wrap{gap:2px}
   .emblem{width:20px;height:20px;font-size:16px}
@@ -1434,10 +1468,11 @@ button{font-family:inherit;color:inherit}
           <span class="hpass">12킬 소환 · 처치 회복 · 소환+8%</span>
         </button>
       </div>
-      <div class="maps" id="mapRow" role="radiogroup" aria-label="사냥터 선택">
+      <div class="maps" id="mapRow" role="radiogroup" aria-label="사냥터·모드 선택">
         <button class="mpill sel" type="button" data-map="normal">일반맵</button>
         <button class="mpill locked" type="button" data-map="island">🔒 말하는 섬</button>
         <button class="mpill locked" type="button" data-map="tower">🔒 오만의 탑</button>
+        <button class="mpill riftpill" id="riftToggleBtn" type="button" aria-pressed="false" hidden style="display:none" title="심연의 균열 — 5분 속전속결">🌀 심연의 균열 1단</button>
       </div>
       <p class="maphint" id="mapHint">일반맵 · 몹 HP×1.0·공×1.0·방어 0% | 보상 골드·주문서·장비 ×1.0</p>
       <div class="diffs" id="diffRow" role="radiogroup" aria-label="난이도 선택">
@@ -1448,7 +1483,7 @@ button{font-family:inherit;color:inherit}
       <p class="diffhint" id="diffHint">보통 — 몹×0.85·공×0.78·보스×0.72·골드×1.0·물량×0.66 · 드랍 전설 0.3% · 보스 ×6</p>
       <button id="startBtn" class="startbtn" type="button">모험 시작</button>
       <div class="title-foot">
-        <button id="forgeBtn" class="linkbtn forge-link" type="button">⚔️ 장비 · 강화 · 합성 <b id="forgeBadge" class="fgbadge">0</b></button>
+        <button id="forgeBtn" class="linkbtn forge-link" type="button" aria-label="장비·강화">⚒️ 장비·강화 <i id="forgeDot" class="fgdot off" aria-hidden="true"></i><b id="forgeBadge" class="fgbadge">0</b></button>
         <button id="codeBtn" class="linkbtn" type="button">저장 코드</button>
         <span class="foot-note">살게라스를 쓰러뜨려라</span>
       </div>
@@ -3023,10 +3058,10 @@ const MAPS = {
   },
   tower: {
     id: 'tower', name: '오만의 탑', short: '오만의 탑', role: '장비·엔드게임 결전 성지!', tint: 'rgba(34,24,108,0.38)', shade: 0.26,
-    goldMul: 4.5, scrollMul: 1.8, itemMul: 5.0, blessedMul: 2.0, eggMul: 1.0, dustMul: 2.0, mythicMul: 5.0, coopBossDmgMul: 2.5,
+    goldMul: 4.5, scrollMul: 1.8, itemMul: 2.0, blessedMul: 2.0, eggMul: 1.0, dustMul: 2.0, mythicMul: 2.0, coopBossDmgMul: 2.5,
     mobHpMul: 2.8, mobAtkMul: 1.60, bossHpMul: 3.2, defReduce: 0.16, highGrade: 1.0,
     particle: 'rune', color: '#ffe08a',
-    desc: '몹 HP×2.8·공×1.60·보스 HP×3.2·방어 +16% | 골드×4.5·주문서×1.8·장비×5·축복×2·가루/조각×2·신화/유일×5·협동 보스 딜×2.5',
+    desc: '몹 HP×2.8·공×1.60·보스 HP×3.2·방어 +16% | 골드×4.5·주문서×1.8·장비×2.0·신화/유일×2.0·협동 보스 딜×2.5',
     unlockText: '말하는 섬 클리어 또는 총 클리어 3회',
   },
 };
@@ -3139,9 +3174,21 @@ function weaponBadgeHtml(it, hc) {
     escHtml(WEAPON_CLASS_NAME[cls]) + '</span>';
 }
 function weaponBonusHtml(it, hc) {
-  if (!weaponClassMatches(it, hc)) return '';
-  if (it.genesis) return '<span class="wbonus">👑 태초 공용! 공격력 +' + WEAPON_GENESIS_BONUS_PCT + '% (주공격력 ×1.30)</span>';
-  return '<span class="wbonus">⚔️ 직업 일치! 공격력 +' + WEAPON_CLASS_BONUS_PCT + '%</span>';
+  if (!it || it.slot !== 'weapon') return '';
+  let base = '';
+  if (weaponClassMatches(it, hc)) {
+    if (it.genesis) base = '<span class="wbonus">👑 태초 공용! 공격력 +' + WEAPON_GENESIS_BONUS_PCT + '% (주공격력 ×1.30)</span>';
+    else base = '<span class="wbonus">⚔️ 직업 일치! 공격력 +' + WEAPON_CLASS_BONUS_PCT + '%</span>';
+  }
+  /* 33차: 신화·유일·태초 무기 고유 스킬 변형 각인 표시 */
+  const cls = it.genesis ? (hc || heroClass()) : weaponDisplayClass(it, hc);
+  const g = it.genesis ? 6 : (it.grade | 0);
+  if (g >= 5 && WEAPON_ASPECTS[cls] && WEAPON_ASPECTS[cls][g]) {
+    const asp = WEAPON_ASPECTS[cls][g];
+    base += '<div style="margin-top:3px;color:#fde047;font-size:11px;line-height:1.35;">✦ 고유 각인 [' +
+      asp.name + (it.genesis ? ' · 태초 강화' : '') + ']: ' + asp.desc + '</div>';
+  }
+  return base;
 }
 /* 28.2차: 등급 서열 절대 보장 — 부가 옵션은 `base × 등급 밴드`로 롤한다.
    밴드는 등급 사이에 빈틈이 있어 `하위 등급 최고 롤 < 상위 등급 최소 롤`이 항상 성립(역전 0건).
@@ -3383,8 +3430,8 @@ const GRADE_WEIGHTS = {   // 12차 하드코어: 전설·영웅을 한 번 더 �
    · 불지옥: 전설 1.20% · 신화 0.35% · 유일 0.05% */
 const DIFF_DROP = {
   normal:  { id: 'normal',  maxGrade: 4, topName: '전설', topRate: 0.0030, rates: { 4: 0.0030 }, eliteBonus: 2.2, bossBonus: 6, recommend: '입문' },
-  hell:    { id: 'hell',    maxGrade: 5, topName: '신화', topRate: 0.0015, rates: { 4: 0.0065, 5: 0.0015 }, eliteBonus: 2.2, bossBonus: 6, recommend: '+9 전설 권장' },
-  inferno: { id: 'inferno', maxGrade: 6, topName: '유일', topRate: 0.0005, rates: { 4: 0.0120, 5: 0.0035, 6: 0.0005 }, eliteBonus: 2.2, bossBonus: 6, recommend: '+9 신화 권장' },
+  hell:    { id: 'hell',    maxGrade: 5, topName: '신화', topRate: 0.0012, rates: { 4: 0.0060, 5: 0.0012 }, eliteBonus: 2.2, bossBonus: 6, recommend: '+9 전설 권장' },
+  inferno: { id: 'inferno', maxGrade: 6, topName: '유일', topRate: 0.00018, rates: { 4: 0.0110, 5: 0.0022, 6: 0.00018 }, eliteBonus: 2.2, bossBonus: 6, recommend: '+9 신화 권장' },
 };
 function diffDropOf(diffId) {
   const id = (typeof diffId === 'string') ? diffId : ((diffId && diffId.id) || 'normal');
@@ -3400,7 +3447,7 @@ const ENH_SUCCESS = [1.0, 0.92, 0.84, 0.76, 0.68, 0.58, 0.45, 0.36, 0.27, 0.18];
 const ENH_BLESSED_JUMP = [0.60, 0.30, 0.10];   // 축복: +1 / +2 / +3
 const ENH_MAX = 10;
 const SYNTH_RATE = [0.80, 0.60, 0.40, 0.25, 0.03, 0.008];   // 11차 한 달 린저씨 공식: 전설→신화 3% · 신화→유일 0.8%
-const SYNTH_PITY = [0, 0, 0, 4, 30, 60];        // 11차 한 달 린저씨 공식: 영웅→전설 4 · 전설→신화 30 · 신화→유일 60
+const SYNTH_PITY = [0, 0, 0, 4, 30, 45];        // 11차 한 달 린저씨 공식: 영웅→전설 4 · 전설→신화 30 · 신화→유일 60 → 33차 45회로 완화
 const DISMANTLE = {
   gold:   [30, 70, 150, 280, 460, 700, 1000],
   dust:   [2, 5, 10, 18, 30, 50, 80],
@@ -3529,48 +3576,56 @@ function swarmTimeAt(i) { const L = SWARM_SCHEDULE.length; return i < L ? SWARM_
    ========================================================================= */
 function roundTo(v, dec) { const m = Math.pow(10, dec || 0); return Math.round(v * m) / m; }
 /* 19차: 고강화(+7~+10) 계단식 폭발 배율 — 26차: +7 +28%p · +8 +40%p · +9 +54%p · +10 +78%p 폭발 (저장 스키마 변경 0) */
-const ENH_MUL_TABLE = [1.00, 1.09, 1.19, 1.30, 1.43, 1.58, 1.78, 2.05, 2.40, 2.85, 3.50];   // 32.1차 마스터 밸런스 강화 곡선(1.00,1.09,1.19,1.30,1.43,1.58,1.78,2.05,2.40,2.85,3.50)
-const ENH_JUMP_PCT = [9, 10, 11, 13, 15, 20, 27, 35, 45, 65];     // +0→+1 … +9→+10 배율 점프(%p) — 32.2차: ENH_MUL_TABLE 실제 점프폭과 일치(UI 오표기 수정)
+const TRANSCEND_MAX = 12;   // 33차: +10 강화 너머 +11/+12 초월 연성 상한
+const ENH_MUL_TABLE = [1.00, 1.09, 1.19, 1.30, 1.43, 1.58, 1.78, 2.05, 2.40, 2.85, 3.50, 4.25, 5.20];   // 32.1차 마스터 밸런스 강화 곡선 + 33차 +11(×4.25)/+12(×5.20) 초월
+const ENH_JUMP_PCT = [9, 10, 11, 13, 15, 20, 27, 35, 45, 65, 75, 95];     // +0→+1 … +11→+12 배율 점프(%p) — 33차: [10]=75·[11]=95 초월 점프 추가
 /* 26차: +7~+10 시각 오라/배지 헬퍼 — CSS 클래스 .enh-glow-7~10 · 배지 .enhb.e7~e10 */
-function enhGlowLevel(e) { e = Math.max(0, Math.min(ENH_MAX, e | 0)); return e >= 7 ? Math.min(10, e) : 0; }
+function enhGlowLevel(e) { e = Math.max(0, Math.min(TRANSCEND_MAX, e | 0)); return e >= 7 ? Math.min(10, e) : 0; }
 function enhGlowClass(e) { const lv = enhGlowLevel(e); return lv ? (' enh-glow-' + lv) : ''; }
 function enhBadgeClass(e) { const lv = enhGlowLevel(e); return 'enhb' + (lv ? (' e' + lv) : ''); }
-const ENH_AWAKE_MUL = [0, 0, 0, 0, 0, 0, 0, 1.0, 1.6, 2.2, 3.0];  // +7~+10 각성 배율 (+7 기준 ×1.0)
-function enhMul(e) { e = Math.max(0, Math.min(ENH_MAX, e | 0)); return ENH_MUL_TABLE[e]; }
+const ENH_AWAKE_MUL = [0, 0, 0, 0, 0, 0, 0, 1.0, 1.6, 2.2, 3.0, 3.8, 4.8];  // +7~+10 각성 배율 (+7 기준 ×1.0) · 33차 +11(3.8)/+12(4.8) 초월 각성
+function enhMul(e) { e = Math.max(0, Math.min(TRANSCEND_MAX, e | 0)); return ENH_MUL_TABLE[e] || 1; }
 function enhJumpPct(e) { e = Math.max(0, Math.min(ENH_MAX - 1, e | 0)); return ENH_JUMP_PCT[e]; }
 /* 19차: 고강화 각성 보너스 — +7 부위별 고유 각성, +8 ×1.6, +9 ×2.2(+치명타 피해 +15%·쿨감 -5%), +10 ×3.0 +10 초월 각성 */
 function enhBonusStats(it) {
-  const e = (it && it.enh != null) ? Math.max(0, Math.min(ENH_MAX, it.enh | 0)) : 0;
+  const e = (it && it.enh != null) ? Math.max(0, Math.min(TRANSCEND_MAX, it.enh | 0)) : 0;
   const out = {};
   if (e < 7) return out;
-  const m = ENH_AWAKE_MUL[e];
-  if (it.slot === 'weapon') out.atkSpeedPct = roundTo(6 * m, 1);
-  else if (it.slot === 'helmet') out.maxHpPct = roundTo(6 * m, 1);
-  else if (it.slot === 'armor') out.dmgReducePct = roundTo(6 * m, 1);   // 받는 피해 감소(방어) +6% → +10에서 +18%
-  else out.critPct = roundTo(4 * m, 1);
+  const rd1 = function (v) { return (typeof roundTo === 'function') ? roundTo(v, 1) : Math.round(v * 10) / 10; };
+  const m = ENH_AWAKE_MUL[e] || 3.0;
+  if (it.slot === 'weapon') out.atkSpeedPct = rd1(6 * m);
+  else if (it.slot === 'helmet') out.maxHpPct = rd1(6 * m);
+  else if (it.slot === 'armor') out.dmgReducePct = rd1(6 * m);   // 받는 피해 감소(방어) +6% → +10에서 +18% · +11/+12 초월 각성
+  else out.critPct = rd1(4 * m);
   if (e >= 9) {
-    const xm = e >= 10 ? 2 : 1;   // +9 각성 보너스 → +10 초월 각성에서 ×2
-    out.cdrPct = 5 * xm;
-    if (it.slot === 'weapon') out.critDmgPct = 15 * xm;
+    const xm = e >= 12 ? 3.2 : (e === 11 ? 2.5 : (e === 10 ? 2.0 : 1.0));   // 33차: +11 ×2.5 · +12 ×3.2 초월 배율
+    out.cdrPct = rd1(5 * xm);
+    if (it.slot === 'weapon') out.critDmgPct = rd1(15 * xm);
   }
   return out;
 }
 function enhAwakeText(it) {
-  const e = (it && it.enh != null) ? Math.max(0, Math.min(ENH_MAX, it.enh | 0)) : 0;
+  const e = (it && it.enh != null) ? Math.max(0, Math.min(TRANSCEND_MAX, it.enh | 0)) : 0;
   if (e < 7) return '';
-  const m = ENH_AWAKE_MUL[e], xm = e >= 10 ? 2 : 1, parts = [];
+  const m = ENH_AWAKE_MUL[e] || 3.0, xm = e >= 12 ? 3.2 : (e === 11 ? 2.5 : (e === 10 ? 2.0 : 1.0)), parts = [];
   if (it.slot === 'weapon') parts.push('공격 속도 +' + roundTo(6 * m, 1) + '%');
   else if (it.slot === 'helmet') parts.push('최대 체력 +' + roundTo(6 * m, 1) + '%');
   else if (it.slot === 'armor') parts.push('받는 피해 감소 +' + roundTo(6 * m, 1) + '%');
   else parts.push('치명타 +' + roundTo(4 * m, 1) + '%');
-  if (e >= 9) { if (it.slot === 'weapon') parts.push('치명타 피해 +' + (15 * xm) + '%'); parts.push('쿨타임 감소 -' + (5 * xm) + '%'); }
-  return (e >= 10 ? '+10 초월 각성: ' : '각성: ') + parts.join(' · ');
+  if (e >= 9) { if (it.slot === 'weapon') parts.push('치명타 피해 +' + roundTo(15 * xm, 1) + '%'); parts.push('쿨타임 감소 -' + roundTo(5 * xm, 1) + '%'); }
+  return (e >= 11 ? ('+' + e + ' 초월 각성: ') : (e >= 10 ? '+10 초월 각성: ' : '각성: ')) + parts.join(' · ');
 }
 /* 다음 강화 미리보기 한 줄 — 점프폭(%p) + 배율 + 새로 붙는 각성 보너스 */
 function enhNextLine(it) {
   if (!it) return '';
-  const cur = Math.max(0, Math.min(ENH_MAX, it.enh | 0));
-  if (cur >= ENH_MAX) return '최대 강화 +10 · ' + enhAwakeText(it);
+  const cur = Math.max(0, Math.min(TRANSCEND_MAX, it.enh | 0));
+  if (cur >= TRANSCEND_MAX) return '👑 최대 초월 +12 완성 · ' + enhAwakeText(it);
+  if (cur >= 10) {
+    const next = cur + 1;
+    const pMax = next === 11 ? 5 : 8, bRate = next === 11 ? 25 : 15, gCost = next === 11 ? '250,000' : '450,000';
+    const pCur = (save && save.transcendPity && save.transcendPity[it.uid + '_' + next]) || 0;
+    return '✦ 초월 연성 +' + next + ' (×' + ENH_MUL_TABLE[next].toFixed(2) + ') · 성공 ' + bRate + '% (천장 ' + pCur + '/' + pMax + ') · 재료: 동일등급(+0) 여분 1개 + 축복 3장 + ' + gCost + 'G (실패 시 본 장비 유지)';
+  }
   const next = cur + 1;
   const awakeNow = enhAwakeText(it), awakeNext = enhAwakeText({ slot: it.slot, grade: it.grade, enh: next });
   let s = '다음 +' + next + ': +' + ENH_JUMP_PCT[cur] + '%p 점프 (×' + ENH_MUL_TABLE[next].toFixed(2) + ') · ' + itemMainText({ slot: it.slot, grade: it.grade, enh: next }).split(' · ')[0];
@@ -3580,24 +3635,227 @@ function enhNextLine(it) {
 }
 /* ---------- 27.2차: UI 클린업 헬퍼 — 각성 약어 · 다음 각성 1줄 · 장비창 착용 카드 간결 약어 ---------- */
 function enhAwakeShort(it) {
-  const e = (it && it.enh != null) ? Math.max(0, Math.min(ENH_MAX, it.enh | 0)) : 0;
+  const e = (it && it.enh != null) ? Math.max(0, Math.min(TRANSCEND_MAX, it.enh | 0)) : 0;
   if (e < 7) return '';
-  const m = ENH_AWAKE_MUL[e], xm = e >= 10 ? 2 : 1, parts = [];
+  const m = ENH_AWAKE_MUL[e] || 3.0, xm = e >= 12 ? 3.2 : (e === 11 ? 2.5 : (e === 10 ? 2.0 : 1.0)), parts = [];
   if (it.slot === 'weapon') parts.push('공속 +' + roundTo(6 * m, 1) + '%');
   else if (it.slot === 'helmet') parts.push('체력 +' + roundTo(6 * m, 1) + '%');
   else if (it.slot === 'armor') parts.push('피해감소 +' + roundTo(6 * m, 1) + '%');
   else parts.push('치명 +' + roundTo(4 * m, 1) + '%');
-  if (e >= 9) { if (it.slot === 'weapon') parts.push('치명피해 +' + (15 * xm) + '%'); parts.push('쿨감 -' + (5 * xm) + '%'); }
+  if (e >= 9) { if (it.slot === 'weapon') parts.push('치명피해 +' + roundTo(15 * xm, 1) + '%'); parts.push('쿨감 -' + roundTo(5 * xm, 1) + '%'); }
   return parts.join(' · ');
 }
 function enhJumpAwakeLine(it) {
-  const cur = Math.max(0, Math.min(ENH_MAX, (it && it.enh) | 0));
-  if (cur >= ENH_MAX) return '✦ +10 초월 각성: ' + enhAwakeShort(it);
+  const cur = Math.max(0, Math.min(TRANSCEND_MAX, (it && it.enh) | 0));
+  if (cur >= TRANSCEND_MAX) return '✦ +12 초월 각성: ' + enhAwakeShort(it);
+  if (cur >= ENH_MAX) return '';
   const nxt = cur + 1;
   const nowS = enhAwakeShort(it), nextS = enhAwakeShort({ slot: it.slot, grade: it.grade, enh: nxt });
   if (nextS && nextS !== nowS) return '✦ +' + nxt + ' 각성: ' + nextS;
   if (nowS) return '✦ 각성: ' + nowS;
   return '';
+}
+/* =========================================================================
+   33차: 30일 엔드게임 통합 확장 — 전광판 티커 · 무기 고유 각인(WEAPON_ASPECTS) ·
+   4부위 세트 공명 · 심연의 균열(1~100단) · +11/+12 초월 연성 헬퍼
+   ========================================================================= */
+let lastWorldTicker = null;
+function pushWorldTicker(msg, color) {
+  lastWorldTicker = { msg: String(msg), color: color || '#fde047', at: (typeof Date !== 'undefined' && Date.now) ? Date.now() : 0 };
+  if (typeof document === 'undefined' || !document || !document.body || typeof document.body.appendChild !== 'function') return;
+  let bar = document.getElementById('ch33Ticker');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'ch33Ticker';
+    bar.style.cssText = 'position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:9998;pointer-events:none;' +
+      'background:linear-gradient(90deg,rgba(14,12,24,0.0),rgba(20,16,34,0.92) 15%,rgba(20,16,34,0.92) 85%,rgba(14,12,24,0.0));' +
+      'border-top:1px solid rgba(253,224,71,0.45);border-bottom:1px solid rgba(253,224,71,0.45);' +
+      'padding:5px 26px;font-size:12px;font-weight:700;letter-spacing:0.3px;white-space:nowrap;transition:opacity 0.35s;opacity:0;text-shadow:0 1px 4px #000;';
+    document.body.appendChild(bar);
+  }
+  bar.style.color = color || '#fde047';
+  bar.textContent = '📢 ' + msg;
+  bar.style.opacity = '1';
+  clearTimeout(bar._hideT);
+  bar._hideT = setTimeout(function () { bar.style.opacity = '0'; }, 4200);
+}
+
+/* 33차: 디아블로식 4직업 신화(5)·유일(6)·태초 무기 고유 스킬 변형 각인 */
+const WEAPON_ASPECTS = {
+  knight: {
+    5: { name: '집행의 낙뢰', cd: 2.2, mul: 2.1, desc: '공격 적중 시 2.2초마다 적 머리 위에 황금 심판 낙뢰(ATK 210% + 기절 0.6초)' },
+    6: { name: '그랑카인의 천벌', cd: 1.5, mul: 3.1, desc: '공격 적중 시 1.5초마다 연쇄 대검 충격파 + 심판 낙뢰 2연타(ATK 310% · 광역)' }
+  },
+  elf: {
+    5: { name: '악마 사냥꾼의 추적탄', cd: 1.8, mul: 1.5, shots: 2, desc: '공격 시 1.8초마다 관통 유도 신궁탄 2발 추가 발사(발당 ATK 150%)' },
+    6: { name: '가이아의 천공 폭격', cd: 1.3, mul: 1.9, shots: 3, desc: '공격 시 1.3초마다 치명타 보정 유도 신궁탄 3발 일제 사격(발당 ATK 190%)' }
+  },
+  mage: {
+    5: { name: '제론의 비전 과부하', cd: 2.3, mul: 2.3, desc: '원소 적중 시 2.3초마다 대상 위치에 추가 비전 운석 낙하(ATK 230% · 반경 92)' },
+    6: { name: '얼음 여왕의 절대영도', cd: 1.6, mul: 3.3, desc: '원소 적중 시 1.6초마다 쌍둥이 극저온 운석 폭발 + 빙결 둔화(ATK 330% · 반경 115)' }
+  },
+  necro: {
+    5: { name: '리치의 원혼 폭발', cd: 2.1, mul: 2.0, desc: '적중 시 2.1초마다 가장 강한 적 주변에 사령 원혼 폭발(ATK 200% + 취약 15%)' },
+    6: { name: '사신의 영혼 수확제', cd: 1.4, mul: 2.9, desc: '적중 시 1.4초마다 저주받은 사령 대폭발 + 영웅 체력 1.5% 즉시 흡수(ATK 290%)' }
+  }
+};
+function equippedWeaponAspectOf(saveObj, hc) {
+  const cls = isWeaponClass(hc) ? hc : heroClass();
+  const w = effectiveWeapon(saveObj, cls);
+  if (!w || w.slot !== 'weapon') return null;
+  if (w.genesis) return { tier: 7, cls: cls, data: WEAPON_ASPECTS[cls][6], genesisBoost: 1.25 };
+  if (!weaponClassMatches(w, cls)) return null;
+  const g = w.grade | 0;
+  if (g >= 5 && WEAPON_ASPECTS[cls] && WEAPON_ASPECTS[cls][g]) return { tier: g, cls: cls, data: WEAPON_ASPECTS[cls][g], genesisBoost: 1.0 };
+  return null;
+}
+/* 33차: 무기 고유 각인 전투 발동 — hurtEnemy 말미에서 호출 (재귀 방지 run._inAspectProc) */
+function procWeaponAspect(run, e, tag) {
+  const p = run && run.player, asp = p && p.weaponAspect;
+  if (!e || !asp || !asp.data) return false;
+  if ((run.time || 0) < (run._nextAspectAt || 0)) return false;
+  const cd = (asp.data.cd || 2.0) * Math.max(0.55, p.cdrMul || 1);
+  run._nextAspectAt = (run.time || 0) + cd;
+  run._inAspectProc = true;
+  try {
+    const mul = (asp.data.mul || 1) * (asp.genesisBoost || 1);
+    if (asp.cls === 'knight') {
+      const R = asp.tier >= 6 ? 125 : 88;
+      run.fx.push({ type: 'holy', x: e.x, y: e.y, r: R, t: 0, dur: 0.36, color: '#fde047' });
+      const list = queryEnemies(run, e.x, e.y, R + 20, []);
+      for (let i = 0; i < list.length; i++) {
+        const m = list[i]; if (!m || m.dead) continue;
+        if (Math.hypot(m.x - e.x, m.y - e.y) <= R + m.r) {
+          if (!m.isBoss) m.stunT = Math.max(m.stunT || 0, 0.6);
+          hurtEnemy(run, m, p.atk * mul, Math.atan2(m.y - e.y, m.x - e.x), 140, 'melee', true);
+        }
+      }
+    } else if (asp.cls === 'elf' && Array.isArray(run.pProj)) {
+      const shots = asp.data.shots || 2;
+      for (let s = 0; s < shots; s++) {
+        const spread = (s - (shots - 1) * 0.5) * 0.18;
+        const a = Math.atan2(e.y - p.y, e.x - p.x) + spread;
+        run.pProj.push({
+          p10: 1, type: 'elembolt', x: p.x, y: p.y, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560,
+          r: 10, dmg: p.atk * mul, pierce: 3, life: 1.4, hit: new Set(), color: '#86efac', ang: a, elemKind: 'ice'
+        });
+      }
+    } else if (asp.cls === 'mage') {
+      if (tag === 'elem' || tag == null) {
+        const R = asp.tier >= 6 ? 115 : 92;
+        addExplosion(run, e.x, e.y, R, asp.tier >= 6 ? '#67e8f9' : '#c084fc');
+        const list = queryEnemies(run, e.x, e.y, R + 20, []);
+        for (let i = 0; i < list.length; i++) {
+          const m = list[i]; if (!m || m.dead) continue;
+          if (Math.hypot(m.x - e.x, m.y - e.y) <= R + m.r) {
+            if (asp.tier >= 6) { m.slowT = Math.max(m.slowT || 0, 2.0); m.slowF = Math.max(m.slowF || 0, 0.45); }
+            hurtEnemy(run, m, p.atk * mul, 0, 60, 'elem', true);
+          }
+        }
+      }
+    } else if (asp.cls === 'necro') {
+      const R = 105;
+      addExplosion(run, e.x, e.y, R, '#c084fc');
+      if (asp.tier >= 6 && p.hp > 0 && p.hp < p.maxHp) {
+        const healAmt = p.maxHp * 0.015;
+        if (typeof spendHealPool === 'function') spendHealPool(run, healAmt);
+        else p.hp = Math.min(p.maxHp, p.hp + healAmt);
+      }
+      const list = queryEnemies(run, e.x, e.y, R + 20, []);
+      for (let i = 0; i < list.length; i++) {
+        const m = list[i]; if (!m || m.dead) continue;
+        if (Math.hypot(m.x - e.x, m.y - e.y) <= R + m.r) {
+          m.vulnT = Math.max(m.vulnT || 0, 2.5); m.vulnAmp = Math.max(m.vulnAmp || 0, 0.15);
+          hurtEnemy(run, m, p.atk * mul, 0, 80, null, true);
+        }
+      }
+    }
+  } finally {
+    run._inAspectProc = false;
+  }
+  return true;
+}
+
+/* 33차: 와우식 4부위 세트 공명 — 전설(4)·신화(5)·유일(6) 2세트 / 4세트 */
+function calcSetResonance(saveObj, hc) {
+  const s = saveObj || (typeof save !== 'undefined' ? save : null);
+  const out = { leg2: false, leg4: false, myth2: false, myth4: false, uniq2: false, uniq4: false, counts: { 4: 0, 5: 0, 6: 0 }, summary: '' };
+  if (!s) return out;
+  const w = effectiveWeapon(s, hc || heroClass());
+  const eq = s.equipped || {};
+  const items = [w, eq.helmet, eq.armor, eq.ring];
+  for (let i = 0; i < items.length; i++) {
+    const g = items[i] ? (items[i].genesis ? 6 : (items[i].grade | 0)) : -1;
+    if (g >= 4) out.counts[4]++;
+    if (g >= 5) out.counts[5]++;
+    if (g >= 6) out.counts[6]++;
+  }
+  out.leg2 = out.counts[4] >= 2; out.leg4 = out.counts[4] >= 4;
+  out.myth2 = out.counts[5] >= 2; out.myth4 = out.counts[5] >= 4;
+  out.uniq2 = out.counts[6] >= 2; out.uniq4 = out.counts[6] >= 4;
+  if (out.uniq4) out.summary = '👑 유일 4세트 공명 (피해+22% · 처치 시 황금 영혼 폭발)';
+  else if (out.myth4) out.summary = '🔥 신화 4세트 공명 (보스피해+20% · 쿨감상한 52% 돌파)';
+  else if (out.leg4) out.summary = '⚡ 전설 4세트 공명 (공격+12% · EVADE 성광 대폭발)';
+  else if (out.uniq2) out.summary = '✦ 유일 2세트 공명 (공격+15% · 최대체력+15%)';
+  else if (out.myth2) out.summary = '✦ 신화 2세트 공명 (보스피해+12% · 공속+10%)';
+  else if (out.leg2) out.summary = '✦ 전설 2세트 공명 (공격+8% · 받피감+4%)';
+  return out;
+}
+
+/* 33차: 5분 속전속결 '심연의 균열 (1~100단)' — 타이틀 모드 선택 행 인라인 토글 (fixed floating 금지) */
+const RIFT_BOSS_POOL = ['kurtz', 'illidan', 'ragnaros', 'grimreaper', 'radahn', 'diablo', 'deathwing', 'halpas', 'baal', 'sargeras'];
+function currentRiftTier(s) {
+  const sv = s || (typeof save !== 'undefined' ? save : null);
+  return Math.max(1, Math.min(100, (sv && sv.riftTier) ? (sv.riftTier | 0) : 1));
+}
+function isRiftModeOn() {
+  return !!(typeof save !== 'undefined' && save && save.riftMode && ((save.clears || 0) >= 1));
+}
+function syncRiftToggleUi() {
+  if (typeof document === 'undefined' || !document || !document.getElementById) return;
+  const unlocked = !!(typeof save !== 'undefined' && save && (save.clears || 0) >= 1);
+  const btn = document.getElementById('riftToggleBtn');
+  if (btn) {
+    if (btn.classList) btn.classList.toggle('hidden', !unlocked);
+    if (btn.style) btn.style.display = unlocked ? '' : 'none';
+    try { btn.hidden = !unlocked; } catch (e) {}
+  }
+  const row = document.getElementById('mapRow');
+  if (row && row.classList) row.classList.toggle('rift-on', unlocked);
+  if (!btn || !unlocked) return;
+  const on = isRiftModeOn(), tier = currentRiftTier(save);
+  if (btn.classList) btn.classList.toggle('sel', on);
+  btn.textContent = '🌀 심연의 균열 ' + tier + '단';
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  btn.setAttribute('title', on ? ('심연의 균열 ' + tier + '단 ON — 다음 출격부터 5분 속전속결 보스 5연속 토벌') : ('심연의 균열 ' + tier + '단 — 5분 속전속결 모드로 전환'));
+}
+function toggleRiftMode() {
+  if (!save) return false;
+  if ((save.clears || 0) < 1) return false;
+  if (typeof run !== 'undefined' && run && run.alive && !run.isSandbox && run.time > 3) {
+    pushWorldTicker('전투 진행 중에는 모드를 바꿀 수 없습니다 (다음 출격부터 적용)', '#fca5a5');
+    return false;
+  }
+  save.riftMode = !save.riftMode;
+  persistSave();
+  syncRiftToggleUi();
+  const tier = currentRiftTier(save);
+  pushWorldTicker(save.riftMode
+    ? ('🌀 [심연의 균열 ' + tier + '단] ON — 다음 판 5분 속전속결 보스 러시로 출격합니다!')
+    : '⚔️ [정규 19분 토벌] 모드로 전환되었습니다.', save.riftMode ? '#c084fc' : '#8fd6a8');
+  return true;
+}
+
+/* 33차: +11/+12 초월 연성 제물 탐색 — 가방 내 잠금 해제·동일 부위·동일 등급·무강화(+0) 여분 장비 */
+function transcendFodderIdx(sv, it) {
+  if (!sv || !it) return -1;
+  const inv = Array.isArray(sv.inventory) ? sv.inventory : [];
+  for (let i = 0; i < inv.length; i++) {
+    const cand = inv[i];
+    if (!cand || cand.uid === it.uid || cand.locked || cand.genesis) continue;
+    if (cand.slot === it.slot && (cand.grade | 0) === (it.grade | 0) && (cand.enh | 0) === 0) return i;
+  }
+  return -1;
 }
 /* 강화 카드 본문용 짧은 주스탯(각성 문구 제외) */
 function itemMainStatVal(it) {
@@ -3622,7 +3880,8 @@ function itemShortStatAbbr(it) {
   else if (it.slot === 'helmet') s = 'HP +' + Math.round(b.hpFlat);
   else if (it.slot === 'armor') s = 'DEF +' + b.defFlat;
   else s = 'CRIT +' + b.critPct + '%';
-  if (it.enh >= 10) s += ' · +10 초월';
+  if (it.enh > 10) s += ' · +' + it.enh + ' 초월';
+  else if (it.enh >= 10) s += ' · +10 초월';
   else if (it.enh >= 7) s += ' · 각성';
   return s;
 }
@@ -3972,7 +4231,7 @@ function validItem(it) {
   if (!it || typeof it !== 'object' || Array.isArray(it)) return false;
   if (SLOT_IDS.indexOf(it.slot) < 0) return false;
   if (!Number.isInteger(it.grade) || it.grade < 0 || it.grade > 6) return false;
-  if (!Number.isInteger(it.enh) || it.enh < 0 || it.enh > ENH_MAX) return false;
+  if (!Number.isInteger(it.enh) || it.enh < 0 || it.enh > TRANSCEND_MAX) return false;   // 33차: +11/+12 초월 허용
   if (typeof it.locked !== 'boolean') return false;
   if (!Number.isInteger(it.uid) || it.uid < 1) return false;
   if (it.weaponClass != null && !isWeaponClass(it.weaponClass)) return false;   // 11차: 레거시(필드 없음)는 'knight'로 1회 고정 후 통과, 잘못된 값은 거부
@@ -4010,6 +4269,8 @@ function defaultSave() {
     /* 27차: 온라인 프로필 — 닉네임(2~10자)·자동 #4자리 태그·uid·알림 띠 ON/OFF·보스 보상 수령 기록 */
     online: { nick: '', tag: '', uid: '', feedOn: true, lastResTier: 0, raidPending: 0, claimedBossId: '' },
     genesis: { owned: false, equipped: false },   // 29차: 👑 태초 · 창세의 신검(계정 공용 — 4직업 전용 무기 전부 +9 유일 달성 시 해금)
+    transcendPity: {},   // 33차: +11/+12 초월 연성 실패 누적 천장 (uid_next → 횟수)
+    riftTier: 1, riftMode: false,   // 33차: 심연의 균열 최고 해금 단수(1~100) · 5분 속전속결 모드 토글
   };
 }
 
@@ -4188,6 +4449,9 @@ function normalizeSave(o) {
     updatedAt: isFiniteNum(o.updatedAt) ? o.updatedAt : 0,
     online: onlineNormalize(o.online),
     genesis: genesisNormalize(o.genesis),
+    transcendPity: (o.transcendPity && typeof o.transcendPity === 'object' && !Array.isArray(o.transcendPity)) ? o.transcendPity : {},
+    riftTier: isFiniteNum(o.riftTier) ? clamp(Math.floor(o.riftTier), 1, 100) : 1,
+    riftMode: !!o.riftMode,
   };
 }
 
@@ -4699,6 +4963,20 @@ function createRun(heroId, opts) {
 
 function recalc(run) {
   const p = run.player, h = run.hero, L = run.lv;
+  /* 33차: 런 최초 진입 1회 초기화 — 심연의 균열 세팅 또는 첫 판 30초 '고대 영웅의 각성' 프롤로그 */
+  if (run && !run._ch33Inited && !run.isSandbox) {
+    run._ch33Inited = true;
+    if (isRiftModeOn()) {
+      run.isRift = true;
+      run.riftTier = currentRiftTier(save);
+      run.riftBossCount = 0;
+      run.nextBossAt = 50;
+      run.banner = { text: '🌀 심연의 균열 ' + run.riftTier + '단 개방!', sub: '제한시간 5:00 · 보스 5연속 토벌 시 다음 단수 해금!', kind: 'boss', dur: 2.8 };
+    } else if (typeof save !== 'undefined' && save && (save.clears || 0) === 0 && (run.time || 0) < 2) {
+      run.prologueAwakeT = 30.0;
+      run.banner = { text: '⚡ 고대 영웅의 힘 각성! (30초)', sub: '저주에 봉인되기 전 전성기의 힘을 체험하라!', kind: 'boss', dur: 3.0 };
+    }
+  }
   const eq = run.isSandbox ? aggregateEquip(run.sbView, run.heroId || (h && h.id)) : aggregateEquip(save, run.heroId || (h && h.id));   // 9차: 이 판의 직업으로 직업 일치 무기 보너스 판정 · 32차: 수련장은 sbView 장비
   const prevMax = p.maxHp || 0;
   const pg = function (id) { return SKILL_GRADE_MULT[(run.skillGrades && run.skillGrades[id]) || 0] || 1; };
@@ -4768,6 +5046,30 @@ function recalc(run) {
   if (pgCrit) p.critMult += 0.12 * pgCrit;
   if (pgGreed) { p.goldMul *= (1 + 0.10 * pgGreed); p.xpMul *= (1 + 0.10 * pgGreed); }
   p.paragonAtk = pgAtk; p.paragonHaste = pgHaste; p.paragonCrit = pgCrit; p.paragonVital = pgVital; p.paragonGreed = pgGreed;
+  /* 33차: 4부위 세트 공명 · 무기 고유 각인 · 심연의 균열 보상 배율 · 첫 판 30초 각성 프롤로그 */
+  const hid33 = run.heroId || (run.hero && run.hero.id) || heroClass();
+  const srcSave33 = run.isSandbox ? (run.sbView || {}) : save;
+  const sr33 = calcSetResonance(srcSave33, hid33);
+  p.setRes = sr33;
+  p.weaponAspect = equippedWeaponAspectOf(srcSave33, hid33);
+  if (sr33.leg2) { p.atk *= 1.08; p.dmgReduce = Math.min(0.32, (p.dmgReduce || 0) + 0.04); }
+  if (sr33.leg4) p.atk *= 1.04;
+  if (sr33.myth2) { p.bossDmg = (p.bossDmg || 1) + 0.12; p.atkSpeed *= 1.10; }
+  if (sr33.myth4) {
+    p.bossDmg = (p.bossDmg || 1) + 0.08;
+    const rawCdr33 = (p.eq ? p.eq.cdrPct : 0) + 6 * (L.spellbook || 0) + pb.cdrPct + pc.cdrPct;
+    p.cdrMul = Math.min(p.cdrMul, 1 - Math.min(52, rawCdr33) / 100);
+  }
+  if (sr33.uniq2) { p.atk *= 1.10; p.maxHp = Math.round(p.maxHp * 1.15); if (p.hp != null && p.hp > p.maxHp) p.hp = p.maxHp; }
+  if (sr33.uniq4) p.dmgMul = (p.dmgMul || 1) * 1.22;
+  if (run.isRift) {
+    const rMul33 = 1.6 * Math.pow(1.022, (run.riftTier || 1) - 1);
+    p.goldMul *= rMul33;
+    p.lootMul = (p.lootMul || 1) * Math.min(3.5, 1.25 + 0.02 * (run.riftTier || 1));
+  }
+  if (run.prologueAwakeT && run.prologueAwakeT > 0) {
+    p.atk *= 2.4; p.atkSpeed *= 1.85; p.critChance = Math.max(p.critChance, 0.55); p.speed *= 1.22;
+  }
   return p;
 }
 
@@ -5003,6 +5305,17 @@ function triggerPerfectDodge(run) {
   if (jt) { jt.sub = 'EVADE · 반격 +45%'; jt.subColor = '#ffe27a'; jt.vy = -30; jt.dur = 0.9; jt.x = p.x; }
   run.fx.push({ type: 'justdodge', x: p.x, y: p.y, r: 58, t: 0, dur: 0.36, color: '#ffe27a' });
   sfx('justDodge');
+  /* 33차: 전설 4세트 공명 — 저스트 회피(EVADE) 성공 시 반경 190px 황금 성광 폭발 (ATK 380%) */
+  if (p.setRes && p.setRes.leg4) {
+    const R = 190, dmg = p.atk * 3.8;
+    run.fx.push({ type: 'holy', x: p.x, y: p.y, r: R, t: 0, dur: 0.45, color: '#fde047' });
+    addExplosion(run, p.x, p.y, R * 0.75, '#ffd166');
+    const list = queryEnemies(run, p.x, p.y, R + 24, []);
+    for (let i = 0; i < list.length; i++) {
+      const e = list[i]; if (!e || e.dead) continue;
+      if (Math.hypot(e.x - p.x, e.y - p.y) <= R + e.r) hurtEnemy(run, e, dmg, Math.atan2(e.y - p.y, e.x - p.x), 220, null, true);
+    }
+  }
   return true;
 }
 
@@ -5110,13 +5423,13 @@ function mapOf(o) {
   if (o.settings && MAPS[o.settings.map]) return MAPS[o.settings.map];
   return MAPS.normal;
 }
-function mobAtkScale(t, D) { const rt = sbRefOf(t, D); return hardcoreCurve(rt) * difficultyOf(D).mobAtk * mapOf(D).mobAtkMul; }   // 32차: 수련장 판은 기준 시간(0초)으로 실제 난이도·맵 배율 그대로
-function bossAtkScale(t, D) { const rt = sbRefOf(t, D); return (1 + (hardcoreCurve(rt) - 1) * CFG.BOSS_ATK_CURVE) * difficultyOf(D).bossAtk * mapOf(D).mobAtkMul; }
-function mobHpScale(t, D) { const rt = sbRefOf(t, D); return CFG.MOB_HP_MUL * (1 + (hardcoreCurve(rt) - 1) * CFG.MOB_HP_CURVE) * difficultyOf(D).mobHp * mapOf(D).mobHpMul; }
+function mobAtkScale(t, D) { if (D && typeof D === 'object' && D.isRift) return 1.65 * Math.pow(1.016, (D.riftTier || 1) - 1); const rt = sbRefOf(t, D); return hardcoreCurve(rt) * difficultyOf(D).mobAtk * mapOf(D).mobAtkMul; }   // 32차: 수련장 판은 기준 시간(0초)으로 실제 난이도·맵 배율 그대로 · 33차: 심연의 균열 단수 스케일
+function bossAtkScale(t, D) { if (D && typeof D === 'object' && D.isRift) return 1.65 * Math.pow(1.016, (D.riftTier || 1) - 1); const rt = sbRefOf(t, D); return (1 + (hardcoreCurve(rt) - 1) * CFG.BOSS_ATK_CURVE) * difficultyOf(D).bossAtk * mapOf(D).mobAtkMul; }
+function mobHpScale(t, D) { if (D && typeof D === 'object' && D.isRift) return CFG.MOB_HP_MUL * 3.4 * Math.pow(1.052, (D.riftTier || 1) - 1); const rt = sbRefOf(t, D); return CFG.MOB_HP_MUL * (1 + (hardcoreCurve(rt) - 1) * CFG.MOB_HP_CURVE) * difficultyOf(D).mobHp * mapOf(D).mobHpMul; }
 /* 27.4차: 극악 헬지옥 — 적이 받는 피해 감소(불지옥 0.45 → ×0.55). 일반·정예·중보·보스 공통 단일 배율
    29차: 맵 방어(말하는 섬 +15% · 오만의 탑 +25%)와 곱연산 — 예: 불지옥×오만의 탑 = 0.55 × 0.75 = 0.4125 */
 function enemyDamageMul(run) { const dr = difficultyOf(run).mobDmgReduce || 0; const mr = mapOf(run).defReduce || 0; return Math.max(0, (1 - dr) * (1 - mr)); }
-function bossHpScale(t, D) { const rt = sbRefOf(t, D); return (1 + (hardcoreCurve(rt) - 1) * CFG.BOSS_HP_CURVE) * difficultyOf(D).bossHp * mapOf(D).bossHpMul; }
+function bossHpScale(t, D) { if (D && typeof D === 'object' && D.isRift) return 9.5 * Math.pow(1.056, (D.riftTier || 1) - 1); const rt = sbRefOf(t, D); return (1 + (hardcoreCurve(rt) - 1) * CFG.BOSS_HP_CURVE) * difficultyOf(D).bossHp * mapOf(D).bossHpMul; }
 /* 매운맛 물량 보정: 초반은 정상 성장(1.0), 중반부터 서서히 낮춰 12분 Lv 45~52·골드 10,000~20,000G 유지 */
 function mobKillCurve(t) {
   if (t < 60) return 0.82;
@@ -5128,7 +5441,7 @@ function mobKillCurve(t) {
 }
 /* 레벨 보정(역주행 방지): 이미 앞선 레벨은 개체 XP를 줄여 4직업 성장 격차를 줄인다 */
 function mobLevelDamp(level) { return level <= 18 ? 1 : Math.max(0.50, 1 - (level - 18) * 0.025); }
-function mobXpMul(t, level) { return CFG.MOB_XP_MUL * mobKillCurve(t) * mobLevelDamp(level != null ? level : 1); }
+function mobXpMul(t, level) { const base = CFG.MOB_XP_MUL * mobKillCurve(t) * mobLevelDamp(level != null ? level : 1); if (typeof run !== 'undefined' && run && run.isRift) return base * 3.6; return base; }   // 33차: 균열 XP ×3.6 가속
 function mobGoldMul(t, D) { return CFG.MOB_GOLD_MUL * mobKillCurve(t) * difficultyOf(D).gold; }     // 22차: 난이도 골드 ×1.0/1.85/3.1 (26차)
 function mobDropMul(t, D) { return CFG.MOB_DROP_MUL * mobKillCurve(t) * difficultyOf(D).drop; }     // 22차: 난이도 드랍 ×1.0/1.45/2.0 (26차)
 /* 매운맛 스폰 간격: 0~60s 0.55→0.48 · 60~180s 0.45→0.32 · 180~300s 0.30→0.22 · 300s+ 0.20→0.12
@@ -5235,6 +5548,21 @@ function swarmRush(run) {
 }
 function updateSpawning(run, dt) {
   if (run.isSandbox) return;   // 32차: 수련장은 자동 스폰·무리 습격 없음(소환은 GM 패널로만)
+  /* 33차: 첫 판 30초 '고대 영웅의 각성' 프롤로그 타이머 — 0초 도달 시 봉인 발동 배너 + recalc */
+  if (run.prologueAwakeT > 0) {
+    run.prologueAwakeT -= dt;
+    if (run.prologueAwakeT <= 0) {
+      run.prologueAwakeT = 0;
+      recalc(run);
+      run.banner = { text: '⚠ 저주의 봉인이 발동했습니다!', sub: '전리품과 성장을 모아 잃어버린 신격의 힘을 되찾으십시오', kind: 'swarm', dur: 2.6 };
+    }
+  }
+  /* 33차: 심연의 균열 — 5분(300초) 타임어택 초과 시 패배 처리 */
+  if (run.isRift && run.alive && !run.halpasKilled && run.time >= 300) {
+    run.player.hp = 0; run.alive = false; run.phase = 'dead'; sfx('dead');
+    pushWorldTicker('⏳ 심연의 균열 ' + (run.riftTier || 1) + '단 시간 초과! 장비를 더 단련해 재도전하세요.', '#fca5a5');
+    return;
+  }
   // 정기 무리 습격 — 45초부터 45~60초 간격 (보스전 중에는 보류 → 보스 격파 직후 바로 몰려온다)
   if (run.swarmAt == null) { run.swarmIdx = 0; run.swarmAt = SWARM_SCHEDULE[0]; }
   if (!run.boss && run.time >= run.swarmAt) {
@@ -5370,6 +5698,16 @@ function spawnBossAdd(run, id, hpAbs) {
 
 function updateBossSpawns(run) {
   if (run.isSandbox) return;   // 32차: 수련장은 보스 타임라인 자동 스폰 없음
+  /* 33차: 심연의 균열 — 50초 첫 보스, 격파 후 48초 간격으로 보스 5연속 (5번째는 살게라스) */
+  if (run.isRift) {
+    if (run.boss || run.halpasKilled) return;
+    if (run.time + 1e-9 < (run.nextBossAt || 50)) return;
+    const idx = run.riftBossCount || 0;
+    const bossId = idx >= 4 ? 'sargeras' : RIFT_BOSS_POOL[((run.riftTier || 1) + idx * 2) % (RIFT_BOSS_POOL.length - 1)];
+    run.nextBossAt = run.time + 55;
+    spawnBoss(run, bossId, 1);
+    return;
+  }
   if (run.boss) return;
   if (run.time + 1e-9 < run.nextBossAt) return;
   let id, hpMul = 1;
@@ -7851,6 +8189,8 @@ function hurtEnemy(run, e, dmg, ang, kb, tag, special) {
   if (pl.healOnHit > 0 && pl.hp < pl.maxHp && pl.hp > 0) spendHealPool(run, pl.healOnHit);
   run.lastCrit = crit;   // 21차: 기사 타격감 — 치명타일 때만 미세 펀치
   if (e.hp <= 0) killEnemy(run, e);
+  /* 33차: 무기 고유 각인 발동 (재귀 방지: _inAspectProc · 유일 4세트 연쇄 폭발 내부 제외) */
+  if (d > 0 && !run._inAspectProc && !run._inUniq4Chain) procWeaponAspect(run, e, tag);
   return d;
 }
 
@@ -7979,6 +8319,7 @@ function killEnemy(run, e) {
   if (e.isTotem) { e.dead = true; addParticlesBurst(run, e.x, e.y, 16, '#ffb347', 210); if (e.totemOf) onTotemDestroyed(run, e); return; }        // 17차: 수호 토템 · 21차 불꽃 토템
   if (e.isFlameSpirit) { e.dead = true; addParticlesBurst(run, e.x, e.y, 12, '#ff9a3c', 190); return; }   // 21차: 화염 감옥의 화염 정령 (보상 없음)
   if (e.isDummy) { e.hp = e.maxHp; return; }   // 32차: 수련장 허수아비 — 무한 HP(절대 죽지 않음·보상 없음)
+  const wasBoss = !!(e && e.isBoss && !e.isAdd);
   e.dead = true; run.kills++;
   const gMul = (run.player && run.player.goldMul) || 1;   // 32.2차: 보스·부활체·중보 골드에도 플레이어 골드 배율 반영(누락 버그 수정)
   addParticlesBurst(run, e.x, e.y, e.isBoss ? 46 : (e.isMidBoss ? 26 : 5), e.aura || e.color || '#a8d8b0', e.isBoss ? 300 : (e.isMidBoss ? 220 : 120));
@@ -8016,7 +8357,7 @@ function killEnemy(run, e) {
       run.halpasKilled = true;
       run.halClearFx = 1.2;
       /* 32.2차: 난이도 순차 해금을 위한 지옥/불지옥 클리어 횟수 영구 기록 (수련장 제외) */
-      if (!run.isSandbox && typeof save !== 'undefined' && save) {
+      if (!run.isSandbox && !run.isRift && typeof save !== 'undefined' && save) {
         const dId = difficultyOf(run).id;
         if (!save.diffClears || typeof save.diffClears !== 'object') save.diffClears = { normal: 0, hell: 0, inferno: 0 };
         save.diffClears[dId] = (save.diffClears[dId] || 0) + 1;
@@ -8051,6 +8392,44 @@ function killEnemy(run, e) {
     if (run.rng() < corpseExplosionChance(run.lv.corpseExplosion)) addCorpseMark(run, e);
   }
   if (run.hero && run.hero.id === 'necro') necroOnKill(run, e);
+  /* 33차: 유일 4세트 공명 — 적 처치 시 25% 확률(내부쿨 0.35초)로 황금 영혼 파편 연쇄 폭발 (ATK 220%) */
+  const p33 = run.player;
+  if (p33 && p33.setRes && p33.setRes.uniq4 && !run._inUniq4Chain && (run.time || 0) >= (run._uniq4Cd || 0)) {
+    if (e.isBoss || e.isMidBoss || (run.rng && run.rng() < 0.25)) {
+      run._uniq4Cd = (run.time || 0) + 0.35;
+      run._inUniq4Chain = true;
+      try {
+        const R = 95;
+        addExplosion(run, e.x, e.y, R, '#fde047');
+        const list = queryEnemies(run, e.x, e.y, R + 16, []);
+        for (let i = 0; i < list.length; i++) {
+          const m = list[i]; if (!m || m.dead) continue;
+          if (Math.hypot(m.x - e.x, m.y - e.y) <= R + m.r) hurtEnemy(run, m, p33.atk * 2.2, 0, 90, null, true);
+        }
+      } finally { run._inUniq4Chain = false; }
+    }
+  }
+  /* 33차: 심연의 균열 — 보스 5연속 격파 시 즉시 단수 돌파 클리어 & 다음 단수 해금 (300초 제한) */
+  if (wasBoss && run.isRift) {
+    run.riftBossCount = (run.riftBossCount || 0) + 1;
+    if (run.riftBossCount >= 5) {
+      const alreadyClearBoss = (e.id === CFG.CLEAR_BOSS);
+      run.halpasKilled = true;
+      run.halClearFx = 1.3;
+      if (!alreadyClearBoss && typeof dropHalpasReward === 'function') dropHalpasReward(run, e);
+      const clearedTier = run.riftTier || 1;
+      if (typeof save !== 'undefined' && save && clearedTier >= currentRiftTier(save) && clearedTier < 100) {
+        save.riftTier = clearedTier + 1;
+        persistSave();
+        syncRiftToggleUi();
+      }
+      const remainSec = Math.max(0, 300 - (run.time || 0)).toFixed(1);
+      pushWorldTicker('🌀 심연의 균열 ' + clearedTier + '단 돌파 성공! (잔여 ' + remainSec + '초) → ' + Math.min(100, clearedTier + 1) + '단 해금!', '#c084fc');
+    } else {
+      run.nextBossAt = Math.min(285, (run.time || 0) + 48);
+      run.banner = { text: '🌀 균열 보스 (' + run.riftBossCount + '/5) 격파!', sub: '남은 시간 ' + Math.max(0, Math.round(300 - run.time)) + '초', kind: 'bossdown', dur: 1.6 };
+    }
+  }
 }
 
 /* 18차: 기사(전사) 찰진 타격감 — 참격 스파크 + 둔탁한 베기/타격음
@@ -9830,40 +10209,46 @@ function rollDrops(run, e, scale) {
   if (!run || !e || !run.lootRng) return;
   const r = run.lootRng;
   const map = run.map || MAPS.normal;
-  const diffD = difficultyOf(run);
-  const lootMul = ((run.player && run.player.lootMul) || 1) * diffD.drop;   // 22차: 난이도 드랍 ×1.0/1.45/2.0 (26차) · 29차: 맵 itemMul·scrollMul 과 곱연산
-  const scl = (e.isBoss || scale == null) ? 1 : Math.max(0, scale);   // 매운맛: 일반 몹 킬 수 증가분만큼 드랍 확률 보정(기본표 불변)
-  const itemChanceMul = (map.itemMul || 1) * lootMul * scl;
-  const scrollChanceMul = (map.scrollMul || 1) * lootMul * scl;
+  const diffD = run.isRift ? DIFFICULTIES.inferno : difficultyOf(run);
+  const pLoot = (run.player && run.player.lootMul) || 1;
   const emblemHG = (run.player && run.player.emblemHighGrade) || 1;
+  const dropDiffId = run.isRift ? ((run.riftTier >= 25) ? 'inferno' : 'hell') : diffD.id;
   if (e.isBoss) {
     const R = DROP_RATES.boss;
-    const W = dropGradeWeights('boss', diffD.id, map.id, emblemHG);
-    /* 29차: 장비 드랍 배율(오만의 탑 ×5.0)은 보스 장비 개수에도 곱해진다 (기본 2개 → ×5 = 10개) */
+    const W = dropGradeWeights('boss', dropDiffId, map.id, emblemHG);
+    /* 33차: 보스만 diffD.drop 1회 적용 (일반/정예는 scale=mobDropMul 에 이미 diffD.drop 이 반영돼 있어 중복 곱셈 제거) */
+    const bossMul = (map.itemMul || 1) * pLoot * diffD.drop;
     let count = R.items;
-    if (itemChanceMul > 1) { const cc = R.items * itemChanceMul; count = Math.floor(cc) + (r() < (cc - Math.floor(cc)) ? 1 : 0); }
+    if (bossMul > 1) { const cc = R.items * bossMul; count = Math.floor(cc) + (r() < (cc - Math.floor(cc)) ? 1 : 0); }
     for (let i = 0; i < count; i++) {
       const slot = SLOT_IDS[Math.floor(r() * SLOT_IDS.length)];
       const grade = rollGrade(r, W);
-      spawnGround(run, e.x + (r() - 0.5) * 64, e.y + (r() - 0.5) * 64, 'item', { item: makeItem(r, slot, grade, slot === 'weapon' ? rollWeaponClass(run.weaponRng, run.heroId) : undefined) });
+      const item = makeItem(r, slot, grade, slot === 'weapon' ? rollWeaponClass(run.weaponRng, run.heroId) : undefined);
+      spawnGround(run, e.x + (r() - 0.5) * 64, e.y + (r() - 0.5) * 64, 'item', { item: item });
+      if (grade >= 6) pushWorldTicker('👑 유일 강림! 보스에게서 [' + (slot === 'weapon' ? weaponNameOf(item) : ('유일 ' + SLOT_DEFS[slot].name)) + '] 획득!!', '#fde047');
     }
-    if (r() < Math.min(1, R.scroll * scrollChanceMul)) spawnGround(run, e.x + (r() - 0.5) * 44, e.y + (r() - 0.5) * 44, 'scroll');
-    if (r() < Math.min(1, R.blessed * (map.blessedMul || 1))) spawnGround(run, e.x + (r() - 0.5) * 44, e.y + (r() - 0.5) * 44, 'blessed');   // 29차: 말하는 섬 축복 ×4.0
-    const eggChance = Math.min(1, CFG.BOSS_EGG_CHANCE * (map.eggMul || 1));   // 29차: 말하는 섬 펫알 ×5.0
-    if (r() < eggChance) { const ex = e.x + (r() - 0.5) * 54, ey = e.y + (r() - 0.5) * 54; r(); spawnGround(run, ex, ey, 'petegg'); }   // 8차: 알을 줍는 순간 매운맛 확률(희귀~유일)로 등급·종을 롤한다 (기존 난수 소비량 유지 — 봇 시뮬 스트림 불변)
+    if (r() < Math.min(1, R.scroll * (map.scrollMul || 1) * pLoot * diffD.drop)) spawnGround(run, e.x + (r() - 0.5) * 44, e.y + (r() - 0.5) * 44, 'scroll');
+    if (r() < Math.min(1, R.blessed * (map.blessedMul || 1))) spawnGround(run, e.x + (r() - 0.5) * 44, e.y + (r() - 0.5) * 44, 'blessed');
+    const eggChance = Math.min(1, CFG.BOSS_EGG_CHANCE * (map.eggMul || 1));
+    if (r() < eggChance) { const ex = e.x + (r() - 0.5) * 54, ey = e.y + (r() - 0.5) * 54; r(); spawnGround(run, ex, ey, 'petegg'); }
     return;
   }
+  /* 일반/정예 몹은 scale(=mobDropMul)에 이미 diffD.drop이 1회 곱해져 있으므로 중복 곱셈 제거 */
+  const scl = scale == null ? 1 : Math.max(0, scale);
+  const itemChanceMul = (map.itemMul || 1) * pLoot * scl;
+  const scrollChanceMul = (map.scrollMul || 1) * pLoot * scl;
   const kind = e.elite ? 'elite' : 'mob';
   const R = e.elite ? DROP_RATES.elite : DROP_RATES.mob;
-  const W = dropGradeWeights(kind, diffD.id, map.id, emblemHG);
+  const W = dropGradeWeights(kind, dropDiffId, map.id, emblemHG);
   if (r() < Math.min(1, R.item * itemChanceMul)) {
     const slot = SLOT_IDS[Math.floor(r() * SLOT_IDS.length)];
     const grade = rollGrade(r, W);
-    spawnGround(run, e.x + (r() - 0.5) * 18, e.y + (r() - 0.5) * 18, 'item', { item: makeItem(r, slot, grade, slot === 'weapon' ? rollWeaponClass(run.weaponRng, run.heroId) : undefined) });
+    const item = makeItem(r, slot, grade, slot === 'weapon' ? rollWeaponClass(run.weaponRng, run.heroId) : undefined);
+    spawnGround(run, e.x + (r() - 0.5) * 18, e.y + (r() - 0.5) * 18, 'item', { item: item });
+    if (grade >= 6) pushWorldTicker('👑 대박! 필드에서 [' + (slot === 'weapon' ? weaponNameOf(item) : ('유일 ' + SLOT_DEFS[slot].name)) + '] 드랍!!', '#fde047');
   }
   if (r() < Math.min(1, R.scroll * scrollChanceMul)) spawnGround(run, e.x + 8, e.y + 4, 'scroll');
   if (R.blessed && r() < Math.min(1, R.blessed * scl)) spawnGround(run, e.x, e.y, 'blessed');
-  // 머랭롤(회복)은 물량이 많아도 의미 있게 — 보정 하한 0.7
   if (r() < Math.min(1, R.meringue * Math.max(0.7, scl))) spawnGround(run, e.x + 6, e.y + 3, 'meringue');
   if (R.magnet && r() < Math.min(1, R.magnet * scl)) spawnGround(run, e.x - 6, e.y + 3, 'magnet');
 }
@@ -19456,6 +19841,50 @@ function persistSave() {
   return false;
 }
 
+/* 33차: ⚒️ 장비·강화 시인성 — 강화 가능(장착 장비 중 비용·주문서 충족 또는 +11/+12 초월 가능) 또는 더 높은 주스탯 미착용 장비 보유 시 빨간 점 ● + 황금 펄스 */
+function forgeHintState(s) {
+  const out = { canEnhance: false, betterItem: false, dot: false };
+  const sv = s || (typeof save !== 'undefined' ? save : null);
+  if (!sv) return out;
+  const sc = sv.scrolls || {};
+  const gold = isFiniteNum(sv.gold) ? sv.gold : 0;
+  const eqList = [];
+  if (sv.equippedWeapons) for (let c = 0; c < WEAPON_CLASSES.length; c++) { const w = sv.equippedWeapons[WEAPON_CLASSES[c]]; if (w) eqList.push(w); }
+  if (sv.equipped) for (let i = 0; i < SLOT_IDS.length; i++) { const sl = SLOT_IDS[i]; if (sl === 'weapon') continue; if (sv.equipped[sl]) eqList.push(sv.equipped[sl]); }
+  for (let i = 0; i < eqList.length; i++) {
+    const it = eqList[i]; if (!it || it.genesis) continue;
+    const e = it.enh | 0;
+    if (e >= ENH_MAX) {
+      if (e < TRANSCEND_MAX) {
+        const nextT = e + 1, gT = nextT === 11 ? 250000 : 450000;
+        if (((sc.blessed) || 0) >= 3 && gold >= gT && transcendFodderIdx(sv, it) >= 0) { out.canEnhance = true; break; }
+      }
+    } else if ((sc.normal || 0) >= 1 && gold >= enhanceCost(e, it.grade, false)) { out.canEnhance = true; break; }
+    else if (e <= 7 && (sc.blessed || 0) >= 1 && gold >= enhanceCost(e, it.grade, true)) { out.canEnhance = true; break; }
+  }
+  const inv = Array.isArray(sv.inventory) ? sv.inventory : [];
+  for (let i = 0; i < inv.length && !out.betterItem; i++) {
+    const it = inv[i]; if (!it || it.locked) continue;
+    const eq = it.slot === 'weapon' ? effectiveWeapon(sv, weaponClassOf(it)) : ((sv.equipped && sv.equipped[it.slot]) || null);
+    if (eq && eq.genesis) continue;
+    const cur = itemPrimaryValue(it), curEq = eq ? itemPrimaryValue(eq) : 0;
+    if (!eq || cur > curEq + 0.0001) out.betterItem = true;
+  }
+  out.dot = out.canEnhance || out.betterItem;
+  return out;
+}
+function refreshForgeHint() {
+  if (typeof document === 'undefined' || !document || !document.getElementById) return;
+  const btn = document.getElementById('forgeBtn');
+  const dot = document.getElementById('forgeDot');
+  if (!btn && !dot) return;
+  const st = forgeHintState(save);
+  if (dot && dot.classList) dot.classList.toggle('off', !st.dot);
+  if (btn) {
+    if (btn.classList) btn.classList.toggle('fg-pulse', !!st.dot);
+    btn.setAttribute('aria-label', st.dot ? '장비·강화 — 강화 가능 또는 더 좋은 장비 보유' : '장비·강화');
+  }
+}
 function refreshTitle() {
   if (!save) return;
   $('tGold').textContent = fmtNum(save.gold);
@@ -19473,6 +19902,8 @@ function refreshTitle() {
   const pb = $('pauseBgmBtn');
   if (pb) { pb.textContent = '배경음: ' + bgmLabel(); pb.classList.toggle('off', bm === 'off' || !settings.sound); pb.classList.toggle('lull', bm === 'lullaby' && settings.sound); }
   const fb = $('forgeBadge'); if (fb) fb.textContent = String(save.inventory.length);
+  refreshForgeHint();   // 33차: ⚒️ 장비·강화 — 강화 가능/더 좋은 장비 보유 시 빨간 점 ● + 황금 펄스
+  syncRiftToggleUi();   // 33차: 심연의 균열 인라인 토글 (save.clears >= 1 진행형 해금 · 전투 중 fixed 버튼 없음)
   refreshHeroCards();
   refreshMapPills();
   refreshDiffPills();
@@ -19826,6 +20257,41 @@ function enhanceItem(uid, blessed, rngFn) {
   const ent = findItemEntry(uid);
   if (!ent) return { ok: false, msg: '장비를 찾을 수 없습니다' };
   const it = ent.item;
+  /* 33차: +10 → +11 / +11 → +12 초월 연성 — 가방 내 잠금 해제·동일 부위·동일 등급·+0 여분 1개 + 축복 주문서 3장 + 골드
+     성공률 25%(+11) / 15%(+12) · 천장 5회 / 8회 · 실패해도 본 장비는 +10/+11 안전 유지(제물만 소멸) */
+  if ((it.enh | 0) >= ENH_MAX) {
+    if (it.enh >= TRANSCEND_MAX) return { ok: false, msg: '이미 +12 태초 초월 최대 단계입니다!' };
+    const curT = it.enh | 0, nextT = curT + 1;
+    const goldCostT = nextT === 11 ? 250000 : 450000, blessNeedT = 3;
+    const fodderIdxT = transcendFodderIdx(save, it);
+    if (fodderIdxT < 0) return { ok: false, msg: '+' + nextT + ' 초월 연성 재료 부족: 가방에 잠금 해제된 동일 부위·동일 등급(+0) 여분 장비 1개가 필요합니다.' };
+    if (((save.scrolls && save.scrolls.blessed) || 0) < blessNeedT) return { ok: false, msg: '+' + nextT + ' 초월 연성 재료 부족: 축복받은 주문서 ' + blessNeedT + '장이 필요합니다.' };
+    if (save.gold < goldCostT) return { ok: false, msg: '+' + nextT + ' 초월 연성 골드 부족: ' + fmtNum(goldCostT) + 'G가 필요합니다.' };
+    save.inventory.splice(fodderIdxT, 1);
+    save.scrolls.blessed -= blessNeedT;
+    save.gold -= goldCostT;
+    if (!save.transcendPity) save.transcendPity = {};
+    const pityKeyT = it.uid + '_' + nextT;
+    const pityNowT = save.transcendPity[pityKeyT] || 0;
+    const pityMaxT = nextT === 11 ? 5 : 8;
+    const baseRateT = nextT === 11 ? 0.25 : 0.15;
+    const rngT = rngFn || Math.random;
+    const guaranteedT = (pityNowT + 1) >= pityMaxT;
+    const successT = guaranteedT || (rngT() < baseRateT);
+    if (successT) {
+      it.enh = nextT;
+      delete save.transcendPity[pityKeyT];
+      persistSave(); if (typeof renderForge === 'function') renderForge();
+      sfx('bless');
+      pushWorldTicker('⚡ 신화 탄생! [' + (GRADES[it.grade] ? GRADES[it.grade].name : '') + '] +' + nextT + ' 초월 연성 성공!!', '#67e8f9');
+      return { ok: true, success: true, down: false, from: curT, to: nextT, cost: goldCostT, blessed: true, rate: guaranteedT ? 1 : baseRateT, transcend: true };
+    }
+    save.transcendPity[pityKeyT] = pityNowT + 1;
+    persistSave(); if (typeof renderForge === 'function') renderForge();
+    sfx('forgeFail');
+    return { ok: true, success: false, down: false, from: curT, to: curT, cost: goldCostT, blessed: true, rate: baseRateT, transcend: true,
+      msg: '초월 연성 실패 (본 장비 +' + curT + ' 안전 유지 · 천장 ' + (pityNowT + 1) + '/' + pityMaxT + ')' };
+  }
   if (it.enh >= ENH_MAX) return { ok: false, msg: '이미 +10 최대 강화입니다' };
   if (blessed) {
     if (it.enh > 7) return { ok: false, msg: '축복 주문서는 +7 이하에서만 쓸 수 있습니다' };
@@ -19854,6 +20320,7 @@ function enhanceItem(uid, blessed, rngFn) {
   sfx(success ? (blessed ? 'bless' : 'forgeOk') : 'forgeFail');
   const enhRes = { ok: true, success: success, down: down, from: from, to: to, cost: cost, blessed: !!blessed, rate: rate };
   onlineAfterEnhance(enhRes, it);   // 27차: +9/+10 전 서버 알림 · 랭킹 동기화
+  if (enhRes.ok && enhRes.success && enhRes.to >= 9) pushWorldTicker('축하합니다! [' + (GRADES[it.grade] ? GRADES[it.grade].name : '') + '] 장비 +' + enhRes.to + ' 강화 성공!', '#fde047');   // 33차: 황금 전광판
   return enhRes;
 }
 function synthCheck(uids) {
@@ -20272,7 +20739,7 @@ function forgeEquipHtml() {
       '<div class="frow2">' +
         '<div class="fic" style="color:' + gc + '">' + itemIconHtml(it) + (upi.up ? '<span class="upb" title="착용 중보다 주스탯 상승">▲</span>' : '') + (it.enh >= 7 ? '<span class="' + enhBadgeClass(it.enh) + '">+' + it.enh + '</span>' : '') + '</div>' +
         '<div class="fmain">' +
-          '<div class="ftop"><span class="fname" style="color:' + gc + '">' + escHtml(itemName(it)) + '</span>' + weaponBadgeHtml(it, activeCls) + (it.enh >= 10 ? '<span class="awtag max">✦ +10 초월</span>' : '') + (it.locked ? '<span class="feqtag">🔒</span>' : '') + '</div>' +
+          '<div class="ftop"><span class="fname" style="color:' + gc + '">' + escHtml(itemName(it)) + '</span>' + weaponBadgeHtml(it, activeCls) + (it.enh > 10 ? '<span class="awtag max">👑 +' + it.enh + ' 초월</span>' : (it.enh >= 10 ? '<span class="awtag max">✦ +10 초월</span>' : '')) + (it.locked ? '<span class="feqtag">🔒</span>' : '') + '</div>' +
           '<div class="fstat"><span class="fmainstat">' + escHtml(itemMainText(it)) + '</span>' + (op ? '<span class="fopts-inline"> · ' + escHtml(op) + '</span>' : '') + '</div>' +
         '</div>' +
         '<div class="fside">' +
@@ -20291,28 +20758,45 @@ function forgeEnhanceHtml() {
   for (let c = 0; c < WEAPON_CLASSES.length; c++) { const w = getEquippedWeapon(save, WEAPON_CLASSES[c]); if (w && !seen[w.uid]) { seen[w.uid] = 1; list.push(w); } }
   for (let i = 0; i < SLOT_IDS.length; i++) { if (SLOT_IDS[i] === 'weapon') continue; const it = save.equipped && save.equipped[SLOT_IDS[i]]; if (it && !seen[it.uid]) { seen[it.uid] = 1; list.push(it); } }
   for (let i = 0; i < save.inventory.length; i++) list.push(save.inventory[i]);   // 6차 패치: 먹은 순서 그대로 (자동 등급 정렬 없음)
-  let h = '<div class="fhint">일반 주문서 1장 + 골드로 강화. +0→+6 실패 시 유지, +7 이상 실패 시 -1 (파괴 없음). 주 스탯 +6까지 단계당 +8% → <b>+7 +28%p · +8 +40%p · +9 +54%p · +10 +78%p (최대 ×3.50)</b> + 고강화 각성 보너스!</div>';
+  let h = '<div class="fhint">일반 주문서 1장 + 골드로 강화. +0→+6 실패 시 유지, +7 이상 실패 시 -1 (파괴 없음). <b>+7 ×2.05 · +8 ×2.40 · +9 ×2.85 · +10 ×3.50</b> + 고강화 각성 보너스! <b>+10 이상은 ✦ 초월 연성</b>(+11 ×4.25 · +12 ×5.20 · 여분 장비 제물 · 실패 시 본 장비 유지)</div>';
   h += '<div class="fsec">보유 — 일반 주문서 ' + save.scrolls.normal + '장 · 축복 주문서 ' + save.scrolls.blessed + '장</div>';
   if (!list.length) { h += '<div class="fempty">강화할 장비가 없습니다. 사냥에서 장비를 줍거나 합성 탭에서 만드세요.</div>'; return h; }
   for (let i = 0; i < list.length; i++) {
     const it = list[i], gc = GRADES[it.grade].color;
     const eqd = isEquippedUid(it.uid);
     const op = itemOptsText(it);
-    const maxed = it.enh >= ENH_MAX;
+    const curEnh = it.enh | 0;
+    const maxed = curEnh >= TRANSCEND_MAX;           // 33차: +12 초월 완성
+    const trans = curEnh >= ENH_MAX && !maxed;       // 33차: +10/+11 초월 연성 구간
     const curStat = itemMainStatShort(it);
     let statHtml, jumpHtml;
-    /* 27.2차: 중복 스탯 줄 삭제 — 현재 주스탯 → 다음 주스탯 한 줄 + 점프폭/배율 + (각성은 바뀔 때만 1줄) */
+    /* 27.2차: 중복 스탯 줄 삭제 — 현재 주스탯 → 다음 주스탯 한 줄 + 점프폭/배율 + (각성은 바뀔 때만 1줄) · 33차: +11/+12 초월 연성 UI */
     if (maxed) {
-      statHtml = escHtml(curStat) + ' <span class="enhmax">최대 +10</span>';
+      statHtml = escHtml(curStat) + ' <span class="enhmax">👑 최대 초월 +12</span>';
       const aw = enhAwakeShort(it);
-      jumpHtml = aw ? ('✦ +10 초월 각성: ' + aw) : '';
+      jumpHtml = aw ? ('👑 +12 초월 각성: ' + aw) : '';
+    } else if (trans) {
+      const nextT = curEnh + 1;
+      const nextItT = { slot: it.slot, grade: it.grade, enh: nextT };
+      const pCurT = (save.transcendPity && save.transcendPity[it.uid + '_' + nextT]) || 0;
+      const pMaxT = nextT === 11 ? 5 : 8, bRateT = nextT === 11 ? 25 : 15, gCostT = nextT === 11 ? 250000 : 450000;
+      statHtml = escHtml(curStat) + ' <b class="enha">→ ' + escHtml(itemMainStatVal(nextItT)) + '</b> <span class="enhp">+' + nextT + ' 초월 · ×' + ENH_MUL_TABLE[nextT].toFixed(2) + '</span>';
+      jumpHtml = '✦ 초월 연성 +' + nextT + ' · 성공 ' + bRateT + '% (천장 ' + pCurT + '/' + pMaxT + ') · 재료: 동일등급(+0) 여분 1개 + 축복 3장 + ' + fmtNum(gCostT) + 'G (실패 시 본 장비 유지)';
     } else {
       const nextIt = { slot: it.slot, grade: it.grade, enh: it.enh + 1 };
       statHtml = escHtml(curStat) + ' <b class="enha">→ ' + escHtml(itemMainStatVal(nextIt)) + '</b> <span class="enhp">+' + enhJumpPct(it.enh) + '%p · ×' + ENH_MUL_TABLE[it.enh + 1].toFixed(2) + '</span>';
       jumpHtml = enhJumpAwakeLine(it);
     }
     let btns;
-    if (maxed) btns = '<span class="fbtnmax">최대 강화 +10 완료</span>';
+    if (maxed) btns = '<span class="fbtnmax">👑 최대 초월 +12 완성</span>';
+    else if (trans) {
+      const nextT = curEnh + 1;
+      const bRateT = nextT === 11 ? 25 : 15, gCostT = nextT === 11 ? 250000 : 450000;
+      const hasFodderT = transcendFodderIdx(save, it) >= 0;
+      const canT = hasFodderT && ((save.scrolls && save.scrolls.blessed) || 0) >= 3 && save.gold >= gCostT;
+      btns = '<div class="fbtnnote">' + (hasFodderT ? '초월 연성 재료 충족 — 동일 등급(+0) 여분 1개 + 축복 3장' : '재료 부족 — 동일 부위·동일 등급(+0) 잠금 해제 여분 장비 1개 필요') + '</div>' +
+        '<button class="fbtn full" data-act="enh" data-uid="' + it.uid + '" data-blessed="0" type="button"' + (canT ? '' : ' disabled') + '>✦ +' + nextT + ' 초월 연성 ' + bRateT + '% · ' + fmtNum(gCostT) + 'G</button>';
+    }
     else {
       const rate = Math.round(ENH_SUCCESS[it.enh] * 100);
       const cN = enhanceCost(it.enh, it.grade, false), cB = enhanceCost(it.enh, it.grade, true);
@@ -20326,7 +20810,7 @@ function forgeEnhanceHtml() {
       }
     }
     h += '<div class="fitem enhcard' + enhGlowClass(it.enh) + '"' + (it.enh >= 7 ? ' data-awake="' + enhGlowLevel(it.enh) + '"' : '') + ' style="--gc:' + gc + '"><div class="frow2"><div class="fic" style="color:' + gc + '">' + itemIconHtml(it) + (it.enh >= 7 ? '<span class="' + enhBadgeClass(it.enh) + '">+' + it.enh + '</span>' : '') + '</div>' +
-      '<div class="fmain"><div class="ftop"><span class="fname" style="color:' + gc + '">' + escHtml(itemName(it)) + '</span>' + weaponBadgeHtml(it) + (eqd ? '<span class="feqtag">착용 중</span>' : '') + (it.enh >= 10 ? '<span class="awtag max">✦ +10 초월 각성</span>' : (it.enh >= 7 ? '<span class="awtag">✦ 각성</span>' : '')) + '</div>' +
+      '<div class="fmain"><div class="ftop"><span class="fname" style="color:' + gc + '">' + escHtml(itemName(it)) + '</span>' + weaponBadgeHtml(it) + (eqd ? '<span class="feqtag">착용 중</span>' : '') + (it.enh > 10 ? '<span class="awtag max">👑 +' + it.enh + ' 초월 각성</span>' : (it.enh >= 10 ? '<span class="awtag max">✦ +10 초월 각성</span>' : (it.enh >= 7 ? '<span class="awtag">✦ 각성</span>' : ''))) + '</div>' +
       '<div class="fmainstat">' + statHtml + '</div>' +
       (jumpHtml ? '<div class="enhjump">' + escHtml(jumpHtml) + '</div>' : '') +
       (op ? '<div class="fopts">' + escHtml(op) + '</div>' : '') + '</div></div>' +
@@ -20684,6 +21168,14 @@ function itemCompareHtml(it, eqItem, hc) {
   return h;
 }
 function itemEnhanceButtonsState(it) {
+  const curE = it.enh | 0;
+  if (curE >= ENH_MAX) {   // 33차: 초월 연성 구간 (+10 → +11 → +12)
+    if (curE >= TRANSCEND_MAX) return { maxed: true, transMax: true, transcend: true, costN: 0, costB: 0, rate: 0, canN: false, canB: false, next: curE };
+    const nextT = curE + 1, costT = nextT === 11 ? 250000 : 450000, rateT = nextT === 11 ? 0.25 : 0.15;
+    const hasFodderT = transcendFodderIdx(save, it) >= 0;
+    return { maxed: false, transcend: true, next: nextT, fodder: hasFodderT, costN: costT, costB: 0, rate: rateT,
+      canN: hasFodderT && ((save.scrolls && save.scrolls.blessed) || 0) >= 3 && save.gold >= costT, canB: false };
+  }
   const maxed = it.enh >= ENH_MAX;
   const cN = maxed ? 0 : enhanceCost(it.enh, it.grade, false);
   const cB = (maxed || it.enh > 7) ? 0 : enhanceCost(it.enh, it.grade, true);
@@ -20715,7 +21207,7 @@ function renderItemModal() {
     '<div class="im-main">' + escHtml(itemMainText(it, true)) + '</div></div></div>';
   // 19차: 고강화 각성 보너스 + 다음 강화 점프폭/각성 미리보기
   if (it.enh >= 7) h += '<div class="im-awake on">✦ ' + escHtml(enhAwakeText(it)) + '</div>';
-  if (it.enh < ENH_MAX) h += '<div class="im-awake">' + escHtml(enhNextLine(it)) + '</div>';
+  if (it.enh < TRANSCEND_MAX) h += '<div class="im-awake">' + escHtml(enhNextLine(it)) + '</div>';
   if (op) h += '<div class="im-opts">' + op + '</div>';
   if (offClass && !eqd) h += '<div class="im-cur im-other">' + WEAPON_CLASS_NAME[wcCls] + ' 전용 무기 — 아래 <b>' + WEAPON_CLASS_NAME[wcCls] + '으로 장착</b>을 누르면 ' + WEAPON_CLASS_NAME[wcCls] + '으로 전환되어 장착됩니다</div>';
   if (eqd) h += '<div class="im-cur">✓ 현재 장착 중</div>' + '<div class="im-cmp"><div class="ct">현재 장착 중</div><div class="same">현재 이 부위에 장착 중인 아이템입니다. 다른 같은 부위 아이템의 능력치 차이와 비교해 보세요.</div></div>';
@@ -20727,15 +21219,16 @@ function renderItemModal() {
   h += '<div class="im-purse"><span class="purse-it' + (purseGoldShort ? ' short' : '') + '">보유: 골드 <b>' + fmtNum(save.gold) + ' G</b></span>' +
     '<span class="purse-it' + (purseNShort ? ' short' : '') + '">· 주문서 <b>' + save.scrolls.normal + '장</b></span>' +
     '<span class="purse-it' + (purseBShort ? ' short' : '') + '">· 축복 <b>' + save.scrolls.blessed + '장</b></span></div>';
-  if (es.maxed) h += '<div class="im-enhprob">최대 강화 +10 달성</div>';
+  if (es.maxed) h += (es.transMax ? '<div class="im-enhprob">👑 최대 초월 +12 달성</div>' : '<div class="im-enhprob">최대 강화 +10 달성</div>');
+  else if (es.transcend) h += '<div class="im-enhprob">✦ +' + es.next + ' 초월 연성 · 성공 ' + Math.round(es.rate * 100) + '% · 재료: 동일등급(+0) 여분 1개 + 축복 3장 + ' + fmtNum(es.costN) + 'G · 실패해도 본 장비 +' + it.enh + ' 안전 유지</div>';
   else h += '<div class="im-enhprob">일반: 성공 ' + Math.round(es.rate * 100) + '% · ' + fmtNum(es.costN) + 'G + 주문서 1장' + (it.enh >= 7 ? ' · 실패 시 -1' : ' · 실패 시 유지') +
     (it.enh <= 7 ? ('<br>축복: +1~+3 점프 · ' + fmtNum(es.costB) + 'G + 축복 1장') : '<br>축복 주문서는 +7 이하에서만 사용') + '</div>';
   h += '<div class="im-actions">';
   if (eqd) h += '<button type="button" data-iact="unequip">해제</button>';
   else if (offClass) h += '<button type="button" class="primary" data-iact="equip">' + WEAPON_CLASS_NAME[wcCls] + '으로 장착</button>';
   else h += '<button type="button" class="primary" data-iact="equip">장착</button>';
-  h += '<button type="button" class="gold" data-iact="enhN"' + (es.canN ? '' : ' disabled') + '>강화 (+1)</button>';
-  h += '<button type="button" class="gold" data-iact="enhB"' + (es.canB ? '' : ' disabled') + '>축복 강화</button>';
+  h += '<button type="button" class="gold" data-iact="enhN"' + (es.canN ? '' : ' disabled') + '>' + (es.transcend ? ('✦ 초월 +' + es.next) : '강화 (+1)') + '</button>';
+  if (!es.transcend) h += '<button type="button" class="gold" data-iact="enhB"' + (es.canB ? '' : ' disabled') + '>축복 강화</button>';
   const canSynth = !eqd && !it.locked;
   h += '<button type="button" data-iact="synth"' + (canSynth ? '' : ' disabled') + '>합성 탭으로</button>';
   const canDis = !eqd && !it.locked;
@@ -20827,10 +21320,12 @@ function enhanceDramaOf(res) {
   const from = res.from | 0, to = res.to | 0;
   if (res.success) {
     const jump = Math.max(1, to - from);
+    if (res.transcend) return { kind: 'bless', jump: jump, from: from, to: to, title: '👑 초월 연성 성공!', lvText: '+' + from + ' → +' + to, sub: '태초의 경지를 향해 — +' + to + ' 초월 달성!' };
     if (res.blessed && jump >= 2) return { kind: 'bless', jump: jump, from: from, to: to, title: '🌟 대성공!', lvText: '+' + from + ' → +' + to, sub: '+' + jump + ' 점프 강화! 축복의 가호가 내렸습니다' };
     return { kind: 'ok', jump: jump, from: from, to: to, title: res.blessed ? '✨ 축복 강화 성공!' : '✨ 강화 성공!', lvText: '+' + from + ' → +' + to, sub: res.blessed ? ('축복의 가호로 +' + jump + ' 상승') : ('강화 수치가 올랐습니다 (+' + from + ' → +' + to + ')') };
   }
   if (res.down) return { kind: 'fail', down: true, from: from, to: to, title: '💔 강화 실패', lvText: '+' + from + ' → +' + to + ' 하락', sub: '한 단계 하락 — 파괴는 되지 않았습니다' };
+  if (res.transcend) return { kind: 'fail', down: false, from: from, to: to, title: '💔 초월 연성 실패', lvText: '+' + from + ' 유지', sub: '본 장비는 안전 유지 — 제물만 소멸했습니다' };
   return { kind: 'fail', down: false, from: from, to: to, title: '💔 강화 실패', lvText: '+' + from + ' 유지', sub: '강화 수치 유지 — 파괴는 되지 않았습니다' };
 }
 function hideEnhanceDrama() {
@@ -21224,6 +21719,9 @@ function renderForge() {
     else if (forgeTab === 'pets') body.innerHTML = forgePetsHtml();
     else if (forgeTab === 'emblem') body.innerHTML = forgeEmblemHtml();
     else body.innerHTML = forgeEquipHtml();
+    /* 33차: 현재 활성 세트 공명 1줄 — 장비·강화 모달 상단(장착 슬롯 근처)에 깔끔하게 표시 */
+    const sr33f = calcSetResonance(save, heroClass());
+    if (sr33f && sr33f.summary) body.innerHTML = '<div class="fsetres">' + escHtml(sr33f.summary) + '</div>' + body.innerHTML;
   }
   const tabs = { equip: $('ftabEquip'), enhance: $('ftabEnhance'), synth: $('ftabSynth'), pets: $('ftabPets'), emblem: $('ftabEmblem') };
   for (const k in tabs) if (tabs[k]) tabs[k].classList.toggle('on', k === forgeTab);
@@ -21986,6 +22484,11 @@ function wireTitle() {
     const id = el.getAttribute('data-diff'); if (!DIFFICULTIES[id]) return;
     if (!difficultyUnlocked(save, id)) { flashNote('🔒 ' + DIFFICULTIES[id].name + ' 난이도 — ' + DIFFICULTIES[id].unlockText); sfx('click'); return; }
     save.difficulty = id; persistSave(); refreshTitle(); sfx('pick');
+  });
+  const rtb = $('riftToggleBtn');
+  if (rtb) rtb.addEventListener('click', function (ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    if (toggleRiftMode()) sfx('pick');
   });
   $('startBtn').addEventListener('click', function () {
     Sfx.unlock(); Bgm.unlock(); startRun(settings.hero); sfx('start');
@@ -24353,6 +24856,14 @@ Object.assign(API, {
   sbSkillsAllOn: sbSkillsAllOn, sbSkillsAllOff: sbSkillsAllOff, sbEvoActive: sbEvoActive, sbSnapshotSkills: sbSnapshotSkills, sbRestoreSkills: sbRestoreSkills,
   sbSpawnDummy: sbSpawnDummy, sbSpawnPack: sbSpawnPack, sbSpawnBoss: sbSpawnBoss, sbSpawnMid: sbSpawnMid, sbClearEnemies: sbClearEnemies, sbClearAll: sbClearAll,
   sbHeal: sbHeal, sbToggleGod: sbToggleGod, sbRevive: sbRevive, sbResetDps: sbResetDps, sbDpsTick: sbDpsTick, sbDpsDom: sbDpsDom, sbFrame: sbFrame, sbRender: sbRender, sbOnClick: sbOnClick
+});
+/* 33차 API: 30일 엔드게임 확장 — 초월(+11/+12) · 무기 각인 · 세트 공명 · 심연의 균열 · 전광판 */
+Object.assign(API, {
+  TRANSCEND_MAX: TRANSCEND_MAX, WEAPON_ASPECTS: WEAPON_ASPECTS, equippedWeaponAspectOf: equippedWeaponAspectOf, procWeaponAspect: procWeaponAspect,
+  calcSetResonance: calcSetResonance, pushWorldTicker: pushWorldTicker, getLastWorldTicker: function () { return lastWorldTicker; },
+  RIFT_BOSS_POOL: RIFT_BOSS_POOL, currentRiftTier: currentRiftTier, isRiftModeOn: isRiftModeOn, syncRiftToggleUi: syncRiftToggleUi, toggleRiftMode: toggleRiftMode,
+  transcendFodderIdx: transcendFodderIdx, forgeHintState: forgeHintState, refreshForgeHint: refreshForgeHint,
+  mobXpMul: mobXpMul, updateBossSpawns: updateBossSpawns, itemEnhanceButtonsState: itemEnhanceButtonsState,
 });
 if (typeof window !== 'undefined') window.__CH = API;
 
