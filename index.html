@@ -11288,18 +11288,20 @@ function skillIconSvg(id, tone) {
 
 /* ---------- 28차: 🍬 메이플·브롤 귀여운 PNG 스킬 아이콘 — 9칸바·일시정지·레벨업·조합표·배너 공용 ---------- */
 const SKILL_ART_DIR = 'assets/skills/';
-/* 30.1차: 네크로 전용 아이콘 12종(교체 1 + 신규 11) 반영 — GitHub Pages 호스팅에서만 ?v=301 캐시 무효화 (미니앱·헤드리스 테스트는 기본 경로) */
-const SKILL_ART_VER = (typeof location !== 'undefined' && location && /(^|\.)github\.io$/.test(location.hostname || '')) ? '?v=301' : '';
-/* 미니앱 파일 상한(80개) 대응 — 71종을 10×8 아틀라스 한 장으로도 보유 (개별 PNG 로드 실패 시 폴백) */
+/* 32.3차: 폴백 스킬 전용 아이콘 25종 추가(총 96종) — GitHub Pages 호스팅에서만 ?v=323 캐시 무효화 (미니앱·헤드리스 테스트는 기본 경로) */
+const SKILL_ART_VER = (typeof location !== 'undefined' && location && /(^|\.)github\.io$/.test(location.hostname || '')) ? '?v=323' : '';
+/* 미니앱 파일 상한(80개) 대응 — 96종을 10×10 아틀라스 한 장으로도 보유 (개별 PNG 로드 실패 시 폴백) */
 const SKILL_ART_ATLAS = 'assets/skills_atlas.png';
-const SKILL_ART_COLS = 10, SKILL_ART_ROWS = 8;
-/* 개별 귀여운 PNG가 있는 고유 71종 (스킬 70종 + 범용 룬) — 30.1차: 네크로 전용 11종 추가(bloodGolem은 교체) */
+const SKILL_ART_COLS = 10, SKILL_ART_ROWS = 10;
+/* 개별 귀여운 PNG가 있는 고유 96종 (스킬 95종 + 범용 룬) — 30.1차: 네크로 11종 추가 · 32.3차: 폴백 25종 전부 전용화 */
 const SKILL_ART_UNIQUE = ['hero_knight', 'hammerdin', 'ironplate', 'luckyDie', 'whetstone', 'feather', 'magnet', 'spellbook', 'soulLantern', 'lifeAmulet', 'evo_deathblade', 'evo_arrowrain', 'f_stormJudgment', 'f_celestial', 'f_volcano', 'whirlwind', 'f_heavenRain', 'f_venomStorm', 'f_iceWind', 'hero_elf', 'f_thunderIce', 'f_hellHydra', 'f_nebula', 'hero_mage', 'f_plague', 'f_crimson', 'f_soulPierce', 'hero_necro', 'shockStun', 'chargeWave', 'earthquake', 'blessing', 'counterBarrier', 'holyCross', 'flameWave', 'swordRain', 'tripleArrow', 'strafe', 'guidedArrow', 'poisonArrow', 'earthBind', 'stormShot', 'naturesBlessing', 'evo_bonearmy', 'blizzard', 'frozenOrb', 'chainLightning', 'fireWall', 'disintegrate', 'hellfireNova', 'hydra', 'evo_meteor', 'corpseExplosion', 'boneSpear', 'bloodGolem', 'reaperScythe', 'poisonNova', 'vampiricTouch', 'soulHarvest', 'rune',
   /* 30.1차: 네크로맨서 전용 — 신규 소환·합체 4 + 폴백 해소 6 + 혈월의 낫(기본 스킬 진화) */
-  'skelMage', 'wraithKnight', 'f_skelGeneral', 'f_undeadEmperor', 'bonePrison', 'boneWall', 'decrepify', 'deathCoil', 'curseAmplify', 'bloodMist', 'evo_bloodmoon'];
-/* 개별 PNG가 없는 마이너 스킬 → 같은 직업/테마의 대표 귀여운 PNG 폴백 */
-const SKILL_ART_FALLBACK = {battleCry: 'hero_knight', thornsArmor: 'ironplate', titanSlam: 'earthquake', arrowRain: 'evo_arrowrain', frostArrow: 'f_iceWind', pierceLaser: 'stormShot', windBlades: 'f_iceWind', entangleRoot: 'earthBind', phoenixShot: 'hero_elf', immuneToHarm: 'counterBarrier', arcaneMissile: 'f_nebula', frostNova: 'frozenOrb', lightningStorm: 'chainLightning', timeWarp: 'f_nebula', manaShieldBurst: 'f_thunderIce', fireball: 'hero_mage', lightning: 'chainLightning', shield: 'counterBarrier', holyWeapon: 'holyCross', evo_glacier: 'blizzard', evo_thunder: 'chainLightning', evo_antaras: 'f_volcano', evo_hellfire: 'hellfireNova', evo_sanctuary: 'blessing', heal: 'lifeAmulet'};
-/* 30.1차: 네크로맨서 스킬은 전용 아이콘 보유 — SKILL_ART_FALLBACK 네크로 항목 0건 */
+  'skelMage', 'wraithKnight', 'f_skelGeneral', 'f_undeadEmperor', 'bonePrison', 'boneWall', 'decrepify', 'deathCoil', 'curseAmplify', 'bloodMist', 'evo_bloodmoon',
+  /* 32.3차: 남아 있던 폴백 스킬 25종 전부 전용 아이콘 — 기사·요정·마법사 P10 액티브 + 레거시 4 + 진화 5 + 생명의 샘 */
+  'battleCry', 'thornsArmor', 'titanSlam', 'shield', 'arrowRain', 'frostArrow', 'pierceLaser', 'windBlades', 'entangleRoot', 'phoenixShot', 'arcaneMissile', 'frostNova', 'lightningStorm', 'timeWarp', 'manaShieldBurst', 'immuneToHarm', 'fireball', 'lightning', 'holyWeapon', 'heal', 'evo_glacier', 'evo_thunder', 'evo_antaras', 'evo_hellfire', 'evo_sanctuary'];
+/* 32.3차: 폴백 0건 — 전 직업 전 스킬 전용 아이콘 보유 (구 폴백 25종 전부 SKILL_ART_UNIQUE로 편입) */
+const SKILL_ART_FALLBACK = {};
+/* 32.3차: SKILL_ART_FALLBACK = {} — 미매핑 ID는 직업별 주력기 폴백(방어용)만 유지 */
 function skillArtId(id) {
   if (!id) return 'rune';
   if (SKILL_ART_UNIQUE.indexOf(id) >= 0) return id;
@@ -14726,9 +14728,9 @@ function loadAssets() {
   srcs['assets/skill_phoenix.png'] = 1;   // 18차: 요정 불새 화살 원화
   srcs['assets/skill_deathcoil.png'] = 1;   // 18차: 네크로 죽음의 고리 원화
   srcs['assets/skill_holycross.png'] = 1;   // 18차: 기사 홀리 크로스 원화
-  for (let i = 0; i < SKILL_ART_UNIQUE.length; i++) srcs[SKILL_ART_DIR + SKILL_ART_UNIQUE[i] + '.png' + SKILL_ART_VER] = 1;   // 28차: 🍬 귀여운 PNG 스킬 아이콘 71종 선탑재 (+30.1차 ?v=301)
-  srcs[SKILL_ART_ATLAS] = 1;   // 28차: 미니앱 80파일 상한 대비 10×8 아틀라스 폴백
-  if (SKILL_ART_VER) { delete srcs[SKILL_ART_ATLAS]; srcs[SKILL_ART_ATLAS + SKILL_ART_VER] = 1; }   // 30.1차: 아틀라스도 ?v=301 로 선탑재
+  for (let i = 0; i < SKILL_ART_UNIQUE.length; i++) srcs[SKILL_ART_DIR + SKILL_ART_UNIQUE[i] + '.png' + SKILL_ART_VER] = 1;   // 32.3차: 🍬 귀여운 PNG 스킬 아이콘 96종 선탑재 (?v=323)
+  srcs[SKILL_ART_ATLAS] = 1;   // 28차: 미니앱 80파일 상한 대비 아틀라스 폴백 (32.3차 10×10)
+  if (SKILL_ART_VER) { delete srcs[SKILL_ART_ATLAS]; srcs[SKILL_ART_ATLAS + SKILL_ART_VER] = 1; }   // 32.3차: 아틀라스도 ?v=323 로 선탑재
   srcs[VFX_ATLAS] = 1;   // 31차: VFX 아틀라스 선탑재 (화염·크레이터·블리자드·체인·프로즌·성운·오라 4종)
   if (VFX_ATLAS_VER) { delete srcs[VFX_ATLAS]; srcs[VFX_ATLAS + VFX_ATLAS_VER] = 1; }   // 31.2차: github.io 캐시 버스팅 ?v=312
   for (const k in SLOT_ICON) srcs[SLOT_ICON[k]] = 1;   // 11차: 부위 공용 아이콘 4종도 전수 등록 (assets/*.png 누락 0)
