@@ -236,10 +236,11 @@ button{font-family:inherit;color:inherit}
   font-family:var(--font-display);font-weight:900;font-size:21px;letter-spacing:.1em;cursor:pointer;
   box-shadow:0 8px 20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.45)}
 .startbtn:active{transform:translateY(1px) scale(.995)}
-.title-foot{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
-.linkbtn{min-height:44px;padding:0 8px;background:none;border:none;color:#a9c7b5;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.foot-note{font-size:10.5px;color:#7d9485;letter-spacing:.01em;text-align:center}
+.title-foot{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap;white-space:nowrap;position:relative}
+.linkbtn{min-height:44px;padding:0 6px;background:none;border:none;color:#a9c7b5;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.foot-note{position:absolute;left:0;right:0;top:calc(100% - 4px);font-size:10.5px;color:#7d9485;letter-spacing:.01em;text-align:center;pointer-events:none}
 .foot-note:empty{display:none}
+@media (max-width: 380px){.title-foot{gap:4px}.title-foot .linkbtn{font-size:11.5px;padding:0 5px}.title-foot .forge-link,.title-foot .market-link{padding:0 8px;font-size:11.5px}}
 
 #levelScreen{background:rgba(3,7,5,.8)}
 .lv-wrap{width:100%;max-width:430px;margin:auto;display:flex;flex-direction:column;gap:9px}
@@ -351,12 +352,18 @@ button{font-family:inherit;color:inherit}
 
 /* ============ 장비 · 강화 · 합성 허브 ============ */
 .forge-link{display:inline-flex;align-items:center;gap:4px;color:#ffe6ae;text-decoration:none;white-space:nowrap;font-size:12.5px;font-weight:800;padding:0 10px;border-radius:999px;border:1px solid rgba(230,194,122,.55);background:linear-gradient(180deg,rgba(60,44,14,.92),rgba(24,17,6,.92));letter-spacing:-.01em}
+.market-link{display:inline-flex;align-items:center;gap:4px;color:#ffe2a0;text-decoration:none;white-space:nowrap;font-size:12.5px;font-weight:800;padding:0 10px;border-radius:999px;border:1px solid rgba(190,160,90,.5);background:linear-gradient(180deg,rgba(38,30,12,.94),rgba(16,12,5,.94));letter-spacing:-.01em}
 .forge-link.fg-pulse{animation:fgpulse 1.7s ease-in-out infinite}
 @keyframes fgpulse{0%,100%{box-shadow:0 0 0 1px rgba(230,194,122,.35),0 0 0 0 rgba(253,224,71,0);border-color:rgba(230,194,122,.55)}50%{box-shadow:0 0 0 1px rgba(253,224,71,.9),0 0 14px 2px rgba(253,224,71,.5);border-color:#fde047}}
 .fgdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4d4f;box-shadow:0 0 0 1px rgba(255,255,255,.55),0 0 8px #ff4d4f;flex:0 0 8px}
 .fgdot.off{display:none}
 .fgbadge{display:inline-block;min-width:19px;padding:1px 5px;border-radius:9px;background:#3b2a10;border:1px solid #93712f;color:#ffe2a0;font:700 11px/14px var(--font-num);text-align:center}
 #forgeScreen{background:rgba(3,7,5,.9);z-index:30}
+#marketScreen{background:radial-gradient(120% 60% at 50% -10%,rgba(70,56,24,.42),transparent 60%),linear-gradient(180deg,#0a100c,#050806);z-index:30;padding:calc(var(--safe-t) + 8px) calc(var(--safe-r) + 12px) max(12px,calc(var(--safe-b) + 8px)) calc(var(--safe-l) + 12px)}
+.market-panel{width:100%;max-width:none;height:100%;min-height:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;border-radius:0;background:transparent;border:0;box-shadow:none}
+.market-head{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.market-title{flex:1;min-width:0;font-size:19px;text-align:left;margin:0;color:#ffe2a0}
+.market-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow-y:auto;overscroll-behavior:contain;padding-right:1px}
 .forge-panel{max-width:430px;padding:11px 10px 11px;gap:7px;max-height:100%;overflow:hidden;margin:auto}
 .forge-head{display:flex;align-items:center;gap:8px}
 .forge-title{flex:1;min-width:0;font-size:19px;text-align:left;margin:0}
@@ -1434,12 +1441,7 @@ button{font-family:inherit;color:inherit}
 /* 35차 ②: 강렬한 지옥불 테두리 — 네 가장자리·귀퉁이만 뜨거운 적동-호박빛, 가운데 55% 는 100% 깨끗 */
 @keyframes ch33EmberFlick{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
 
-/* ============ 36차: 🏇 지하 펫 경주장 (⚒️ 장비·강화 허브 6번째 탭) ============ */
-.ftabs{grid-template-columns:repeat(6,minmax(0,1fr))}
-.ftab{font-size:10.5px;letter-spacing:-.04em}
-@media (max-width: 380px){
-  .ftab{font-size:9.5px;letter-spacing:-.05em}
-}
+/* ============ 36차: 🏇 지하 펫 경주장 (38.1차: 🪙 암시장 독립 풀스크린 모달로 분리) ============ */
 .pr-wrap{display:flex;flex-direction:column;gap:6px;min-width:0}
 .pr-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.5px;line-height:1.3;color:#c9b38a;min-width:0}
 .pr-top b{font-family:var(--font-num);color:#ffd98a}
@@ -1588,7 +1590,7 @@ button{font-family:inherit;color:inherit}
 .bn-shade{position:absolute;left:0;right:0;height:26px;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.78));pointer-events:none;opacity:0}
 .bn-edge{position:absolute;left:2px;transform:translateY(-50%);font:900 calc(var(--bnch)*.2)/1 var(--font-num);color:#fff;text-shadow:0 0 5px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.8);opacity:0;pointer-events:none;letter-spacing:-.03em;white-space:nowrap}
 .bn-sqcard.anim .bn-cover{transition:clip-path .24s cubic-bezier(.3,1.35,.6,1)}
-.bn-sqcard.anim .bn-shade{transition:top .24s cubic-bezier(.3,1.35,.6,1),opacity .24s}
+.bn-sqcard.anim .bn-shade{transition:bottom .24s cubic-bezier(.3,1.35,.6,1),opacity .24s}
 .bn-sqcard.anim .bn-edge{transition:top .24s cubic-bezier(.3,1.35,.6,1),opacity .24s}
 .bn-sqbar{display:flex;align-items:center;gap:6px;min-width:0}
 .bn-sqhint{flex:1;min-width:0;font-size:9.5px;line-height:1.3;color:#cbe0d0;word-break:keep-all}
@@ -1644,6 +1646,96 @@ button{font-family:inherit;color:inherit}
   .bn-abtn,.bn-deal{min-height:36px}
   .bn-chip{min-height:30px}
   .bn-info{min-height:13px}
+}
+
+/* ============ 38.1차: 🪙 암시장 전용 풀스크린 — 🏇 경주장 · 🃏 바카라 대형 레이아웃 ============ */
+.market-title{font-family:var(--font-display);font-weight:900;line-height:1.25;letter-spacing:.04em}
+.market-body .pr-wrap{flex:1;min-height:0;gap:7px}
+.market-body .pr-top{font-size:11.5px}
+.market-body .pr-gold{font-size:11px;padding:4px 9px}
+.market-body .pr-sbbtn{min-height:30px;font-size:10px;padding:0 10px}
+.market-body .pr-stage{flex:1;min-height:240px;display:flex;flex-direction:column}
+.market-body .pr-canvas{flex:1 1 auto;height:100%;min-height:240px}
+.market-body .pr-expand{min-height:34px;font-size:11px}
+.market-body .pr-cards{gap:6px}
+.market-body .pr-card{padding:7px 3px 7px;gap:2px}
+.market-body .pr-card-sp{height:42px;width:48px}
+.market-body .pr-card-nm{font-size:11px}
+.market-body .pr-card-cond{font-size:9px;line-height:15px;padding:0 6px}
+.market-body .pr-card-odds{font-size:14px}
+.market-body .pr-chips{gap:5px}
+.market-body .pr-chip{min-height:38px;font-size:11.5px}
+.market-body .pr-betinfo{font-size:11px}
+.market-body .pr-start{min-height:48px;font-size:15px;padding:0 20px}
+.market-body .pr-lock{margin:auto 0;min-height:120px;font-size:13.5px}
+.market-body .pr-fsbar{padding-top:calc(var(--safe-t) + 10px)}
+.market-body .bn-wrap{flex:1;min-height:0;gap:6px;--bncw:clamp(45px,13.2vw,56px);--bnch:calc(var(--bncw) * 1.45)}
+.market-body .bn-top{font-size:11px}
+.market-body .bn-gold{font-size:10.5px;padding:4px 9px}
+.market-body .bn-sbbtn{min-height:30px;font-size:10px;padding:0 10px}
+.market-body .bn-meta{font-size:10.5px}
+.market-body .bn-roadbox{padding:5px 6px 6px;gap:4px}
+.market-body .bn-roadhead{font-size:10px}
+.market-body .bn-road{grid-template-rows:repeat(6,16px);grid-auto-columns:16px;background-size:16px 16px}
+.market-body .bn-rc{width:16px;height:16px}
+.market-body .bn-felt{flex:1;min-height:0;gap:6px;padding:8px 7px 7px}
+.market-body .bn-dealer-l{max-width:134px}
+.market-body .bn-dealer-img{height:112px;max-width:128px}
+.market-body .bn-vipbadge{font-size:9px;margin-top:-2px}
+.market-body .bn-bubble{font-size:12px;margin-bottom:16px;padding:6px 10px}
+.market-body .bn-hands{flex:1;min-height:0;align-items:stretch;gap:7px}
+.market-body .bn-hand{justify-content:center;padding:5px 4px 4px;gap:4px}
+.market-body .bn-cards{flex:1;min-height:var(--bnch);gap:4px}
+.market-body .bn-hname{font-size:12px}
+.market-body .bn-htot{font-size:14px;min-width:52px;padding:2px 12px}
+.market-body .bn-htot small{font-size:10px}
+.market-body .bn-sqbar{gap:8px}
+.market-body .bn-sqhint{font-size:11px}
+.market-body .bn-openbtn{min-height:38px;font-size:12px;padding:0 14px}
+.market-body .bn-res{padding:6px 10px 7px;gap:2px}
+.market-body .bn-res-main{font-size:14px}
+.market-body .bn-res-sub{font-size:11.5px}
+.market-body .bn-bets{gap:6px}
+.market-body .bn-bet{min-height:56px;padding:5px 3px 4px}
+.market-body .bn-bname{font-size:12px}
+.market-body .bn-bpay{font-size:16px}
+.market-body .bn-bprob{font-size:9px}
+.market-body .bn-info{min-height:16px;font-size:11px}
+.market-body .bn-chips{gap:5px}
+.market-body .bn-chip{min-height:38px;font-size:11.5px}
+.market-body .bn-actrow{gap:5px}
+.market-body .bn-abtn{min-height:44px;font-size:11.5px}
+.market-body .bn-deal{min-height:44px;font-size:14.5px}
+.market-body .bn-teaser{margin:auto 0}
+.market-body .bn-teaser-in{padding:28px 14px 26px;gap:9px}
+.market-body .bn-teaser-ic{font-size:48px}
+.market-body .bn-teaser-t{font-size:19px}
+.market-body .bn-teaser-s{font-size:13px}
+/* 38.1차: 360×740 등 짧은 화면 — 풀스크린 암시장 안에서도 한 화면에 모든 조작이 들어오게 압축 */
+@media (max-height: 800px){
+  .market-body .bn-wrap{gap:4px}
+  .market-body .bn-road{grid-template-rows:repeat(6,13px);grid-auto-columns:13px;background-size:13px 13px}
+  .market-body .bn-rc{width:13px;height:13px}
+  .market-body .bn-felt{padding:6px 6px 6px;gap:4px}
+  .market-body .bn-dealer-l{max-width:112px}
+  .market-body .bn-dealer-img{height:84px;max-width:102px}
+  .market-body .bn-vipbadge{font-size:8px}
+  .market-body .bn-bubble{font-size:11px;margin-bottom:10px;padding:5px 8px}
+  .market-body .bn-hand{padding:3px 3px 3px;gap:2px}
+  .market-body .bn-cards{gap:3px}
+  .market-body .bn-htot{font-size:12.5px;padding:1px 10px;min-width:46px}
+  .market-body .bn-sqbar{gap:6px}
+  .market-body .bn-sqhint{font-size:10px}
+  .market-body .bn-openbtn{min-height:32px;font-size:11px;padding:0 12px}
+  .market-body .bn-bet{min-height:50px}
+  .market-body .bn-info{min-height:14px;font-size:10.5px}
+  .market-body .bn-chip{min-height:34px;font-size:11px}
+  .market-body .bn-abtn{min-height:40px}
+  .market-body .bn-deal{min-height:40px;font-size:13.5px}
+  .market-body .pr-wrap{gap:5px}
+  .market-body .pr-card-sp{height:34px;width:40px}
+  .market-body .pr-chip{min-height:34px}
+  .market-body .pr-start{min-height:42px}
 }
 </style>
 </head>
@@ -1779,6 +1871,7 @@ button{font-family:inherit;color:inherit}
       <button id="startBtn" class="startbtn" type="button">모험 시작</button>
       <div class="title-foot">
         <button id="forgeBtn" class="linkbtn forge-link" type="button" aria-label="장비·강화">⚒️ 장비·강화 <i id="forgeDot" class="fgdot off" aria-hidden="true"></i><b id="forgeBadge" class="fgbadge">0</b></button>
+        <button id="marketBtn" class="linkbtn market-link" type="button" aria-label="암시장">🪙 암시장</button>
         <button id="codeBtn" class="linkbtn" type="button">저장 코드</button>
         <span class="foot-note" id="titleFootNote" aria-live="polite"></span>
       </div>
@@ -1873,10 +1966,20 @@ button{font-family:inherit;color:inherit}
         <button class="ftab" id="ftabSynth" type="button" data-tab="synth">합성/분해</button>
         <button class="ftab" id="ftabPets" type="button" data-tab="pets">마법인형</button>
         <button class="ftab" id="ftabEmblem" type="button" data-tab="emblem">문양</button>
-        <button class="ftab" id="ftabRace" type="button" data-tab="race">🏇 경주장</button>
       </div>
       <div class="fmsg" id="forgeMsg"></div>
       <div id="forgeBody" class="fbody"></div>
+    </div>
+  </section>
+
+  <!-- 38.1차: 🪙 암시장 — 🏇 경주장 · 🃏 바카라 독립 풀스크린 모달 -->
+  <section id="marketScreen" class="screen hidden">
+    <div class="market-panel">
+      <div class="market-head">
+        <h2 class="ptitle market-title">🪙 암시장</h2>
+        <button id="marketCloseBtn" class="fclose" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div id="marketBody" class="fbody market-body"></div>
     </div>
   </section>
 
@@ -15327,6 +15430,7 @@ let titleT = 0, lastTs = 0;
 let toastTimer = 0, bannerTimer = 0, noteTimer = 0, confirmTimer = 0;
 let confirmBtn = null;
 let forgeTab = 'equip', forgeSel = [], forgeMsg = '', forgeFilter = null, synthResult = null;
+let marketOpen = false;   // 38.1차: 🪙 암시장 독립 풀스크린 모달 열림 상태
 /* 24차: 마법인형 컬렉션 탭 상태 — 등급 필터 · 보유만 · 계단 보상 펼침 · 선택 상세 시트 */
 let petFilterGrade = 'all', petOwnedOnly = false, petMileOpen = false, petSel = null, petHelpOpen = false;
 /* 6차 패치: 장비창 부위 필터 · 아이템 상세 모달 · 강화 연출 등 */
@@ -22525,35 +22629,58 @@ function renderForge() {
     else if (forgeTab === 'synth') body.innerHTML = forgeSynthHtml();
     else if (forgeTab === 'pets') body.innerHTML = forgePetsHtml();
     else if (forgeTab === 'emblem') body.innerHTML = forgeEmblemHtml();
-    else if (forgeTab === 'race') body.innerHTML = prForgeHtml();   // 36차: 🏇 지하 펫 경주장
     else body.innerHTML = forgeEquipHtml();
-    /* 33차: 현재 활성 세트 공명 1줄 — 장비·강화 모달 상단(장착 슬롯 근처)에 깔끔하게 표시 (36차: 경주장은 제외) */
-    if (forgeTab !== 'race') {
+    /* 33차: 현재 활성 세트 공명 1줄 — 장비·강화 모달 상단(장착 슬롯 근처)에 깔끔하게 표시 */
+    {
       const sr33f = calcSetResonance(save, heroClass());
       if (sr33f && sr33f.summary) body.innerHTML = '<div class="fsetres">' + escHtml(sr33f.summary) + '</div>' + body.innerHTML;
     }
   }
-  const tabs = { equip: $('ftabEquip'), enhance: $('ftabEnhance'), synth: $('ftabSynth'), pets: $('ftabPets'), emblem: $('ftabEmblem'), race: $('ftabRace') };
+  const tabs = { equip: $('ftabEquip'), enhance: $('ftabEnhance'), synth: $('ftabSynth'), pets: $('ftabPets'), emblem: $('ftabEmblem') };
   for (const k in tabs) if (tabs[k]) tabs[k].classList.toggle('on', k === forgeTab);
   const badge = $('forgeBadge'); if (badge) badge.textContent = String(save.inventory.length);
-  const msg = $('forgeMsg'); if (msg) msg.textContent = forgeTab === 'race' ? '' : (forgeMsg || ((!genesisOwned(save) && genesisReady(save)) ? '👑 태초 · 창세의 신검 해금! 장비창에서 받으세요' : ''));
-  if (forgeTab === 'race') prAfterRender();   // 36차: 경주장 캔버스 바인딩 · rAF 재개/정지
+  const msg = $('forgeMsg'); if (msg) msg.textContent = forgeMsg || ((!genesisOwned(save) && genesisReady(save)) ? '👑 태초 · 창세의 신검 해금! 장비창에서 받으세요' : '');
+}
+/* 38.1차: 🪙 암시장 — 🏇 경주장 · 🃏 바카라 독립 풀스크린 모달 (장비·강화 허브 5탭 복원) */
+function renderMarket() {
+  if (!marketOpen) return;
+  const body = $('marketBody');
+  if (body) body.innerHTML = prForgeHtml();
+  prAfterRender();
+}
+function openMarket() {
+  if (!save) return;
+  marketOpen = true;
+  showEl('marketScreen');
+  renderMarket(); sfx('click');
+}
+function closeMarket() {
+  marketOpen = false;
+  prStop();   // 경주장 rAF · 바카라 스퀴즈 드래그 정리
+  hideEl('marketScreen'); refreshTitle(); sfx('click');
+}
+function onMarketClick(ev) {
+  const body = $('marketBody');
+  let el = ev && ev.target;
+  while (el && el !== body && !(el.dataset && el.dataset.act)) el = el.parentNode;
+  if (!el || el === body || !el.dataset || !el.dataset.act) return;
+  const act = el.dataset.act;
+  if (act.indexOf('pr') === 0) { prOnAction(act, el); return; }
+  if (act.indexOf('bn') === 0) { bnOnAction(act, el); return; }
 }
 function openForge() {
   if (!save) return;
-  prStop();   // 36차: 경주장 rAF 정리
   forgeTab = 'equip'; forgeSel = []; forgeMsg = ''; forgeFilter = null; synthResult = null; equipFilter = null; itemModal = null;
   hideEl('synthScreen'); hideEl('itemScreen');
   renderForge(); showEl('forgeScreen'); sfx('click');
 }
 function closeForge() {
-  prStop();   // 36차: 경주장 rAF 정리(탭 전환·모달 닫기 시 0 CPU)
   forgeSel = []; forgeFilter = null; synthResult = null; equipFilter = null; itemModal = null;
   hideEl('synthScreen'); hideEl('itemScreen'); hideEl('forgeScreen'); refreshTitle(); sfx('click');
 }
 function switchForgeTab(tab) {
-  const next = (tab === 'enhance' || tab === 'synth' || tab === 'pets' || tab === 'emblem' || tab === 'race') ? tab : 'equip';   // 36차: 경주장 탭
-  if (next !== forgeTab) { forgeFilter = null; forgeSel = []; equipFilter = null; if (next !== 'pets' && next !== 'race') petSel = null; if (forgeTab === 'race' && next !== 'race') prStop(); }
+  const next = (tab === 'enhance' || tab === 'synth' || tab === 'pets' || tab === 'emblem') ? tab : 'equip';
+  if (next !== forgeTab) { forgeFilter = null; forgeSel = []; equipFilter = null; if (next !== 'pets') petSel = null; }
   forgeTab = next;
   hideEl('synthScreen'); synthResult = null; itemModal = null; hideEl('itemScreen');
   forgeMsg = ''; renderForge(); sfx('click');
@@ -22976,7 +23103,7 @@ function enterSleep() {
   if (run.beams) run.beams.length = 0;
   joy.active = false; joy.id = null; joy.inertT = 0; joy.ivx = 0; joy.ivy = 0; run.input.x = 0; run.input.y = 0; keys = {};
   run.hitstop = 0; run.punchT = 0;
-  hideEl('hud'); hideEl('pauseScreen'); hideEl('levelScreen'); hideEl('clearScreen'); hideEl('deadScreen'); hideEl('codeScreen'); hideEl('forgeScreen'); hideEl('synthScreen'); hideEl('itemScreen'); hideEl('recipeScreen');
+  hideEl('hud'); hideEl('pauseScreen'); hideEl('levelScreen'); hideEl('clearScreen'); hideEl('deadScreen'); hideEl('codeScreen'); hideEl('forgeScreen'); hideEl('marketScreen'); hideEl('synthScreen'); hideEl('itemScreen'); hideEl('recipeScreen');
   const cv = $('game'); if (cv && cv.classList) cv.classList.add('hidden');
   ['vignette', 'hurtFlash', 'lowHpVignette'].forEach(function (id) { const e = $(id); if (e && e.classList) e.classList.add('hidden'); });
   // 2) OLED 검정 오버레이
@@ -23032,7 +23159,7 @@ function startRun(heroId) {
   clearShown = deadShown = levelShown = false;
   mode = 'game'; resetConfirm();
   joy.active = false; joy.id = null; joy.inertT = 0; joy.ivx = 0; joy.ivy = 0; run.input.x = 0; run.input.y = 0; keys = {};
-  hideEl('titleScreen'); hideEl('levelScreen'); hideEl('pauseScreen'); hideEl('clearScreen'); hideEl('deadScreen'); hideEl('codeScreen'); hideEl('forgeScreen'); hideEl('synthScreen'); hideEl('recipeScreen');
+  hideEl('titleScreen'); hideEl('levelScreen'); hideEl('pauseScreen'); hideEl('clearScreen'); hideEl('deadScreen'); hideEl('codeScreen'); hideEl('forgeScreen'); hideEl('marketScreen'); hideEl('synthScreen'); hideEl('recipeScreen');
   if (typeof layoutWorldTicker === 'function') layoutWorldTicker();   // 35.5차: 타이틀 이탈 시 전투용 위치로 복귀
   showEl('hud');
   _skillBarSig = '';   // 27.2차: 새 판 시작 시 9칸 미니바 강제 갱신
@@ -23042,11 +23169,12 @@ function startRun(heroId) {
 
 function goTitle() {
   prStop();   // 36차: 🏇 경주장 rAF 정리
+  if (marketOpen) { marketOpen = false; hideEl('marketScreen'); }   // 38.1차: 🪙 암시장 모달 정리
   if (SB.active) { sbExit(); return; }   // 32차: 수련장 종료 요청은 sbExit 로
   if (sleepState.active) exitSleep();
   if (run) { commitRun(run); onlineOnRunEnd(run); }   // 27차: 중도 이탈도 딜 합산
   run = null; mode = 'title'; resetConfirm(); synthResult = null;
-  hideEl('hud'); hideEl('levelScreen'); hideEl('pauseScreen'); hideEl('clearScreen'); hideEl('deadScreen'); hideEl('codeScreen'); hideEl('forgeScreen'); hideEl('synthScreen'); hideEl('recipeScreen');
+  hideEl('hud'); hideEl('levelScreen'); hideEl('pauseScreen'); hideEl('clearScreen'); hideEl('deadScreen'); hideEl('codeScreen'); hideEl('forgeScreen'); hideEl('marketScreen'); hideEl('synthScreen'); hideEl('recipeScreen');
   showEl('titleScreen'); refreshTitle();
   clearShown = deadShown = levelShown = false;
   const hf = $('hurtFlash'); if (hf) { hf.classList.remove('low'); hf.style.opacity = '0'; }
@@ -23345,6 +23473,7 @@ function wireTitle() {
   });
   $('codeBtn').addEventListener('click', openCodeScreen);
   $('forgeBtn').addEventListener('click', function () { openForge(); });
+  const mktb = $('marketBtn'); if (mktb) mktb.addEventListener('click', function () { openMarket(); });   // 38.1차: 🪙 암시장 독립 버튼
 }
 
 function wireHud() {
@@ -23448,12 +23577,13 @@ function wireScreens() {
   });
   $('codeCloseBtn').addEventListener('click', function () { hideEl('codeScreen'); refreshTitle(); sfx('click'); });
   $('forgeCloseBtn').addEventListener('click', closeForge);
+  const mktx = $('marketCloseBtn'); if (mktx) mktx.addEventListener('click', closeMarket);   // 38.1차: 🪙 암시장 닫기
+  const mktbody = $('marketBody'); if (mktbody) mktbody.addEventListener('click', onMarketClick);
   $('ftabEquip').addEventListener('click', function () { switchForgeTab('equip'); });
   $('ftabEnhance').addEventListener('click', function () { switchForgeTab('enhance'); });
   $('ftabSynth').addEventListener('click', function () { switchForgeTab('synth'); });
   const ftp = $('ftabPets'); if (ftp) ftp.addEventListener('click', function () { switchForgeTab('pets'); });
   const fte = $('ftabEmblem'); if (fte) fte.addEventListener('click', function () { switchForgeTab('emblem'); });
-  const ftr = $('ftabRace'); if (ftr) ftr.addEventListener('click', function () { switchForgeTab('race'); });
   $('forgeBody').addEventListener('click', onForgeClick);
   const spnl = $('synthPanel'); if (spnl) spnl.addEventListener('click', onSynthClick);
   // 6차 패치: 아이템 상세 모달 · 강화 연출 · 절전 자동사냥 버튼
@@ -24158,7 +24288,7 @@ function onlinePollFeed() {
 
 /* ---------- 전 서버 알림 띠 (상단 토스트/티커) ---------- */
 function onlineAnyModalOpen() {
-  const ids = ['levelScreen', 'pauseScreen', 'clearScreen', 'deadScreen', 'forgeScreen', 'serverScreen', 'nickScreen', 'recipeScreen', 'codeScreen'];
+  const ids = ['levelScreen', 'pauseScreen', 'clearScreen', 'deadScreen', 'forgeScreen', 'marketScreen', 'serverScreen', 'nickScreen', 'recipeScreen', 'codeScreen'];
   for (let i = 0; i < ids.length; i++) { const el = $(ids[i]); if (el && el.classList && !el.classList.contains('hidden')) return true; }
   return false;
 }
@@ -24995,7 +25125,7 @@ function sbExit() {
   run = null; mode = 'title'; resetConfirm(); synthResult = null;
   const root = document.getElementById('sbRoot'); if (root && root.classList) root.classList.add('hidden');
   hideEl('hud'); hideEl('levelScreen'); hideEl('pauseScreen'); hideEl('clearScreen'); hideEl('deadScreen'); hideEl('codeScreen');
-  hideEl('forgeScreen'); hideEl('synthScreen'); hideEl('recipeScreen'); hideEl('itemScreen'); hideEl('sleepOverlay');
+  hideEl('forgeScreen'); hideEl('marketScreen'); hideEl('synthScreen'); hideEl('recipeScreen'); hideEl('itemScreen'); hideEl('sleepOverlay');
   showEl('titleScreen');
   clearShown = deadShown = levelShown = false;
   joy.active = false; joy.id = null; joy.inertT = 0; joy.ivx = 0; joy.ivy = 0; keys = {};
@@ -25018,7 +25148,7 @@ function sbStartRun(heroId) {
   SB.hero = heroId;
   r.god = !!SB.god;
   resetConfirm();
-  ['titleScreen', 'levelScreen', 'pauseScreen', 'clearScreen', 'deadScreen', 'codeScreen', 'forgeScreen', 'synthScreen', 'recipeScreen', 'itemScreen', 'serverScreen', 'nickScreen', 'sleepOverlay'].forEach(function (id) { hideEl(id); });
+  ['titleScreen', 'levelScreen', 'pauseScreen', 'clearScreen', 'deadScreen', 'codeScreen', 'forgeScreen', 'marketScreen', 'synthScreen', 'recipeScreen', 'itemScreen', 'serverScreen', 'nickScreen', 'sleepOverlay'].forEach(function (id) { hideEl(id); });
   showEl('hud');
   _skillBarSig = '';
   updateSpeedBtn(); updateHud();
@@ -26054,7 +26184,7 @@ function prPick(i) {
   PR.pick = idx;
   PR.bubble = prMakeBubble(idx);
   if (typeof sfx === 'function') sfx('card');
-  renderForge();
+  renderMarket();
   return true;
 }
 function prSetBet(amt) {
@@ -26065,7 +26195,7 @@ function prSetBet(amt) {
   if (v > G) v = Math.floor(G);
   PR.bet = v;
   if (typeof sfx === 'function') sfx('click');
-  renderForge();
+  renderMarket();
   return true;
 }
 function prStart() {
@@ -26097,7 +26227,7 @@ function prStart() {
   PR.draws = { frames: 0, crowdSeen: {}, vipDraws: 0, cheerDraws: 0, cheerTexts: {}, weaponDraws: 0, vipCheerDraws: 0, torchDraws: 0, railDraws: 0, fxDraws: 0, confettiDraws: 0 };
   PR.bubble = null; PR.paused = false;
   if (!sbx) persistSave();
-  renderForge();
+  renderMarket();
   return true;
 }
 function prStop() {
@@ -26110,14 +26240,14 @@ function prPause() { PR.paused = true; prStop(); }
 function prResume() {
   if ((PR.phase === 'racing' || PR.phase === 'countdown' || PR.phase === 'finished') && PR.paused) {
     PR.paused = false;
-    if (forgeTab === 'race' && prAnimating()) { PR.rafActive = true; PR.lastTs = 0; PR.rafId = requestAnimationFrame(prFrame); }
+    if (marketOpen && prAnimating()) { PR.rafActive = true; PR.lastTs = 0; PR.rafId = requestAnimationFrame(prFrame); }
   }
   return PR.rafActive;
 }
 function prRetry() {
   if (PR.phase !== 'idle' && PR.phase !== 'finished') return false;
   prNewRace();
-  renderForge();
+  renderMarket();
   return true;
 }
 function prFinish() {
@@ -26150,7 +26280,7 @@ function prFinish() {
   };
   if (!sbx) persistSave();
   if (typeof sfx === 'function') sfx((win && !freeRace) ? 'raceWin' : 'raceLose');
-  renderForge();
+  renderMarket();
   return PR.result;
 }
 function prFinishNow() {
@@ -26255,7 +26385,7 @@ function prEndCountdown(quiet) {
 function prFrame(ts) {
   if (!PR.rafActive || PR.paused) { PR.rafActive = false; PR.rafId = 0; return; }
   if (PR.phase !== 'racing' && PR.phase !== 'countdown' && PR.phase !== 'finished') { PR.rafActive = false; PR.rafId = 0; return; }
-  if (forgeTab !== 'race') { prStop(); return; }
+  if (!marketOpen) { prStop(); return; }
   if (!PR.lastTs) PR.lastTs = ts;
   const dt = Math.min(0.05, Math.max(0, (ts - PR.lastTs) / 1000));
   PR.lastTs = ts;
@@ -26264,7 +26394,7 @@ function prFrame(ts) {
   } else if (PR.phase === 'racing') {
     prUpdate(dt);
     if (PR.phase === 'racing') { prDrawFrame(); PR.draws.frames++; }
-    else return;   // prFinish → renderForge → prAfterRender 가 결승 색종이용 rAF를 새로 걸었다(중복 예약 방지)
+    else return;   // prFinish → renderMarket → prAfterRender 가 결승 색종이용 rAF를 새로 걸었다(중복 예약 방지)
   } else {   // finished: 결승 황금 색종이 애니메이션(약 2.6초)만 그린다
     if (prFinAge() < 2.6) prDrawFrame();
   }
@@ -26364,7 +26494,7 @@ function prFsBarHtml() {
   return h;
 }
 function prDrawFrame() {
-  if (forgeTab !== 'race') return;
+  if (!marketOpen) return;
   const cv = prEnsureCanvas(); if (!cv || !PR.ctx) return;
   const c = PR.ctx; const L = prLayout(); const W = L.W, H = L.H;
   c.setTransform(PR.dpr, 0, 0, PR.dpr, 0, 0);
@@ -26874,14 +27004,14 @@ function prRaceForgeHtml() {
   return h;
 }
 function prOnAction(act, el) {
-  if (act === 'prmode') { prSubMode = (el && el.dataset && el.dataset.mode === 'bacc') ? 'bacc' : 'race'; if (prSubMode === 'bacc' && BN.phase !== 'squeeze') { BN.vipFace = 'idle'; BN.vipLine = BN_VIP_LINES.idle; } if (typeof sfx === 'function') sfx('click'); renderForge(); return true; }   // 37차: 경주장↔바카라 모드 필
+  if (act === 'prmode') { prSubMode = (el && el.dataset && el.dataset.mode === 'bacc') ? 'bacc' : 'race'; if (prSubMode === 'bacc' && BN.phase !== 'squeeze') { BN.vipFace = 'idle'; BN.vipLine = BN_VIP_LINES.idle; } if (typeof sfx === 'function') sfx('click'); renderMarket(); return true; }   // 37차: 경주장↔바카라 모드 필
   if (act === 'prpick') { prPick(Number(el.dataset.i)); return true; }
   if (act === 'prchip') { prSetBet(el.dataset.amt === 'all' ? 'all' : Number(el.dataset.amt)); return true; }
   if (act === 'prstart') { prStart(); return true; }
   if (act === 'prretry') { prRetry(); return true; }
-  if (act === 'prsandboxgold') { if (prIsSandbox()) { PR.sandboxGold = PR_SANDBOX_GOLD; if (typeof sfx === 'function') sfx('ding'); renderForge(); } return true; }
-  if (act === 'prcollapse') { PR.fs = false; renderForge(); return true; }
-  if (act === 'prexpand') { if (PR.phase !== 'idle') { PR.fs = true; renderForge(); } return true; }
+  if (act === 'prsandboxgold') { if (prIsSandbox()) { PR.sandboxGold = PR_SANDBOX_GOLD; if (typeof sfx === 'function') sfx('ding'); renderMarket(); } return true; }
+  if (act === 'prcollapse') { PR.fs = false; renderMarket(); return true; }
+  if (act === 'prexpand') { if (PR.phase !== 'idle') { PR.fs = true; renderMarket(); } return true; }
   return false;
 }
 function prOnCanvasTap(ev) {
@@ -26900,18 +27030,18 @@ function prOnCanvasTap(ev) {
   if (best >= 0 && bd < 90) { if (ev.preventDefault) ev.preventDefault(); prPick(best); }
 }
 function prAfterRender() {
-  if (forgeTab !== 'race') return;
+  if (!marketOpen) return;
   if (prSubMode === 'bacc') { bnAfterRender(); return; }   // 37차: 🃏 바카라 (빅 로드 스크롤 · 스퀴즈 카드 바인딩)
   if (!prUnlocked()) return;
   const cv = prEnsureCanvas(); if (!cv) return;
   if (!cv._prBound) { cv._prBound = true; cv.addEventListener('pointerdown', prOnCanvasTap); }
   if (PR.img && !PR.img._prHooked) {
     PR.img._prHooked = true;
-    PR.img.onload = function () { if (forgeTab === 'race') prDrawFrame(); };
+    PR.img.onload = function () { if (marketOpen) prDrawFrame(); };
   }
   if (PR.vipImg && !PR.vipImg._prHooked) {
     PR.vipImg._prHooked = true;
-    PR.vipImg.onload = function () { if (forgeTab === 'race') prDrawFrame(); };
+    PR.vipImg.onload = function () { if (marketOpen) prDrawFrame(); };
   }
   /* 36.1차: 카운트다운·레이스·결승 색종이(2.6초) 동안만 rAF 가동 */
   if (prAnimating() && !PR.rafActive && !PR.paused) {
@@ -27263,10 +27393,10 @@ function bnForgeHtml() {
 
 /* ── 액션 ───────────────────────────────────────────────────────────────── */
 function bnRerender() {
-  const body = (typeof document !== 'undefined') ? document.getElementById('forgeBody') : null;
+  const body = (typeof document !== 'undefined') ? document.getElementById('marketBody') : null;
   const top = body ? body.scrollTop : 0;
-  renderForge();
-  const b2 = (typeof document !== 'undefined') ? document.getElementById('forgeBody') : null;
+  renderMarket();
+  const b2 = (typeof document !== 'undefined') ? document.getElementById('marketBody') : null;
   if (b2 && top > 0) { try { b2.scrollTop = top; } catch (e) {} }
 }
 function bnCanBet() { return BN.phase !== 'squeeze'; }
@@ -27386,17 +27516,17 @@ function bnApplySq() {
   el.setAttribute('data-sq', sq.toFixed(2));
   el.setAttribute('aria-valuenow', String(Math.round(sq * 100)));
   const cov = el.querySelector('.bn-cover');
-  if (cov) cov.style.clipPath = 'inset(' + (sq * 100).toFixed(1) + '% 0 0 0)';
+  if (cov) cov.style.clipPath = 'inset(0 0 ' + (sq * 100).toFixed(1) + '% 0)';   // 38.1차: 아래에서 위로 — 엄지가 끌어 올린 만큼 카드 아래쪽부터 열린다
   const edge = el.querySelector('.bn-edge');
   if (edge) {
-    edge.style.top = (sq * 100).toFixed(1) + '%';
+    edge.style.top = ((1 - sq) * 100).toFixed(1) + '%';   // 38.1차: 벗김 경계선도 아래→위로 이동
     const rise = Math.min(1, Math.max(0, (sq - 0.02) / 0.22));
     const fall = 1 - Math.min(1, Math.max(0, (sq - 0.70) / 0.22));
     edge.style.opacity = (sq <= 0.02 || sq >= 0.92) ? '0' : (0.66 * rise * fall).toFixed(2);
   }
   const shade = el.querySelector('.bn-shade');
   if (shade) {
-    shade.style.top = Math.max(0, sq * 100 - 26).toFixed(1) + '%';
+    shade.style.bottom = (sq * 100).toFixed(1) + '%';   // 38.1차: 그늘도 아래에서 위로 (top 대신 bottom)
     shade.style.opacity = (sq > 0.02 && sq < 0.985) ? '1' : '0';
   }
 }
@@ -27648,6 +27778,7 @@ const API = {
   syncEquippedWeaponMirror: syncEquippedWeaponMirror, normalizeItem: normalizeItem, setEquipClass: setEquipClass, classPillHtml: classPillHtml, equippedSlotItem: equippedSlotItem, loadAssets: loadAssets,
   synthCheck: synthCheck, synthesize: synthesize, exchangeShards: exchangeShards, exchangeDust: exchangeDust, cycleAutoDismantle: cycleAutoDismantle,
   openForge: openForge, closeForge: closeForge, switchForgeTab: switchForgeTab, renderForge: renderForge, toggleForgeSel: toggleForgeSel, onForgeClick: onForgeClick,
+  openMarket: openMarket, closeMarket: closeMarket, renderMarket: renderMarket, onMarketClick: onMarketClick, isMarketOpen: function () { return marketOpen; },
   getForgeTab: function () { return forgeTab; },
   drawGround: drawGround, drawOffscreenMarkers: drawOffscreenMarkers, drawBeam: drawBeam, drawGroundFx: drawGroundFx, renderGame: renderGame, renderTitle: renderTitle, updateHud: updateHud,
   drawFxLayer: drawFxLayer, drawBlizzardSnow: drawBlizzardSnow, drawParticles: drawParticles, drawTexts: drawTexts, drawEntities: drawEntities, makeSnowFlakes: makeSnowFlakes,
