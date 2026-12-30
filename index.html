@@ -3070,11 +3070,11 @@ function petCollectionStats(saveObj) {
   for (const k in ms.total) out[k] = roundTo((out[k] || 0) + ms.total[k], 2);
   return out;
 }
-/* 20차: 잉여 펫 분해 — 기본 등급(희귀~유일) × 성급 배율(×1 / ×2.2 / ×5 / ×11 / ×22) + 전설 3성↑·신화·유일 주문서 조각 */
+/* 20차: 잉여 펫 분해 — 기본 등급(희귀~유일) × 성급 배율(×1 / ×3 / ×8 / ×20 / ×48 — 35.6차 상향: 합성 후 분해 손실 0%) + 전설 3성↑·신화·유일 주문서 조각 */
 const PET_DISMANTLE = {
   dust: [15, 35, 80, 180, 400],
   gold: [150, 300, 600, 1200, 2500],
-  starMul: [1, 2.2, 5, 11, 22],
+  starMul: [1, 3, 8, 20, 48],
   shards: [
     [0, 0, 0, 0, 0],    // 희귀
     [0, 0, 0, 0, 0],    // 영웅
@@ -8786,8 +8786,7 @@ function killEnemy(run, e) {
         persistSave();
         syncRiftToggleUi();
       }
-      const remainSec = Math.max(0, 300 - (run.time || 0)).toFixed(1);
-      pushWorldTicker('🌀 심연의 균열 ' + clearedTier + '단 돌파 성공! (잔여 ' + remainSec + '초) → ' + Math.min(100, clearedTier + 1) + '단 해금!', '#c084fc');
+      pushWorldTicker('🌀 균열 ' + clearedTier + '단 돌파! → ' + Math.min(100, clearedTier + 1) + '단 해금', '#c084fc');   // 35.6차: 짧은 전광판 문구
     } else {
       run.nextBossAt = Math.min(285, (run.time || 0) + 48);
       run.banner = { text: '🌀 균열 보스 (' + run.riftBossCount + '/5) 격파!', sub: '남은 시간 ' + Math.max(0, Math.round(300 - run.time)) + '초', kind: 'bossdown', dur: 1.6 };
@@ -10676,7 +10675,7 @@ function rollDrops(run, e, scale) {
       const grade = rollGrade(r, W);
       const item = makeItem(r, slot, grade, slot === 'weapon' ? rollWeaponClass(run.weaponRng, run.heroId) : undefined);
       spawnGround(run, e.x + (r() - 0.5) * 64, e.y + (r() - 0.5) * 64, 'item', { item: item });
-      if (grade >= 6) pushWorldTicker('👑 유일 강림! 보스에게서 [' + (slot === 'weapon' ? weaponNameOf(item) : ('유일 ' + SLOT_DEFS[slot].name)) + '] 획득!!', '#fde047');
+      if (grade >= 6) pushWorldTicker('👑 유일 [' + (slot === 'weapon' ? weaponNameOf(item) : ('유일 ' + SLOT_DEFS[slot].name)) + ']', '#fde047');   // 35.6차: 짧은 전광판 문구
     }
     if (r() < Math.min(1, R.scroll * (map.scrollMul || 1) * pLoot * diffD.drop)) spawnGround(run, e.x + (r() - 0.5) * 44, e.y + (r() - 0.5) * 44, 'scroll');
     if (r() < Math.min(1, R.blessed * (map.blessedMul || 1))) spawnGround(run, e.x + (r() - 0.5) * 44, e.y + (r() - 0.5) * 44, 'blessed');
@@ -10696,7 +10695,7 @@ function rollDrops(run, e, scale) {
     const grade = rollGrade(r, W);
     const item = makeItem(r, slot, grade, slot === 'weapon' ? rollWeaponClass(run.weaponRng, run.heroId) : undefined);
     spawnGround(run, e.x + (r() - 0.5) * 18, e.y + (r() - 0.5) * 18, 'item', { item: item });
-    if (grade >= 6) pushWorldTicker('👑 대박! 필드에서 [' + (slot === 'weapon' ? weaponNameOf(item) : ('유일 ' + SLOT_DEFS[slot].name)) + '] 드랍!!', '#fde047');
+    if (grade >= 6) pushWorldTicker('👑 유일 [' + (slot === 'weapon' ? weaponNameOf(item) : ('유일 ' + SLOT_DEFS[slot].name)) + ']', '#fde047');   // 35.6차: 짧은 전광판 문구
   }
   if (r() < Math.min(1, R.scroll * scrollChanceMul)) spawnGround(run, e.x + 8, e.y + 4, 'scroll');
   if (R.blessed && r() < Math.min(1, R.blessed * scl)) spawnGround(run, e.x, e.y, 'blessed');
@@ -20634,7 +20633,7 @@ function enhanceItem(uid, blessed, rngFn) {
       delete save.transcendPity[pityKeyT];
       persistSave(); if (typeof renderForge === 'function') renderForge();
       sfx('bless');
-      pushWorldTicker('⚡ 신화 탄생! [' + (GRADES[it.grade] ? GRADES[it.grade].name : '') + '] +' + nextT + ' 초월 연성 성공!!', '#67e8f9');
+      pushWorldTicker('⚡ 초월 성공! [' + (GRADES[it.grade] ? GRADES[it.grade].name : '') + '] +' + nextT, '#67e8f9');   // 35.6차: 등급명 정확 표기 + 짧은 문구
       return { ok: true, success: true, down: false, from: curT, to: nextT, cost: goldCostT, blessed: true, rate: guaranteedT ? 1 : baseRateT, transcend: true };
     }
     save.transcendPity[pityKeyT] = pityNowT + 1;
@@ -20672,7 +20671,7 @@ function enhanceItem(uid, blessed, rngFn) {
   sfx(success ? (blessed ? 'bless' : 'forgeOk') : 'forgeFail');
   const enhRes = { ok: true, success: success, down: down, from: from, to: to, cost: cost, blessed: !!blessed, rate: rate };
   onlineAfterEnhance(enhRes, it);   // 27차: +9/+10 전 서버 알림 · 랭킹 동기화
-  if (enhRes.ok && enhRes.success && enhRes.to >= 9) pushWorldTicker('축하합니다! [' + (GRADES[it.grade] ? GRADES[it.grade].name : '') + '] 장비 +' + enhRes.to + ' 강화 성공!', '#fde047');   // 33차: 황금 전광판
+  if (enhRes.ok && enhRes.success && enhRes.to >= 9) pushWorldTicker('🔥 [' + (GRADES[it.grade] ? GRADES[it.grade].name : '') + '] +' + enhRes.to + ' 강화 성공!', '#fde047');   // 33차: 황금 전광판 · 35.6차: 짧은 문구
   return enhRes;
 }
 function synthCheck(uids) {
