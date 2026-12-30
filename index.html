@@ -1835,8 +1835,8 @@ const CFG = {
   PET_MAX_GRADE: 4,       // 펫 등급 상한(8차 5등급: 0 희귀 ~ 4 유일)
   PET_MERGE_N: 3,         // 같은 종·같은 등급 3마리 → 상급 1마리
   BOSS_EGG_CHANCE: 0.20,  // 16차: 보스 처치 시 펫 알 드랍 확률 (0.35 → 0.20)
-  // 26차 정통 리니지급 확률(소환·보스 펫 알 공통, 합 1.00000): 희귀 83.415% · 영웅 15.0% · 전설 1.5% · 신화 0.08% · 유일 0.005%
-  PET_GRADE_RATES: [0.83415, 0.15, 0.015, 0.0008, 0.00005],
+  // 35.5차 현실화 확률(소환·보스 펫 알 공통, 합 1.00000): 희귀 77.4% · 영웅 18.0% · 전설 4.0% · 신화 0.5% · 유일 0.1%
+  PET_GRADE_RATES: [0.774, 0.18, 0.04, 0.005, 0.001],
   /* 17차 대격변: 레이드 15대 기믹 — 안 피하면 아픈 정직한 피격(최대 체력 22~42%) · 50% 광폭화 · 절전 경감 */
   RAID_ENRAGE_HP: 0.50,          // HP 50% 이하 광폭화
   RAID_ENRAGE_CD_MUL: 0.72,      // 광폭화 패턴 쿨타임 ×0.72
@@ -2799,7 +2799,7 @@ function petAttackLine(petId) { const d = PETS[petId]; return d ? ('전용 공�
 function petWorldOf(petId) { const d = PETS[petId]; return d ? (d.world || '') : ''; }
 function petRatePctText(g) {
   const r = (CFG.PET_GRADE_RATES && CFG.PET_GRADE_RATES[g]) || 0;
-  const pct = r * 100;   // 26차: 유일 0.005% 가 반올림으로 0.01%/0% 로 깨지지 않게 소수점 셋째 자리까지 정확 표기
+  const pct = r * 100;   // 26차: 확률이 반올림으로 0%/0.01% 로 깨지지 않게 소수점 셋째 자리까지 정확 표기 (35.5차: 유일 0.1%·신화 0.5% 도 그대로 표기)
   if (Math.abs(pct - Math.round(pct)) < 1e-9) return Math.round(pct) + '%';
   if (Math.abs(pct * 10 - Math.round(pct * 10)) < 1e-9) return pct.toFixed(1) + '%';
   if (Math.abs(pct * 100 - Math.round(pct * 100)) < 1e-9) return pct.toFixed(2) + '%';
@@ -2915,46 +2915,47 @@ const PET_COLLECTION_ZERO = { goldPct: 0, atkSpeedPct: 0, speedPct: 0, critPct: 
    starCount(s) = save.petDex 에서 최고 성급 >= s 인 서로 다른 마법인형 종류 수 (0~48)
    각 성급(1성~5성)마다 5 / 10 / 20 / 30 / 40 / 48(올클) 계단 달성 시 누적 영구 버프 */
 const PET_MILE_COUNTS = [5, 10, 20, 30, 40, 48];
+/* 35.5차: ★1~★5 계단 보상 상향 — 전 구간 PET_MILE_FMT 기존 키만 사용(저장 스키마·recalc 무변) */
 const PET_STAR_MILESTONES = [
   { star: 1, tiers: [
-    { count: 5,  stats: { atkFlat: 2 } },
-    { count: 10, stats: { maxHpFlat: 30 } },
-    { count: 20, stats: { goldPct: 5 } },
-    { count: 30, stats: { atkFlat: 5 } },
-    { count: 40, stats: { defFlat: 4 } },
-    { count: 48, stats: { critPct: 3 } },
+    { count: 5,  stats: { atkFlat: 3 } },
+    { count: 10, stats: { maxHpFlat: 40 } },
+    { count: 20, stats: { goldPct: 8 } },
+    { count: 30, stats: { atkFlat: 6 } },
+    { count: 40, stats: { defFlat: 5 } },
+    { count: 48, stats: { critPct: 4, goldPct: 5 } },
   ] },
   { star: 2, tiers: [
-    { count: 5,  stats: { maxHpFlat: 40 } },
-    { count: 10, stats: { atkFlat: 4 } },
-    { count: 20, stats: { atkSpeedPct: 3 } },
-    { count: 30, stats: { goldPct: 7 } },
-    { count: 40, stats: { critDmgPct: 10 } },
-    { count: 48, stats: { cdrPct: 3 } },
+    { count: 5,  stats: { maxHpFlat: 60 } },
+    { count: 10, stats: { atkFlat: 6 } },
+    { count: 20, stats: { atkSpeedPct: 4 } },
+    { count: 30, stats: { goldPct: 10 } },
+    { count: 40, stats: { critDmgPct: 12 } },
+    { count: 48, stats: { cdrPct: 4 } },
   ] },
   { star: 3, tiers: [
-    { count: 5,  stats: { atkFlat: 6 } },
-    { count: 10, stats: { maxHpFlat: 60 } },
-    { count: 20, stats: { critPct: 3 } },
-    { count: 30, stats: { dmgReducePct: 3 } },
-    { count: 40, stats: { atkFlat: 10 } },
-    { count: 48, stats: { goldPct: 10 } },
+    { count: 5,  stats: { atkFlat: 10 } },
+    { count: 10, stats: { maxHpFlat: 80 } },
+    { count: 20, stats: { critPct: 4 } },
+    { count: 30, stats: { dmgReducePct: 4 } },
+    { count: 40, stats: { atkFlat: 14 } },
+    { count: 48, stats: { goldPct: 15 } },
   ] },
   { star: 4, tiers: [
-    { count: 5,  stats: { defFlat: 6 } },
-    { count: 10, stats: { atkFlat: 8 } },
-    { count: 20, stats: { critDmgPct: 15 } },
-    { count: 30, stats: { maxHpFlat: 100 } },
-    { count: 40, stats: { atkSpeedPct: 5 } },
-    { count: 48, stats: { dmgReducePct: 4 } },
+    { count: 5,  stats: { defFlat: 8 } },
+    { count: 10, stats: { atkFlat: 12 } },
+    { count: 20, stats: { critDmgPct: 18 } },
+    { count: 30, stats: { maxHpFlat: 140 } },
+    { count: 40, stats: { atkSpeedPct: 6 } },
+    { count: 48, stats: { dmgReducePct: 5 } },
   ] },
   { star: 5, tiers: [
-    { count: 5,  stats: { atkFlat: 10 } },
-    { count: 10, stats: { maxHpFlat: 120 } },
-    { count: 20, stats: { goldPct: 12 } },
-    { count: 30, stats: { critPct: 5, critDmgPct: 20 } },
-    { count: 40, stats: { dmgReducePct: 5, cdrPct: 5 } },
-    { count: 48, stats: { atkFlat: 25, maxHpFlat: 200, goldPct: 20 }, name: '전설 컬렉터' },
+    { count: 5,  stats: { atkFlat: 15 } },
+    { count: 10, stats: { maxHpFlat: 180 } },
+    { count: 20, stats: { goldPct: 18 } },
+    { count: 30, stats: { critPct: 6, critDmgPct: 25 } },
+    { count: 40, stats: { dmgReducePct: 6, cdrPct: 6 } },
+    { count: 48, stats: { atkFlat: 40, maxHpFlat: 300, goldPct: 25, critDmgPct: 15 }, name: '전설 컬렉터' },
   ] },
 ];
 const PET_MILE_FMT = {
@@ -3781,6 +3782,72 @@ function worldTickerTopCss() {
   } catch (e) {}
   return '6px';
 }
+/* 35.5차: 타이틀 전광판을 [닉네임 설정] 과 [서버 ●] 버튼 사이 같은 행(세로 중앙)에 정렬한다.
+   슬롯 = 두 버튼 사이 가로 범위(좌우 6px 여유) · 높이 = 버튼 높이와 동일 · 넘치면 말줄임(ellipsis) */
+function worldTickerTitleSlot() {
+  try {
+    if (typeof document === 'undefined' || !document || typeof document.getElementById !== 'function') return null;
+    const ts = document.getElementById('titleScreen');
+    const onTitle = !!(ts && ts.classList && !ts.classList.contains('hidden') && (!ts.style || ts.style.display !== 'none'));
+    if (!onTitle) return null;
+    const nb = document.getElementById('nickBtn'), sb = document.getElementById('serverBtn');
+    if (!nb || !sb || typeof nb.getBoundingClientRect !== 'function' || typeof sb.getBoundingClientRect !== 'function') return null;
+    const a = nb.getBoundingClientRect(), b = sb.getBoundingClientRect();
+    if (!(a.width > 0) || !(b.width > 0) || !(a.height > 0) || !(b.height > 0)) return null;
+    const slotL = a.right, slotR = b.left;
+    const maxW = Math.floor(slotR - slotL - 12);
+    if (maxW < 64) return null;
+    return { cx: Math.round((slotL + slotR) / 2), cy: Math.round((a.top + a.bottom) / 2), maxW: maxW, h: Math.round(Math.min(a.height, b.height)) };
+  } catch (e) { return null; }
+}
+function layoutWorldTicker(bar) {
+  try {
+    bar = bar || ((typeof document !== 'undefined' && document && typeof document.getElementById === 'function') ? document.getElementById('ch33Ticker') : null);
+    if (!bar || !bar.style) return;
+    const slot = worldTickerTitleSlot();
+    if (slot) {
+      if (bar._tSlot !== 'title') {
+        bar._tSlot = 'title';
+        bar.style.transform = 'translateX(-50%)';
+        bar.style.height = slot.h + 'px';
+        bar.style.lineHeight = (slot.h - 2) + 'px';
+        bar.style.padding = '0 10px';
+        bar.style.boxSizing = 'border-box';
+        bar.style.borderRadius = '999px';
+        bar.style.fontSize = '10.5px';
+        bar.style.fontWeight = '800';
+        bar.style.letterSpacing = '-0.02em';
+        bar.style.overflow = 'hidden';
+        bar.style.textOverflow = 'ellipsis';
+        bar.style.whiteSpace = 'nowrap';
+        bar.style.textAlign = 'center';
+      }
+      bar.style.left = slot.cx + 'px';
+      bar.style.top = (slot.cy - Math.round(slot.h / 2)) + 'px';
+      bar.style.maxWidth = slot.maxW + 'px';
+      return;
+    }
+    if (bar._tSlot !== 'combat') {
+      bar._tSlot = 'combat';
+      bar.style.transform = 'translateX(-50%)';
+      bar.style.height = 'auto';
+      bar.style.lineHeight = 'normal';
+      bar.style.padding = '6px 14px';
+      bar.style.boxSizing = 'border-box';
+      bar.style.borderRadius = '10px';
+      bar.style.fontSize = '12px';
+      bar.style.fontWeight = '700';
+      bar.style.letterSpacing = '0.3px';
+      bar.style.maxWidth = 'calc(100vw - 16px)';
+    }
+    bar.style.left = '50%';
+    bar.style.top = worldTickerTopCss();
+  } catch (e) {}
+}
+if (typeof window !== 'undefined' && window && typeof window.addEventListener === 'function') {
+  window.addEventListener('resize', function () { layoutWorldTicker(); });
+  window.addEventListener('orientationchange', function () { setTimeout(function () { layoutWorldTicker(); }, 120); });
+}
 function pushWorldTicker(msg, color) {
   lastWorldTicker = { msg: String(msg), color: color || '#fde047', at: (typeof Date !== 'undefined' && Date.now) ? Date.now() : 0 };
   if (typeof document === 'undefined' || !document || !document.body || typeof document.body.appendChild !== 'function') return;
@@ -3796,6 +3863,7 @@ function pushWorldTicker(msg, color) {
   bar.style.top = worldTickerTopCss();
   bar.style.color = color || '#fde047';
   bar.textContent = '📢 ' + msg;
+  layoutWorldTicker(bar);   // 35.5차: 타이틀이면 두 버튼 사이 슬롯에 맞춰 정렬
   bar.style.opacity = '1';
   clearTimeout(bar._hideT);
   bar._hideT = setTimeout(function () { bar.style.opacity = '0'; }, 4200);
@@ -20179,6 +20247,7 @@ function refreshTitle() {
   refreshMapPills();
   refreshDiffPills();
   refreshTitleOnline();   // 27차: 타이틀 닉네임 칩 · 서버 표시
+  if (typeof layoutWorldTicker === 'function') layoutWorldTicker();   // 35.5차: 타이틀 진입/닉네임 변경 시 전광판 슬롯 재정렬
 }
 
 /* 33.2차: 한눈에 읽히는 힌트 표시 문구 — 게임 수치·DIFF_DROP·DIFFICULTIES.hint·MAPS.desc 데이터는 무변경(표시 텍스트만) */
@@ -22598,6 +22667,7 @@ function startRun(heroId) {
   mode = 'game'; resetConfirm();
   joy.active = false; joy.id = null; joy.inertT = 0; joy.ivx = 0; joy.ivy = 0; run.input.x = 0; run.input.y = 0; keys = {};
   hideEl('titleScreen'); hideEl('levelScreen'); hideEl('pauseScreen'); hideEl('clearScreen'); hideEl('deadScreen'); hideEl('codeScreen'); hideEl('forgeScreen'); hideEl('synthScreen'); hideEl('recipeScreen');
+  if (typeof layoutWorldTicker === 'function') layoutWorldTicker();   // 35.5차: 타이틀 이탈 시 전투용 위치로 복귀
   showEl('hud');
   _skillBarSig = '';   // 27.2차: 새 판 시작 시 9칸 미니바 강제 갱신
   updateSpeedBtn(); updateHud();
@@ -25420,7 +25490,7 @@ Object.assign(API, {
 /* 33차 API: 30일 엔드게임 확장 — 초월(+11/+12) · 무기 각인 · 세트 공명 · 심연의 균열 · 전광판 */
 Object.assign(API, {
   TRANSCEND_MAX: TRANSCEND_MAX, WEAPON_ASPECTS: WEAPON_ASPECTS, equippedWeaponAspectOf: equippedWeaponAspectOf, procWeaponAspect: procWeaponAspect,
-  calcSetResonance: calcSetResonance, worldTickerTopCss: worldTickerTopCss, pushWorldTicker: pushWorldTicker, getLastWorldTicker: function () { return lastWorldTicker; },
+  calcSetResonance: calcSetResonance, worldTickerTopCss: worldTickerTopCss, worldTickerTitleSlot: worldTickerTitleSlot, layoutWorldTicker: layoutWorldTicker, pushWorldTicker: pushWorldTicker, getLastWorldTicker: function () { return lastWorldTicker; },
   RIFT_BOSS_POOL: RIFT_BOSS_POOL, currentRiftTier: currentRiftTier, isRiftModeOn: isRiftModeOn, syncRiftToggleUi: syncRiftToggleUi, toggleRiftMode: toggleRiftMode,
   transcendFodderIdx: transcendFodderIdx, forgeHintState: forgeHintState, refreshForgeHint: refreshForgeHint,
   mobXpMul: mobXpMul, updateBossSpawns: updateBossSpawns, itemEnhanceButtonsState: itemEnhanceButtonsState,
