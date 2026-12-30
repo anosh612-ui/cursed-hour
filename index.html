@@ -599,6 +599,7 @@ button{font-family:inherit;color:inherit}
 .plx-cell.sel{outline:2px solid #ffd166;outline-offset:-1px}
 .plx-cell.eq{border-color:#ffd166}
 .plx-cell.g4{animation:plxGoldPulse 2.2s ease-in-out infinite}
+.plx-cell.pmerge-ready{border-color:rgba(85,220,145,.8);box-shadow:0 0 0 1px rgba(80,220,140,.75),0 0 10px rgba(60,210,130,.32);animation:none}
 @keyframes plxGoldPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,209,102,0),inset 0 0 10px rgba(255,209,102,.16);border-color:#c79a3e}50%{box-shadow:0 0 8px 0 rgba(255,209,102,.55),inset 0 0 14px rgba(255,209,102,.36);border-color:#ffe08a}}
 .plx-cell .plx-g{position:absolute;left:3px;top:3px;font-size:7.5px;font-weight:900;color:var(--gc,#dfe9d8);line-height:1.3;padding:0 3px;border-radius:4px;border:1px solid var(--gc,#557a66);background:rgba(4,6,10,.82)}
 .plx-cell .plx-st{position:absolute;right:3px;top:2px;font-size:8.5px;font-weight:900;color:#ffd166;line-height:1.35;white-space:nowrap}
@@ -653,6 +654,17 @@ button{font-family:inherit;color:inherit}
 @keyframes p10shine{0%{transform:translateX(-140%) rotate(12deg)}55%,100%{transform:translateX(360%) rotate(12deg)}}
 @media (max-height:620px){.p10-wrap{gap:4px;padding:6px 6px 8px}.p10-card{padding-top:11px}.p10-img{max-width:46px}.p10-name{font-size:8px}}
 @media (max-width:340px){.p10-name{font-size:7.5px}.p10-g,.p10-new{font-size:7px}.p10-grid{gap:4px}}
+/* ===== 35.4차: 1회 뽑기 — 단일 카드 센터 팝업 (10연 .p10-* 스타일 재사용) ===== */
+.p10-wrap.single{width:min(100%,300px);gap:8px;padding:10px 10px 12px}
+.p10-single{display:flex;align-items:center;justify-content:center;padding:2px 0 4px;min-width:0}
+.p10-single .p10-card{width:64%;max-width:180px;aspect-ratio:.78;padding:20px 4px 8px;gap:2px}
+.p10-single .p10-card .p10-g{left:6px;top:6px;font-size:9px;padding:1px 6px}
+.p10-single .p10-card .p10-new{right:6px;top:6px;font-size:9px;padding:1px 5px}
+.p10-single .p10-card .p10-img{width:82%;max-width:118px;margin-top:6px}
+.p10-single .p10-card .p10-name{font-size:12px;padding:0 4px}
+.p10-single .p10-card .p10-st{display:block;font-size:10.5px;line-height:1.2;font-weight:900;color:#ffd166;letter-spacing:.02em}
+.p10-btns.one{grid-template-columns:1fr}
+@media (max-height:620px){.p10-single .p10-card{width:50%;max-width:128px;padding-top:16px}.p10-single .p10-card .p10-img{max-width:80px}}
 .plx-sheet{position:sticky;bottom:0;z-index:5;display:flex;flex-direction:column;gap:4px;padding:8px 9px 8px;border-radius:12px 12px 10px 10px;border:1px solid var(--gc,#8a6f36);background:linear-gradient(180deg,#1e232b 0%,#0d1015 100%);box-shadow:0 -8px 22px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,226,160,.2);min-width:0}
 .plx-sheet-x{position:absolute;right:6px;top:6px;width:26px;height:26px;min-height:26px;border-radius:8px;border:1px solid #4c5663;background:rgba(10,14,20,.9);color:#cfd8e3;font-size:12px;font-weight:800;cursor:pointer;padding:0}
 .plx-sh-top{display:flex;align-items:center;gap:8px;min-width:0}
@@ -663,6 +675,9 @@ button{font-family:inherit;color:inherit}
 .plx-sh-meta{display:flex;flex-wrap:wrap;align-items:center;gap:3px}
 .plx-gbadge{display:inline-block;padding:0 5px;border-radius:999px;border:1px solid var(--gc,#557a66);color:var(--gc,#dfe9d8);font-size:8.5px;font-weight:900;line-height:1.5;background:rgba(0,0,0,.4)}
 .plx-sh-star{font-size:9px;font-weight:900;color:#ffd166}
+.plx-sh-stars{display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;align-self:flex-start;max-width:100%;margin-top:1px;padding:1px 6px;border-radius:6px;border:1px solid rgba(80,210,140,.28);background:rgba(12,26,20,.55);font-size:9px;font-weight:800;line-height:1.45;color:#9ecfb4;white-space:nowrap}
+.plx-sh-stars b{color:#8fe6b0;font-weight:900;letter-spacing:.01em}
+.plx-sh-stars em{font-style:normal;color:#ffd166;font-weight:800}
 .plx-newtag{display:inline-block;padding:0 4px;border-radius:4px;background:linear-gradient(180deg,#ffe9a8,#d4a43a);color:#1b1206;font-size:8px;font-weight:900;line-height:14px;vertical-align:middle}
 .plx-sh-row{display:flex;gap:5px;align-items:flex-start;font-size:9.5px;line-height:1.4;min-width:0}
 .plx-k{flex:0 0 46px;padding:1px 0;border-radius:5px;background:linear-gradient(180deg,#3a2f1a,#1d170c);border:1px solid #8a6f36;color:#ffd98a;font-size:8.5px;font-weight:900;text-align:center;line-height:1.5}
@@ -3953,9 +3968,7 @@ function toggleRiftMode() {
   persistSave();
   syncRiftToggleUi();
   const tier = currentRiftTier(save);
-  pushWorldTicker(save.riftMode
-    ? ('🌀 [심연의 균열 ' + tier + '단] ON — 다음 판 5분 속전속결 보스 러시로 출격합니다!')
-    : '⚔️ [정규 15분 토벌] 모드로 전환되었습니다.', save.riftMode ? '#c084fc' : '#8fd6a8');
+  pushWorldTicker(save.riftMode ? ('🌀 심연의 균열 ' + tier + '단 ON') : '⚔️ 정규 15분 모드', save.riftMode ? '#c084fc' : '#8fd6a8');
   return true;
 }
 
@@ -14913,6 +14926,8 @@ let forgeTab = 'equip', forgeSel = [], forgeMsg = '', forgeFilter = null, synthR
 let petFilterGrade = 'all', petOwnedOnly = false, petMileOpen = false, petSel = null, petHelpOpen = false;
 /* 6차 패치: 장비창 부위 필터 · 아이템 상세 모달 · 강화 연출 등 */
 let equipFilter = null, itemModal = null, enhFxTimer = 0, enhFxHideTimer = 0;
+/* 35.4차: 1회 뽑기 단일 카드 팝업 상태 — petSinglePending 은 전설+ 연출이 끝난 뒤 카드 표시 대기 */
+let petSingleLast = null, petSinglePending = null;
 /* 18차: 보물창고 정렬 상태 (런타임 — 저장 스키마 변경 없음) */
 let warehouseSort = 'grade';
 /* 6차 패치: 절전 모드 자동사냥 (20Hz 저전력 시뮬레이션 · OLED 검정 오버레이) */
@@ -20766,8 +20781,56 @@ function openPet10Popup(res) {
   if (res) pet10Last = res;
   const el = $('pet10Fx'); if (!el) return null;
   el.innerHTML = pet10PopupHtml(pet10Last);
+  el.setAttribute('aria-label', '마법인형 10연 소환 결과');
   el.className = 'on';
   return el;
+}
+/* ===== 35.4차: 1회 뽑기 단일 카드 팝업 — 10연 .p10-* 스타일 재사용 ===== */
+function petSingleCardHtml(res) {
+  const r = res || {};
+  const pet = (r.pet && typeof r.pet === 'object') ? r.pet : { id: r.id, grade: r.grade };
+  const d = PETS[migratePetId(pet.id)]; if (!d) return '';
+  const g = clamp((r.grade != null ? r.grade : (pet.grade | 0)) | 0, 0, PET_GRADES.length - 1), gd = PET_GRADES[g];
+  const isNew = !!(r.isNew || pet.isNew);
+  const hot = g >= 2 ? ' hot' : '';
+  return '<div class="p10-card g' + g + hot + '" style="--d:0ms">' +
+    '<span class="p10-g">' + escHtml(gd.name) + '</span>' +
+    (isNew ? '<span class="p10-new">NEW!</span>' : '') +
+    '<img class="p10-img" src="' + d.sprite + '" alt="" draggable="false">' +
+    '<span class="p10-name">' + escHtml(d.name) + '</span>' +
+    '<span class="p10-st">★' + petStars(pet) + '</span></div>';
+}
+function petSinglePopupHtml(res) {
+  const r = res || {};
+  const canAgain = !!save && save.gold >= CFG.PET_SUMMON_COST;
+  const cost = (r.cost != null ? r.cost : CFG.PET_SUMMON_COST);
+  return '<div class="p10-wrap single" role="document">' +
+    '<div class="p10-head"><span class="p10-title">✦ 마법인형 소환</span><span class="p10-sub">1마리 획득 · -' + fmtNum(cost) + ' G</span></div>' +
+    '<div class="p10-single">' + petSingleCardHtml(r) + '</div>' +
+    '<div class="p10-msg" id="pet10Msg"></div>' +
+    '<div class="p10-btns' + (canAgain ? '' : ' one') + '"><button class="p10-btn" type="button" data-p10="close">닫기</button>' +
+    (canAgain ? '<button class="p10-btn primary" type="button" data-p10="again1">1회 더 (' + fmtNum(CFG.PET_SUMMON_COST) + 'G)</button>' : '') + '</div></div>';
+}
+function openPetSinglePopup(res) {
+  if (res) petSingleLast = res;
+  const el = $('pet10Fx'); if (!el) return null;
+  el.innerHTML = petSinglePopupHtml(petSingleLast);
+  el.setAttribute('aria-label', '마법인형 1회 소환 결과');
+  el.className = 'on';
+  return el;
+}
+/* 1회 뽑기 결과 표시 — 전설(2성 등급)+ 이면 기존 강림 연출을 먼저 띄우고, 연출이 닫히면 단일 카드 팝업을 연다 */
+function openPetSingleFlow(res) {
+  if (!res || !res.ok) return null;
+  if ((res.grade | 0) >= 2) {
+    petSinglePending = res;
+    closePet10Popup();
+    const spec = showPetSummonDrama(res);
+    if (!spec) { petSinglePending = null; return openPetSinglePopup(res); }
+    return null;
+  }
+  petSinglePending = null;
+  return openPetSinglePopup(res);
 }
 function closePet10Popup() {
   const el = $('pet10Fx'); if (el) { el.className = 'hidden'; el.innerHTML = ''; }
@@ -20786,8 +20849,18 @@ function onPet10Click(ev) {
       const m = $('pet10Msg'); if (m) m.textContent = (res && res.msg) || '골드를 확인해 주세요';
       return;
     }
-    forgeMsg = forgeMsgFor(res); renderForge(); refreshTitle();
+    forgeMsg = ''; renderForge(); refreshTitle();
     openPet10Popup(res);
+    return;
+  }
+  if (act === 'again1') {
+    const res = summonPet();
+    if (!res || !res.ok) {
+      const m = $('pet10Msg'); if (m) m.textContent = (res && res.msg) || '골드를 확인해 주세요';
+      return;
+    }
+    forgeMsg = ''; renderForge(); refreshTitle();
+    openPetSingleFlow(res);
     return;
   }
 }
@@ -21613,6 +21686,7 @@ function hideEnhanceDrama() {
   if (typeof clearTimeout === 'function') clearTimeout(enhFxTimer);
   const el = $('enhFx'); if (el) { el.className = 'hidden'; el.innerHTML = ''; }
   const app = $('app'); if (app && app.classList) app.classList.remove('shake-screen');
+  if (petSinglePending) { const r = petSinglePending; petSinglePending = null; if (typeof openPetSinglePopup === 'function') openPetSinglePopup(r); }   // 35.4차: 1회 뽑기 전설+ 연출 종료 → 단일 카드 팝업
   return true;
 }
 function showEnhanceDrama(res) {
@@ -21791,6 +21865,20 @@ function petGridList(dex, gradeFilter, ownedOnly) {
   out.sort(function (a, b) { return (PETS[b].baseGrade - PETS[a].baseGrade) || (PET_ALL_ORDER.indexOf(a) - PET_ALL_ORDER.indexOf(b)); });
   return out;
 }
+/* 35.4차: mergePets(id, g) 가 지금 실제로 실행 가능한가 — 같은 종·같은 성급 미장착 3마리가 하나라도 있으면 true */
+function petMergeReady(id, eqUid) {
+  if (!save || !Array.isArray(save.pets)) return false;
+  const eq = eqUid | 0;
+  for (let gi = 0; gi < CFG.PET_MAX_GRADE; gi++) {
+    let n = 0;
+    for (let pi = 0; pi < save.pets.length; pi++) {
+      const p = save.pets[pi];
+      if (p.uid !== eq && (p.grade | 0) === gi && migratePetId(p.id) === id) n++;
+    }
+    if (n >= CFG.PET_MERGE_N) return true;
+  }
+  return false;
+}
 function petTileHtml(id, pc, eqUid) {
   const d = PETS[id], g = PET_GRADES[d.baseGrade] || PET_GRADES[0];
   const dexSt = (pc && pc.dex && pc.dex[id]) || 0;
@@ -21798,7 +21886,8 @@ function petTileHtml(id, pc, eqUid) {
   const cnt = mine.length, owned = dexSt > 0 || cnt > 0;
   const eqd = !!eqUid && mine.some(function (p) { return p.uid === eqUid; });
   const isNew = !!petNewMark[id];
-  return '<button class="plx-cell g' + d.baseGrade + (owned ? ' own' : ' lock') + (eqd ? ' eq' : '') + (petSel === id ? ' sel' : '') + '" style="--gc:' + g.color + '" type="button" data-act="ppick" data-pet="' + id + '" aria-label="' + escHtml(d.name + ' ' + g.name + (owned ? ' 보유' : ' 미획득') + (eqd ? ' · 장착 중' : '')) + '">' +
+  const mergeReady = petMergeReady(id, eqUid);   // 35.4차: 합성 가능 종만 조용한 초록 글로우 (텍스트·배지 0)
+  return '<button class="plx-cell g' + d.baseGrade + (owned ? ' own' : ' lock') + (eqd ? ' eq' : '') + (petSel === id ? ' sel' : '') + (mergeReady ? ' pmerge-ready' : '') + '" style="--gc:' + g.color + '" type="button" data-act="ppick" data-pet="' + id + '" aria-label="' + escHtml(d.name + ' ' + g.name + (owned ? ' 보유' : ' 미획득') + (eqd ? ' · 장착 중' : '') + (mergeReady ? ' · 합성 가능' : '')) + '">' +
     '<span class="plx-g">' + escHtml(g.name) + '</span>' +
     '<span class="plx-st">' + (owned ? '★' + dexSt : '') + '</span>' +
     '<span class="plx-img"><img src="' + d.sprite + '" alt="" draggable="false"></span>' +
@@ -21844,11 +21933,21 @@ function petDetailSheetHtml(id, pc, eqUid) {
       btns += '<button class="plx-btn danger" type="button" disabled title="' + why + '">분해</button>';
     }
   }
+  /* 35.4차: 성급별 보유 수량 한 줄 — ★X 최고 성급 바로 아래 (0 인 성급 제외 · 장착 중 1마리는 별도 표시) */
+  let starBreak = '';
+  if (mine.length) {
+    const byG = [0, 0, 0, 0, 0];
+    for (let bi = 0; bi < mine.length; bi++) byG[clamp(mine[bi].grade | 0, 0, CFG.PET_MAX_GRADE)]++;
+    const bparts = [];
+    for (let gi = 0; gi < CFG.PET_MAX_GRADE; gi++) if (byG[gi] > 0) bparts.push('★' + (gi + 1) + '×' + byG[gi]);
+    const eqp = eqUid ? (mine.filter(function (p) { return p.uid === eqUid; })[0] || null) : null;
+    starBreak = '<div class="plx-sh-stars" aria-label="성급별 보유 수량"><span>보유 성급</span><b>' + bparts.join(' · ') + '</b>' + (eqp ? '<em>장착 ★' + ((eqp.grade | 0) + 1) + ' 1</em>' : '') + '</div>';
+  }
   let h = '<div class="plx-sheet" style="--gc:' + g.color + '" data-pet="' + id + '">';
   h += '<button class="plx-sheet-x" type="button" data-act="pclose" aria-label="상세 닫기">✕</button>';
   h += '<div class="plx-sh-top"><div class="plx-sh-img"><img src="' + d.sprite + '" alt="' + escHtml(d.name) + '"></div>' +
     '<div class="plx-sh-info"><div class="plx-sh-name">' + escHtml(d.name) + (petNewMark[id] ? ' <span class="plx-newtag">NEW · 도감 등록!</span>' : '') + '</div>' +
-    '<div class="plx-sh-meta"><span class="plx-gbadge" style="--gc:' + g.color + '">' + escHtml(g.name) + '</span><span class="pworld" style="--wc:' + wc + '">' + escHtml(d.world || '') + '</span><span class="prole">' + escHtml(d.role) + '</span><b class="plx-sh-star">' + (owned ? '★' + dexSt + ' 최고 성급' : '☆ 미획득') + '</b></div></div></div>';
+    '<div class="plx-sh-meta"><span class="plx-gbadge" style="--gc:' + g.color + '">' + escHtml(g.name) + '</span><span class="pworld" style="--wc:' + wc + '">' + escHtml(d.world || '') + '</span><span class="prole">' + escHtml(d.role) + '</span><b class="plx-sh-star">' + (owned ? '★' + dexSt + ' 최고 성급' : '☆ 미획득') + '</b></div>' + starBreak + '</div></div>';
   h += '<div class="plx-sh-row"><span class="plx-k">보유 효과</span><span class="plx-v"><b>' + (owned ? ('보유 시 ' + escHtml(colTxt) + ' (' + dexSt + '성)') : ('미획득 · 1성 보유 시 ' + escHtml(colTxt))) + '</b> — 장착하지 않아도 영구 적용</span></div>';
   h += '<div class="plx-sh-row"><span class="plx-k">소환 효과</span><span class="plx-v"><b>' + escHtml(petStarBuffText(id, starShow)) + '</b></span></div>';
   h += '<div class="plx-sh-sub">' + escHtml(petAttackLine(id)) + '</div>';
@@ -22125,8 +22224,8 @@ function onForgeClick(ev) {
   else if (act === 'exshards') res = exchangeShards();
   else if (act === 'exdust') res = exchangeDust();
   else if (act === 'autodis') { cycleAutoDismantle(); forgeMsg = '자동 분해: ' + autoDismantleLabel(save.settings.autoDismantle); renderForge(); return; }
-  else if (act === 'psummon') { res = summonPet(); forgeMsg = forgeMsgFor(res); renderForge(); refreshTitle(); if (res && res.ok) showPetSummonDrama(res); return; }
-  else if (act === 'psummon10') { res = summonPet10(); forgeMsg = forgeMsgFor(res); renderForge(); refreshTitle(); if (res && res.ok) openPet10Popup(res); return; }
+  else if (act === 'psummon') { res = summonPet(); forgeMsg = (res && res.ok) ? '' : forgeMsgFor(res); renderForge(); refreshTitle(); if (res && res.ok) openPetSingleFlow(res); return; }
+  else if (act === 'psummon10') { res = summonPet10(); forgeMsg = (res && res.ok) ? '' : forgeMsgFor(res); renderForge(); refreshTitle(); if (res && res.ok) openPet10Popup(res); return; }
   else if (act === 'pequip') res = equipPet(uid);
   else if (act === 'punequip') res = unequipPet();
   else if (act === 'pmerge') { res = mergePets(el.dataset.pet, Number(el.dataset.grade || 0)); forgeMsg = forgeMsgFor(res); renderForge(); refreshTitle(); if (res && res.ok) showPetSummonDrama(res); return; }
@@ -25255,6 +25354,7 @@ const API = {
   DMG_TEXT: DMG_TEXT, fmtDmgNum: fmtDmgNum, dmgTextKind: dmgTextKind, dmgTextSpec: dmgTextSpec, addDamageText: addDamageText,
   EMBLEM_GOLD_MUL: EMBLEM_GOLD_MUL, summonPet10: summonPet10, pet10TallyText: pet10TallyText, pet10TallyHtml: pet10TallyHtml,
   pet10CardHtml: pet10CardHtml, pet10PopupHtml: pet10PopupHtml, openPet10Popup: openPet10Popup, closePet10Popup: closePet10Popup, onPet10Click: onPet10Click,
+  petMergeReady: petMergeReady, petSingleCardHtml: petSingleCardHtml, petSinglePopupHtml: petSinglePopupHtml, openPetSinglePopup: openPetSinglePopup, openPetSingleFlow: openPetSingleFlow,
   genesisForgeHtml: genesisForgeHtml, openGenesisModal: openGenesisModal, renderGenesisModal: renderGenesisModal,
   genesisHintCount: genesisHintCount, genesisHintDerived: genesisHintDerived, genesisHintCondition: genesisHintCondition, genesisUnlockHint: genesisUnlockHint, genesisCheckHintUnlock: genesisCheckHintUnlock,
   showGenesisProphecy: showGenesisProphecy, hideGenesisProphecy: hideGenesisProphecy, genesisProphecyState: genesisProphecyState, GENESIS_CLASS_SHORT: GENESIS_CLASS_SHORT,
