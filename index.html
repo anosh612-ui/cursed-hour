@@ -1993,10 +1993,10 @@ function tripleArrowCd(lv) { return Math.max(1.8, 2.0 - 0.05 * (lv - 1)); }     
 function tripleArrowCount(lv) { return 1 + (lv >= 3 ? 1 : 0) + (lv >= 5 ? 1 : 0); }  // 1·1·2·2·3발
 function tripleArrowMul(lv) { return 0.95 + 0.07 * (lv - 1); }
 function earthquakeCd(lv) { return Math.max(3.2, 4.2 - 0.25 * (lv - 1)); }
-function earthquakeMul(lv) { return 1.5 + 0.28 * (lv - 1); }
+function earthquakeMul(lv) { return (1.5 + 0.28 * (lv - 1)) * (lv >= 5 ? 1.6 : 1); }   // 34차: Lv.5 여진 2파(60%) → 단일 묵직 폭발 +60% 통합
 function earthquakeRadius(lv) { return 132 + 11 * lv; }                               // 143 → 187
 function earthquakeStun(lv) { return Math.min(1.4, 0.6 + 0.15 * (lv - 1)); }
-function earthquakeWaves(lv) { return lv >= 5 ? 2 : 1; }                              // Lv.5 여진 2파 (2파 60%)
+function earthquakeWaves(lv) { return 1; }                                             // 34차: 여진 2파 제거 (단일 폭발)
 function blizzardCd(lv) { return Math.max(2.8, 3.6 - 0.2 * (lv - 1)); }
 function blizzardTickMul(lv) { return 0.40 + 0.08 * (lv - 1); }
 function blizzardRadius(lv) { return 95 + 8 * lv; }
@@ -2021,26 +2021,28 @@ function shockStunTargets(lv) { return 2 + (lv >= 3 ? 1 : 0) + (lv >= 5 ? 2 : 0)
 function shockStunDur(lv) { return Math.min(2.0, 1.0 + 0.2 * (lv - 1)); }
 function shockStunSplash(lv) { return lv >= 5 ? 0.4 : (lv >= 3 ? 0.3 : 0); }          // Lv.3+ 번개 확산
 function shockStunSplashRad(lv) { return lv >= 5 ? 90 : 68; }
+function shockStunSplashMax(lv) { return lv >= 5 ? 4 : (lv >= 3 ? 3 : 0); }            // 34차: 확산 마릿수 상한 (Lv.3~4 최대 3 · Lv.5 최대 4)
 function counterBarrierCd(lv) { return Math.max(8.1, 10.5 - 0.6 * (lv - 1)); }        // 10.5 → 8.1초
 function counterBarrierDur(lv) { return 3.0 + 0.4 * (lv - 1); }                       // 3.0 → 4.6초
-function counterBarrierMul(lv) { return 0.42 + 0.05 * (lv - 1); }
+function counterBarrierMul(lv) { return [0.90, 1.03, 1.16, 1.37, 1.39][Math.max(0, Math.min(4, lv - 1))]; }   // 34차: 간격 확대에 맞춘 비례 상향 (Lv.1 0.42→0.90 · Lv.5 0.62→1.39, 총 DPS 유지)
 function counterBarrierRange(lv) { return 124 + 6 * (lv - 1); }                       // 124 → 148px
 function counterBarrierRad(lv) { return 132 + 8 * (lv - 1); }                         // 132 → 164
-function counterBarrierInterval(lv) { return lv >= 3 ? 0.38 : 0.42; }
+function counterBarrierInterval(lv) { return lv >= 3 ? 0.85 : 0.90; }                  // 34차: 0.38/0.42 → 0.85/0.90초 (묵직한 한 방 리듬)
 function counterBarrierSlashes(lv) { return lv >= 5 ? 1.25 : 1; }                     // Lv.5 2연타(2타 25%)
+function counterBarrierFlat(lv) { return [16, 36, 52.8, 76.8, 86.7][Math.max(0, Math.min(4, lv - 1))]; }   // 34차: 타 수 축소에 맞춘 고정 피해 비례 상향 (총 DPS 유지)
 function whirlwindCd(lv) { return Math.max(3.0, 3.8 - 0.2 * (lv - 1)); }              // 3.8 → 3.0초
-function whirlwindMul(lv) { return 0.60 + 0.02 * (lv - 1); }
+function whirlwindMul(lv) { return [0.90, 1.24, 1.07, 1.32, 1.59][Math.max(0, Math.min(4, lv - 1))]; }   // 34차: 틱 수 축소(2·2·3·3·3)에 맞춘 틱당 비례 상향 (총 DPS 유지)
 function whirlwindRad(lv) { return 112 + 7 * lv; }                                    // 119 → 147
 function whirlwindArms(lv) { return 1 + (lv >= 3 ? 1 : 0) + (lv >= 5 ? 1 : 0); }      // 1·1·2·2·3갈래
-function whirlwindTicks(lv) { return 2 + lv; }                                        // 3·4·5·6·7틱
+function whirlwindTicks(lv) { return [2, 2, 3, 3, 3][Math.max(0, Math.min(4, lv - 1))]; }   // 34차: 2·2·3·3·3틱 (기존 3·4·5·6·7틱)
 function whirlwindDur(lv) { return 0.45 + 0.1375 * (lv - 1); }                        // 0.45 → 1.0초
 function hammerdinCd(lv) { return Math.max(2.8, 3.4 - 0.15 * (lv - 1)); }             // 3.4 → 2.8초
 function hammerdinMul(lv) { return 0.80 + 0.10 * (lv - 1); }
 function hammerdinCount(lv) { return [2, 3, 4, 6, 8][Math.max(0, Math.min(4, lv - 1))]; }   // 2·3·4·6·8자루
 function hammerdinSize(lv) { return 14 + 1.3 * (lv - 1); }                            // 14 → 19.2
 function chargeWaveCd(lv) { return Math.max(3.0, 4.0 - 0.25 * (lv - 1)); }            // 4.0 → 3.0초
-function chargeWaveMul(lv) { return 1.5 + 0.28 * (lv - 1); }
-function chargeWaveWaves(lv) { return lv >= 5 ? 2 : 1; }                              // Lv.5 2연파 (2파 70%)
+function chargeWaveMul(lv) { return (1.5 + 0.28 * (lv - 1)) * (lv >= 5 ? 1.6 : 1); }   // 34차: Lv.5 2연파(2파 60%) → 단일 묵직 폭발 +60% 통합
+function chargeWaveWaves(lv) { return 1; }                                            // 34차: 2연파 제거 (단일 폭발)
 function chargeWaveRad(lv) { return 34 + 6 * (lv - 1); }                              // 34 → 58
 function chargeWaveCrack(lv) { return lv >= 5 ? 0.5 : (lv >= 3 ? 0.35 : 0); }         // Lv.3+ 지면 균열
 function chargeWaveCrackRad(lv) { return 80 + 6 * (lv - 1); }                         // 80 → 104
@@ -2050,8 +2052,8 @@ function blessingPulseMul(lv) { return 0.55 + 0.1 * (lv - 1); }
 function blessingBuffPct(lv) { return 0.12 + 0.04 * ((lv || 1) - 1); }                // 12 → 28% (공속·이속·방어)
 function blessingPulseInterval(lv) { return lv >= 5 ? 1.0 : (lv >= 3 ? 1.2 : 1.5); }
 function strafeCd(lv) { return Math.max(2.4, 3.2 - 0.2 * (lv - 1)); }                 // 3.2 → 2.4초
-function strafeMul(lv) { return 0.42 + 0.04 * (lv - 1); }
-function strafeShots(lv) { return [4, 5, 6, 7, 8][Math.max(0, Math.min(4, lv - 1))]; }   // 4·5·6·7·8연사
+function strafeMul(lv) { return [0.84, 1.10, 1.10, 1.20, 1.20][Math.max(0, Math.min(4, lv - 1))]; }   // 34차: 연사 수 축소(2·2·3·3·4)에 맞춘 발당 비례 상향 (총 DPS ±10%)
+function strafeShots(lv) { return [2, 2, 3, 3, 4][Math.max(0, Math.min(4, lv - 1))]; }   // 34차: 2·2·3·3·4연사 (기존 4·5·6·7·8)
 function guidedArrowCd(lv) { return Math.max(1.8, 2.2 - 0.1 * (lv - 1)); }            // 2.2 → 1.8초
 function guidedArrowMul(lv) { return 0.78 + 0.08 * (lv - 1); }
 function guidedArrowCount(lv) { return 1 + (lv >= 3 ? 1 : 0) + (lv >= 5 ? 1 : 0); }   // 1·1·2·2·3발
@@ -2085,8 +2087,8 @@ const DISINT_VIS_ALPHA = 0.55;                                                  
 const DISINT_CIRCLE_SCALE = 0.62;                                                    // 32.1차: 시전 마법진(6각 별 회전 링) 추가 축소 — 영웅 발밑(스프라이트 뒤) 레이어로 이동
 const CRATER_VIS_SCALE = 0.55;                                                       // 32.1차: 메테오 용암 크레이터 렌더 지름/반경 ×0.55 축소(화면 70% 덮던 문제 해결)
 function hellfireNovaCd(lv) { return Math.max(3.0, 4.4 - 0.3 * (lv - 1)); }
-function hellfireNovaMul(lv) { return 0.95 + 0.18 * (lv - 1); }
-function hellfireNovaCount(lv) { return 2 + 2 * lv; }                                 // 4 → 12발 링
+function hellfireNovaMul(lv) { return [0.95, 1.36, 1.75, 2.13, 2.51][Math.max(0, Math.min(4, lv - 1))]; }   // 34차: 4~8발 굵직하게 — 발당 비례 상향 (총 DPS 유지)
+function hellfireNovaCount(lv) { return [4, 5, 6, 7, 8][Math.max(0, Math.min(4, lv - 1))]; }   // 34차: 4·5·6·7·8발 (기존 4~12발)
 function immuneToHarmCd(lv) { return Math.max(12.8, 16.0 - 0.8 * (lv - 1)); }
 function immuneToHarmDur(lv) { return 3.0 + 0.4 * (lv - 1); }
 function immuneToHarmDr(lv) { return Math.min(0.42, 0.18 + 0.05 * (lv - 1)); }        // 32.2차: 18 → 38% (상한 42%)
@@ -2174,7 +2176,7 @@ const UPGRADES = {
   /* ================= ⚔️ 기사 전용 액티브 (리니지 × 디아2) ================= */
   shockStun: {
     id: 'shockStun', name: '쇼크 스턴', kind: 'sub', cls: 'knight', maxLv: 5, glyph: '⚡', color: '#ffe27a',
-    desc(lv) { return '적 ' + shockStunTargets(lv) + '명에게 번개 별 강타 · 공격력 ' + Math.round(shockStunMul(lv) * 100) + '% + 기절 ' + shockStunDur(lv).toFixed(1) + '초' + (lv >= 3 ? ' · 주변 ' + Math.round(shockStunSplash(lv) * 100) + '% 번개 확산(반경 ' + shockStunSplashRad(lv) + ')' : '') + ' · 재사용 ' + shockStunCd(lv).toFixed(1) + '초'; },
+    desc(lv) { return '적 ' + shockStunTargets(lv) + '명에게 번개 별 강타 · 공격력 ' + Math.round(shockStunMul(lv) * 100) + '% + 기절 ' + shockStunDur(lv).toFixed(1) + '초' + (lv >= 3 ? ' · 주변 ' + Math.round(shockStunSplash(lv) * 100) + '% 번개 확산(반경 ' + shockStunSplashRad(lv) + ' · 최대 ' + shockStunSplashMax(lv) + '명)' : '') + ' · 재사용 ' + shockStunCd(lv).toFixed(1) + '초'; },
   },
   counterBarrier: {
     id: 'counterBarrier', name: '카운터 배리어', kind: 'sub', cls: 'knight', maxLv: 5, glyph: '🛡', color: '#ffd76a',
@@ -2190,11 +2192,11 @@ const UPGRADES = {
   },
   chargeWave: {
     id: 'chargeWave', name: '돌진 충격파', kind: 'sub', cls: 'knight', maxLv: 5, glyph: '💥', color: '#ffb45a',
-    desc(lv) { return '전방으로 묵직한 검기 돌진 파동(폭 ' + chargeWaveRad(lv) + ') · 공격력 ' + Math.round(chargeWaveMul(lv) * 100) + '% · 넉백' + (chargeWaveWaves(lv) > 1 ? ' · 2연파' : '') + (chargeWaveCrack(lv) > 0 ? ' + 지면 균열 ' + Math.round(chargeWaveCrack(lv) * 100) + '%' : '') + ' · 재사용 ' + chargeWaveCd(lv).toFixed(1) + '초'; },
+    desc(lv) { return '전방으로 묵직한 검기 돌진 파동(폭 ' + chargeWaveRad(lv) + ') · 공격력 ' + Math.round(chargeWaveMul(lv) * 100) + '% · 넉백' + (lv >= 5 ? ' · Lv.5 단일 폭발 +60%' : '') + (chargeWaveCrack(lv) > 0 ? ' + 지면 균열 ' + Math.round(chargeWaveCrack(lv) * 100) + '%' : '') + ' · 재사용 ' + chargeWaveCd(lv).toFixed(1) + '초'; },
   },
   earthquake: {
     id: 'earthquake', name: '어스퀘이크', kind: 'sub', cls: 'knight', maxLv: 5, glyph: '⛰', color: '#d8a15a',
-    desc(lv) { return '지면 균열 충격파(반경 ' + earthquakeRadius(lv) + ') · 공격력 ' + Math.round(earthquakeMul(lv) * 100) + '% + 넉백·기절 ' + earthquakeStun(lv).toFixed(1) + '초' + (earthquakeWaves(lv) > 1 ? ' · Lv.5 대균열 여진 2파(2파 60%)' : '') + ' · 재사용 ' + earthquakeCd(lv).toFixed(1) + '초'; },
+    desc(lv) { return '지면 균열 충격파(반경 ' + earthquakeRadius(lv) + ') · 공격력 ' + Math.round(earthquakeMul(lv) * 100) + '% + 넉백·기절 ' + earthquakeStun(lv).toFixed(1) + '초' + (lv >= 5 ? ' · Lv.5 대균열 단일 폭발 +60%' : '') + ' · 재사용 ' + earthquakeCd(lv).toFixed(1) + '초'; },
     evoText: '진화: Lv.5 + 철갑 Lv.1 → 안타라스의 분노',
   },
   blessing: {
@@ -8606,7 +8608,8 @@ function updateHeroSkill(run, dt) {
         da = Math.atan2(Math.sin(da), Math.cos(da));
         if (Math.abs(da) <= half + 0.14) { if (hurtEnemy(run, e, dmg, ang, 170, 'melee') > 0 && !hitAny) { hx = e.x; hy = e.y; hitAny = true; } }
       }
-      run.fx.push({ type: 'slash', x: p.x, y: p.y, ang: ang, half: half, r: range, t: 0, dur: 0.18, color: '#ffe3a0' });
+      const slashVis = 0.72 + 0.015 * (lv - 1);   // 34차: 검기 스프라이트 시각 반경 0.72×(Lv.1) → 0.78×(Lv.5) · 판정 range 불변
+      run.fx.push({ type: 'slash', x: p.x, y: p.y, ang: ang, half: half, r: range * slashVis, t: 0, dur: 0.18, color: '#ffe3a0' });
       if (hitAny) knightHitFeel(run, hx, hy, ang, { mag: 3.2, len: 46, crit: !!run.lastCrit }); else sfx('slash');   // 21차: 평타는 스파크+소리만 · 치명타만 미세 펀치
       p.heroCd = 0.72 / p.atkSpeed * p.cdrMul;
     }
@@ -8880,8 +8883,7 @@ function updateSubSkills(run, dt) {
       if (run.enemies.length) {
         const kmul = heroSkillMul(run, 'earthquake'), krng = heroRangeMul(run, 'earthquake');
         const edmg = (p.atk * earthquakeMul(eq) + 10 * eq) * gm('earthquake') * kmul, erad = earthquakeRadius(eq) * krng, estun = earthquakeStun(eq);
-        quakeBlast(run, p.x, p.y, erad, edmg, 380, estun, earthquakeWaves(eq) > 1);
-        if (earthquakeWaves(eq) > 1) run.scheduled.push({ at: run.time + 0.42, kind: 'quake', x: p.x, y: p.y, r: erad * 1.12, dmg: edmg * 0.6, kb: 460, stun: estun * 0.8 });
+        quakeBlast(run, p.x, p.y, erad, edmg, 380, estun, eq >= 5);   // 34차: Lv.5 여진 2파 제거 — 단일 묵직 폭발(+60%) 1회
         sc.earthquake = earthquakeCd(eq) * p.cdrMul;
       } else sc.earthquake = 0.15;
     }
@@ -9066,7 +9068,7 @@ function pickNearestN(run, p, maxR, n, exclude) {
 function counterReflect(run, lv, target, scale) {
   const p = run.player;
   const r = counterBarrierRad(lv) * heroRangeMul(run, 'counterBarrier');
-  const dmg = (p.atk * counterBarrierMul(lv) + 8 * lv) * skillGradeMul(run, 'counterBarrier') * heroSkillMul(run, 'counterBarrier') * (scale || 1);
+  const dmg = (p.atk * counterBarrierMul(lv) + counterBarrierFlat(lv)) * skillGradeMul(run, 'counterBarrier') * heroSkillMul(run, 'counterBarrier') * (scale || 1);
   run.fx.push({ type: 'counter', x: p.x, y: p.y, r: r, t: 0, dur: 0.36, color: '#ffe08a' });
   const list = queryEnemies(run, p.x, p.y, r, []);
   let hit = 0;
@@ -9194,13 +9196,15 @@ function updateClassSkills(run, dt) {
           const e = tg[i];
           hurtEnemy(run, e, dmg, Math.atan2(e.y - p.y, e.x - p.x), 120, 'melee');
           if (!e.dead) e.stunT = Math.max(e.stunT || 0, e.isBoss || e.isMidBoss ? dur * 0.35 : dur);
-          run.fx.push({ type: 'shock', x: e.x, y: e.y, r: 46, t: 0, dur: 0.42, color: '#ffe27a', color2: '#8fd8ff', seed: hash01(e.uid * 3.1) });
+          run.fx.push({ type: 'shock', x: e.x, y: e.y, r: 76, t: 0, dur: 0.42, color: '#ffe27a', color2: '#8fd8ff', seed: hash01(e.uid * 3.1) });
           if (ssp > 0) {
-            // 13차: Lv.3+ 번개 확산 — 맞은 적 주변으로 파문 번개가 튄다
-            const sp = queryEnemies(run, e.x, e.y, srad, []);
-            for (let j = 0; j < sp.length; j++) {
-              const o = sp[j]; if (o.dead || o === e) continue;
-              if (Math.hypot(o.x - e.x, o.y - e.y) > srad + o.r) continue;
+            // 13차: Lv.3+ 번개 확산 — 34차: 마릿수 상한(Lv.3~4 최대 3 · Lv.5 최대 4) · 거리순 정렬 후 컷
+            const capS = shockStunSplashMax(lv);
+            const sp = queryEnemies(run, e.x, e.y, srad, []).filter(function (o) { return !o.dead && o !== e && Math.hypot(o.x - e.x, o.y - e.y) <= srad + o.r; });
+            sp.sort(function (a, b) { return Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y); });
+            const spn = Math.min(sp.length, capS);
+            for (let j = 0; j < spn; j++) {
+              const o = sp[j];
               hurtEnemy(run, o, dmg * ssp, Math.atan2(o.y - e.y, o.x - e.x), 40, 'melee');
               run.fx.push({ type: 'bolt', x1: e.x, y1: e.y - 8, x2: o.x, y2: o.y - 8, t: 0, dur: 0.14, color: '#bfe8ff' });
             }
@@ -9231,7 +9235,7 @@ function updateClassSkills(run, dt) {
         if (counterBarrierSlashes(lv) > 1) {
           const p2 = run.player, r2 = counterBarrierRad(lv) * heroRangeMul(run, 'counterBarrier'), ang0 = Math.atan2(near.y - p2.y, near.x - p2.x);
           const list2 = queryEnemies(run, p2.x, p2.y, r2, []);
-          const d2 = (p2.atk * counterBarrierMul(lv) + 8 * lv) * gm('counterBarrier') * heroSkillMul(run, 'counterBarrier') * (counterBarrierSlashes(lv) - 1);
+          const d2 = (p2.atk * counterBarrierMul(lv) + counterBarrierFlat(lv)) * gm('counterBarrier') * heroSkillMul(run, 'counterBarrier') * (counterBarrierSlashes(lv) - 1);
           for (let k2 = 0; k2 < list2.length; k2++) {
             const e2 = list2[k2]; if (e2.dead) continue;
             if (Math.hypot(e2.x - p2.x, e2.y - p2.y) > r2 + e2.r) continue;
@@ -9303,7 +9307,7 @@ function updateClassSkills(run, dt) {
         const dmg = (p.atk * chargeWaveMul(lv) + 8 * lv) * gm('chargeWave') * heroSkillMul(run, 'chargeWave');
         const crad = chargeWaveRad(lv), crack = chargeWaveCrack(lv), crackRad = chargeWaveCrackRad(lv);
         run.pProj.push({ type: 'charge', x: p.x + Math.cos(ang) * 20, y: p.y + Math.sin(ang) * 20 - 4, vx: Math.cos(ang) * 560, vy: Math.sin(ang) * 560, r: crad, dmg: dmg, pierce: 99, life: 0.62, hit: new Set(), color: '#ffcf6b', color2: '#fff2c0', ang: ang, crackDmg: dmg * crack, crackRad: crackRad });
-        if (chargeWaveWaves(lv) > 1) run.scheduled.push({ at: run.time + 0.2, kind: 'p10charge', x: p.x + Math.cos(ang) * 20, y: p.y + Math.sin(ang) * 20 - 4, ang: ang, r: crad * 1.08, dmg: dmg * 0.6, crackDmg: dmg * 0.6 * crack, crackRad: crackRad });
+        // 34차: Lv.5 2연파 scheduled 제거 — 단일 묵직 폭발(+60%)에 배율 합산
         run.fx.push({ type: 'slash', x: p.x, y: p.y, ang: ang, half: 0.7, r: 120, t: 0, dur: 0.2, color: '#ffe3a0' });
         addParticlesBurst(run, p.x + Math.cos(ang) * 30, p.y + Math.sin(ang) * 30, 8, '#ffcf6b', 200);
         sfx('evoSlash');
@@ -9348,7 +9352,7 @@ function updateClassSkills(run, dt) {
     if (sc.strafe <= 0) {
       if (nearestEnemy(run, p.x, p.y, 540)) {
         const n = strafeShots(lv);
-        for (let k = 0; k < n; k++) run.scheduled.push({ at: run.time + k * 0.085, kind: 'strafeShot', lv: lv, first: k === 0 });
+        for (let k = 0; k < n; k++) run.scheduled.push({ at: run.time + k * 0.16, kind: 'strafeShot', lv: lv, first: k === 0 });   // 34차: 0.085 → 0.16초 묵직한 연사
         sc.strafe = strafeCd(lv) * p.cdrMul;
       } else sc.strafe = 0.15;
     }
@@ -10941,14 +10945,14 @@ function skillGain(id, lv) {
     case 'counterBarrier': d('지속', counterBarrierDur, f1); d('배율', counterBarrierMul, pc); d('사거리', counterBarrierRange, idf); unlock(lv >= 5, '반사 2연타(2타 25%) 해금!'); d('쿨', counterBarrierCd, f1); break;
     case 'whirlwind': d('갈래', whirlwindArms, idf); d('틱', whirlwindTicks, idf); d('반경', whirlwindRad, idf); d('배율', whirlwindMul, pc); d('쿨', whirlwindCd, f1); break;
     case 'hammerdin': d('망치', hammerdinCount, idf); d('배율', hammerdinMul, pc); d('쿨', hammerdinCd, f1); break;
-    case 'chargeWave': unlock(chargeWaveWaves(lv) > chargeWaveWaves(lv - 1), '2연파 해금!'); unlock(chargeWaveCrack(lv) > chargeWaveCrack(lv - 1), '지면 균열 ' + Math.round(chargeWaveCrack(lv) * 100) + '% 해금!'); d('배율', chargeWaveMul, pc); d('쿨', chargeWaveCd, f1); break;
-    case 'earthquake': unlock(earthquakeWaves(lv) > earthquakeWaves(lv - 1), '대균열 여진 2파 해금!'); d('반경', earthquakeRadius, idf); d('배율', earthquakeMul, pc); d('기절', earthquakeStun, f1); d('쿨', earthquakeCd, f1); break;
+    case 'chargeWave': unlock(lv >= 5, '단일 폭발 +60% 해금!'); unlock(chargeWaveCrack(lv) > chargeWaveCrack(lv - 1), '지면 균열 ' + Math.round(chargeWaveCrack(lv) * 100) + '% 해금!'); d('배율', chargeWaveMul, pc); d('쿨', chargeWaveCd, f1); break;
+    case 'earthquake': unlock(lv >= 5, '대균열 단일 폭발 +60% 해금!'); d('반경', earthquakeRadius, idf); d('배율', earthquakeMul, pc); d('기절', earthquakeStun, f1); d('쿨', earthquakeCd, f1); break;
     case 'blessing': pp('공속·이속·방어', blessingBuffPct); d('지속', blessingDur, f1); unlock(blessingPulseInterval(lv) < blessingPulseInterval(lv - 1), '신성 파동 ' + blessingPulseInterval(lv).toFixed(1) + '초로 단축!'); d('파동 배율', blessingPulseMul, pc); d('쿨', blessingCd, f1); break;
     case 'swordRain': d('대검', swordRainCount, idf); d('배율', swordRainMul, pc); d('반경', swordRainRad, idf); unlock(lv >= 5, '착탄 충격파 +50% 해금!'); d('쿨', swordRainCd, f1); break;
     case 'battleCry': pp('받는 피해 증가', battleCryAmp); d('지속', battleCryDur, f1); d('배율', battleCryMul, pc); d('쿨', battleCryCd, f1); break;
     case 'holyCross': unlock(holyCrossCount(lv) > holyCrossCount(lv - 1), '양옆 보조 십자가 2발 해금!'); unlock(holyCrossEcho(lv) > holyCrossEcho(lv - 1), '후속 거대 십자가 +40% 해금!'); d('크기', holyCrossSize, idf); d('배율', holyCrossMul, pc); d('쿨', holyCrossCd, f1); break;
     case 'thornsArmor': d('반경', thornsArmorRad, idf); d('배율', thornsArmorMul, pc); d('주기', thornsArmorCd, f2); break;
-    case 'flameWave': unlock(flameWaveHalf(lv) > flameWaveHalf(lv - 1) && lv === 3, '부채꼴 대폭 확대!'); unlock(flameWaveWaves(lv) > flameWaveWaves(lv - 1), '2연타 파동 해금!'); d('사거리', flameWaveRad, idf); d('배율', flameWaveMul, pc); d('쿨', flameWaveCd, f1); break;
+    case 'flameWave': unlock(flameWaveHalf(lv) > flameWaveHalf(lv - 1) && lv === 3, '부채꼴 대폭 확대!'); unlock(lv >= 5, '단일 화염 폭발 +55% 해금!'); d('사거리', flameWaveRad, idf); d('배율', flameWaveMul, pc); d('쿨', flameWaveCd, f1); break;
     case 'titanSlam': unlock(titanSlamAfter(lv) > titanSlamAfter(lv - 1), '여진 균열 ' + Math.round(titanSlamAfter(lv) * 100) + '% 해금!'); d('길이', titanSlamLen, idf); d('폭', titanSlamHalf, idf); d('배율', titanSlamMul, pc); d('쿨', titanSlamCd, f1); break;
     /* 🏹 요정 */
     case 'tripleArrow': d('화살', tripleArrowCount, idf); d('배율', tripleArrowMul, pc); d('쿨', tripleArrowCd, f1); break;
@@ -10974,10 +10978,10 @@ function skillGain(id, lv) {
     case 'immuneToHarm': pp('받는 피해 감소', immuneToHarmDr); d('지속', immuneToHarmDur, f1); d('쿨', immuneToHarmCd, f1); break;
     case 'hydra': d('화염 머리', hydraCount, idf); d('지속', hydraDur, f1); d('배율', hydraMul, pc); d('쿨', hydraCd, f1); break;
     case 'arcaneMissile': d('마력탄', arcaneMissileCount, idf); d('배율', arcaneMissileMul, pc); d('쿨', arcaneMissileCd, f1); break;
-    case 'frostNova': unlock(frostNovaWaves(lv) > frostNovaWaves(lv - 1), '2차 냉기 파동 +50% 해금!'); d('동결', frostNovaFreeze, f1); d('배율', frostNovaMul, pc); d('반경', frostNovaRad, idf); d('쿨', frostNovaCd, f1); break;
+    case 'frostNova': unlock(lv >= 5, '단일 냉기 폭발 +50% 해금!'); d('동결', frostNovaFreeze, f1); d('배율', frostNovaMul, pc); d('반경', frostNovaRad, idf); d('쿨', frostNovaCd, f1); break;
     case 'lightningStorm': d('낙뢰', lightningStormCount, idf); d('배율', lightningStormMul, pc); d('쿨', lightningStormCd, f1); break;
     case 'timeWarp': pp('둔화', timeWarpSlow); d('지속', timeWarpDur, f1); d('쿨', timeWarpCd, f1); break;
-    case 'manaShieldBurst': unlock(manaShieldBurstWaves(lv) > manaShieldBurstWaves(lv - 1), '2차 폭발 +50% 해금!'); d('배율', manaShieldBurstMul, pc); d('반경', manaShieldBurstRad, idf); d('쿨', manaShieldBurstCd, f1); break;
+    case 'manaShieldBurst': unlock(lv >= 5, '단일 마력 폭발 +50% 해금!'); d('배율', manaShieldBurstMul, pc); d('반경', manaShieldBurstRad, idf); d('쿨', manaShieldBurstCd, f1); break;
     /* 💀 네크로맨서 */
     case 'corpseExplosion': pp('발동 확률', corpseExplosionChance); d('배율', corpseExplosionMul, pc); d('반경', corpseExplosionRadius, idf); break;
     case 'boneSpear': unlock(boneSpearCount(lv) > boneSpearCount(lv - 1), '2연발 해금!'); d('배율', boneSpearMul, pc); d('쿨', boneSpearCd, f1); break;
@@ -11247,8 +11251,8 @@ const PASSIVE_SLOT_CAP = 4;    // 27.2차: 패시브 4칸 — 가득 차면 보�
 /* ---------- 10차 신규 액티브 수치 공식 (13차: Lv.1→Lv.5 단계 성장 개편) ---------- */
 /* ⚔️ 기사 신규 6 */
 function swordRainCd(lv) { return Math.max(2.4, 3.6 - 0.22 * (lv - 1)); }
-function swordRainMul(lv) { return 1.25 + 0.25 * (lv - 1); }
-function swordRainCount(lv) { return [1, 2, 3, 4, 6][Math.max(0, Math.min(4, lv - 1))]; }   // 1·2·3·4·6자루
+function swordRainMul(lv) { return [1.25, 3.00, 2.62, 4.00, 4.50][Math.max(0, Math.min(4, lv - 1))]; }   // 34차: 1·1·2·2·3자루 — 1자루 피해 비례 상향 (총 DPS 유지)
+function swordRainCount(lv) { return [1, 1, 2, 2, 3][Math.max(0, Math.min(4, lv - 1))]; }   // 34차: 1·1·2·2·3자루 (기존 1·2·3·4·6자루)
 function swordRainRad(lv) { return 50 + 4 * lv; }                       // 54 → 70
 function swordRainEcho(lv) { return lv >= 5 ? 0.5 : 0; }               // Lv.5: 대검 착탄 충격파 (50%)
 function battleCryCd(lv) { return Math.max(6.0, 8.0 - 0.5 * (lv - 1)); }
@@ -11266,10 +11270,10 @@ function thornsArmorCd(lv) { return Math.max(0.92, 1.4 - 0.12 * (lv - 1)); }   /
 function thornsArmorMul(lv) { return 0.80 + 0.14 * (lv - 1); }
 function thornsArmorRad(lv) { return 100 + 10 * lv; }                   // 110 → 150 (주기적 가시 방출)
 function flameWaveCd(lv) { return Math.max(2.0, 3.0 - 0.18 * (lv - 1)); }
-function flameWaveMul(lv) { return 1.15 + 0.17 * (lv - 1); }
+function flameWaveMul(lv) { return (1.15 + 0.17 * (lv - 1)) * (lv >= 5 ? 1.55 : 1); }   // 34차: Lv.5 2연타(2파 55%) → 단일 묵직 폭발 +55% 통합
 function flameWaveRad(lv) { return 170 + 16 * lv; }                     // 186 → 250
 function flameWaveHalf(lv) { return lv >= 5 ? 1.05 : (lv >= 3 ? 0.92 : 0.62); }   // Lv.1 좁은 부채꼴 → Lv.3+ 넓게
-function flameWaveWaves(lv) { return lv >= 5 ? 2 : 1; }                 // Lv.5 2연타 파동 (2파 55%)
+function flameWaveWaves(lv) { return 1; }                                 // 34차: 2연타 파동 제거 (단일 폭발)
 function titanSlamCd(lv) { return Math.max(3.6, 5.0 - 0.35 * (lv - 1)); }   // 5.0 → 3.6초
 function titanSlamMul(lv) { return 1.8 + 0.36 * (lv - 1); }
 function titanSlamLen(lv) { return 240 + 12 * lv; }
@@ -11279,10 +11283,10 @@ function titanSlamAfter(lv) { return lv >= 5 ? 0.6 : (lv >= 3 ? 0.35 : 0); }   /
 function titanSlamAfterRad(lv) { return 70 + 8 * lv; }                  // 78 → 110
 /* 🏹 요정 신규 6 */
 function arrowRainCd(lv) { return Math.max(2.2, 3.4 - 0.22 * (lv - 1)); }
-function arrowRainMul(lv) { return 0.55 + 0.10 * (lv - 1); }
+function arrowRainMul(lv) { return [0.83, 0.98, 1.50, 1.13, 1.58][Math.max(0, Math.min(4, lv - 1))]; }   // 34차: 틱 수 축소(2·2·2·3·3)에 맞춘 틱당 비례 상향 (총 DPS 유지)
 function arrowRainRad(lv) { return 120 + 6 * lv; }
-function arrowRainCount(lv) { return [6, 10, 14, 18, 24][Math.max(0, Math.min(4, lv - 1))]; }   // 연출 화살 수
-function arrowRainTicks(lv) { return [3, 3, 4, 4, 5][Math.max(0, Math.min(4, lv - 1))]; }       // 3·3·4·4·5틱
+function arrowRainCount(lv) { return [4, 6, 8, 10, 12][Math.max(0, Math.min(4, lv - 1))]; }   // 34차: 연출 화살 수 완화 (기존 6·10·14·18·24)
+function arrowRainTicks(lv) { return [2, 2, 2, 3, 3][Math.max(0, Math.min(4, lv - 1))]; }       // 34차: 2·2·2·3·3틱 (기존 3·3·4·4·5틱)
 function frostArrowCd(lv) { return Math.max(1.74, 2.3 - 0.14 * (lv - 1)); }
 function frostArrowMul(lv) { return 1.0 + 0.18 * (lv - 1); }
 function frostArrowAoe(lv) { return 70 + 8 * (lv - 1); }                // 70 → 102
@@ -11370,21 +11374,21 @@ function arcaneMissileCd(lv) { return Math.max(1.8, 2.4 - 0.15 * (lv - 1)); }   
 function arcaneMissileCount(lv) { return [3, 3, 4, 5, 6][Math.max(0, Math.min(4, lv - 1))]; }   // 3·3·4·5·6발
 function arcaneMissileMul(lv) { return 0.24 + 0.02 * (lv - 1); }
 function frostNovaCd(lv) { return Math.max(2.4, 3.6 - 0.2 * (lv - 1)); }
-function frostNovaMul(lv) { return 0.95 + 0.22 * (lv - 1); }
+function frostNovaMul(lv) { return (0.95 + 0.22 * (lv - 1)) * (lv >= 5 ? 1.5 : 1); }   // 34차: Lv.5 2차 냉기 파동(50%) → 단일 묵직 폭발 +50% 통합
 function frostNovaRad(lv) { return 130 + 8 * lv; }
 function frostNovaFreeze(lv) { return Math.min(1.8, 1.0 + 0.2 * (lv - 1)); }
-function frostNovaWaves(lv) { return lv >= 5 ? 2 : 1; }                 // Lv.5 2차 냉기 파동 (50%)
+function frostNovaWaves(lv) { return 1; }                               // 34차: 2차 파동 제거 (단일 폭발)
 function lightningStormCd(lv) { return Math.max(3.6, 4.6 - 0.25 * (lv - 1)); }
-function lightningStormCount(lv) { return [2, 3, 4, 5, 6][Math.max(0, Math.min(4, lv - 1))]; }   // 2 → 6연타
-function lightningStormMul(lv) { return 0.58 + 0.07 * (lv - 1); }
+function lightningStormCount(lv) { return [1, 1, 2, 2, 3][Math.max(0, Math.min(4, lv - 1))]; }   // 34차: 1·1·2·2·3발 (기존 2~6연타)
+function lightningStormMul(lv) { return [1.16, 1.95, 1.44, 1.98, 1.72][Math.max(0, Math.min(4, lv - 1))]; }   // 34차: 발 수 축소에 맞춘 발당 비례 상향 (총 DPS 유지)
 function timeWarpCd(lv) { return Math.max(7.2, 10.0 - 0.7 * (lv - 1)); }
 function timeWarpDur(lv) { return 2.2 + 0.3 * (lv - 1); }               // 2.2 → 3.4초
 function timeWarpRad(lv) { return 190 + 10 * lv; }
 function timeWarpSlow(lv) { return 0.45 + 0.05 * (lv - 1); }            // 둔화 45 → 65%
 function manaShieldBurstCd(lv) { return Math.max(2.4, 3.6 - 0.24 * (lv - 1)); }
-function manaShieldBurstMul(lv) { return 0.95 + 0.22 * (lv - 1); }
+function manaShieldBurstMul(lv) { return (0.95 + 0.22 * (lv - 1)) * (lv >= 5 ? 1.5 : 1); }   // 34차: Lv.5 2차 마력 폭발(50%) → 단일 묵직 폭발 +50% 통합
 function manaShieldBurstRad(lv) { return 120 + 8 * lv; }
-function manaShieldBurstWaves(lv) { return lv >= 5 ? 2 : 1; }           // Lv.5 2차 마력 폭발 (50%)
+function manaShieldBurstWaves(lv) { return 1; }                         // 34차: 2차 폭발 제거 (단일 폭발)
 /* 💀 네크로맨서 신규 6 */
 function boneWallCd(lv) { return Math.max(6.1, 8.5 - 0.6 * (lv - 1)); }
 function boneWallCount(lv) { return [3, 4, 5, 6, 7][Math.max(0, Math.min(4, lv - 1))]; }   // 3 → 7기둥
@@ -11519,7 +11523,7 @@ const P10_ACTIVES = [
   { id: 'thornsArmor', name: '가시 갑옷', kind: 'sub', cls: 'knight', maxLv: 5, glyph: '🦔', color: '#ff6a5a',
     desc(lv) { return '피격 반사 강화 + 장착 중 받는 피해 추가 감소 +' + (2 * lv) + '%p · 1초마다 주변 철가시 파동'; } },
   { id: 'flameWave', name: '화염 검풍', kind: 'sub', cls: 'knight', maxLv: 5, glyph: '🔥', color: '#ff7a2a',
-    desc(lv) { return (flameWaveHalf(lv) >= 0.9 ? '넓은' : '좁은') + ' 부채꼴 화염 검기 파동(사거리 ' + flameWaveRad(lv) + ' · 각도 ' + Math.round(flameWaveHalf(lv) * 2 * 180 / Math.PI) + '°) · 공격력 ' + Math.round(flameWaveMul(lv) * 100) + '% + ' + (5 * lv) + ' + 화상' + (flameWaveWaves(lv) > 1 ? ' · 2연타 파동(2파 55%)' : '') + ' · 재사용 ' + flameWaveCd(lv).toFixed(1) + '초'; } },
+    desc(lv) { return (flameWaveHalf(lv) >= 0.9 ? '넓은' : '좁은') + ' 부채꼴 화염 검기 파동(사거리 ' + flameWaveRad(lv) + ' · 각도 ' + Math.round(flameWaveHalf(lv) * 2 * 180 / Math.PI) + '°) · 공격력 ' + Math.round(flameWaveMul(lv) * 100) + '% + ' + (5 * lv) + ' + 화상' + (lv >= 5 ? ' · Lv.5 단일 화염 폭발 +55%' : '') + ' · 재사용 ' + flameWaveCd(lv).toFixed(1) + '초'; } },
   { id: 'titanSlam', name: '거인의 강타', kind: 'sub', cls: 'knight', maxLv: 5, glyph: '💢', color: '#d8a15a',
     desc(lv) { return '대지를 내리찍어 직선 암석 균열(길이 ' + titanSlamLen(lv) + ' · 폭 ' + titanSlamHalf(lv) + '×2) · 공격력 ' + Math.round(titanSlamMul(lv) * 100) + '% + ' + (8 * lv) + ' + 기절 ' + titanSlamStun(lv).toFixed(1) + '초' + (titanSlamAfter(lv) > 0 ? ' · 여진 균열 +' + Math.round(titanSlamAfter(lv) * 100) + '%(반경 ' + titanSlamAfterRad(lv) + ')' : '') + ' · 재사용 ' + titanSlamCd(lv).toFixed(1) + '초'; } },
   /* 🏹 요정 6 */
@@ -11541,13 +11545,13 @@ const P10_ACTIVES = [
   { id: 'arcaneMissile', name: '아케인 미사일', kind: 'sub', cls: 'mage', maxLv: 5, glyph: '🔮', color: '#c084fc',
     desc(lv) { return '보라·청록 마력탄 ' + arcaneMissileCount(lv) + '발이 주변 적을 향해 휘어지며 유도 폭격 · 발당 공격력 ' + Math.round(arcaneMissileMul(lv) * 100) + '% + ' + (2 * lv) + ' · 재사용 ' + arcaneMissileCd(lv).toFixed(1) + '초'; } },
   { id: 'frostNova', name: '프로스트 노바', kind: 'sub', cls: 'mage', maxLv: 5, glyph: '❄', color: '#aef2ff',
-    desc(lv) { return '서리 파편·눈결정 확산(반경 ' + frostNovaRad(lv) + ')으로 주변 적 동결 ' + frostNovaFreeze(lv).toFixed(1) + '초 · 공격력 ' + Math.round(frostNovaMul(lv) * 100) + '% + ' + (4 * lv) + (frostNovaWaves(lv) > 1 ? ' · Lv.5 2차 냉기 파동 +50%' : '') + ' · 재사용 ' + frostNovaCd(lv).toFixed(1) + '초'; } },
+    desc(lv) { return '서리 파편·눈결정 확산(반경 ' + frostNovaRad(lv) + ')으로 주변 적 동결 ' + frostNovaFreeze(lv).toFixed(1) + '초 · 공격력 ' + Math.round(frostNovaMul(lv) * 100) + '% + ' + (4 * lv) + (lv >= 5 ? ' · Lv.5 단일 냉기 폭발 +50%' : '') + ' · 재사용 ' + frostNovaCd(lv).toFixed(1) + '초'; } },
   { id: 'lightningStorm', name: '썬더 스톰', kind: 'sub', cls: 'mage', maxLv: 5, glyph: '🌩', color: '#d8f0ff',
     desc(lv) { return '랜덤 적 머리 위로 굵은 하늘 번개 ' + lightningStormCount(lv) + '연타 직격 · 공격력 ' + Math.round(lightningStormMul(lv) * 100) + '% + ' + (5 * lv) + ' + 기절 · 재사용 ' + lightningStormCd(lv).toFixed(1) + '초'; } },
   { id: 'timeWarp', name: '시간 왜곡', kind: 'sub', cls: 'mage', maxLv: 5, glyph: '⏳', color: '#b06bff',
     desc(lv) { return '보라빛 시계 파편 오라(반경 ' + timeWarpRad(lv) + ' · ' + timeWarpDur(lv).toFixed(1) + '초) · 주변 적 이동·탄막 속도 ' + Math.round(timeWarpSlow(lv) * 100) + '% 감소 · 재사용 ' + timeWarpCd(lv).toFixed(1) + '초'; } },
   { id: 'manaShieldBurst', name: '마나 폭발', kind: 'sub', cls: 'mage', maxLv: 5, glyph: '💠', color: '#5ff0d0',
-    desc(lv) { return '주기적으로 영웅 주변 청록 마력 불티가 팡 터지며 넉백(반경 ' + manaShieldBurstRad(lv) + ') · 공격력 ' + Math.round(manaShieldBurstMul(lv) * 100) + '% + ' + (4 * lv) + (manaShieldBurstWaves(lv) > 1 ? ' · Lv.5 2차 폭발 +50%' : '') + ' · 재사용 ' + manaShieldBurstCd(lv).toFixed(1) + '초'; } },
+    desc(lv) { return '주기적으로 영웅 주변 청록 마력 불티가 팡 터지며 넉백(반경 ' + manaShieldBurstRad(lv) + ') · 공격력 ' + Math.round(manaShieldBurstMul(lv) * 100) + '% + ' + (4 * lv) + (lv >= 5 ? ' · Lv.5 단일 마력 폭발 +50%' : '') + ' · 재사용 ' + manaShieldBurstCd(lv).toFixed(1) + '초'; } },
   /* 💀 네크로맨서 6 */
   { id: 'boneWall', name: '본 월 (뼈 방벽)', kind: 'sub', cls: 'necro', maxLv: 5, glyph: '🦴', color: '#f2f8ec',
     desc(lv) { return '주변에 흰 뼈 기둥 ' + boneWallCount(lv) + '개가 솟아 적을 막고 닿으면 피해 · 틱당 공격력 ' + Math.round(boneWallMul(lv) * 100) + '% · ' + boneWallDur(lv).toFixed(1) + '초 · 재사용 ' + boneWallCd(lv).toFixed(1) + '초'; } },
@@ -12413,8 +12417,8 @@ function updatePatch10Skills(run, dt) {
         const srEcho = swordRainEcho(lv);
         for (let i = 0; i < tg.length; i++) {
           const e = tg[i], r = swordRainRad(lv) * heroRangeMul(run, 'swordRain');
-          run.scheduled.push({ at: run.time + 0.34 + i * 0.07, kind: 'p10sword', x: e.x, y: e.y, r: r, dmg: dmg, echo: srEcho, echoR: r * 1.3 });
-          run.fx.push({ type: 'swordfall', p10: 1, x: e.x, y: e.y, r: r, t: -i * 0.07, dur: 0.34, color: '#ffe27a', seed: hash01(e.uid * 1.3 + i * 2.1) });
+          run.scheduled.push({ at: run.time + 0.34 + i * 0.18, kind: 'p10sword', x: e.x, y: e.y, r: r, dmg: dmg, echo: srEcho, echoR: r * 1.3 });   // 34차: 0.07 → 0.18초 간격
+          run.fx.push({ type: 'swordfall', p10: 1, x: e.x, y: e.y, r: r, t: -i * 0.18, dur: 0.34, color: '#ffe27a', seed: hash01(e.uid * 1.3 + i * 2.1) });
         }
         sfx('skSlash');   // 18차: 검의 비 발동 — 둔탁한 베기
         sc.swordRain = swordRainCd(lv) * p.cdrMul;
@@ -12475,11 +12479,9 @@ function updatePatch10Skills(run, dt) {
         p.aim = ang; p.facing = Math.cos(ang) < 0 ? -1 : 1;
         const R = flameWaveRad(lv) * heroRangeMul(run, 'flameWave'), half = flameWaveHalf(lv);
         const dmg = (p.atk * flameWaveMul(lv) + 5 * lv) * gm('flameWave') * heroSkillMul(run, 'flameWave');
-        const burnDps = p.atk * 0.20 + 2 + 2 * lv;
+        const burnDps = (p.atk * 0.20 + 2 + 2 * lv) * (lv >= 5 ? 1.55 : 1);   // 34차: Lv.5 2연타 → 단일 화염 폭발(+55%)에 화상도 합산
         p10ConeHit(run, p.x, p.y, ang, half, R, function (e) { hurtEnemy(run, e, dmg, ang, 220, 'melee'); if (!e.dead) applyBurn(e, burnDps, 2.5); });
         run.fx.push({ type: 'flamewave', p10: 1, x: p.x, y: p.y, ang: ang, half: half, r: R, t: 0, dur: 0.4, color: '#ff7a2a', seed: hash01(run.time * 0.9) * 5 });
-        // 13차: Lv.5 2연타 화염 파동
-        if (flameWaveWaves(lv) > 1) run.scheduled.push({ at: run.time + 0.16, kind: 'p10flame', ang: ang, half: half, r: R, dmg: dmg * 0.55, burnDps: burnDps * 0.55 });
         addParticlesBurst(run, p.x + Math.cos(ang) * 60, p.y + Math.sin(ang) * 60, 12, '#ff9a3c', 240);
         sfx('skFire');   // 18차: 화염 검풍 발동
         sc.flameWave = flameWaveCd(lv) * p.cdrMul;
@@ -12522,8 +12524,8 @@ function updatePatch10Skills(run, dt) {
       if (target) {
         const R = arrowRainRad(lv), dmg = (p.atk * arrowRainMul(lv) + 2 * lv) * gm('arrowRain');
         const ticks = arrowRainTicks(lv);
-        for (let k = 0; k < ticks; k++) run.scheduled.push({ at: run.time + 0.12 + k * 0.14, kind: 'p10arrowrain', x: target.x, y: target.y, r: R, dmg: dmg });
-        run.fx.push({ type: 'arrowrain', p10: 1, x: target.x, y: target.y, r: R, t: 0, dur: 0.9, color: '#c8f0ff', seed: hash01(target.uid * 1.1 + run.time) * 3 });
+        for (let k = 0; k < ticks; k++) run.scheduled.push({ at: run.time + 0.12 + k * 0.26, kind: 'p10arrowrain', x: target.x, y: target.y, r: R, dmg: dmg });   // 34차: 0.14 → 0.26초 간격
+        run.fx.push({ type: 'arrowrain', p10: 1, x: target.x, y: target.y, r: R, n: arrowRainCount(lv), t: 0, dur: 0.9, color: '#c8f0ff', seed: hash01(target.uid * 1.1 + run.time) * 3 });
         sfx('skArrow');   // 18차: 화살 비 발동 — 활시위
         sc.arrowRain = arrowRainCd(lv) * p.cdrMul;
       } else sc.arrowRain = 0.15;
@@ -12680,7 +12682,7 @@ function updatePatch10Skills(run, dt) {
           if (!e.dead) { e.stunT = Math.max(e.stunT || 0, e.isBoss || e.isMidBoss ? frz * 0.35 : frz); e.slowT = Math.max(e.slowT || 0, 2.0); e.slowF = Math.max(e.slowF || 0, 0.45); }
         }
         run.fx.push({ type: 'frostnova', p10: 1, x: p.x, y: p.y, r: R, t: 0, dur: 0.5, color: '#aef2ff', seed: hash01(run.time * 0.4) * 8 });
-        if (frostNovaWaves(lv) > 1) run.scheduled.push({ at: run.time + 0.22, kind: 'p10frostnova', r: R * 1.1, dmg: dmg * 0.5, frz: frz * 0.6 });
+        // 34차: Lv.5 2차 냉기 파동 scheduled 제거 — 단일 묵직 폭발(+50%)
         addParticlesBurst(run, p.x, p.y, 16, '#cff4ff', 260);
         run.camShake = Math.max(run.camShake || 0, 3);
         sfx('skIce');   // 18차: 프로스트 노바 — 얼음 폭발
@@ -12698,7 +12700,7 @@ function updatePatch10Skills(run, dt) {
         const cnt = lightningStormCount(lv), dmg = (p.atk * lightningStormMul(lv) + 5 * lv) * gm('lightningStorm');
         for (let k = 0; k < cnt; k++) {
           const e = alive[Math.floor(rng() * alive.length) % alive.length];
-          run.scheduled.push({ at: run.time + 0.06 + k * 0.09, kind: 'p10thunder', x: e.x + (rng() - 0.5) * 24, y: e.y + (rng() - 0.5) * 16, r: 54 * em.area, dmg: dmg });
+          run.scheduled.push({ at: run.time + 0.06 + k * 0.22, kind: 'p10thunder', x: e.x + (rng() - 0.5) * 24, y: e.y + (rng() - 0.5) * 16, r: 54 * em.area, dmg: dmg });   // 34차: 0.09 → 0.22초 간격
         }
         sfx('skLightning');   // 18차: 번개 폭풍 발동
         sc.lightningStorm = lightningStormCd(lv) * p.cdrMul * em.cd;
@@ -12730,7 +12732,7 @@ function updatePatch10Skills(run, dt) {
           hurtEnemy(run, e, dmg, Math.atan2(e.y - p.y, e.x - p.x), 320, 'elem');
         }
         run.fx.push({ type: 'manaburst', p10: 1, x: p.x, y: p.y, r: R, t: 0, dur: 0.42, color: '#5ff0d0', seed: hash01(run.time * 1.1) * 6 });
-        if (manaShieldBurstWaves(lv) > 1) run.scheduled.push({ at: run.time + 0.2, kind: 'p10manaburst', r: R * 1.15, dmg: dmg * 0.5 });
+        // 34차: Lv.5 2차 마력 폭발 scheduled 제거 — 단일 묵직 폭발(+50%)
         addParticlesBurst(run, p.x, p.y, 14, '#7ff5e0', 280);
         sfx('skArcane');   // 18차: 마나 방패 폭발
         sc.manaShieldBurst = manaShieldBurstCd(lv) * p.cdrMul * em.cd;
@@ -13457,33 +13459,20 @@ function drawPatch10Fx(c, f, e, prog, q) {
     c.lineCap = 'butt';
     c.restore();
   } else if (f.type === 'flamewave') {
-    c.save(); c.translate(f.x, f.y); c.rotate(f.ang);
-    const R = f.r, hf = f.half;
-    for (let L = 0; L < 3; L++) {
-      const col = L === 0 ? '#ff3a12' : (L === 1 ? '#ff8a2a' : '#ffe27a');
-      const al = (L === 0 ? 0.5 : (L === 1 ? 0.72 : 0.9)) * e;
-      const rr = R * (0.98 - L * 0.12);
-      const th = R * (0.5 - L * 0.12) * (0.55 + 0.45 * e);
-      c.beginPath();
-      const N = 14;
-      for (let k = 0; k <= N; k++) {
-        const u = k / N, a = -hf + hf * 2 * u;
-        const wob = 1 + 0.06 * Math.sin(k * 2.7 + L * 1.3 + f.seed + prog * 8);
-        c.lineTo(Math.cos(a) * rr * wob, Math.sin(a) * rr * wob * 0.94);
-      }
-      for (let k = N; k >= 0; k--) {
-        const u = k / N, a = -hf + hf * 2 * u;
-        const inner = rr - th * Math.pow(Math.sin(Math.PI * u), 0.6) * (0.7 + 0.3 * Math.sin(k * 1.9 + L + f.seed));
-        c.lineTo(Math.cos(a) * inner, Math.sin(a) * inner * 0.94);
-      }
-      c.closePath(); c.fillStyle = hexA(col, al); c.fill();
-    }
-    // 튀는 불티
-    for (let k = 0; k < 9; k++) {
-      const u = hash01(k * 3.7 + f.seed), a = -hf + hf * 2 * u;
-      const d = R * (0.4 + 0.6 * hash01(k * 5.3 + f.seed)) * (0.5 + 0.5 * prog);
-      c.fillStyle = hexA(k % 2 ? '#ffe27a' : '#ff9a3c', 0.85 * e);
-      c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d - 8 * prog, 2.4 + 2 * hash01(k * 7.1), 0, TAU); c.fill();
+    // 34차: 구 2D 3겹 톱니 폴리곤 제거 → 진짜 붓터치 flameWave PNG 스프라이트
+    //   가산 lighter · 은은한 알파 0.70 · f.ang 회전 · ease-out 으로 앞→밖 확장 · 진행도 페이드
+    const riseF = clamp(prog / 0.10, 0, 1);
+    const epF = 1 - (1 - prog) * (1 - prog);
+    const RF = Math.max(12, f.r);
+    // flameWave 셀: 원호 중심 (0.525, 0.5085) · 바깥 반지름 0.281 × S → 외곽이 RF 에 닿도록
+    const SF = (RF / 0.281) * (0.74 + 0.26 * epF);
+    const caF = Math.cos(f.ang || 0), saF = Math.sin(f.ang || 0);
+    const dxF = f.x - caF * (0.025 * SF) + saF * (0.0085 * SF), dyF = f.y - saF * (0.025 * SF) - caF * (0.0085 * SF);
+    const alphaF = clamp(0.70 * riseF * Math.pow(e, 0.8), 0, 0.70);
+    c.save(); c.globalCompositeOperation = 'lighter';
+    if (!drawVfxSprite(c, 'flameWave', dxF, dyF, SF, SF, f.ang || 0, alphaF, false)) {
+      c.translate(f.x, f.y); c.rotate(f.ang || 0);
+      vfx36Fallback(c, RF * (0.72 + 0.28 * epF), f.color || '#ff9a3c', alphaF);
     }
     c.restore();
   } else if (f.type === 'thorns') {
@@ -13501,31 +13490,25 @@ function drawPatch10Fx(c, f, e, prog, q) {
     for (let k = 0; k < 8; k++) { const a = k * TAU / 8 + 0.3 + prog * 1.6; const d = f.r * (0.3 + 0.5 * hash01(k * 2.2 + f.seed)) * grow; c.fillStyle = hexA('#ff6a5a', 0.85 * e); c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d, 2.6, 0, TAU); c.fill(); }
     c.restore();
   } else if (f.type === 'titanslam') {
-    c.save(); c.translate(f.x, f.y); c.rotate(f.ang);
-    const L = f.len, grow = clamp(prog * 2.4, 0, 1);
-    c.beginPath(); c.moveTo(0, 0);
-    for (let k = 1; k <= 12; k++) { const u = k / 12 * grow, x = L * u; const w = 28 + 22 * hash01(k * 2.3 + f.seed) + 10 * Math.sin(k * 1.9); c.lineTo(x, -w * 0.7 * (1 - 0.3 * u)); }
-    for (let k = 12; k >= 1; k--) { const u = k / 12 * grow, x = L * u; const w = 26 + 18 * hash01(k * 4.1 + f.seed + 3); c.lineTo(x, w * 0.62 * (1 - 0.25 * u)); }
-    c.closePath(); c.fillStyle = hexA('#3a2a1c', 0.62 * e); c.fill();
-    // 균열 불빛(주황) 조각
-    for (let k = 0; k < 8; k++) {
-      const u = (k + 0.5) / 8 * grow, x = L * u, yy = (hash01(k * 3.3 + f.seed) - 0.5) * 30;
-      c.fillStyle = hexA(k % 2 ? '#ffb066' : '#ffe27a', 0.85 * e);
-      c.beginPath(); c.moveTo(x - 16, yy); c.lineTo(x + 4, yy - 4); c.lineTo(x + 22, yy + 3); c.lineTo(x + 2, yy + 5); c.closePath(); c.fill();
+    // 34차: 구 2D 갈색 삼각형 암석·점토 균열 제거 → 진짜 붓터치 titanSlam PNG 스프라이트
+    //   가산 lighter · f.ang 회전 · f.len 스케일 · ease-out 전방 전개 · 진행도 페이드
+    const riseT = clamp(prog / 0.08, 0, 1);
+    const epT = 1 - (1 - prog) * (1 - prog);
+    const lenT = Math.max(40, f.len || 240);
+    // titanSlam 셀: 내용 x 0.072..0.875 (폭 0.803 × S) · 중심 x 0.4735 × S → 왼쪽 시작점 (f.x,f.y) 에서 오른쪽으로 lenT 전개
+    const ST = (lenT / 0.803) * (0.76 + 0.24 * epT);
+    const caT = Math.cos(f.ang || 0), saT = Math.sin(f.ang || 0);
+    const dxT = f.x + caT * (0.4735 * ST), dyT = f.y + saT * (0.4735 * ST);
+    const alphaT = clamp(0.80 * riseT * Math.pow(e, 0.85), 0, 0.80);
+    c.save(); c.globalCompositeOperation = 'lighter';
+    if (!drawVfxSprite(c, 'titanSlam', dxT, dyT, ST, ST, f.ang || 0, alphaT, false)) {
+      c.translate(f.x, f.y); c.rotate(f.ang || 0);
+      vfx36Fallback(c, lenT * 0.5 * (0.76 + 0.24 * epT), f.color || '#d8a15a', alphaT);
     }
-    // 솟아오르는 암석 조각
-    for (let k = 0; k < 7; k++) {
-      const u = (k + 0.4) / 7 * grow, x = L * u, h = (26 + 30 * hash01(k * 5.7 + f.seed)) * e;
-      c.fillStyle = hexA('#d8a15a', 0.9 * e); c.beginPath(); c.moveTo(x - 11, 8); c.lineTo(x + (hash01(k * 1.3) - 0.5) * 10, -h); c.lineTo(x + 12, 10); c.closePath(); c.fill();
-      c.fillStyle = hexA('#8a5a2a', 0.55 * e); c.beginPath(); c.moveTo(x, 8); c.lineTo(x + (hash01(k * 1.3) - 0.5) * 10, -h); c.lineTo(x + 12, 10); c.closePath(); c.fill();
-    }
-    // 먼지 구름
-    for (let k = 0; k < 6; k++) { const u = (k + 0.5) / 6 * grow, x = L * u; c.fillStyle = hexA('#c9b89a', 0.22 * e); c.beginPath(); c.arc(x, 12 + 6 * hash01(k * 7.7 + f.seed), 16 + 10 * hash01(k * 2.9 + f.seed), 0, TAU); c.fill(); }
-    c.fillStyle = hexA('#fff2d0', 0.75 * e * e); c.beginPath(); c.arc(0, 0, 26 * (0.6 + 0.5 * e), 0, TAU); c.fill();
     c.restore();
   } else if (f.type === 'arrowrain') {
     c.save(); c.translate(f.x, f.y);
-    const N = 18;
+    const N = (f.n != null ? f.n : 18);   // 34차: 연출 화살 수 완화 [4,6,8,10,12]
     for (let i = 0; i < N; i++) {
       const a = hash01(i * 3.1 + f.seed) * TAU, d = Math.sqrt(hash01(i * 5.7 + f.seed + 1)) * f.r * 0.92;
       const off = hash01(i * 7.3 + f.seed + 2) * 0.55;
@@ -15417,15 +15400,17 @@ function drawSprite(c, im, x, y, size, flip, alpha, anchor) {
 }
 
 
-/* ================= 31차 + 33.6차: VFX 아틀라스 (assets/vfx_atlas.png · 4×5 = 1280×1600 · 320px 셀) =================
+/* ================= 31차 + 33.6차 + 34차: VFX 아틀라스 (assets/vfx_atlas.png · 4×7 = 1280×2240 · 320px 셀) =================
    0행: 리얼 화염 기둥 · 메테오 용암 크레이터 · 블리자드 얼음 토네이도 · 서리 균열
    1행: 체인 플라즈마 코어 · 프로즌 오브 룬 링 · 성운 소용돌이 · 화염 폭발
    2행: 파스텔 오라 4종(+7/+8/+9/+10)
    3행(33.6 신규 붓터치 PNG): counterGold 황금 반격 · thornsSilver 강철 가시 · holyRing 신성 성광 · frostNova 빙결 노바
-   4행(33.6 신규 붓터치 PNG): shockArc 전격 링 · lavaQuake 용암 균열 · sandWind 모래폭풍 · goldBurst 샴페인 골드 파동 */
+   4행(33.6 신규 붓터치 PNG): shockArc 전격 링 · lavaQuake 용암 균열 · sandWind 모래폭풍 · goldBurst 샴페인 골드 파동
+   5행(34차 신규 붓터치 PNG): auraUnique 유일 전용 오라 · auraGenesis 창세 전용 오라 · swordWave 용사의 검기 · flameWave 화염 검풍
+   6행(34차 신규 붓터치 PNG): titanSlam 거인의 강타 · earthQuake 어스퀘이크 · (2·3열 향후 여분 빈 투명 셀) */
 const VFX_ATLAS = 'assets/vfx_atlas.png';
-const VFX_ATLAS_VER = (typeof location !== 'undefined' && location && /(^|\.)github\.io$/.test(location.hostname || '')) ? '?v=336' : '';
-const VFX_COLS = 4, VFX_ROWS = 5, VFX_CELL = 320;
+const VFX_ATLAS_VER = (typeof location !== 'undefined' && location && /(^|\.)github\.io$/.test(location.hostname || '')) ? '?v=340' : '';
+const VFX_COLS = 4, VFX_ROWS = 7, VFX_CELL = 320;
 const VFX_FRAMES = {
   fire:      { col: 0, row: 0 },   // 리얼 화염 기둥
   crater:    { col: 1, row: 0 },   // 메테오 착탄 용암 크레이터
@@ -15447,9 +15432,16 @@ const VFX_FRAMES = {
   lavaQuake:    { col: 1, row: 4 },   // 33.6: 차분한 앰버 용암 균열 링 (quake·golemSmash·petlavahammer·pethellboom)
   sandWind:     { col: 2, row: 4 },   // 33.6: 부드러운 앤티크 골드 모래폭풍 (petsand)
   goldBurst:    { col: 3, row: 4 },   // 33.6: 샴페인 골드 파동 링 (goldBurst·petkingburst)
+  auraUnique:   { col: 0, row: 5 },   // 34차: 유일(unique) 전용 오라 — 루비·샴페인골드 룬 링
+  auraGenesis:  { col: 1, row: 5 },   // 34차: 창세의 신검 전용 오라 — 성운·백금 성광 링
+  swordWave:    { col: 2, row: 5 },   // 34차: 용사의 검기 붓터치 검기 (오른쪽 향함)
+  flameWave:    { col: 3, row: 5 },   // 34차: 화염 검풍 붓터치 화염 검기 (오른쪽 향함)
+  titanSlam:    { col: 0, row: 6 },   // 34차: 거인의 강타 대지 충격파 (왼쪽→오른쪽)
+  earthQuake:   { col: 1, row: 6 },   // 34차: 어스퀘이크 묵직한 동심원 대지 충격파
 };
 const VFX_FRAME_LIST = ['fire', 'crater', 'blizzard', 'frost', 'chain', 'frozen', 'nebula', 'fireburst', 'aura7', 'aura8', 'aura9', 'aura10',
-  'counterGold', 'thornsSilver', 'holyRing', 'frostNova', 'shockArc', 'lavaQuake', 'sandWind', 'goldBurst'];
+  'counterGold', 'thornsSilver', 'holyRing', 'frostNova', 'shockArc', 'lavaQuake', 'sandWind', 'goldBurst',
+  'auraUnique', 'auraGenesis', 'swordWave', 'flameWave', 'titanSlam', 'earthQuake'];
 function vfxFrame(name) {
   const f = VFX_FRAMES[name]; if (!f) return null;
   return { x: f.col * VFX_CELL, y: f.row * VFX_CELL, w: VFX_CELL, h: VFX_CELL };
@@ -15504,7 +15496,9 @@ function vfx36Ring(c, x, y, spr, r, prog, e, o) {
   const grow = g0 + (g1 - g0) * ep;
   const size = Math.max(6, r * 2 * grow * kk);
   const rise = clamp(prog / (o.rise != null ? o.rise : 0.14), 0, 1);
-  const alpha = clamp((o.a != null ? o.a : 0.52) * rise * Math.pow(e, o.pow != null ? o.pow : 0.8), 0, 0.68);
+  const rawA = (o.a != null ? o.a : 0.52) * rise * Math.pow(e, o.pow != null ? o.pow : 0.8);
+  let alpha = clamp(rawA, 0, 0.68);
+  if (o.cap != null && rawA > alpha) alpha = clamp(rawA, 0, o.cap);   // 34차: 지정 분기만 상한 확장(shock 0.72)
   if (alpha <= 0.004) return;
   const rot = (o.rot || 0) + (o.spin != null ? o.spin : 0.85) * prog;
   c.save(); c.globalCompositeOperation = 'lighter'; c.translate(x, y);
@@ -16954,7 +16948,7 @@ function drawEquipAura(c, run, q, phase) {
    · 26차에서 지적받은 각진 번개 선·꺾은선 0 — 27.1차처럼 부드러운 곡선 호(round cap)와 별빛·은은한 후광 위주
    · 캔버스 블러 필터 없음 — 라디얼 그라데이션 + 얇은 타원 호 + 4각·8각 다이아몬드 별빛(결정적 시간 함수) */
 const GENESIS_HALO = {
-  ring: 70, haloR: 136,
+  ring: 88, haloR: 168, auraSize: 405,   // 34차: 70/136 → 88/168 확장 + auraGenesis 전용 스프라이트 ~405px (유일 +12강 398px보다 항상 크게)
   /* 보라 성운 → 시안 → 샴페인 골드 → 백금 황금 */
   nebula: ['#a78bfa', '#67e8f9', '#fef3c7', '#fde68a', '#f5f3ff'],
   arcs: [ { rx: 1.16, ry: 0.88, tilt: 0.28, dir: 1, spd: 0.52, span: 1.85, w: 4.6, col: '#fde68a', core: '#fffbe6' },
@@ -16998,6 +16992,15 @@ function drawGenesisHalo(c, run, q, layer) {
   };
 
   if (layer === 'back') {
+    /* 34차: auraGenesis 전용 PNG 스프라이트 — 발밑 뒤(back)에 ~405px · 유일 +10강(~365px)·+12강(398px)보다 확실히 크게
+       · 부드러운 회전/맥동 + 은은한 알파 0.72~0.82 · 가산 lighter · 블러 0 */
+    {
+      const gsz = sp.auraSize * (1 + 0.03 * Math.sin(t * 0.9));
+      const galpha = 0.77 + 0.05 * Math.sin(t * 1.3);
+      c.save(); c.globalCompositeOperation = 'lighter';
+      drawVfxSprite(c, 'auraGenesis', cx, p.y + 10, gsz, gsz, t * 0.22, galpha, false);
+      c.restore();
+    }
     /* 1) 천상 성운 후광 — 보라→시안→샴페인 골드 라디얼 그라데이션(은은한 호흡) */
     const HR = sp.haloR + 6 * breathe;
     const g = c.createRadialGradient(cx, cy, 2, cx, cy, HR);
@@ -17119,8 +17122,14 @@ const WEAPON_ENH_AURA = {
   10: { name: '샴페인 골드',    sprite: 'aura10', scale: 1.58, colors: ['#fde68a', '#fef08a', '#fbbf24'], spark: '#fffbe6', light: '#fff5c8',
         ring: 69.52, haloR: 123.24, haloA: 0.46, lobes: 5, lobeA: 0.24, arcs: 3, arcA: 1.00, stars: 14, bokeh: 9, runes: 5, dust: 12, sparks: 14 },
 };
-/* 31차: 단계별 아우라 지름(px) = 196 × 1.00 / 1.18 / 1.36 / 1.58 */
-function enhAuraSize(e) { const sp = weaponEnhAuraSpec(e); return sp ? ENH_AURA_BASE * sp.scale : 0; }
+/* 34차: 무기 등급별 오라 크기 배율 — 일반(0)·고급(1)·희귀(2)·영웅(3)·전설(4)·신화(5)·유일(6) 단조 증가 */
+const AURA_GRADE_SCALE = [0.78, 0.82, 0.86, 0.94, 1.00, 1.12, 1.18];
+const UNIQUE_AURA_TONE = { colors: ['#e39aa5', '#f3d9a4', '#ffe9d2'], light: '#fff1e0' };   // 34차: 유일 전용 부드러운 루비·샴페인골드 톤
+function auraGradeScale(grade) { const g = grade == null ? 4 : (grade | 0); return AURA_GRADE_SCALE[Math.max(0, Math.min(6, g))]; }
+/* 34차: 초월 +11/+12 추가 배율 (장착 오라가 +10에서 끊기던 버그 수정 — +10 스펙 사용 + 초월 배율) */
+function enhAuraOverScale(e) { e = e | 0; return e >= 12 ? 1.09 : (e >= 11 ? 1.05 : 1); }
+/* 31차: 단계별 아우라 지름(px) = 196 × 1.00 / 1.18 / 1.36 / 1.58 × 등급 배율 × 초월 배율 (grade 미지정=전설 1.00 → 기존 값 유지) */
+function enhAuraSize(e, grade) { const sp = weaponEnhAuraSpec(e); return sp ? ENH_AURA_BASE * sp.scale * auraGradeScale(grade) * enhAuraOverScale(e) : 0; }
 /* 고대 룬 글리프 — 선분 스트로크(각인 느낌), 좌표는 -1~1 정규화 */
 const ENH_RUNES = {
   A: [[[-0.34, -1.0], [-0.34, 1.0]], [[-0.34, -0.42], [0.52, -0.78]], [[-0.34, 0.08], [0.52, -0.28]]],
@@ -17128,20 +17137,23 @@ const ENH_RUNES = {
   O: [[[0.0, -0.82], [0.55, 0.02]], [[0.55, 0.02], [0.0, 0.82]], [[0.0, 0.82], [-0.55, 0.02]], [[-0.55, 0.02], [0.0, -0.82]], [[0.0, 0.55], [-0.5, 1.12]], [[0.0, 0.55], [0.5, 1.12]]],
   R: [[[-0.3, -1.0], [-0.3, 1.0]], [[-0.3, -1.0], [0.46, -0.62]], [[0.46, -0.62], [0.3, -0.18]], [[0.3, -0.18], [-0.3, 0.04]], [[-0.12, 0.04], [0.52, 1.0]]],
 };
-function weaponEnhAuraSpec(e) { e = e | 0; return (e >= 7 && e <= 10) ? WEAPON_ENH_AURA[e] : null; }
+function weaponEnhAuraSpec(e) { e = e | 0; if (e < 7) return null; return WEAPON_ENH_AURA[Math.min(10, e)] || null; }   // 34차: +11/+12 초월도 +10 스펙(초월 배율은 enhAuraOverScale)
 function drawWeaponEnhAura(c, run, q, layer) {
   const p = run && run.player; if (!p || !c) return false;
   const au = equipAuraOf((run && run.isSandbox && run.sbView) ? run.sbView : save); const e = au.weaponEnh | 0; const sp = weaponEnhAuraSpec(e); if (!sp) return false;   // 32차: 수련장 sbView
   if (layer !== 'back' && layer !== 'front') return false;
   const t = run.time || 0;
-  const cx = p.x, cy = p.y - 4, R = sp.ring;
-  const col0 = sp.colors[0], col1 = sp.colors[1], light = sp.light;
+  const gs = auraGradeScale(au.weaponGrade) * enhAuraOverScale(e);   // 34차: 등급 차등(0.78~1.18×) × 초월(+11 1.05× · +12 1.09×)
+  const isUnique = (au.weaponGrade | 0) >= 6;                       // 34차: 유일 전용 오라(auraUnique) + 루비·샴페인골드 톤
+  const tone = isUnique ? UNIQUE_AURA_TONE : sp;
+  const cx = p.x, cy = p.y - 4, R = sp.ring * gs;
+  const col0 = tone.colors[0], col1 = tone.colors[1], light = tone.light;
   const breathe = 0.5 + 0.5 * Math.sin(t * 1.15 + e * 0.7);
   const front = layer === 'front';
 
   if (layer === 'back') {
     // 1) 다층 방사형 몽환 광채 — 바깥 헤일로 + 안쪽 빛무리 + 느리게 서로 반대로 도는 소용돌이 로브
-    const HR = sp.haloR + 5 * breathe;
+    const HR = sp.haloR * gs + 5 * breathe;
     const g = c.createRadialGradient(cx, cy, 2, cx, cy, HR);
     g.addColorStop(0, hexA(col0, sp.haloA * (0.78 + 0.22 * breathe)));
     g.addColorStop(0.36, hexA(col0, sp.haloA * 0.58));
@@ -17171,11 +17183,13 @@ function drawWeaponEnhAura(c, run, q, layer) {
     }
 
     // 31차: vfx_atlas 파스텔 오라 링 — 단계별 지름 1.00×/1.18×/1.36×/1.58× (기준 196px) · 부드러운 회전 흔들림 + 맥동
+    // 34차: 등급 배율(0.78~1.18×) × 초월 배율(+11 1.05× · +12 1.09×) · 유일은 전용 auraUnique 스프라이트
     {
-      const AS = ENH_AURA_BASE * sp.scale * (1 + 0.035 * Math.sin(t * 1.35));
+      const auraSpr = isUnique ? 'auraUnique' : sp.sprite;
+      const AS = ENH_AURA_BASE * sp.scale * gs * (1 + 0.035 * Math.sin(t * 1.35));
       const ASW = 0.09 * Math.sin(t * 0.55 + e * 0.7);
-      drawVfxSprite(c, sp.sprite, cx, p.y + 10, AS, AS, ASW, 0.95);
-      if (e >= 9) drawVfxSprite(c, sp.sprite, cx, p.y + 10, AS * 0.78, AS * 0.78 * 0.92, -ASW * 1.7 + 0.5, e >= 10 ? 0.52 : 0.40);   // 이중 회전 링
+      drawVfxSprite(c, auraSpr, cx, p.y + 10, AS, AS, ASW, isUnique ? 0.92 : 0.95);
+      if (e >= 9) drawVfxSprite(c, auraSpr, cx, p.y + 10, AS * 0.78, AS * 0.78 * 0.92, -ASW * 1.7 + 0.5, e >= 10 ? 0.52 : 0.40);   // 이중 회전 링
     }
     // 2) 얇고 매끄러운 회전 빛 궤적 호 2~3개 — 꼬리→머리로 밝아지고 양 끝은 부드럽게 사라지는 곡선(꺾은선 0)
     c.save(); c.lineCap = 'round';
@@ -18807,36 +18821,19 @@ function drawFxLayer(c, run, q) {
       }
       c.lineCap = 'butt'; c.restore();
     } else if (f.type === 'slash') {
-      // 용사의 검기 — 초승달형 테이퍼 블레이드 + 잔상 궤적 + 금빛 스파크
+      // 34차: 구 2D 초승달 폴리곤 제거 → 진짜 붓터치 swordWave PNG 스프라이트
+      //   가산 lighter · 은은한 알파 0.66~0.76 · 진행도 페이드 · f.ang 회전 · 외곽 반지름 = f.r (호출부에서 0.72~0.78× 축소)
       const R = f.r, col = f.color || '#ffe3a0';
-      c.save(); c.translate(f.x, f.y);
-      const drawCrescent = function (ang, half, rr, thick, colr, alpha, edge) {
-        const N = 12;
-        c.beginPath();
-        for (let k = 0; k <= N; k++) {
-          const u = k / N, a = ang - half + half * 2 * u;
-          const ro = rr * (0.95 + 0.05 * Math.sin(Math.PI * u));
-          c.lineTo(Math.cos(a) * ro, Math.sin(a) * ro);
-        }
-        for (let k = N; k >= 0; k--) {
-          const u = k / N, a = ang - half + half * 2 * u;
-          const ri = rr - thick * Math.pow(Math.sin(Math.PI * u), 0.7);
-          c.lineTo(Math.cos(a) * ri, Math.sin(a) * ri);
-        }
-        c.closePath();
-        c.fillStyle = hexA(colr, alpha); c.fill();
-        if (edge) { c.strokeStyle = hexA(edge, Math.min(1, alpha * 1.9)); c.lineWidth = 2.4; c.beginPath(); c.arc(0, 0, rr * 0.99, ang - half * 0.9, ang + half * 0.9); c.stroke(); }
-      };
-      drawCrescent(f.ang - 0.18 * prog, f.half, R * 0.97, R * 0.22, col, 0.24 * e, null);           // 뒤처진 잔상
-      drawCrescent(f.ang, f.half, R, R * 0.36 * (0.45 + 0.55 * e), col, 0.56 * e, '#fff8dc');       // 본체
-      // 날끝 스파크
-      for (let k = 0; k < 6; k++) {
-        const u = 0.12 + 0.76 * hash01(k * 3.1 + f.x * 0.01);
-        const a = f.ang - f.half + f.half * 2 * u;
-        const rr = R * (0.88 + 0.16 * prog) + hash01(k * 5.7) * 10;
-        const sz = (2.6 + 2.2 * hash01(k * 7.3)) * e;
-        c.fillStyle = hexA(k % 2 ? '#fff8dc' : '#ffd27a', 0.85 * e);
-        c.beginPath(); c.arc(Math.cos(a) * rr, Math.sin(a) * rr, sz, 0, TAU); c.fill();
+      const riseS = clamp(prog / 0.16, 0, 1);
+      const alphaS = clamp((0.66 + 0.10 * (1 - prog)) * riseS * Math.pow(e, 0.85), 0, 0.76);
+      // swordWave 셀: 원호 중심 (0.464, 0.502) · 바깥 반지름 0.229 × S → 외곽이 정확히 R 에 닿도록 S = R / 0.229
+      const S = Math.max(20, R / 0.229);
+      const caS = Math.cos(f.ang || 0), saS = Math.sin(f.ang || 0);
+      const dxS = f.x + caS * (0.036 * S), dyS = f.y + saS * (0.036 * S);   // 셀 안 원호 중심 보정
+      c.save(); c.globalCompositeOperation = 'lighter';
+      if (!drawVfxSprite(c, 'swordWave', dxS, dyS, S, S, f.ang || 0, alphaS, false)) {
+        c.translate(f.x, f.y); c.rotate(f.ang || 0);
+        vfx36Fallback(c, R * 0.95, col, alphaS);
       }
       c.restore();
     } else if (f.type === 'spin') {
@@ -19054,8 +19051,9 @@ function drawFxLayer(c, run, q) {
         c.restore();
       }
     } else if (f.type === 'quake') {
-      // 33.6차: 톱니형 지면 균열 직선·돌 파편 → 차분한 앰버/용암 균열 링(lavaQuake) — 가산·은은한 알파(대형 0.60·일반 0.54)
-      vfx36Ring(c, f.x, f.y, 'lavaQuake', f.r, prog, e, { g0: 0.40, g1: 1.14, k: 1.5, a: f.big ? 0.60 : 0.58, rise: 0.12, spin: 0.45, col: f.big ? '#ff8a4a' : '#e0a45a' });
+      // 34차: 거미다리 실핏줄 lavaQuake → 거미다리 없는 묵직한 동심원 대지 충격파 earthQuake — 가산 · 은은한 알파 0.66 · 완만한 회전
+      //   (용암 스킬 golemSmash·petlavahammer·pethellboom 은 기존 lavaQuake 유지)
+      vfx36Ring(c, f.x, f.y, 'earthQuake', f.r, prog, e, { g0: 0.42, g1: 1.14, k: 1.5, a: 0.66, rise: 0.12, spin: 0.40, col: f.big ? '#e8b878' : '#d8a86a' });
     } else if (f.type === 'holy') {
       // 33.6차: 성광 기둥·6망성 직선 → 신성 성광 충격파 링(holyRing) — 가산·은은한 알파 0.56 · 완만한 회전
       vfx36Ring(c, f.x, f.y, 'holyRing', f.r, prog, e, { g0: 0.42, g1: 1.12, k: 1.5, a: 0.56, rise: 0.12, spin: 0.70, col: f.color || '#ffe9a0' });
@@ -19193,8 +19191,8 @@ function drawFxLayer(c, run, q) {
       }
       c.restore();
     } else if (f.type === 'shock') {
-      // 33.6차: 8갈래 지그재그 번개 별·직선 불티 → 은은한 청백 전격 링(shockArc) — 가산·은은한 알파 0.56
-      vfx36Ring(c, f.x, f.y, 'shockArc', f.r, prog, e, { g0: 0.42, g1: 1.12, k: 1.42, a: 0.56, rise: 0.10, rot: f.seed || 0, spin: 1.15, col: f.color || '#ffe27a' });
+      // 33.6차 → 34차: 쇼크 스턴 전격 링 — 선명하되 쨍하지 않게 알파 0.56 → 0.72 (cap 0.72) · r 46 → 76 (시전부)
+      vfx36Ring(c, f.x, f.y, 'shockArc', f.r, prog, e, { g0: 0.42, g1: 1.12, k: 1.42, a: 0.72, cap: 0.72, rise: 0.10, rot: f.seed || 0, spin: 1.15, col: f.color || '#ffe27a' });
     } else if (f.type === 'vines') {
       // 어스 바인드 — 발밑에서 솟는 초록 덩굴 잔상 (원 테두리 없음)
       c.save(); c.translate(f.x, f.y + f.r * 0.4);
@@ -24501,7 +24499,7 @@ const API = {
     tripleArrowCd: tripleArrowCd, tripleArrowMul: tripleArrowMul, earthquakeCd: earthquakeCd, earthquakeMul: earthquakeMul, earthquakeRadius: earthquakeRadius, earthquakeStun: earthquakeStun,
     blizzardCd: blizzardCd, blizzardTickMul: blizzardTickMul, blizzardRadius: blizzardRadius, chainJumps: chainJumps, chainCd: chainCd, chainMul: chainMul,
     holyCd: holyCd, holyMul: holyMul, holyRadius: holyRadius, scytheCd: scytheCd, scytheMul: scytheMul, scytheRadius: scytheRadius, fireWallCd: fireWallCd, fireWallMul: fireWallMul, fireWallCount: fireWallCount,
-    shockStunCd: shockStunCd, shockStunMul: shockStunMul, shockStunTargets: shockStunTargets, shockStunDur: shockStunDur,
+    shockStunCd: shockStunCd, shockStunMul: shockStunMul, shockStunTargets: shockStunTargets, shockStunDur: shockStunDur, shockStunSplashMax: shockStunSplashMax,
     counterBarrierCd: counterBarrierCd, counterBarrierDur: counterBarrierDur, counterBarrierMul: counterBarrierMul,
     whirlwindCd: whirlwindCd, whirlwindMul: whirlwindMul, whirlwindRad: whirlwindRad,
     hammerdinCd: hammerdinCd, hammerdinMul: hammerdinMul, hammerdinCount: hammerdinCount,
@@ -24734,7 +24732,7 @@ const API = {
 Object.assign(API.FORMULAS, {
   tripleArrowCount: tripleArrowCount, earthquakeWaves: earthquakeWaves, blizzardDur: blizzardDur, chainBlastRad: chainBlastRad,
   shockStunSplash: shockStunSplash, shockStunSplashRad: shockStunSplashRad,
-  counterBarrierRange: counterBarrierRange, counterBarrierRad: counterBarrierRad, counterBarrierInterval: counterBarrierInterval, counterBarrierSlashes: counterBarrierSlashes,
+  counterBarrierRange: counterBarrierRange, counterBarrierRad: counterBarrierRad, counterBarrierInterval: counterBarrierInterval, counterBarrierSlashes: counterBarrierSlashes, counterBarrierFlat: counterBarrierFlat,
   whirlwindArms: whirlwindArms, whirlwindTicks: whirlwindTicks, whirlwindDur: whirlwindDur, hammerdinSize: hammerdinSize,
   chargeWaveWaves: chargeWaveWaves, chargeWaveRad: chargeWaveRad, chargeWaveCrack: chargeWaveCrack, chargeWaveCrackRad: chargeWaveCrackRad,
   blessingBuffPct: blessingBuffPct, blessingPulseInterval: blessingPulseInterval,
@@ -24758,7 +24756,7 @@ Object.assign(API, {
   VFX_COLS: VFX_COLS, VFX_ROWS: VFX_ROWS, VFX_CELL: VFX_CELL, vfxFrame: vfxFrame, drawVfxSprite: drawVfxSprite, vfxAtlasImg: vfxAtlasImg,
   METEOR_TIERS: METEOR_TIERS, METEOR_FALL: METEOR_FALL, meteorPlan: meteorPlan, meteorRadius: meteorRadius,
   DISINT_VIS_SLIM: DISINT_VIS_SLIM, DISINT_VIS_ALPHA: DISINT_VIS_ALPHA, DISINT_CIRCLE_SCALE: DISINT_CIRCLE_SCALE, CRATER_VIS_SCALE: CRATER_VIS_SCALE, drawBeamCastCircle: drawBeamCastCircle,
-  ENH_AURA_BASE: ENH_AURA_BASE, enhAuraSize: enhAuraSize, addElfTrailZone: addElfTrailZone,
+  ENH_AURA_BASE: ENH_AURA_BASE, enhAuraSize: enhAuraSize, auraGradeScale: auraGradeScale, enhAuraOverScale: enhAuraOverScale, AURA_GRADE_SCALE: AURA_GRADE_SCALE, UNIQUE_AURA_TONE: UNIQUE_AURA_TONE, addElfTrailZone: addElfTrailZone,
 });
 /* 32차: 🔒 비밀 수련장 (?test=1) API */
 Object.assign(API, {
