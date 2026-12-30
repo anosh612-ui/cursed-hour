@@ -30,13 +30,14 @@
   --btn: 44px;
   --timer-col: 70px;
   --right-col: calc(var(--btn) * 2 + var(--hud-gap));
-  --potion: 64px;
-  --potion-right: 14px;
-  --potion-bottom: 22px;
-  --dodge: 60px;
-  --dodge-gap: 10px;
-  --dodge-right: calc(var(--potion-right) + var(--potion) + var(--dodge-gap));
-  --dodge-bottom: 24px;
+  /* 35.3차: 우하단 80px 회피 메인 + 좌상단 대각선 엄지 아크 62px 물약 보조 — 두 원 중심거리 84.85px(원 간격 13.85px · 중심 기준 60,60) */
+  --potion: 62px;
+  --potion-right: 85px;
+  --potion-bottom: 89px;
+  --dodge: 80px;
+  --dodge-gap: 14px;
+  --dodge-right: 16px;
+  --dodge-bottom: 20px;
   --gold: #e6c27a;
   --gold-2: #a8823f;
   --txt: #e9eddc;
@@ -113,17 +114,19 @@ button{font-family:inherit;color:inherit}
 #potionBtn.empty{filter:grayscale(.8);opacity:.55}
 #potionBtn.ready-low{border-color:#d4ff8a;animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(160,255,120,.18)}}
-/* 22차: 회피(구르기) 버튼 — 물약 왼쪽 엄지 도달권 · 다크 판타지 청철 테두리 */
+/* 35.3차: 회피(구르기) 버튼 — 우하단 80px 메인 · 전용 128×128 인라인 WebP 아이콘(기본 → ?d=2 비밀 스킨) · 시안-실버 림 글로우 */
 #dodgeBtn{position:absolute;right:calc(var(--safe-r) + var(--dodge-right));bottom:calc(var(--safe-b) + var(--dodge-bottom));width:var(--dodge);height:var(--dodge);
-  border-radius:50%;border:2px solid #4e6f86;background:radial-gradient(circle at 34% 28%,#1c3140,#07100e 74%);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;padding:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  border-radius:50%;border:2px solid #5b7f99;background:radial-gradient(circle at 34% 28%,#16283a,#07100e 74%);
+  box-shadow:0 0 8px rgba(120,214,255,.16), inset 0 0 8px rgba(143,216,255,.18);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;padding:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden}
 #dodgeBtn:active{transform:scale(.94)}
-#dodgeBtn.ready{border-color:#8fd8ff;box-shadow:0 0 0 2px rgba(120,214,255,.16)}
-.dglyph{font-size:21px;line-height:1;color:#bfe6ff;text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none}
-.dlabel{font:800 9.5px/1 var(--font-body);color:#cfe6f2;letter-spacing:.04em;margin-top:1px;pointer-events:none}
-#dodgeCool{position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(rgba(2,6,4,.78) var(--cd,0%), transparent 0);pointer-events:none}
-#dodgeNum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 20px/1 var(--font-num);font-style:normal;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
-#dodgeBtn.cooling .dglyph,#dodgeBtn.cooling .dlabel{opacity:.28}
+#dodgeBtn.ready{border-color:#8fd8ff;box-shadow:0 0 0 2px rgba(120,214,255,.14), 0 0 10px rgba(120,214,255,.22), inset 0 0 8px rgba(143,216,255,.18)}
+/* 35.3차: 회피 전용 아이콘 — 버튼 원형에 꽉 차게(object-fit:cover) · 글자 «회피» 제거 */
+.dicon{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;pointer-events:none;-webkit-user-drag:none;user-select:none;filter:saturate(1.03) contrast(1.02);transition:filter .16s ease,opacity .16s ease}
+#dodgeCool{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(2,6,4,.8) var(--cd,0%), transparent 0);pointer-events:none}
+#dodgeNum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 24px/1 var(--font-num);font-style:normal;color:#fff;text-shadow:0 1px 3px #000, 0 0 10px rgba(0,0,0,.95);pointer-events:none}
+#dodgeBtn.cooling{border-color:#3e5b6e;box-shadow:0 0 8px rgba(120,214,255,.12)}
+#dodgeBtn.cooling .dicon{filter:brightness(.42) saturate(.5);opacity:.62}
 #dodgeBtn.empty{filter:grayscale(.85);opacity:.6}
 /* 22차: HUD 난이도 뱃지 */
 .diffchip{display:inline-block;padding:0 5px;border-radius:6px;border:1px solid #3b5a4a;background:rgba(8,18,13,.85);font-size:9.5px;font-weight:800;line-height:15px;color:#a8d8b8;white-space:nowrap;letter-spacing:.02em}
@@ -1449,8 +1452,7 @@ button{font-family:inherit;color:inherit}
       <em id="potionNum"></em>
     </button>
     <button id="dodgeBtn" type="button" aria-label="회피 구르기">
-      <span class="dglyph" aria-hidden="true">»</span>
-      <span class="dlabel">회피</span>
+      <img class="dicon" id="dodgeIcon" alt="" draggable="false">
       <i id="dodgeCool"></i>
       <em id="dodgeNum"></em>
     </button>
@@ -23110,6 +23112,53 @@ function applyTteokgukSeasonIcon(nowMs) {
   return tteok;
 }
 
+/* =========================================================================
+   35.3차: 회피 버튼 전용 아이콘 스킨 (추가 파일 0개 — 128×128 WebP 2종을 data URI 로 인라인)
+   · 기본 스킨: 모두에게 보이는 80px 회피 버튼 전용 아이콘(엘프 구르기 · 쌍단검 · 잔상)
+   · 비밀 스킨: URL ?d=2 로 이 기기에만 잠금 해제 — localStorage 'ch_dodge_skin' 에 '2' 저장 · ?d=1 로 기본 원복 (세로 원본을 높이 1160 정사각 캔버스로 좌우 #000 패딩)
+   · 코드·URL 에 실제 이름 등 인적 정보는 남기지 않는다(잠금 해제는 QR/URL 로만).
+   ========================================================================= */
+const DODGE_ICON_DEFAULT_URI = 'data:image/webp;base64,UklGRqoXAABXRUJQVlA4IJ4XAABwSwCdASqAAIAAPjkUh0MiIQ2ek3gQAcJYwDBS3uQXJ85d8RvD3CXw/e59HG4G81PnSedRvyu9LWg40Y8d+Zfxn9x/cv+2ex7/gd5roj/tegX8p+9P7H+7+cn++8DffZ/i/3H2AvyD+cf5v0AvgOyZ1P/O/9j1BfaH6t/xP8T45upr4b9gD9XvT3/oeD76l+wHwA/p3/zey//a//P/Veej9D/zn/p/0vwDfzz+z/9j/Ee2x7SP3V9pT9u3hyJC04otBT38UJxcc0H+jYfjmv6KD+9mWFegyk8i/4MjzI9N1KdYXQW96gTI3mZAn/139fIfL5IC4xkOMctEkOYfqXHLVZpVTjrLxxjrmjOhjbtifX/2TSHkBJi4l4Kf+kDaYTMnwuyRBpjNoVyu8+0NeeiBLvqiZar+P2jOz/7N09jH5vZFbT7JQK9VS8hvgpfnqteMHEMHSV8AAggJphMuW8tGwQZkS658xmxWKbtbMWfzjcTTb9yiWHy6SqJOQwnQu+rJee9wG+TLIqgaDZ6X1fV71J2E0dJjhiCLTBGyQSG2mNjPFMlDt3H5livbvu2v8A1dD3L6+4rdQc3G/swFd8+zTLVYTbZvByCQW3Bm+yUCS+sgQ/ktP3olc1y9XnMXTwMKnUB8GaaVe9MwTg21akh127LtMuOk71vtdCHaECUfaXqc90qd+Y581a4ysvZ+S2jCxhb/2dNtHvef7kNjBHt/b+xnvyDM4v42GRwBf/esVgUDxpq6+zcrHEBo3oOxEaWggCijDjLVzDifY9UpefrtdsUB49//5mULcpd52xTfAMEOgAAA/v9gGBXONADYyGFXTxQwAImc894WBvJdDiNwFly0uYubmxJBd0CA4PzcWhk1baZ6kg3hdpp/tqoPCu4KnwlHzNjUhTkIwOrjb44KQAa+xFAXwf8suiuGj77bAXWfFNORP8wtGEOSJ/9zKiHuWX0d8r1gOTqI0SLVLQrmZjHd/yb5+Y1vC0Vg0WiK9pjoP2YKVVz+/PzDJ3znWduptPYs3YFRWB1tq/0We4S+ezFW8aM0sUFmfoKk1R/TxZ4Crm1lU6QBqcaf9wX3o82LASt1NtT912nL9Db2/0P8XF55xQjd6DNoubm5Ogo/exYvAYkimFXTpDsnni35UhGIIwIuM9/BwQJGB2fD/6HBhhb2//U/ZMGw7hDRYyOLu931VAzfN3Ja5HkjShufGpNJYsxbwrsqT/6h5L7IlikQlraAdmhoS+QpnlVLK0qOuHKcpLyuMjALsAZLixt93IdFR/wcDhUeNyC1Hs708YnSKgY0hOLhuMOPdVjY4qVCqNvxFgXrsygAyRzODeD2jnnHxNU7Egv4ohe1D6AicAOhyAIm2rdmHqN6U2bgHFHbby31isANLqqfKkDWmHUsZ8a63qkndIKlnjzI742cgIJR7ETupxtmmapLCLk6HdQc7v+uBeMt4+betH7oBWyBLD8Jhia26AO3Dx8Qf2Svrs7OPP6XYnx1llc5/UkjLigOikt8g5T0R22MpErY0mJHY5XeCBxf+ESpGxUMy97Xbynl0gY8VRiV4AA8oiKFWI+K70PhyjK2qdkVioD5WOkETAfHU7DsvDjAKOcNTneItXl98CphH7Mz3t4hin5xaqQFvldeoZAWZCyTW86bRUvM/gg+z2vK9fouazG/qqbG0L5V09kBBo2v8RGuIBOexUPcu1TU8DVP4vnS2sh7wf+gh2shN4jlpyuSASbA71naLmu+Eotvimo+VVyzwl8PHVsDHPspMwZk1CIskmqidOJOG0DlAmnSEtT3YwIR/RckUzo+vySdvm9Yt6BPgacPtRrXv25Vsq8+n6F6EjqoZBhrxTmhthvYzG5QokurCWJ/nvzOMLt3zH3IXa2o2JXEQ+fMPDWksT6HIwu1Rvw9PJOfYnmxwXTEh1T1VXz71QU3Gtb64qJZiRcON8J1v0bisLIeo3hf5NtOk3lr0TAaI/8r4t4M9lR2G/2tYpyPD5aKRrqLmayn5PRjpUx9azbWmfhq7uPSbNg7Js3R8TbhUPSv+/z8EpqAih9EZJy88cGEPh3XaX3/kSwS3l4QhniVOFg97462IIc5e+ejMZUQkz6PhIWqiMQt7qpWvQjQNvm591dBjhZEsCMh+7q3SQwywdgVCiz4r9jxmSfRphKls3+n14252ztwk5xPcAMPPbRjih98UiooUVzoqlWmAjhbdVNN8LDRX03rf7437+VkqFlLDjeseqwX2ZKRCwK7EQkhnLwQQ9oH0YqCogcX3s0YvL9gkm3RXxZ8+IjaHDQaRTomT5ZL+04WW71niF+41mCNeGPSREM1uGFZodwXOZfZZbBsQvfy//u65l2M7RJHWKiRHo8BlIAsplBhWzaquiNXiRubMfa06fA9VqynEsfIn4C7LYwxA7mmcAw6RQ4CYQds+iKaaxjJqlirVkHv91ZBe/Jq6imyojxVdgkLq8/woInX9fS2lhih5JLPPE79d3V3Pin7/6qlOxsscrzQZBcMHFShBGxtqWgqnt6e0QziZAv16TfChNUgsMFom9HjaVME0GhICEatl7YznzwurCoVBequfQJRbEZSGOpXEqhT2D7RTBlWHRPU1K9GeZwHhbYZ4gBa/iM5Le+HcnRnNjGBtjrJDUDRqBzw+8c48IGYc5akX7h/+4ubzst7ckFJX7mabD5N/Gzl3q4O3ZJcZ0mYsF3oY7MKVJfenHku9ALtTmhg6belXsIAZcIInG7C8z7d9o/KruRq7NogZG41OL6TxNtoESpr3H/dpSoiEAmgGI2nIREqnTtziIfR/UvCtRd86FCeURX52ZGJ8ic36QNFVq17VIpPvK8nm7Mu0rg94VWzaIp6i2f8h9G2rWTKjsKK0YFMaRpz6ScicRmKaI7ul8vwKpsQqILX2Sxn+4LSoPiX6YBHLuJNMNAJmr4qfmDt/jlH4BpFtO/n5r1ZP8O/NMGq9toHuDmakucd1t9Y1HMoG6O8gSWewdTtVsjfvKLnvoTHlmdTiDaqfYvXQAatJs2rN2m0ogz/pSapU+QkE88bcyuys13MwjiXl34dRbd0EH+TS3ZWp5I8apvN9KQB6b4AiwyBL/y2OkIxFnQAPy+ioRMrWWQf45sim8RcdwJ7jsxLbxmcyedJw80yA0TKTkUpudOOvlBfDIr3+lnyFgXJsEso+cnvX8NFmRsxl/Pl3GgyhGRRSmfBZnP6T4tiob7YItOpPpD7xqczlxScXn9pZcLuv7l87JIWcwyeIwXIvIwhDxT/yo8Ob4n3f+ZNm6lFJXEqs+x4g0YMBL83YT0Mnmc3bn/YLC8mfv7D6shGlvntMKW2o7yjHCTTQp4yZfJPPpDFrXfwWr9c09U/jpmr+FtLBVsthi3itEBvSGZA0qth+hdz2KLmxCkFMnS7D1EzohygjOOny9Yt8gWqUOQE3F6t1fl0aA7nl4de4/gCO4qWGkxYKpCCsTRMn0sKe8XYVdRENujsOBkTUP9auvBQHhLOu+FDBlRATokKNJbxM7XbTaRZke2d4H4QoLg4rJHSmNJOjkzEOBvGcirXUxDOkjNzPJdf1wyho7BTb+/a2tqH3x0tnzDbJoBdIzVgV508UZFr0mwCuEEZembaoZCaIQR7NlodXj+4WZj/XiJxzf/Yd96/m8a2uHq19HjF/U8zMb9T7F7JmDgEmztoY5V2IfiOxRqOY5hVYpt/HCYLnM0dpqmbgDJgGuE804UK1Z6eiWpMu/4X4GF3L0jdic/WqIPLoAc2vI3OP23PgLKyDLVdbPyYwvny+xlqWRc77rUNwrqPfohipU/TELhC2wjN2meiqEcaid1ONyPIe8vrk/OagIYb7LrNq+iWMu2mWEsji20bEAG1FVcpHzUjp4UACW4KqOFpVtXU9vpyOPArUixJDGQ+9Qf0UelaxzuX3QtkEZ/O+4zrzhvrm8XVziVLlXq2xOdREVxsYFb98iGsjjACEs7zRbNPcF2bi3Ib+m41otzY91+OVK6C3jnIdQpqmHS9epJKmw+gOcGMwQEl3tqt7Sbu4gpHIAB7ck49WBII87iC3aDMrj/VUJBN+5DItQj1B7IJocnqOK83mjmEFh8sYitCXVfSfn46vZGsonypevdAtwEqodUOil0hUxd0ZbgDIjzIHuxejKjBX1LAJUS0T3ijNuakAfYt8ygK6rRIwLZw02NhInf+RRn90crXpvm0wTuJ/HTwwQb1FtIaQQoS1tgZvRJfL5m1nsn4okk4x7Hv+2alygv2TiSyQwp91C7DauQut0gxzmWQY27QVXeqwXOd9yYQZfJwmhF2vQYfvdyLDAn4eTWEMMd3q2TJ75XrTQXDS5/4Uj5lN3HEDFzOIBnHsuuMv1AHE4oJeFKyrSRn+G4e2eTcRRUbDv092fJv1UX0VlW9dewmkQ52WfYs2TtE3dXwGCGNbEOvcn7WMRi6QGrPGer83h5kVuir7Mh6j7HkYrFhQTqsVrZeGIDQtI1Azm9oNjC10HCoYj4Edl0wdH2qomz5hSHgtX+BnpDaykS8cXkiekwghLi2Pl8ReCXVkmkyDkXEhsS3hFBqCTA/PFE1q4kHywLiOJfmkP9eYxvf4LQrrOZKQC0umrsA5ZDdcCY7VUpZSu7KwzP+VZ4zClrdiV5e2PnYoePBNQ/189PvoGGrEPAThvAtQyBmPDJIcbGuPsVohTUnDyQg6xXG66obRT+b8oqS0e+bOHBenETaLsBIU3a4EufgrMwjBtByMHcovUg4N5OKSCV4OG6c3oTgq2QvZzSOeblewGf+d0LJJdhTWCyJnYkz6XacIKBEf8XtbMA2u/+PssWQ00AsJalz4CCwatTNqlW2iUdRz0zNxXdOCw1J7X9zTxAX8sb5yFM0J3wOxFEAvGLXio4MYrmiyIwNxk1QneGK6QfqkY49zBiYP5HBYiMOaTLZWTYL9Cv3s6+0ALUUM3j1K+owDQNoHUVdClYxlIzwNfr5hjl8mRM3NRvvMJgxtBPoqyoBY4B3Z/YTvvsl7Ns2fJf11dwcsHImN+0F7hTpE4rnNU13SjHdlUkZsUrEl3MVbvGSj/RMDZXej/njw3Wrs2OtfWnJXeYjyy/P6B4rGQDTt5IIADUdlVgr4cCwgkGFO5QZ3CZQJ1ZbDaiNzZbsEVQlCxsjSca2otpLOHfNi9jAJps/ibN/nkygf7b3HEcTcQRRjmpQBZzcb4ZYB81kspm1cidsQIhxrXZ42B6GUAlh6kjbL2iBx4ZcwzP7S8QhkKLovD6kWVSzI+5sieoMUyi7wIAyx0yHKoe7F0RbA4NK+fPJ2zGFmanedtLsZspWuhA7b1Vbv0vsYu8/N+mdvshMXM9XCDpcsmeTaY/KIDlaHmk2VTjqxYMcviD5vrFhvzcaJKhP9M0SYP0aKOK1MOPIjjioavtpUgXi8aFFuCIpAVYyfuIRxCPL9h0CjtZgreanidiNL6Al4JovN9xLGLFVrCUeCKMSgu9byBLFRq0yYyJNC/HAJd5eTif8TyrXoeyE0qUG8Wt9D13yaX1SKlla3m+1vsiYcRFgdnVsxa5S3SwoO6TxkNj+eg7PXGBdVD3iYL+dndcQkFIdCpKX15TgEY23y3iC2Mx5PdXxXfzYoQ4yn0Tifq+RgHb/lXazJmqauf2C43TdpJgtTjFYsnDMfTft/BlrcdRK3axvEgvGbXvacHpqILyN/rNlDMk3thEU66gWju7laTfe2iRzUvMEqfrCD1WlLpFGurdKkhBsX2UCqdfHDzFQt2aInGw0870zLKeDU5HKm+TaDMKuoNcocjUt2RmYT//1jjuFCPIFn5fEvs+l9BQ7+Fp4aSoELXekeaXh0Rv266ZPXm4kXfzOnAcaPJ/6XIi+qkdoOYxrVCqI/3d10PWdakRR578KeWxsdDgO5aYr+khg029K1OYQ18HPsibLht5aVih4jhBrHKUy0sD7evrRzYOzwR94UYli1mF04zOaP6NytQurMqPRXyofS8F1pEdva6Tkxne+uHjVHvV4SWUPy8BXf9ao0dSkdRFnKveLEHsKfMp7hJ4yAktZFAegHgE7Ymg8OsQm5y7ic6hXMSbeySH0Z5vlDJJfukWXgn23a7tPrAhm8xh2fIGjcspf1k/f/ipA0ZigtAuhqJTdMtoOe+02DJFcM63Z7Ej39O9hvOEwxpAmIf0069TPF3PuyrUOdqiI6sMU9rbU4SWbeTEvl2JHgMnbMTrO4OvA4rLnl1fyvESe5BmMh+RHXWIDBR9Nlf30PKNeUFg+fW4aEa2aMtg1IOx60YDDMhJez/8t70cjqMa9ohWxCIVsHy0jcm/vQzTGg6m+2jDscvzd5FnJkILbjIVVYhl64efUvzW+SCedohN5/SJsVs9IZ9/X5zgqTOKWDMzZn595WCJMcPjM8BgrqGhP7VhNgbVfirfv0RDaavl5Uwf4RV9LtiZqswyUfA7s4tCl/TxlESgkamZo/O+t3t7gcpweeNvSlzIXKDTFQVtnCjHWp0LHBezwcrrQ6FpAGQzTXP/cYuIFP5k5RTR+cVRFFR9vknB0WfW8THKV/grw69iq/Ke9Zj28PeB9sAH7OfmZXll7VkjjQsgiyT2G+RBiQYsmp0XiXbh0w6AcE8eCFtJx4IIifq/cRgypgdofLsKOkbyQnUDD9EkxIix/iE6csURHbq+HG9wGxf6lUDGNjTRQMr/ANxJ+vwKEhW7ak/Cx12NQKATbq2CBYlvZcpo7w+nNLBVAZnpiLDiMwmtiFt3Rw+DrmlDP9ctG/KbFRxb7sT2V72v4wLp0Xovq7aGQt61mgOGbfV7i09a+EVJdE02Z3GIyMzDYYMuqaGgVS1Rm0rHFtMg6c1jSQy3tRRSa5Ph2zK7Isd53ixSywH6Da7sGsvtjvqdvVOEEzIxAJn2Dopmoz50AcJNVwEQ/EdsXSMPAlUUhweTqcKY8teECvehwSGtbpQvxH5jp9QltYJra7OaRC09kGGf9g+YptV8TtIbc/HPSI11rm88vJjI7QYr+CFIXxgGc65c0Z8thHGmnayp6pnusqFuLzqXuscTW8B2cPaD5KSN7nAKGr0l9ZJtkCF6RoUFNXA2OIW3MLOsHMP0eDRdxfmmJ8x0GllQcX+HzLNcABVlACBNsK01KH+aYZoA0xi/IjRt0zfkqWDrv6bTnXMn0qrvuZzzcsl2SBjdrKLcs3gsqrvWGzoV8+scpVe+UPmGzs81/n8z4Ni0L4tbrLeq/PtrrWpv/p30RB38p42INMSYqrcNc0BtsiFkqg5/7+jhfpGM+Dud8MR4xD4jO/I05jeBhotH6OtQa3l/Q/3mjBJkSAPk+MXq9yYGu7hKO7xTjDJXQJS24VTsPXO3GxWppIYHQ23WpST+WZVqCFVvkXhO/TjjPEGM9I6LXIEwTkbMiKhh5T3/yilsw+gWewLn7P121UB3gXdVlNRVkTOya5DsShTHMC4yFsaJY8vBgvF7Yv4c/gEamfrlrxbcMIggGS6JmzMsP1w2MH6ciFg/lGy9lPXGib67Gs7gueeVBtsFYarUeZzkDkJbIgQWVbkdDtp8CrXBJb4gfrnKhAVbbtqh2XCfOgRP8TtSDS3Uo+ZD1luL2QxC1P27ax1BSSHKWXSdXbJ1VPRRADGM+lUuHQRfx8W0FNLUKdF49I3+0yvrkvmu9IgwFAG+Is2Fk4BjaM0iafD/1zimYT0T6ah/It7WJ4HyPL64dKN/XGbPp3pZQ3e3J5TaUviLQmSpvI2p8q/PDRYS47sMzM829NPpglOKhw683+uSAJQc4kyJWFdu+ZHv9HZcrltbh/cV8Fxc/JhT2lnWpAPKbIuKk9P+Xa8UFhgyqk9pyd8BvB9U4GuKYBmhEeNluAx2cvlgUnfN7eXxeT4IpasjPoe8W3mAsN2dCldCNplm/7/xSuDeHCXYKFck0MiBYEmN6ZIOKN/PxIR4rl+Rr6uji9XXCeQ8d5vUaz9ft07tIhBurPEdIZg8Rnbo1nv+uN6YMZJ03c8lz7FvmpoGYbT9lMnxFv3K4ApKmTfaw6Zc3oAsCOEp6fHdwW8KP8oBPYiLcKphjewPTtXxIAAAA';
+const DODGE_ICON_SECRET_URI = 'data:image/webp;base64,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';
+const DODGE_SKIN_KEY = 'ch_dodge_skin';
+function dodgeSkinFromQuery() {
+  try {
+    if (typeof location !== 'undefined' && location && location.search) {
+      const parts = String(location.search).replace(/^\?/, '').split('&');
+      for (let i = 0; i < parts.length; i++) {
+        const kv = parts[i].split('=');
+        if (kv[0] === 'd') {
+          if (kv[1] === '2') return '2';
+          if (kv[1] === '1') return '1';
+        }
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+function dodgeSkinStored() {
+  let v = null;
+  try { if (typeof localStorage !== 'undefined' && localStorage) v = localStorage.getItem(DODGE_SKIN_KEY); } catch (e) {}
+  return v === '2' ? '2' : '1';
+}
+function dodgeIconSrcFor(skin) {
+  return skin === '2' ? DODGE_ICON_SECRET_URI : DODGE_ICON_DEFAULT_URI;
+}
+function applyDodgeSkin() {
+  const q = dodgeSkinFromQuery();
+  if (q) { try { if (typeof localStorage !== 'undefined' && localStorage) localStorage.setItem(DODGE_SKIN_KEY, q); } catch (e) {} }
+  const skin = dodgeSkinStored();
+  const btn = (typeof document !== 'undefined' && document) ? document.getElementById('dodgeBtn') : null;
+  const img = btn && btn.querySelector ? btn.querySelector('img.dicon') : null;
+  if (img) {
+    const src = dodgeIconSrcFor(skin);
+    if (img.getAttribute && img.getAttribute('src') !== src) img.setAttribute('src', src);
+    if (img.src !== src) img.src = src;
+  }
+  if (btn && btn.setAttribute) btn.setAttribute('data-skin', skin);
+  return skin;
+}
+
 function initUI() {
   canvas = $('game'); if (!canvas) return;
   ctx = canvas.getContext('2d'); if (!ctx) return;
@@ -23125,6 +23174,7 @@ function initUI() {
   if (ld.source === 'default') { save.createdAt = Date.now(); persistSave(); }
   loadAssets();
   applyTteokgukSeasonIcon();   // 34.3차: 신년 떡국 버튼 — KST 2027-01-01~01-03 만 떡국 아이콘(그 외엔 기존 icon_potion.png)
+  applyDodgeSkin();   // 35.3차: 회피 버튼 전용 아이콘 — ?d=2 비밀 스킨(기기 로컬) · 기본 스킨
   if (HERO_SPRITE_VER) {   // 31.1차: 타이틀 4직업 카드 이미지도 같은 ?v=311 로 캐시 무효화
     const him = document.querySelectorAll('#heroGrid .hstage img');
     for (let i = 0; i < him.length; i++) { const hs = him[i].getAttribute('src') || ''; if (hs && hs.indexOf('?') < 0) him[i].setAttribute('src', hs + HERO_SPRITE_VER); }
@@ -24242,7 +24292,7 @@ function onlineInit() {
    테스트 · 디버그 API
    ========================================================================= */
 /* =========================================================================
-   32차: 🔒 비밀 수련장 (?test=1) — 윤현규님 전용 전 직업 테스트 샌드박스 (GM 룸)
+   32차: 🔒 비밀 수련장 (?test=1) — 테스터 전용 전 직업 테스트 샌드박스 (GM 룸)
    · new URLSearchParams(location.search).get('test') === '1' 일 때만 활성 (기본 URL 은 DOM·버튼 0개)
    · run.isSandbox === true 인 동안 localStorage 3키 · 실서버 쓰기 0건 (persistSave/commitRun/online* 가드)
    · 수련장 종료 시 실제 save 는 단 1바이트도 바뀌지 않는다 (sbView 장비·기준 시간 0초·자동 스폰/레벨업/정산 없음)
@@ -25284,6 +25334,11 @@ Object.assign(API, {
 Object.assign(API, {
   isTteokgukSeason: isTteokgukSeason, potionIconSrcFor: potionIconSrcFor, applyTteokgukSeasonIcon: applyTteokgukSeasonIcon,
   TTEOCKGUK_ICON_URI: TTEOCKGUK_ICON_URI, POTION_ICON_SRC_DEFAULT: POTION_ICON_SRC_DEFAULT,
+});
+/* 35.3차 API: 회피 버튼 전용 아이콘 스킨 */
+Object.assign(API, {
+  DODGE_ICON_DEFAULT_URI: DODGE_ICON_DEFAULT_URI, DODGE_ICON_SECRET_URI: DODGE_ICON_SECRET_URI, DODGE_SKIN_KEY: DODGE_SKIN_KEY,
+  dodgeSkinFromQuery: dodgeSkinFromQuery, dodgeSkinStored: dodgeSkinStored, dodgeIconSrcFor: dodgeIconSrcFor, applyDodgeSkin: applyDodgeSkin,
 });
 if (typeof window !== 'undefined') window.__CH = API;
 
