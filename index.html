@@ -190,6 +190,13 @@ button{font-family:inherit;color:inherit}
 .mpill.riftpill{color:#e9d5ff;border-color:#6d4aa8;background:linear-gradient(180deg,rgba(44,24,74,.92),rgba(18,10,32,.92));font-size:10px;letter-spacing:-.02em}
 .mpill.riftpill.sel{border-color:#c084fc;background:linear-gradient(180deg,#4c1d95,#2a1250);color:#f7edff;box-shadow:0 0 0 1px rgba(192,132,252,.65),0 0 12px rgba(168,85,247,.35)}
 .mpill[hidden]{display:none}
+/* 35.1차: 심연의 균열 ON — 일반 맵(균열 칩 제외)·난이도 행을 흐려(0.38) '지금 균열로 출격 중'이 단번에 읽힌다 */
+.maps.dim-rift .mpill:not(.riftpill){opacity:.38;filter:saturate(.45)}
+.maps.dim-rift .mpill.sel:not(.riftpill){border-color:rgba(120,140,128,.42);background:rgba(12,24,18,.84);color:#cfe0d2;box-shadow:none}
+.diffs.dim-rift{opacity:.38;filter:saturate(.45)}
+.diffs.dim-rift .dpill.sel{border-color:rgba(126,112,70,.42);background:rgba(16,22,16,.84);color:#cfc6a8;box-shadow:none}
+.diffs.dim-rift .dpill.sel i{color:#93a899}
+.maphint.dim-rift,.diffhint.dim-rift{opacity:.38}
 .fsetres{padding:5px 8px;border-radius:9px;border:1px solid rgba(253,224,71,.45);background:rgba(60,44,14,.45);color:#ffe6ae;font-size:11px;font-weight:800;line-height:1.35;text-align:center;word-break:keep-all}
 .maphint{margin:2px 0 1px;text-align:center;font-size:9.5px;line-height:1.3;color:#93a899;word-break:keep-all}
 .maphint.lock{color:#e0a86a}
@@ -220,6 +227,7 @@ button{font-family:inherit;color:inherit}
 .title-foot{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
 .linkbtn{min-height:44px;padding:0 8px;background:none;border:none;color:#a9c7b5;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .foot-note{font-size:10.5px;color:#7d9485;letter-spacing:.01em;text-align:center}
+.foot-note:empty{display:none}
 
 #levelScreen{background:rgba(3,7,5,.8)}
 .lv-wrap{width:100%;max-width:430px;margin:auto;display:flex;flex-direction:column;gap:9px}
@@ -724,7 +732,6 @@ button{font-family:inherit;color:inherit}
 .cchip{min-height:42px;padding:2px 1px;border-radius:10px;border:1px solid var(--line);background:rgba(12,24,18,.84);color:#b8cbbd;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:2px;cursor:pointer;min-width:0;line-height:1.15;white-space:nowrap;font-family:inherit}
 .cchip.on{border-color:#e6c27a;background:linear-gradient(180deg,#3c3218,#241b0b);color:#ffe6ae;box-shadow:0 0 0 1px rgba(230,194,122,.45)}
 .cchip:active{transform:scale(.96)}
-.cchint{margin-top:1px;margin-bottom:1px;line-height:1.35}
 .equip-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
 .eslot{display:flex;align-items:center;gap:6px;min-height:54px;padding:5px 6px;border-radius:10px;border:1px solid rgba(85,120,102,.45);border-left:3px solid var(--gc,#557a66);background:rgba(8,16,12,.72);cursor:pointer;text-align:left;min-width:0;color:inherit;font-family:inherit}
 .eslot:active{transform:scale(.98);background:rgba(30,44,30,.9)}
@@ -1010,7 +1017,8 @@ button{font-family:inherit;color:inherit}
 #feedTicker .ft-ic{flex:0 0 auto}
 #feedTicker #feedTickerText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 #hud:not(.hidden) ~ #feedTicker{top:calc(var(--safe-t) + 140px)}
-#feedTicker.ontitle{left:calc(var(--safe-l) + 8px);right:calc(var(--safe-r) + 8px);top:calc(var(--safe-t) + 6px);max-width:none;transform:translateY(-10px);justify-content:center;border-radius:12px;height:32px;padding:0 10px}
+/* 35.1차: 타이틀 전서버 알림 띠도 상단 계정/서버 바 아래로 (겹침 0) */
+#feedTicker.ontitle{left:calc(var(--safe-l) + 8px);right:calc(var(--safe-r) + 8px);top:calc(var(--safe-t) + 44px);max-width:none;transform:translateY(-10px);justify-content:center;border-radius:12px;height:32px;padding:0 10px}
 #feedTicker.ontitle.show{transform:translateY(0)}
 #serverScreen{background:rgba(3,7,5,.9);z-index:32}
 .srv-panel{max-width:430px;padding:11px 10px 11px;gap:6px;max-height:100%;overflow:hidden;margin:auto}
@@ -1529,7 +1537,7 @@ button{font-family:inherit;color:inherit}
       <div class="title-foot">
         <button id="forgeBtn" class="linkbtn forge-link" type="button" aria-label="장비·강화">⚒️ 장비·강화 <i id="forgeDot" class="fgdot off" aria-hidden="true"></i><b id="forgeBadge" class="fgbadge">0</b></button>
         <button id="codeBtn" class="linkbtn" type="button">저장 코드</button>
-        <span class="foot-note">살게라스를 쓰러뜨려라</span>
+        <span class="foot-note" id="titleFootNote" aria-live="polite"></span>
       </div>
     </div>
   </section>
@@ -3738,6 +3746,24 @@ function enhJumpAwakeLine(it) {
    4부위 세트 공명 · 심연의 균열(1~100단) · +11/+12 초월 연성 헬퍼
    ========================================================================= */
 let lastWorldTicker = null;
+/* 35.1차: 타이틀에서는 상단 계정/서버 바(title-online) 아래로 — 겹침 0px. 전투 중에는 기존 top 6px 유지 */
+function worldTickerTopCss() {
+  try {
+    if (typeof document !== 'undefined' && document && typeof document.getElementById === 'function') {
+      const ts = document.getElementById('titleScreen');
+      const onTitle = !!(ts && ts.classList && !ts.classList.contains('hidden') && (!ts.style || ts.style.display !== 'none'));
+      if (onTitle) {
+        const online = (typeof document.querySelector === 'function') ? document.querySelector('.title-online') : null;
+        if (online && typeof online.getBoundingClientRect === 'function') {
+          const r = online.getBoundingClientRect();
+          if (r && r.bottom > 0) return Math.round(r.bottom + 6) + 'px';
+        }
+        return 'calc(var(--safe-t) + 44px)';
+      }
+    }
+  } catch (e) {}
+  return '6px';
+}
 function pushWorldTicker(msg, color) {
   lastWorldTicker = { msg: String(msg), color: color || '#fde047', at: (typeof Date !== 'undefined' && Date.now) ? Date.now() : 0 };
   if (typeof document === 'undefined' || !document || !document.body || typeof document.body.appendChild !== 'function') return;
@@ -3745,12 +3771,12 @@ function pushWorldTicker(msg, color) {
   if (!bar) {
     bar = document.createElement('div');
     bar.id = 'ch33Ticker';
-    bar.style.cssText = 'position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:9998;pointer-events:none;' +
-      'background:linear-gradient(90deg,rgba(14,12,24,0.0),rgba(20,16,34,0.92) 15%,rgba(20,16,34,0.92) 85%,rgba(14,12,24,0.0));' +
-      'border-top:1px solid rgba(253,224,71,0.45);border-bottom:1px solid rgba(253,224,71,0.45);' +
-      'padding:5px 26px;font-size:12px;font-weight:700;letter-spacing:0.3px;white-space:nowrap;transition:opacity 0.35s;opacity:0;text-shadow:0 1px 4px #000;';
+    bar.style.cssText = 'position:fixed;top:' + worldTickerTopCss() + ';left:50%;transform:translateX(-50%);max-width:calc(100vw - 16px);box-sizing:border-box;z-index:9998;pointer-events:none;' +
+      'background:rgba(20,16,34,0.94);border:1px solid rgba(253,224,71,0.45);border-radius:10px;' +
+      'padding:6px 14px;font-size:12px;font-weight:700;letter-spacing:0.3px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity 0.35s;opacity:0;text-shadow:0 1px 4px #000;';
     document.body.appendChild(bar);
   }
+  bar.style.top = worldTickerTopCss();
   bar.style.color = color || '#fde047';
   bar.textContent = '📢 ' + msg;
   bar.style.opacity = '1';
@@ -3892,6 +3918,7 @@ function isRiftModeOn() {
 function syncRiftToggleUi() {
   if (typeof document === 'undefined' || !document || !document.getElementById) return;
   const unlocked = !!(typeof save !== 'undefined' && save && (save.clears || 0) >= 1);
+  const on = unlocked && isRiftModeOn();
   const btn = document.getElementById('riftToggleBtn');
   if (btn) {
     if (btn.classList) btn.classList.toggle('hidden', !unlocked);
@@ -3900,8 +3927,14 @@ function syncRiftToggleUi() {
   }
   const row = document.getElementById('mapRow');
   if (row && row.classList) row.classList.toggle('rift-on', unlocked);
+  /* 35.1차: 균열 ON 이면 일반 맵·난이도 행(과 힌트)에 .dim-rift — 황금 선택 테두리 약화 + opacity 0.38 */
+  const dims = [row, document.getElementById('diffRow'), document.getElementById('mapHint'), document.getElementById('diffHint')];
+  for (let di = 0; di < dims.length; di++) {
+    const de = dims[di];
+    if (de && de.classList) de.classList.toggle('dim-rift', on);
+  }
   if (!btn || !unlocked) return;
-  const on = isRiftModeOn(), tier = currentRiftTier(save);
+  const tier = currentRiftTier(save);
   if (btn.classList) btn.classList.toggle('sel', on);
   btn.textContent = '🌀 심연의 균열 ' + tier + '단';
   btn.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -20212,11 +20245,11 @@ function refreshHeroCards() {
 }
 
 function flashNote(msg) {
-  const el = document.querySelector('.foot-note'); if (!el) return;
-  if (!el.dataset.orig) el.dataset.orig = el.textContent;
+  // 35.1차: 하단 사족 문구 삭제 — 필요할 때만 잠깐 나타나는 빈 자리(#titleFootNote)에 표시하고 비우면 :empty 로 숨김
+  const el = document.getElementById('titleFootNote') || document.querySelector('.foot-note'); if (!el) return;
   el.textContent = msg; el.style.color = '#ffd98a';
   clearTimeout(noteTimer);
-  noteTimer = setTimeout(function () { el.textContent = el.dataset.orig; el.style.color = ''; }, 2000);
+  noteTimer = setTimeout(function () { el.textContent = ''; el.style.color = ''; }, 2000);
 }
 
 function showBanner(text, sub, dur, iconId) {
@@ -20936,14 +20969,14 @@ function renderGenesisModal() {
 function forgeEquipHtml() {
   const activeCls = heroClass();
   let h = '';
-  // 1) 부위 슬롯 필터 — 무기 / 투구 / 갑옷 / 반지
+  // 35.1차: 윗줄 = 직업(기사·요정·마법사·네크로) → 아랫줄 = 부위(전체·무기·투구·갑옷·반지) · 안내문구 삭제
+  h += '<div class="cclass" role="group" aria-label="직업별 전용 무기 장착칸">';
+  for (let i = 0; i < WEAPON_CLASSES.length; i++) h += classPillHtml(WEAPON_CLASSES[i]);
+  h += '</div>';
+  // 1) 부위 슬롯 필터 — 전체 / 무기 / 투구 / 갑옷 / 반지
   h += '<div class="efilter" role="group" aria-label="부위 필터">' + equipChipHtml(null, '전체');
   for (let i = 0; i < SLOT_IDS.length; i++) h += equipChipHtml(SLOT_IDS[i], SLOT_DEFS[SLOT_IDS[i]].name);
   h += '</div>';
-  // 1.5) 4직업 전환 알약 + 1줄 안내 (18차: 2줄 긴 안내문 → 1줄 · 깨진 이모지 글리프 제거)
-  h += '<div class="cclass" role="group" aria-label="직업별 전용 무기 장착칸">';
-  for (let i = 0; i < WEAPON_CLASSES.length; i++) h += classPillHtml(WEAPON_CLASSES[i]);
-  h += '</div><div class="fhint cchint">' + WEAPON_CLASS_NAME[activeCls] + ' 전용 무기 장착칸 · 다른 직업 무기는 각자 칸에 보관</div>';
   h += genesisForgeHtml();   // 29차: 👑 태초 · 창세의 신검 — 해금 축하 배너 + 자동 수령 버튼 / 보유 시 공용 착용 카드
   // 2) 착용 중 4부위 슬롯 — 무기 칸은 현재 직업(activeCls)의 전용 무기, 투구·갑옷·반지는 4직업 공용
   h += '<div class="fsec">착용 중 <span class="fhint">— 탭하면 상세 비교 · 강화</span></div><div class="equip-grid">';
@@ -22737,7 +22770,9 @@ function wireTitle() {
     if (!el || el === mr || !el.getAttribute) return;
     const id = el.getAttribute('data-map'); const m = MAPS[id]; if (!m) return;
     if (!mapUnlocked(save, id)) { flashNote('🔒 ' + m.name + ' — ' + m.unlockText + ' 필요'); sfx('click'); return; }
-    settings.map = id; persistSave(); refreshTitle(); sfx('pick'); Bgm.unlock(); bgmTitleMapSwitch(id);   // 35차: 타이틀 맵 선택 시 해당 맵 BGM 자동 전환
+    settings.map = id;
+    if (isRiftModeOn()) save.riftMode = false;   // 35.1차: 일반 맵을 누르면 균열 ON 즉시 해제(흐림 복귀)
+    persistSave(); refreshTitle(); sfx('pick'); Bgm.unlock(); bgmTitleMapSwitch(id);   // 35차: 타이틀 맵 선택 시 해당 맵 BGM 자동 전환
   });
   const dr = $('diffRow');
   if (dr) dr.addEventListener('click', function (ev) {
@@ -22746,7 +22781,9 @@ function wireTitle() {
     if (!el || el === dr || !el.getAttribute) return;
     const id = el.getAttribute('data-diff'); if (!DIFFICULTIES[id]) return;
     if (!difficultyUnlocked(save, id)) { flashNote('🔒 ' + DIFFICULTIES[id].name + ' 난이도 — ' + DIFFICULTIES[id].unlockText); sfx('click'); return; }
-    save.difficulty = id; persistSave(); refreshTitle(); sfx('pick');
+    save.difficulty = id;
+    if (isRiftModeOn()) save.riftMode = false;   // 35.1차: 난이도를 누르면 균열 ON 즉시 해제(흐림 복귀)
+    persistSave(); refreshTitle(); sfx('pick');
   });
   const rtb = $('riftToggleBtn');
   if (rtb) rtb.addEventListener('click', function (ev) {
@@ -25194,7 +25231,7 @@ Object.assign(API, {
 /* 33차 API: 30일 엔드게임 확장 — 초월(+11/+12) · 무기 각인 · 세트 공명 · 심연의 균열 · 전광판 */
 Object.assign(API, {
   TRANSCEND_MAX: TRANSCEND_MAX, WEAPON_ASPECTS: WEAPON_ASPECTS, equippedWeaponAspectOf: equippedWeaponAspectOf, procWeaponAspect: procWeaponAspect,
-  calcSetResonance: calcSetResonance, pushWorldTicker: pushWorldTicker, getLastWorldTicker: function () { return lastWorldTicker; },
+  calcSetResonance: calcSetResonance, worldTickerTopCss: worldTickerTopCss, pushWorldTicker: pushWorldTicker, getLastWorldTicker: function () { return lastWorldTicker; },
   RIFT_BOSS_POOL: RIFT_BOSS_POOL, currentRiftTier: currentRiftTier, isRiftModeOn: isRiftModeOn, syncRiftToggleUi: syncRiftToggleUi, toggleRiftMode: toggleRiftMode,
   transcendFodderIdx: transcendFodderIdx, forgeHintState: forgeHintState, refreshForgeHint: refreshForgeHint,
   mobXpMul: mobXpMul, updateBossSpawns: updateBossSpawns, itemEnhanceButtonsState: itemEnhanceButtonsState,
