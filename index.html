@@ -1676,9 +1676,10 @@ const CFG = {
   MAX_STEPS_FRAME: 12,
   DEF_K: 1.25,               // 32.2차: 2.5 → 1.25 (방어 감산 68% 상한 도달점 DEF 85 → DEF 170 확장)
   DEF_CAP_REDUCTION: 0.68,   // 32.1차: 방어 피해 감소 상한 0.65 → 0.68 (12차 75% → 65% → 68%)
-  POTION_MAX: 1,             // 14차: 시작 물약 1개 (보유 상한 없음 — 중간 보스·보스 격파 시 +1 보충)
+  POTION_MAX: 1,             // 14차: 시작 물약 1개 · 32.4차: 보유 상한 POTION_CARRY_CAP(6) 신설 (가득 차면 즉시 HP 20% 회복)
   POTION_HEAL: 0.35,
-  POTION_CD: 15,             // 14차: 45 → 15초 (위기 때 쭉쭉 마시는 리니지 맛)
+  POTION_CD: 12,             // 32.4차: 15 → 12초 (60초 보스전 기준 최대 4회 → 5회 음용 가능)
+  POTION_CARRY_CAP: 6,       // 32.4차: 물약 최대 보유 상한 6개 신설 (무한 적체 방지 · 초과 획득 시 즉시 HP 20% 회복)
   PICKUP_BASE: 80,
   PICKUP_SPEED: 430,
   /* 15차 대격변: 19:00 최종 끝판왕 살게라스(4막 탄막) 격파 = 완전 클리어 (생존 클리어는 22:00 안전장치) */
@@ -1733,12 +1734,12 @@ const CFG = {
   DODGE_DUR: 0.22,               // 구르기 지속(초)
   DODGE_DIST: 152,               // 구르기 이동 거리(px) — 기본 이속의 약 3배 체감
   DODGE_IFRAME: 0.28,            // 구르기 무적 프레임(초)
-  DODGE_CD: 3.2,                 // 쿨다운(초)
+  DODGE_CD: 2.7,                 // 32.4차: 3.2 → 2.7초 (공간 회피 후에도 광폭화 패턴 템포 대응 가능)
   DODGE_GHOSTS: 5,               // 잔상 개수
   DODGE_GHOST_DUR: 0.22,         // 잔상 유지(초)
   DODGE_PERFECT_ATK: 0.45,       // 저스트 회피: 공격력 +45%
   DODGE_PERFECT_DUR: 2.5,        // 저스트 회피 버프 지속(초) — 치명타 100%
-  DODGE_PERFECT_CDR: 1.5,        // 저스트 회피: 쿨다운 즉시 감소(초)
+  DODGE_PERFECT_CDR: 1.7,        // 32.4차: 1.5 → 1.7초 (저스트 회피 시 잔여 쿨 ~0.85초 → 보스 2연속 콤보 2타 연속 회피 가능)
   DODGE_PERFECT_IFRAME: 0.35,    // 저스트 회피: 추가 무적(초)
   DODGE_PERFECT_STOP: 0.10,      // 저스트 회피: 짧은 히트스톱(초)
   DODGE_PERFECT_FLASH: 0.42,     // 저스트 회피: 화면 테두리 플래시(초)
@@ -2290,7 +2291,7 @@ const UPGRADES = {
   },
   lifeAmulet: {
     id: 'lifeAmulet', name: '생명의 부적', kind: 'passive', maxLv: 5, glyph: '❤', color: '#ff9db0',
-    desc(lv) { return '최대 체력 +' + (12 * lv) + '% · 초당 재생 ' + (0.5 * lv).toFixed(1) + ' (패시브)'; },
+    desc(lv) { return '최대 체력 +' + (12 * lv) + '% · 초당 재생 ' + (0.5 * lv).toFixed(1) + ' + 최대체력 ' + (0.22 * lv).toFixed(2) + '% (패시브)'; },
   },
   luckyDie: {
     id: 'luckyDie', name: '행운의 주사위', kind: 'passive', maxLv: 5, glyph: '🎲', color: '#ffd166',
@@ -3177,12 +3178,13 @@ const UNIQUE_LABELS = {
   xpPct: '유일 각인 · 경험치 획득', goldPct: '유일 각인 · 골드 획득', healOnHit: '유일 각인 · 적중 시 회복', dmgReducePct: '유일 각인 · 받는 피해 감소',
 };
 const UNIQUE_OPTS = OPT_KEYS.map(function (k) { const d = OPT_DEFS[k], b = OPT_BANDS[6]; return { stat: k, val: roundTo(d.base * b[1], d.dec), label: UNIQUE_LABELS[k] }; });
-/* 28.2차: 부위 핵심 옵션 — 전설(tier 4)은 이 중 2종 이상 보장 · 신화(tier 5)는 전량 고정 탑재 · 유일(tier 6)은 + 보조 1종까지 5종 최상위 고정 */
+/* 28.2차: 부위 핵심 옵션 — 전설(tier 4)은 이 중 2종 이상 보장 · 신화(tier 5)는 전량 고정 탑재 · 유일(tier 6)은 + 보조 1종까지 5종 최상위 고정
+   · 32.4차: 반지 핵심 5종의 xpPct → healOnHit 복원 (유일 반지 풀셋 착용 시 적중 시 회복이 0이 되던 문제 해결) */
 const SLOT_CORE_OPTS = {
   weapon: ['atkPct', 'atkSpeedPct', 'cdrPct', 'critPct'],
   helmet: ['maxHpPct', 'defFlat', 'dmgReducePct', 'cdrPct'],
   armor:  ['maxHpPct', 'defFlat', 'dmgReducePct', 'cdrPct'],
-  ring:   ['critPct', 'critDmgPct', 'atkPct', 'goldPct', 'xpPct'],
+  ring:   ['critPct', 'critDmgPct', 'atkPct', 'goldPct', 'healOnHit'],
 };
 const SLOT_UNIQUE_EXTRA = { weapon: 'critDmgPct', helmet: 'speedPct', armor: 'speedPct', ring: null };
 const STAT_CAPS = { cdrPct: 45, healOnHit: 6 };
@@ -3204,7 +3206,7 @@ const EMBLEM_CAPS = { bossDmgPct: 80, dmgReducePct: 25, potionHealPct: 0.60, cri
 const EMBLEM_DEFS = {
   atk:   { key: 'atk',   name: '파괴의 문양', glyph: '⚔', color: '#ff8a66', tagline: '레벨당 공격력 +1.5 · 10각성마다 보스 피해 +4% (최대 +80%)' },
   def:   { key: 'def',   name: '철벽의 문양', glyph: '🛡', color: '#7fb8ff', tagline: '레벨당 방어력 +1.2 · 10각성마다 받는 피해 감소 +2% (합계 상한 25%)' },
-  hp:    { key: 'hp',    name: '생명의 문양', glyph: '❤', color: '#ff7096', tagline: '레벨당 최대 체력 +16 · 10각성마다 물약 회복량 +6% (최대 60%)' },
+  hp:    { key: 'hp',    name: '생명의 문양', glyph: '❤', color: '#ff7096', tagline: '레벨당 최대 체력 +16 · 10각성마다 물약 회복량 +5%p (최대 60%)' },
   crit:  { key: 'crit',  name: '광기의 문양', glyph: '🔥', color: '#ffc24a', tagline: '레벨당 치명타 피해 +1.5% · 2레벨마다 치명타 확률 +0.3% · 10각성마다 EVADE 지속 +0.2초' },
   greed: { key: 'greed', name: '탐욕의 문양', glyph: '💰', color: '#ffd166', tagline: '레벨당 골드 +1.2% · 드랍 확률 +0.6% · 10각성마다 고등급 가중치 +4%' },
 };
@@ -3279,7 +3281,7 @@ function emblemStatsOf(em) {
     defFlat: Math.round(d * 1.2 * 100) / 100,
     dmgReducePct: Math.min(EMBLEM_CAPS.dmgReducePct, dT * 2),
     hpFlat: h * 16,
-    potionHealPct: Math.min(EMBLEM_CAPS.potionHealPct, CFG.POTION_HEAL * (1 + hT * 0.06)),
+    potionHealPct: Math.min(EMBLEM_CAPS.potionHealPct, Math.round((CFG.POTION_HEAL + hT * 0.05) * 1000) / 1000),   // 32.4차: 곱연산 → 합연산 +5%p/각성 (Lv.50 = 정확히 60%)
     critChance: Math.min(EMBLEM_CAPS.critChance, Math.floor(c / 2) * 0.003),
     critDmg: Math.round(c * 0.015 * 1000) / 1000,
     evadeDur: Math.min(EMBLEM_CAPS.evadeDur, cT * 0.2),
@@ -3300,7 +3302,7 @@ function emblemDropWeights(W, mul) {
 function emblemAwakenText(k, tier) {
   if (k === 'atk') return '보스 피해 +' + Math.min(EMBLEM_CAPS.bossDmgPct, tier * 4) + '%';
   if (k === 'def') return '받는 피해 감소 +' + Math.min(EMBLEM_CAPS.dmgReducePct, tier * 2) + '%';
-  if (k === 'hp') return '물약 회복 ' + (Math.round(Math.min(EMBLEM_CAPS.potionHealPct, CFG.POTION_HEAL * (1 + tier * 0.06)) * 1000) / 10) + '%';
+  if (k === 'hp') return '물약 회복 ' + Math.round(Math.min(EMBLEM_CAPS.potionHealPct, CFG.POTION_HEAL + tier * 0.05) * 100) + '%';
   if (k === 'crit') return 'EVADE 지속 +' + (Math.round(Math.min(EMBLEM_CAPS.evadeDur, tier * 0.2) * 10) / 10) + '초';
   return '고등급 가중치 +' + Math.min(100, tier * 4) + '%';
 }
@@ -3354,7 +3356,7 @@ function emblemNextLine(k, lv) {
     const tier = emblemGateTier(lv), nl = lv + 1;
     if (k === 'atk') return '★각성 Lv.' + nl + ': 보스 피해 +' + Math.min(EMBLEM_CAPS.bossDmgPct, tier * 4) + '% (최대 +' + EMBLEM_CAPS.bossDmgPct + '%)';
     if (k === 'def') return '★각성 Lv.' + nl + ': 받는 피해 감소 +' + Math.min(EMBLEM_CAPS.dmgReducePct, tier * 2) + '% (합계 상한 ' + EMBLEM_CAPS.dmgReducePct + '%)';
-    if (k === 'hp') return '★각성 Lv.' + nl + ': 물약 회복 ' + (Math.round(Math.min(EMBLEM_CAPS.potionHealPct, CFG.POTION_HEAL * (1 + tier * 0.06)) * 1000) / 10) + '% (최대 60%)';
+    if (k === 'hp') return '★각성 Lv.' + nl + ': 물약 회복 ' + Math.round(Math.min(EMBLEM_CAPS.potionHealPct, CFG.POTION_HEAL + tier * 0.05) * 100) + '% (최대 60%)';
     if (k === 'crit') return '★각성 Lv.' + nl + ': EVADE 지속 +' + emblemNumText(Math.min(EMBLEM_CAPS.evadeDur, tier * 0.2)) + '초 (최대 3.0초)';
     return '★각성 Lv.' + nl + ': 고등급 가중치 +' + Math.min(100, tier * 4) + '% (최대 +100%)';
   }
@@ -3458,14 +3460,15 @@ const MIDBOSSES = {
 const MIDBOSS_ORDER = ['ogre', 'bloodraven', 'patchwerk', 'drake', 'venomlord', 'pitlord'];
 
 /* 보스 공격 예고 시간 — 21차 대격변: 0.75~1.3초 → 0.55~0.9초 단축 + 와우 레전드 7대 패턴 + 신규 위협 기믹 */
-const PATTERN_WINDUP = { dash: 0.6, fan: 0.58, zones: 0.65, spiral: 0.56, summon: 0.7, smash: 0.55, breath: 0.58, halpas: 0.6,
+/* 32.4차: 0.62초 미만 초고속 전조 패턴 9종(smash·slam·spiral·fan·breath·dash·halpas·spiral_blade·soul_mines) 최소 반응 시간 0.64~0.66초 보장 (2~3배속 억까 방지) */
+const PATTERN_WINDUP = { dash: 0.66, fan: 0.65, zones: 0.65, spiral: 0.64, summon: 0.7, smash: 0.64, breath: 0.65, halpas: 0.66,
   pull_hook: 0.66, beam_sweep: 0.8, donut_ring: 0.7, persist_pool: 0.64, pizza: 0.86, prison_ring: 0.78, grid_bomb: 0.84, time_bomb: 0.9,
-  x_slash: 0.68, blackhole: 0.9, clones: 0.68, blood_orbs: 0.64, gaze_freeze: 0.74, shield_totems: 0.7, spin360: 0.68, radial: 0.64, meteor: 0.78, slam: 0.55,
+  x_slash: 0.68, blackhole: 0.9, clones: 0.68, blood_orbs: 0.64, gaze_freeze: 0.74, shield_totems: 0.7, spin360: 0.68, radial: 0.64, meteor: 0.78, slam: 0.64,
   safety_dance: 0.72, defile: 0.68, void_zone: 0.9, cataclysm_half: 0.86, lava_wave: 0.8, flame_prison: 0.8, deep_breath: 0.86,
   elite_charge: 0.66, bomb_orbs: 0.64, flame_totem: 0.68,
   /* 23차: 타 게임 명품 기믹 10종 */
   cross_blaster: 0.78, pinball_orb: 0.7, rhythm_quake: 0.75, meteor_dive: 0.95, spear_pendulum: 0.75,
-  chess_gust: 0.88, spiral_blade: 0.6, drift_rush: 0.66, orbit_saws: 0.7, soul_mines: 0.62 };
+  chess_gust: 0.88, spiral_blade: 0.65, drift_rush: 0.66, orbit_saws: 0.7, soul_mines: 0.65 };
 /* 21차: 2연속 콤보 매핑 — 피자→도넛 · 감옥→레이저 · 블랙홀→십자 등 (광폭화 시 확정 발동, 평소 35% 확률) */
 const RAID_COMBO = {
   pizza: 'donut_ring', prison_ring: 'beam_sweep', blackhole: 'x_slash', time_bomb: 'meteor', grid_bomb: 'void_zone',
@@ -4743,7 +4746,8 @@ function recalc(run) {
   p.summonBonusMul = (1 + 0.08 * (L.soulLantern || 0) * pg('soulLantern')) * ((hps && hps.id === 'necro') ? hps.summonMul : 1);
   p.minionBaseMul = minionMul(L.hero_necro || 1, p.evo === 'evo_bonearmy') * pg('hero_necro');
   p.minionMul = p.minionBaseMul * p.summonBonusMul;
-  p.regen = 0.5 * (L.lifeAmulet || 0) * pg('lifeAmulet');
+  /* 32.4차: 생명의 부적 초당 재생(% 최대체력 병행) 스케일링 복원 — (0.5×Lv + 최대체력×0.22%×Lv) × 등급 배율 */
+  p.regen = (L.lifeAmulet || 0) > 0 ? (0.5 * L.lifeAmulet + p.maxHp * 0.0022 * L.lifeAmulet) * pg('lifeAmulet') : 0;
   p.bossDmg = 1 + pb.bossDmgPct / 100 + em.bossDmgPct / 100;
   p.lootMul = 1 + 0.05 * luckyLv * pg('luckyDie') + em.dropPct / 100;
   p.potionHealPct = em.potionHealPct;   // 25차 생명의 문양 — 물약 회복량(최대 60%)
@@ -4989,7 +4993,7 @@ function triggerPerfectDodge(run) {
   dg.justT = CFG.DODGE_PERFECT_DUR + ((run.player && run.player.evadeDurBonus) || 0);   // 25차: 광기의 문양 각성 — EVADE 지속 +0.2초/10각성                                  // 치명타 100% + 공격력 +45% (2.5초)
   dg.flash = CFG.DODGE_PERFECT_FLASH;                                // 화면 테두리 황금/시안 플래시
   dg.iframe = Math.max(dg.iframe, CFG.DODGE_PERFECT_IFRAME);         // 추가 무적 0.35초
-  dg.cd = Math.max(0, dg.cd - CFG.DODGE_PERFECT_CDR);                // 쿨다운 즉시 1.5초 감소
+  dg.cd = Math.max(0, dg.cd - CFG.DODGE_PERFECT_CDR);                // 32.4차: 쿨다운 즉시 1.7초 감소
   run.hitstop = Math.max(run.hitstop || 0, CFG.DODGE_PERFECT_STOP);  // 0.10초 히트스톱(슬로모 느낌)
   run.camShake = Math.max(run.camShake || 0, 3);
   const p = run.player;
@@ -7947,9 +7951,19 @@ function detonateCorpseMark(run, mark) {
   return hit;
 }
 
-/* 14차: 물약 보충 루트 — 중간 보스·보스 격파 시 물약 +1 (보유 상한 없음 · 절전 중엔 텍스트/파티클 생략) */
+/* 14차: 물약 보충 루트 — 중간 보스·보스 격파 시 물약 +1 · 32.4차: 보유 상한 6개(가득 차면 count 유지, 즉시 HP 20% 회복 · 절전 중엔 텍스트/파티클 생략) */
 function grantPotionDrop(run, e) {
   if (!run || !run.potions) return 0;
+  const cap = CFG.POTION_CARRY_CAP || 6;
+  if ((run.potions.count || 0) >= cap) {
+    const p = run.player;
+    if (p && p.hp > 0) {
+      const heal = Math.round(p.maxHp * 0.20);
+      p.hp = Math.min(p.maxHp, p.hp + heal);
+      if (!sleepState.active) addText(run, p.x, p.y - 40, '물약 가득! HP +' + heal, '#8dffb0', 14, true);
+    }
+    return 0;
+  }
   run.potions.count = (run.potions.count || 0) + 1;
   if (!sleepState.active) {
     const p = run.player;
@@ -7996,7 +8010,7 @@ function killEnemy(run, e) {
       run.banner = { text: (def.final ? '👑 ' : '') + def.name + ' 격파!', sub: '+' + e.xp + ' XP · +' + Math.round(bg) + ' 골드 · 체력 20% 회복 · 전리품', kind: 'bossdown', dur: def.final ? 2.4 : 1.8 };
     }
     run.player.hp = Math.min(run.player.maxHp, run.player.hp + run.player.maxHp * 0.2);
-    grantPotionDrop(run, e);   // 14차: 보스 격파 → 물약 +1 (상한 없음)
+    grantPotionDrop(run, e);   // 14차: 보스 격파 → 물약 +1 · 32.4차: 상한 6개(초과 시 HP 20% 회복)
     if (e.id === CFG.CLEAR_BOSS) {
       // 7차: 암흑룡 할파스 격파 → 어둠이 걷히며 황금빛 폭발 + 신화/유일 대박 보상 → 클리어
       run.halpasKilled = true;
@@ -8021,7 +8035,7 @@ function killEnemy(run, e) {
     if (g > 0) addCoin(run, e.x, e.y, g);
     run.camShake = Math.max(run.camShake || 0, 5);
     if (!sleepState.active) run.banner = { text: md.name + ' 격파!', sub: '중간 보스 · 대량 경험치와 전리품', kind: 'bossdown', dur: 1.3 };
-    grantPotionDrop(run, e);   // 14차: 중간 보스 격파 → 물약 +1 (상한 없음)
+    grantPotionDrop(run, e);   // 14차: 중간 보스 격파 → 물약 +1 · 32.4차: 상한 6개(초과 시 HP 20% 회복)
     sfx('bossDown');
     onlineOnBossKill(run, e);   // 27차: 협동 월드 보스 딜 합산
   } else {
