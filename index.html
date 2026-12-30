@@ -19173,23 +19173,60 @@ function drawFxLayer(c, run, q) {
       c.strokeStyle = hexA('#ffffff', 0.7); c.lineWidth = 3; c.beginPath(); c.arc(0, 0, f.r * (0.12 + 0.6 * prog), 0, TAU); c.stroke();
       c.restore(); c.globalAlpha = 1;
     } else if (f.type === 'counter') {
-      // 기사 철혈 반격 파동 — 고정 범위 원 없이 사방으로 튀는 황금 철혈 파편·초승달 참격
+      // 33.4차: 회전 강철 초승달 파동(2번 시안) — 거미다리 지그재그 0 · 굵은 원 테두리 0 · 중앙 얼굴 비움
+      //  · f.color 존중: 황금(#ffd76a/#ffe08a) = 은빛 + 따뜻한 황금 / 은강철(#cbd5e1) = 차가운 은강철 + 백색
+      //  · 반투명 초승달 참격 호 4줄기가 prog에 따라 회전하며 0.35r → 1.0r 팽창 · 바깥 테두리 밝고 안쪽·양 끝 테이퍼링
       const col = f.color || '#ffd76a';
+      const cr = parseInt(col.slice(1, 3), 16), cb = parseInt(col.slice(5, 7), 16);
+      const warm = (isFinite(cr) && isFinite(cb)) ? (cr - cb) > 24 : true;
+      const steelC = warm ? '#e2e8f2' : '#cbd5e1';     // 주 강철 몸통
+      const glowC = warm ? col : '#eef4ff';             // 안쪽 번지는 빛
+      const edgeC = warm ? '#ffe9a8' : '#ffffff';       // 바깥 하이라이트 테두리
+      const emberC = warm ? '#ffcf6a' : '#f4f8ff';      // 호 끝자락 불티
+      const R0 = f.r * (0.35 + 0.65 * prog);            // 0.35r → 1.0r (안쪽 반경 비움)
+      const spin = prog * 2.35;                          // prog에 따라 부드럽게 감기는 회전각
+      const eN = Math.min(1, e * 1.45);                  // 중반까지 선명하게, 끝에서 서서히 소멸
       c.save(); c.translate(f.x, f.y);
-      const cg = c.createRadialGradient(0, 0, 0, 0, 0, f.r * (0.45 + 0.5 * prog));
-      cg.addColorStop(0, hexA(col, 0.22 * e)); cg.addColorStop(0.55, hexA(col, 0.08 * e)); cg.addColorStop(1, hexA(col, 0));
-      c.fillStyle = cg; c.beginPath(); c.arc(0, 0, f.r * (0.45 + 0.5 * prog), 0, TAU); c.fill();
-      c.fillStyle = hexA('#ffffff', 0.55 * e * e); c.beginPath(); c.arc(0, 0, f.r * 0.2 * e, 0, TAU); c.fill();
-      for (let k = 0; k < 12; k++) {
-        const a = k * TAU / 12 + 0.2, r0 = f.r * (0.18 + 0.58 * prog) * (0.8 + 0.2 * hash01(k * 2.9)), r1 = r0 + 20 * e + 5;
-        c.strokeStyle = hexA(k % 2 ? '#fff3c4' : '#ffb84a', 0.9 * e); c.lineWidth = 3.4 * (0.4 + 0.6 * e) + 0.6;
-        c.beginPath(); c.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); c.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); c.stroke();
+      for (let k = 0; k < 4; k++) {
+        const j1 = hash01(k * 3.7 + 0.9), j2 = hash01(k * 6.1 + 2.4), j3 = hash01(k * 4.3 + 1.1);
+        const a0 = k * TAU / 4 + 0.38 + spin + 0.26 * (hash01(k * 2.7 + 0.3) - 0.5);
+        const half = 0.46 + 0.24 * j1;                              // 호 길이 53~80° (초승달 사이 틈이 보이게)
+        const rr = R0 * (0.78 + 0.24 * j3);                         // 반경도 0.78~1.02r로 어긋나게
+        const thick = rr * (0.23 + 0.07 * e) * (0.82 + 0.36 * j2);   // 초승달 몸통 두께
+        const gg = c.createRadialGradient(0, 0, Math.max(1, rr - thick), 0, 0, rr);
+        gg.addColorStop(0, hexA(glowC, 0));
+        gg.addColorStop(0.42, hexA(glowC, 0.26 * eN));
+        gg.addColorStop(0.80, hexA(steelC, 0.78 * eN));
+        gg.addColorStop(1, hexA(edgeC, 0.98 * eN));
+        const N = 14;
+        c.beginPath();
+        for (let j = 0; j <= N; j++) {
+          const u = j / N, a = a0 - half + half * 2 * u;
+          c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);   // 바깥 호는 정확히 rr — 양 끝에서 안쪽 호와 만나 뾰족한 칼끝
+        }
+        for (let j = N; j >= 0; j--) {
+          const u = j / N, a = a0 - half + half * 2 * u;
+          const ri = rr - thick * Math.pow(Math.sin(Math.PI * u), 0.80);
+          c.lineTo(Math.cos(a) * ri, Math.sin(a) * ri);
+        }
+        c.closePath();
+        c.fillStyle = gg; c.fill();
+        // 바깥 테두리 1.5px 얇은 강철 하이라이트 (부분 호 — 굵은 원 테두리 아님)
+        c.lineCap = 'round';
+        c.strokeStyle = hexA(edgeC, 0.7 * eN); c.lineWidth = 1.5;
+        c.beginPath(); c.arc(0, 0, rr * 0.985, a0 - half * 0.78, a0 + half * 0.78); c.stroke();
+        // 뒤처진 잔상 얇은 호 1줄 (초승달 뒤꼬리를 따라 늦게 따라옴)
+        c.strokeStyle = hexA(glowC, 0.27 * eN); c.lineWidth = 1.1;
+        c.beginPath(); c.arc(0, 0, rr * (0.85 - 0.03 * prog), a0 - half * 1.05 - 0.1, a0 - half * 0.32 - 0.1); c.stroke();
       }
-      // 반짝이는 반격 참격 호 (짧은 초승달 획 3개)
-      for (let k = 0; k < 3; k++) {
-        const a = k * TAU / 3 + 0.5 + prog * 1.2, rr = f.r * (0.4 + 0.4 * prog);
-        c.strokeStyle = hexA('#fff8dc', 0.85 * e); c.lineWidth = 4.2 * e + 1; c.lineCap = 'round';
-        c.beginPath(); c.arc(0, 0, rr, a - 0.34, a + 0.34); c.stroke();
+      // 호 끝자락을 따라 은은하게 흩어지는 불티/스파크 8개
+      for (let k = 0; k < 8; k++) {
+        const h = hash01(k * 5.3 + 1.7);
+        const ak = k * TAU / 8 + 0.38 + spin + (h - 0.5) * 0.8;
+        const dk = R0 * (0.9 + 0.17 * hash01(k * 7.9 + 2.3)) + 5 * prog;
+        const sz = (1.5 + 1.7 * hash01(k * 4.1 + 0.6)) * (0.35 + 0.65 * e);
+        c.fillStyle = hexA(k % 3 === 0 ? edgeC : emberC, (0.5 + 0.4 * h) * eN);
+        c.beginPath(); c.arc(Math.cos(ak) * dk, Math.sin(ak) * dk, sz, 0, TAU); c.fill();
       }
       c.lineCap = 'butt';
       c.restore();
