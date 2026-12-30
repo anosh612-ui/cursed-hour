@@ -1808,10 +1808,25 @@ button{font-family:inherit;color:inherit}
 .bn-sq-close{position:absolute;top:calc(var(--safe-t) + 10px);right:calc(var(--safe-r) + 12px);width:42px;height:42px;border-radius:50%;border:1px solid rgba(230,194,122,.55);background:rgba(12,10,4,.86);color:#ffe2a0;font-size:16px;font-weight:800;cursor:pointer;line-height:1}
 .bn-sq-close:active{transform:scale(.94)}
 .bn-sqmodal-inner{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:340px;min-width:0}
-.bn-sq-label{font:800 12.5px/1.3 var(--font-body);color:#d9e8dc;text-align:center;white-space:nowrap}
-.bn-sq-label b{font-family:var(--font-num);color:#ffe2a0;font-size:15px}
-.bn-sq-label b i{font-style:normal;font-size:11px;opacity:.8}
-.bn-sq-label .vs{opacity:.55;font-size:10.5px;margin:0 3px}
+/* 39.1차: 스퀴즈 오버레이 — 양쪽 실제 미니 카드 스트립(계산·스포일러 힌트 0) */
+.bn-sq-hands{--bncw:32px;--bnch:calc(var(--bncw) * 1.45);display:flex;align-items:stretch;justify-content:center;gap:8px;width:100%;max-width:340px;min-width:0}
+.bn-sq-hand{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 4px 4px;border-radius:10px;border:1px solid rgba(110,160,235,.62);background:linear-gradient(180deg,rgba(24,48,96,.72),rgba(8,18,40,.84));box-shadow:0 2px 10px rgba(0,0,0,.45),inset 0 0 0 1px rgba(140,190,255,.08)}
+.bn-sq-hand.b{border-color:rgba(235,110,105,.62);background:linear-gradient(180deg,rgba(96,24,28,.68),rgba(40,8,10,.84));box-shadow:0 2px 10px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,160,150,.08)}
+.bn-sqh-head{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;min-width:0;padding:0 2px}
+.bn-sqh-name{font:900 9.5px/1.25 var(--font-body);letter-spacing:.09em;color:#8fc0ff;white-space:nowrap}
+.bn-sq-hand.b .bn-sqh-name{color:#ff9a8f}
+.bn-sqh-tot{display:inline-flex;align-items:baseline;gap:2px;padding:0 7px;border-radius:999px;border:1px solid rgba(230,194,122,.55);background:rgba(0,0,0,.5);font:900 12px/1.5 var(--font-num);color:#ffe2a0;white-space:nowrap}
+.bn-sqh-tot i{font-style:normal;font-size:9.5px;font-weight:800;opacity:.82}
+.bn-sqh-cards{display:flex;align-items:center;justify-content:center;gap:3px;min-height:var(--bnch);min-width:0}
+.bn-sqmini{border-radius:5px}
+.bn-sqmini .bn-idx{font-size:calc(var(--bnch) * .24)}
+.bn-sqmini .bn-idx i{font-size:calc(var(--bnch) * .2);margin-top:0}
+.bn-sqmini .bn-idx.tl{top:2px;left:3px}
+.bn-sqmini .bn-idx.br{bottom:2px;right:3px}
+.bn-sqmini .bn-pip{font-size:calc(var(--bnch) * .46)}
+.bn-miniback{border-color:#a4823f;box-shadow:0 0 7px rgba(255,205,100,.5),0 1px 3px rgba(0,0,0,.6)}
+.bn-miniback .bn-cover{border-radius:4px;box-shadow:inset 0 0 0 1px rgba(16,8,8,.92),inset 0 0 0 2px rgba(196,150,80,.72)}
+.bn-miniback .bn-cover::after{content:'?';font:900 calc(var(--bnch) * .4)/1 var(--font-num);color:#ffe2a0;opacity:1;text-shadow:0 0 6px rgba(255,200,100,.65)}
 .bn-sq-hint{display:inline-flex;align-items:center;gap:4px;font:800 11.5px/1.2 var(--font-body);color:#ffe6ae;padding:3px 10px;border-radius:999px;border:1px solid rgba(230,194,122,.6);background:rgba(26,18,4,.9);animation:bnSqBob 1.25s ease-in-out infinite;transition:opacity .18s}
 .bn-sq-hint.fade{opacity:0}
 .bn-sq-arrow{font-size:13px;line-height:1}
@@ -1832,6 +1847,28 @@ button{font-family:inherit;color:inherit}
 .bn-sq-pct{flex:1 1 auto;min-width:0;font:800 10.5px/1.3 var(--font-body);color:#cbe0d0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bn-sq-pct b{font-family:var(--font-num);color:#ffe2a0}
 .market-body .bn-openbtn.bn-sq-open{flex:0 0 auto;min-height:44px;padding:0 18px;font-size:13px;border-radius:11px}
+/* ============ 39.1차: 🃏 바카라 정산 리액션 — 잔고 롤링 + 소형 델타 칩 + 부드러운 글로우(큰 팝업·폭죽 0 · 레이아웃 시프트 0) ============ */
+.bn-gold{position:relative}
+.bn-fx-delta{position:absolute;left:50%;top:calc(100% + 3px);z-index:6;pointer-events:none;display:inline-flex;align-items:center;justify-content:center;padding:1px 8px;border-radius:999px;font:900 11px/1.5 var(--font-num);letter-spacing:-.01em;white-space:nowrap;transform:translateX(-50%);will-change:transform,opacity}
+.bn-fx-delta.win{color:#fff8d2;border:1px solid #ffd76a;background:linear-gradient(180deg,rgba(22,104,66,.96),rgba(8,48,32,.96));box-shadow:0 0 10px rgba(255,215,100,.5),0 0 16px rgba(70,220,140,.28);animation:bnDeltaRise .95s cubic-bezier(.2,.8,.25,1) both}
+.bn-fx-delta.lose{color:#ffd9d4;border:1px solid rgba(255,122,112,.85);background:linear-gradient(180deg,rgba(100,20,24,.95),rgba(44,8,10,.95));box-shadow:0 0 8px rgba(255,90,80,.32);animation:bnDeltaDrift .95s cubic-bezier(.2,.8,.25,1) both}
+.bn-fx-delta.push{color:#eef1f5;border:1px solid rgba(200,206,214,.82);background:linear-gradient(180deg,rgba(74,80,88,.94),rgba(32,36,42,.94));box-shadow:0 0 8px rgba(200,206,214,.22);animation:bnDeltaRise .9s cubic-bezier(.2,.8,.25,1) both}
+@keyframes bnDeltaRise{0%{opacity:0;transform:translate(-50%,6px) scale(.86)}16%{opacity:1;transform:translate(-50%,0) scale(1.05)}38%{transform:translate(-50%,-2px) scale(1)}100%{opacity:0;transform:translate(-50%,-15px) scale(1)}}
+@keyframes bnDeltaDrift{0%{opacity:0;transform:translate(-50%,-6px) scale(.86)}16%{opacity:1;transform:translate(-50%,0) scale(1.05)}38%{transform:translate(-50%,2px) scale(1)}100%{opacity:0;transform:translate(-50%,15px) scale(1)}}
+.bn-gold.bn-fx-bal-win{animation:bnBalWin .66s ease-out}
+.bn-gold.bn-fx-bal-lose{animation:bnBalLose .66s ease-out}
+@keyframes bnBalWin{0%{transform:scale(1)}26%{transform:scale(1.06);border-color:#ffd76a;box-shadow:0 0 0 1px rgba(255,215,106,.7),0 0 14px rgba(80,225,145,.5),0 0 20px rgba(255,215,100,.3);background:linear-gradient(180deg,rgba(20,84,54,.96),rgba(8,36,24,.96))}100%{transform:scale(1)}}
+@keyframes bnBalLose{0%{transform:scale(1)}26%{transform:scale(1.06);border-color:#ff8078;box-shadow:0 0 0 1px rgba(255,120,110,.6),0 0 12px rgba(255,80,80,.4);background:linear-gradient(180deg,rgba(86,22,26,.96),rgba(36,8,10,.96))}100%{transform:scale(1)}}
+.bn-felt.bn-fx-win{animation:bnFeltWin .72s ease-out}
+.bn-felt.bn-fx-lose{animation:bnFeltLose .6s ease-out}
+@keyframes bnFeltWin{0%{box-shadow:inset 0 0 0 1px rgba(240,208,138,.16),inset 0 0 22px rgba(0,0,0,.5),0 0 16px rgba(0,0,0,.45)}35%{box-shadow:inset 0 0 0 1px rgba(255,225,140,.72),inset 0 0 26px rgba(255,205,90,.22),0 0 22px rgba(255,210,100,.42)}100%{box-shadow:inset 0 0 0 1px rgba(240,208,138,.16),inset 0 0 22px rgba(0,0,0,.5),0 0 16px rgba(0,0,0,.45)}}
+@keyframes bnFeltLose{0%{box-shadow:inset 0 0 0 1px rgba(240,208,138,.16),inset 0 0 22px rgba(0,0,0,.5),0 0 16px rgba(0,0,0,.45)}35%{box-shadow:inset 0 0 0 1px rgba(255,120,110,.6),inset 0 0 22px rgba(255,70,70,.14),0 0 16px rgba(0,0,0,.45)}100%{box-shadow:inset 0 0 0 1px rgba(240,208,138,.16),inset 0 0 22px rgba(0,0,0,.5),0 0 16px rgba(0,0,0,.45)}}
+.bn-hand.win .bn-card{animation:bnCardWin .68s ease-out}
+@keyframes bnCardWin{0%{box-shadow:0 2px 5px rgba(0,0,0,.6),inset 0 0 0 1px rgba(240,208,138,.12)}36%{box-shadow:0 0 11px rgba(255,215,110,.72),0 2px 5px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,225,140,.85)}100%{box-shadow:0 2px 5px rgba(0,0,0,.6),inset 0 0 0 1px rgba(240,208,138,.12)}}
+@media (prefers-reduced-motion: reduce){
+  .bn-fx-delta,.bn-gold.bn-fx-bal-win,.bn-gold.bn-fx-bal-lose,.bn-felt.bn-fx-win,.bn-felt.bn-fx-lose,.bn-hand.win .bn-card{animation:none !important}
+  .bn-fx-delta{opacity:1}
+}
 /* --- 경주장: 칩-퍼스트 카드 · 전체 폭 CTA --- */
 .pr-lane{position:absolute;top:3px;left:3px;min-width:15px;height:15px;padding:0 3px;border-radius:5px;background:rgba(12,18,12,.92);border:1px solid rgba(230,194,122,.5);color:#ffe2a0;font:900 9px/14px var(--font-num);text-align:center}
 .market-body .pr-card{position:relative;gap:1px;padding-top:7px}
@@ -1901,6 +1938,9 @@ button{font-family:inherit;color:inherit}
   .bn-bstack b{font-size:9px}
   .bn-cta-main{font-size:13.5px}
   .pr-card-bet{font-size:7.5px}
+  .bn-sq-hands{--bncw:29px;gap:6px}
+  .bn-sqh-name{font-size:9px;letter-spacing:.06em}
+  .bn-sqh-tot{font-size:11px;padding:0 6px}
 }
 @media (max-height: 700px){
   .bn-sq-wrap{--bncw:150px}
@@ -27415,7 +27455,7 @@ function prGetState() {
    · 입구: ⚒️ 장비·강화 → 경주장 탭 상단 2분할 [🏇 경주장 | 🃏 바카라] (6탭 무변경 · 추가 파일 0개)
    · 일반/친구 화면: 🔜 곧 오픈 예정 티저 카드 (입장·베팅 불가)
    · ?test=1 수련장: 즉시 입장 · 🧪 체험 골드 1,000,000 G (메모리 전용 — save.gold · 기기 저장 절대 무변)
-   · ?d=2 (ch_dodge_skin === '2'): 비밀 VIP 딜러 — 6111 대기/스퀴즈 ↔ 6113 승리/내추럴(기존 PR_VIP_ELF_URI 재사용 · 추가 바이트 0)
+   · ?d=2 (ch_dodge_skin === '2'): 비밀 VIP 딜러 — 6111 대기/스퀴즈/패배/푸시 ↔ 6113 승리(net>0)만(기존 PR_VIP_ELF_URI 재사용 · 추가 바이트 0 · 39.1차 내추럴 패배 대사 분리)
    · 정통 룰: A=1 · 2~9=액면 · 10/J/Q/K=0 · 합 %10 · 내추럴 8/9 · 공식 Punto Banco 3번째 카드 드로우 테이블
    · 배당: PLAYER 2.0× · BANKER 1.95×(5% 커미션) · TIE 9.0× (타이 시 플/뱅 베팅은 원금 반환 push)
    ========================================================================= */
@@ -27428,9 +27468,9 @@ const BN_PAY = { P: 2.0, B: 1.95, T: 9.0 };
 const BN_PROB = { P: 44.62, B: 45.86, T: 9.52 };
 const BN_RANK_LBL = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 const BN_SUIT_LBL = ['♠', '♥', '♦', '♣'];
-const BN_VIP_LINES = { idle: '어디에 걸어 볼래?', squeeze: '천천히… 살짝만!', win: '대박~!!', lose: '아쉽네… 한 판 더?', push: '비겼네… 한 판 더?', ready: '다음 판 준비됐어요! 베팅해 주세요' };
+const BN_VIP_LINES = { idle: '어디에 걸어 볼래?', squeeze: '천천히… 살짝만!', win: '대박~!!', lose: '아쉽네… 한 판 더?', loseNat: '아쉽네… 내추럴이라니!', push: '비겼네… 한 판 더?', ready: '다음 판 준비됐어요! 베팅해 주세요' };
 const BN_CHIPS = [10000, 50000, 100000, 500000];
-const BN_AUTO_CLEAR_MS = 2600;           // 39차: 정산 후 2.6초 뒤 딜러가 알아서 다음 판 준비
+const BN_AUTO_CLEAR_MS = 2600;           // 39차 상수(39.1차부터 미사용 — 자동 정리 제거 · 정산 화면은 사용자가 다음 베팅을 탭할 때까지 유지)
 let prSubMode = 'race';     // 37차: 경주장 탭 내부 모드 ('race' | 'bacc')
 
 const BN = {
@@ -27439,6 +27479,7 @@ const BN = {
   side: null, bet: 0, lastSide: null, lastBet: 0, hint: '',
   /* 39차: 칩-퍼스트 멀티 베팅 — PLAYER/BANKER 택1 + TIE 동시 허용 · 되돌리기 스택 · 자동 정리 타이머 */
   bets: { P: 0, B: 0, T: 0 }, chipSel: 10000, undo: [], lastBets: null, fresh: false, autoT: 0,
+  fx: null, fxT: 0, fxRaf: 0, fxSeq: 0,   // 39.1차: 정산 리액션(잔고 롤링 · 델타 칩) 상태
   hand: null, result: null,
   sq: 0, sqDrag: false, sqY0: 0, sqH0: 0, sqPass: false, lastRelease: null,
   road: [], hands: 0, winsP: 0, winsB: 0, ties: 0,
@@ -27499,9 +27540,11 @@ function bnCancelAuto() {
 function bnClearRound() {   // 카드·결과만 정리(베팅·칩 선택 유지) → idle
   BN.hand = null; BN.result = null; BN.phase = 'idle';
   BN.sq = 0; BN.sqDrag = false; BN.sqPass = false; BN.lastRelease = null; BN.fresh = false;
+  BN.fx = null; bnClearSettleFx();   // 39.1차: 정산 리액션(델타 칩·롤링·글로우) 즉시 정리
   if (bnVipActive()) { BN.vipFace = 'idle'; BN.vipLine = BN_VIP_LINES.idle; }
 }
-function bnResetForAction() {   // result(자동정리 대기) 중 베팅 조작 → 타이머 취소 + 옛 카드 즉시 정리
+function bnResetForAction() {   // result 중 베팅 조작 → 옛 카드 즉시 정리(39.1차: 자동 타이머 없음 · 사용자가 탭한 순간 새 판)
+  if (BN.phase === 'result') { bnCancelAuto(); bnClearRound(); }
   if (BN.phase === 'result') { bnCancelAuto(); bnClearRound(); }
 }
 
@@ -27667,7 +27710,7 @@ function bnHandHtml(side) {
     if (h.winner === side) winCls = ' win';
   }
   const winTag = (BN.phase === 'result' && h && h.winner === side) ? '<span class="bn-hwin">승리</span>' : '';
-  return '<div class="bn-hand ' + (isP ? 'p' : 'b') + '" id="bnHand' + side + '">' +
+  return '<div class="bn-hand ' + (isP ? 'p' : 'b') + ((BN.phase === 'result' && h && (h.winner === side || h.winner === 'T')) ? ' win' : '') + '" id="bnHand' + side + '">' +
     '<div class="bn-hhead"><span class="bn-hname">' + (isP ? 'PLAYER' : 'BANKER') + '</span>' + winTag + '</div>' +
     '<div class="bn-cards" id="bnCards' + side + '">' + cards + '</div>' +
     '<div class="bn-htot' + winCls + '" id="bnTot' + side + '">' + totTxt + '</div>' +
@@ -27790,19 +27833,36 @@ function bnCtaHtml() {
     '<span class="bn-cta-main">' + escHtml(main) + '</span>' +
     (sub ? '<span class="bn-cta-sub">' + escHtml(sub) + '</span>' : '') + '</button>';
 }
+/* 39.1차: 스퀴즈 오버레이 미니 핸드 — 양쪽 실제 공개 카드 + 합계(가려진 카드는 뒷면 ? 슬롯) */
+function bnSqMiniCardsHtml(side) {
+  const h = BN.hand;
+  const arr = side === 'P' ? h.p : h.b;
+  let out = '';
+  for (let i = 0; i < arr.length; i++) {
+    const hidden = (h.sqSide === side && i === h.sqIdx);
+    if (hidden) out += '<div class="bn-slot bn-sqmslot"><div class="bn-card bn-sqmini bn-miniback" id="bnSqBack" data-side="' + side + '"><div class="bn-cover" aria-hidden="true"></div></div></div>';
+    else out += '<div class="bn-slot bn-sqmslot"><div class="bn-card bn-sqmini ' + (bnIsRed(arr[i]) ? 'red' : 'blk') + '">' + bnFaceHtml(arr[i]) + '</div></div>';
+  }
+  return out;
+}
+function bnSqHandHtml(side, name) {
+  const tt = bnHandTotals(side);
+  const score = String(tt.tot) + (tt.hidden ? ' <i>+ ?</i>' : '');
+  return '<div class="bn-sq-hand ' + (side === 'P' ? 'p' : 'b') + '" id="bnSqHand' + side + '">' +
+    '<div class="bn-sqh-head"><span class="bn-sqh-name">' + name + '</span><b class="bn-sqh-tot" id="bnSqTot' + side + '">' + score + '</b></div>' +
+    '<div class="bn-sqh-cards" id="bnSqCards' + side + '">' + bnSqMiniCardsHtml(side) + '</div>' +
+    '</div>';
+}
 function bnSqModalHtml() {
   if (BN.phase !== 'squeeze' || !BN.hand) return '';
   const h = BN.hand;
   const arr = h.sqSide === 'P' ? h.p : h.b;
   const card = arr[h.sqIdx];
   if (!card) return '';
-  const tp = bnHandTotals('P'), tb = bnHandTotals('B');
-  const pTxt = String(tp.tot) + (tp.hidden ? ' <i>+ ?</i>' : '');
-  const bTxt = String(tb.tot) + (tb.hidden ? ' <i>+ ?</i>' : '');
   return '<div class="bn-sqmodal" id="bnSqModal" role="dialog" aria-label="스퀴즈 — 위로 끌어 카드 열기">' +
     '<button class="bn-sq-close" id="bnSqCloseBtn" type="button" data-act="bnsqclose" aria-label="암시장 닫기">✕</button>' +
     '<div class="bn-sqmodal-inner">' +
-      '<div class="bn-sq-label" id="bnSqLabel"><span>PLAYER</span> <b>' + pTxt + '</b> <span class="vs">vs</span> <span>BANKER</span> <b>' + bTxt + '</b></div>' +
+      '<div class="bn-sq-hands" id="bnSqHands">' + bnSqHandHtml('P', 'PLAYER') + bnSqHandHtml('B', 'BANKER') + '</div>' +
       '<div class="bn-sq-hint" id="bnSqHint"><span class="bn-sq-arrow">↑</span> 위로 끌어 열기</div>' +
       '<div class="bn-sq-wrap">' + bnSqCardHtml(card) + '</div>' +
       '<div class="bn-sqbar" id="bnSqBar">' +
@@ -27965,6 +28025,7 @@ function bnDeal() {
   if (!bnIsSandbox()) return false;
   if (BN.phase === 'squeeze') return false;
   bnCancelAuto();
+  BN.fx = null; bnClearSettleFx();   // 39.1차: 새 판 시작 시 이전 정산 리액션 정리
   const gold = bnGold();
   const bets = bnBetsCopy();
   const total = bnBetsTotal(bets);
@@ -28014,11 +28075,15 @@ function bnOpenCard() {
   bnPushRoad(h.winner);
   BN.hands++;
   if (h.winner === 'P') BN.winsP++; else if (h.winner === 'B') BN.winsB++; else BN.ties++;
-  if (bnVipActive()) {
-    const cheer = (net > 0 || h.natural);
+  if (bnVipActive()) {   // 39.1차: 6113 대박은 실제 순이익(net>0)일 때만 · 패배는 내추럴 여부로 대사 분리 · 푸시는 비겼네
+    const cheer = (net > 0);
     BN.vipFace = cheer ? 'win' : 'idle';
-    BN.vipLine = cheer ? BN_VIP_LINES.win : (net === 0 ? BN_VIP_LINES.push : BN_VIP_LINES.lose);
+    if (cheer) BN.vipLine = BN_VIP_LINES.win;
+    else if (net === 0) BN.vipLine = BN_VIP_LINES.push;
+    else BN.vipLine = h.natural ? BN_VIP_LINES.loseNat : BN_VIP_LINES.lose;
   }
+  /* 39.1차: 정산 리액션 트리거(잔고 롤링 + 소형 델타 칩 + 부드러운 글로우) — bnAfterRender가 1회 적용 */
+  BN.fx = { kind: net > 0 ? 'win' : (net === 0 ? 'push' : 'lose'), net: net, nonce: ++BN.fxSeq, shown: 0 };
   if (typeof sfx === 'function') sfx('bnSnap');
   if (net > 0) { if (typeof sfx === 'function') sfx('bnWin'); }
   else if (net === 0) { if (typeof sfx === 'function') sfx('bnPush'); }
@@ -28026,20 +28091,65 @@ function bnOpenCard() {
   bnRerender();
   return true;
 }
-/* 39차: 정산 2.6초 뒤 딜러가 알아서 테이블 정리 → 다음 판 베팅 대기 */
-function bnScheduleAutoClear() {
-  bnCancelAuto();
-  if (typeof setTimeout !== 'function') return;
-  BN.autoT = setTimeout(function () {
-    BN.autoT = 0;
-    if (!marketOpen || prSubMode !== 'bacc') return;
-    if (BN.phase !== 'result' || !bnIsSandbox()) return;
-    bnClearRound();
-    BN.bets = { P: 0, B: 0, T: 0 }; BN.undo = []; BN.hint = ''; BN.fresh = false;
-    bnSyncBet();
-    if (bnVipActive()) { BN.vipFace = 'idle'; BN.vipLine = BN_VIP_LINES.ready; }
-    bnRerender();
-  }, BN_AUTO_CLEAR_MS);
+/* 39.1차: 2.6초 자동 정리 제거 — 정산 화면(카드·점수·빅 로드·딜러 리액션)은 사용자가 다음 베팅을 탭할 때까지 그대로 유지 */
+function bnScheduleAutoClear() { bnCancelAuto(); return 0; }   // 39.1차: 자동 정리 비활성(호환용 no-op)
+
+/* ── 39.1차: 정산 리액션 — 잔고 롤링 카운터 + 소형 델타 칩 + 글로우(큰 팝업·폭죽 없음, 레이아웃 시프트 0) ── */
+function bnClearSettleFx() {
+  if (BN.fxT) { try { clearTimeout(BN.fxT); } catch (e) {} BN.fxT = 0; }
+  if (BN.fxRaf) { try { cancelAnimationFrame(BN.fxRaf); } catch (e) {} BN.fxRaf = 0; }
+  if (typeof document === 'undefined') return;
+  const chip = document.getElementById('bnFxDelta'); if (chip && chip.parentNode) chip.parentNode.removeChild(chip);
+  const felt = document.getElementById('bnFelt'); if (felt) felt.classList.remove('bn-fx-win', 'bn-fx-lose', 'bn-fx-push');
+  const pill = document.getElementById('bnGoldPill'); if (pill) pill.classList.remove('bn-fx-bal-win', 'bn-fx-bal-lose');
+  const hl = document.querySelectorAll('#bnFelt .bn-hand.win'); for (let i = 0; i < hl.length; i++) hl[i].classList.remove('win');
+}
+function bnApplySettleFx() {
+  if (typeof document === 'undefined') return;
+  const felt = document.getElementById('bnFelt');
+  const r = BN.result, fx = BN.fx;
+  if (BN.phase !== 'result' || !r || !fx || fx.shown === fx.nonce || !felt) return;
+  fx.shown = fx.nonce;   // 같은 판은 1회만(재렌더 시 중복 재생 금지)
+  if (BN.fxT) { try { clearTimeout(BN.fxT); } catch (e) {} BN.fxT = 0; }
+  if (BN.fxRaf) { try { cancelAnimationFrame(BN.fxRaf); } catch (e) {} BN.fxRaf = 0; }
+  const kind = fx.kind;
+  felt.classList.add('bn-fx-' + kind);
+  const pill = document.getElementById('bnGoldPill');
+  if (pill) {
+    if (kind === 'win') pill.classList.add('bn-fx-bal-win');
+    else if (kind === 'lose') pill.classList.add('bn-fx-bal-lose');
+    const chip = document.createElement('span');
+    chip.id = 'bnFxDelta'; chip.className = 'bn-fx-delta ' + kind; chip.setAttribute('aria-hidden', 'true');
+    chip.textContent = kind === 'win' ? ('+' + fmtNum(Math.max(0, Math.round(r.net)))) : (kind === 'lose' ? ('-' + fmtNum(Math.max(0, Math.round(-r.net)))) : '원금 반환');
+    pill.appendChild(chip);   // position:absolute → 레이아웃 시프트 0
+  }
+  /* 잔고 숫자 롤링: 정산 직전 잔고(= 새 잔고 − net) → 새 잔고, 0.45초 ease-out */
+  const target = bnGold();
+  const from = target - (isFiniteNum(r.net) ? Math.round(r.net) : 0);
+  const goldEl = document.getElementById('bnGold');
+  let reduce = false;
+  try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+  if (goldEl) {
+    if (reduce || from === target || typeof requestAnimationFrame !== 'function') {
+      goldEl.textContent = fmtNum(target);
+    } else {
+      goldEl.textContent = fmtNum(from);
+      const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      const DUR = 450;
+      const step = function (now) {
+        if (BN.phase !== 'result' || !BN.fx || BN.fx.shown !== fx.nonce) { BN.fxRaf = 0; return; }
+        const tt = Math.max(0, Math.min(1, ((now || Date.now()) - t0) / DUR));
+        const e = 1 - Math.pow(1 - tt, 3);
+        const el = document.getElementById('bnGold');
+        if (el) el.textContent = fmtNum(Math.round(from + (target - from) * e));
+        if (tt < 1) { BN.fxRaf = requestAnimationFrame(step); }
+        else { BN.fxRaf = 0; if (el) el.textContent = fmtNum(target); }
+      };
+      BN.fxRaf = requestAnimationFrame(step);
+    }
+  }
+  /* 델타 칩·글로우는 약 1초 뒤 자동 제거(잔고 숫자는 최종값 유지) */
+  BN.fxT = setTimeout(function () { BN.fxT = 0; if (BN.fx && BN.fx.nonce === fx.nonce) bnClearSettleFx(); }, 1000);
 }
 function bnOnAction(act, el) {
   if (act === 'bnside') { bnSpotTap(el.dataset.side); return true; }
@@ -28143,6 +28253,7 @@ function bnSqUp() {
 }
 function bnStop() {
   bnCancelAuto();   // 39차: 자동 정리 타이머 누수 방지
+  BN.fx = null; bnClearSettleFx();   // 39.1차: 정산 리액션(롤링 rAF·델타 칩·글로우) 누수 정리
   if (bnWinListenersOn) {
     try {
       window.removeEventListener('pointermove', bnSqMove);
@@ -28159,8 +28270,7 @@ function bnAfterRender() {
   const el = document.getElementById('bnSqCard');
   if (el && !el._bnBound) { el._bnBound = true; el.addEventListener('pointerdown', bnSqDown); }
   bnApplySq();
-  /* 39차: 결과 화면이 떠 있는데 타이머가 없으면(재진입 등) 자동 정리를 다시 무장 */
-  if (BN.phase === 'result' && !BN.autoT && marketOpen && prSubMode === 'bacc' && bnIsSandbox()) bnScheduleAutoClear();
+  bnApplySettleFx();   // 39.1차: 정산 리액션 1회 적용(자동 정리 타이머 없음 — 사용자가 베팅을 탭할 때까지 유지)
 }
 function bnGetState() {
   const h = BN.hand;
@@ -28170,7 +28280,7 @@ function bnGetState() {
     phase: BN.phase, sandbox: bnIsSandbox(), sandboxGold: bnGold(), gold: (typeof save !== 'undefined' && save) ? save.gold : 0,
     side: BN.side, bet: BN.bet, total: bnTotal(), bets: bnBetsCopy(), chipSel: BN.chipSel, undoLen: BN.undo ? BN.undo.length : 0,
     lastSide: BN.lastSide, lastBet: BN.lastBet, lastBets: BN.lastBets ? bnBetsCopy(BN.lastBets) : null, hint: BN.hint || '',
-    autoPending: !!BN.autoT, autoMs: BN_AUTO_CLEAR_MS,
+    autoPending: !!BN.autoT, autoMs: BN_AUTO_CLEAR_MS, fxKind: BN.fx ? BN.fx.kind : null, fxShown: BN.fx ? BN.fx.shown : 0,
     shoeLen: BN.shoe ? BN.shoe.length : 0, pos: BN.pos, remaining: bnRemaining(), shuffles: BN.shuffles, cutNotice: !!BN.cutNotice,
     sq: BN.sq, sqOpen: BN_SQ_OPEN, sqDrag: BN.sqDrag, lastRelease: BN.lastRelease || null,
     vipActive: bnVipActive(), vipFace: BN.vipFace, vipLine: bnVipLineNow(),
