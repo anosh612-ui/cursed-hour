@@ -95,12 +95,15 @@ button{font-family:inherit;color:inherit}
 #bossBadge.dual{padding:3px 12px 4px;gap:2px}
 #bossBadge.dual #bossName{font-size:11px}
 #bossBadge.dual #bossHpBar{width:128px;height:5px}
-#boss2Row{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:1px;width:128px;max-width:100%}
-#boss2Row.hidden{display:none}
+#boss2Row,#boss3Row{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:1px;width:128px;max-width:100%}
+#boss2Row.hidden,#boss3Row.hidden{display:none}
 .boss2-line{font-size:9.5px;line-height:1.12;color:#ffc4b8}
 .boss2-line i{width:6px;height:6px;background:#ff8a5a}
-#boss2HpBar{width:128px;height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
-#boss2HpBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5a4d,#ffb347);border-radius:2px}
+#boss2HpBar,#boss3HpBar{width:128px;height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+#boss2HpBar i,#boss3HpBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5a4d,#ffb347);border-radius:2px}
+/* 41차: 4마리 이상 보스 러시 — '+N' 배지(최대 3줄 + 초과 마리 수) */
+#bossMore{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:14px;padding:0 7px;border-radius:999px;border:1px solid rgba(232,196,116,.6);background:rgba(46,24,10,.92);font:800 9px/1 var(--font-num);letter-spacing:.02em;color:#ffd98a;white-space:nowrap}
+#bossMore.hidden{display:none}
 
 #banner{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%) scale(.9);pointer-events:none;text-align:center;
   font-family:var(--font-display);font-weight:900;font-size:27px;line-height:1.25;color:#ffe6b8;
@@ -150,7 +153,7 @@ button{font-family:inherit;color:inherit}
 .mapbadge.inferno{color:#ff9a7a;border-color:#a03a22;background:rgba(48,12,8,.9)}
 .mapbadge.rift{color:#c9b0ff;border-color:#5a3b8a;background:rgba(22,12,40,.9)}
 .mapbadge.sandbox{color:#cfe0ff;border-color:#3b4a6a;background:rgba(10,16,28,.88)}
-@media (max-width:360px){ .mapbadge{font-size:9px;padding:0 4px} }
+@media (max-width:360px){ .mapbadge{font-size:8.5px;padding:0 3px;letter-spacing:-.01em} .hud-lv{gap:3px} #lvText{font-size:13px;letter-spacing:.01em} #heroChip{font-size:9.5px} }   /* 41차: 360px HUD에서도 요정 질풍 스택 배지 무잘림 */
 /* 22차: 난이도 3단계 선택 (타이틀) */
 .diffs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .dpill{min-height:40px;padding:2px 3px;border-radius:11px;border:1px solid var(--line);background:rgba(12,24,18,.84);color:#cfe0d2;font-weight:800;font-size:12px;line-height:1.12;letter-spacing:-.01em;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;overflow:hidden;word-break:keep-all}
@@ -2114,6 +2117,12 @@ button{font-family:inherit;color:inherit}
         <div class="boss-line boss2-line"><i></i><span id="boss2Name">도살자</span></div>
         <div id="boss2HpBar"><i id="boss2HpFill"></i></div>
       </div>
+      <!-- 41차: 불지옥 보스 무제한 — 3번째 줄 미니 HP 바 + 4마리 이상 '+N' 배지 (최대 3줄) -->
+      <div id="boss3Row" class="hidden">
+        <div class="boss-line boss2-line"><i></i><span id="boss3Name">도살자</span></div>
+        <div id="boss3HpBar"><i id="boss3HpFill"></i></div>
+      </div>
+      <div id="bossMore" class="hidden">+1</div>
     </div>
     <div id="banner"></div>
     <div id="toast"></div>
@@ -2545,7 +2554,7 @@ const DIFF_ORDER = ['normal', 'hell', 'inferno'];
 /* 32.2차 카본 마스터: 9그리드(3난이도×3맵) EHP·공격력 단조 증가 정렬 + 순차 해금 게이트
    · 보통  = 몹×0.85·공×0.78·보스 HP×0.72·보스 공×0.65·골드×1.0·물량×0.66
    · 지옥  = 몹×3.8·방12%·공×1.95·보스 HP×5.2·보스 공×1.85·물량×1.45·골드×2.4  (보통 1회 클리어 시 해금)
-   · 불지옥 = 몹×13.5·방35%·공×3.40·보스 HP×18.5·보스 공×3.20·물량×2.2·골드×5.0  (지옥 1회 클리어 시 해금)
+   · 불지옥 = 몹×13.5·방35%·공×5.61·보스 HP×18.5·보스 공×5.28·물량×2.2·골드×5.0  (지옥 1회 클리어 시 해금 · 41차 스윗스팟: 공격 ×1.65 · 방어 상한 54% · 회복 3.5%/초)
    · raidMinPct = 보스 필살기(레이드 기믹) 직격 시 최대 체력 기준 최소 관통 하한(진 체력 %) */
 const DIFFICULTIES = {
   normal: { id: 'normal', name: '보통', en: 'NORMAL', color: '#8fd6a0',
@@ -2564,11 +2573,11 @@ const DIFFICULTIES = {
     hint: '몹×3.8·방12%·공×1.95·보스×5.2·물량×1.45·골드×2.4',
     unlockText: '보통 난이도 1회 클리어 시 해금' },
   inferno: { id: 'inferno', name: '불지옥', en: 'INFERNO', color: '#ff5544',
-    mobHp: 13.5, mobAtk: 3.40, bossHp: 18.5, bossAtk: 3.20, gold: 5.0, drop: 2.8, bossCd: 0.78, mobDmgReduce: 0.35,
+    mobHp: 13.5, mobAtk: 5.61, bossHp: 18.5, bossAtk: 5.28, gold: 5.0, drop: 2.8, bossCd: 0.78, mobDmgReduce: 0.35,   // 41차 스윗스팟: 공격 ×1.65 (3.40→5.61 · 3.20→5.28)
     spawnMul: 0.48, swarmMul: 2.2, mobCap: 360,
     raidMinPct: 0.32, raidPierce: 0.5,
     pill: '몹×13.5 · 골드×5.0',
-    hint: '몹×13.5·방35%·공×3.40·보스×18.5·물량×2.2·골드×5.0',
+    hint: '몹×13.5·방35%·공×5.61·보스×18.5·물량×2.2·골드×5.0',
     unlockText: '지옥 난이도 1회 클리어 시 해금' }
 };
 /* 32.2차: 난이도 순차 해금 — 보통은 항상 열림, 지옥은 보통(또는 아무 난이도) 1회 클리어 후, 불지옥은 지옥 1회 클리어 후.
@@ -5888,10 +5897,17 @@ function loadSave(storage) {
    ========================================================================= */
 function xpToNext(lv) { return Math.round(8 + 6.9 * Math.pow(lv, 1.3)); }
 
-/* 방어 공식: 100 / (100 + DEF * 2.5) — 피해 감소 상한 75% (계수 최소 0.25) */
-function defenseMul(def) {
+/* 41차: 불지옥(inferno) 일반 런 — 수련장(isSandbox)·심연의 균열(isRift)은 제외 (스윗스팟 밸런스 전용 판정) */
+function isInfernoRun(run) {
+  if (!run || run.isSandbox || run.isRift) return false;
+  return difficultyOf(run).id === 'inferno';
+}
+/* 방어 공식: 100 / (100 + DEF * 2.5) — 피해 감소 상한 68% (계수 최소 0.32)
+   41차 스윗스팟: 불지옥(inferno) 일반 런에서만 피해 감소 상한 54% (계수 최소 0.46) — 나머지 난이도·균열·수련장은 68% 그대로 */
+function defenseMul(def, run) {
   const m = 100 / (100 + Math.max(0, def) * CFG.DEF_K);
-  return Math.max(1 - CFG.DEF_CAP_REDUCTION, m);
+  const cap = isInfernoRun(run) ? 0.54 : CFG.DEF_CAP_REDUCTION;
+  return Math.max(1 - cap, m);
 }
 
 function createRun(heroId, opts) {
@@ -6223,8 +6239,8 @@ function updatePlayer(run, dt) {
   if (dg.iframe > 0) dg.iframe = Math.max(0, dg.iframe - dt);
   if (dg.justT > 0) dg.justT = Math.max(0, dg.justT - dt);
   if (dg.flash > 0) dg.flash = Math.max(0, dg.flash - dt);
-  // 12차: 회복 예산 버킷 리필 — 초당 최대 체력 6% (최대 1초분 적립)
-  const hcCap = p.maxHp * CFG.HEAL_ON_HIT_CAP_PCT;
+  // 12차: 회복 예산 버킷 리필 — 초당 최대 체력 6% (최대 1초분 적립) · 41차: 불지옥은 3.5%/s
+  const hcCap = p.maxHp * healOnHitCapPct(run);
   run.healCapPool = Math.min(hcCap, (run.healCapPool || 0) + hcCap * dt);
   let ix = run.input.x, iy = run.input.y;
   if (p.freezeT > 0) { p.freezeT = Math.max(0, p.freezeT - dt); ix = 0; iy = 0; }   // 17차: 시선 빙결 — 짧은 이동 정지(최대 1.4초)
@@ -6349,7 +6365,9 @@ function triggerPerfectDodge(run) {
 /* 12차 하드코어 — 회복 예산 버킷(HSO Survivor lsCap 공식 이식):
    초당 최대 체력의 6%만 적립되고, 적중 시 회복(hurtEnemy)·피해 비례 흡혈류가 이 예산을 함께 쓴다.
    → 초당 수십~수백 타를 때려도 초당 회복은 최대 체력 6%를 넘지 못한다 (무한 좀이 방지). */
-function healPoolCap(run) { return Math.max(0, (run && run.player && run.player.maxHp) || 0) * CFG.HEAL_ON_HIT_CAP_PCT; }
+/* 41차 스윗스팟: 불지옥(inferno) 일반 런은 적중 시 회복 초당 상한 6% → 3.5% (적립·소비 양쪽 공통) */
+function healOnHitCapPct(run) { return isInfernoRun(run) ? 0.035 : CFG.HEAL_ON_HIT_CAP_PCT; }
+function healPoolCap(run) { return Math.max(0, (run && run.player && run.player.maxHp) || 0) * healOnHitCapPct(run); }
 function spendHealPool(run, amt) {
   const p = run && run.player;
   if (!p || !(amt > 0) || p.hp <= 0 || p.hp >= p.maxHp) return 0;
@@ -6371,7 +6389,7 @@ function damagePlayer(run, raw, hurtOverride, opts) {
      opts.trueHpPct — 최대 체력 기준 최소 피해 하한(진 체력 % 관통). 기존 호출부(옵션 없음)는 100% 그대로. */
   const pierce = (opts && opts.pierce) || 0;
   const ap = function (m) { return pierce > 0 ? 1 - (1 - m) * (1 - pierce) : m; };
-  let dmg = raw * ap(defenseMul(p.def));
+  let dmg = raw * ap(defenseMul(p.def, run));
   if (p.dmgReduce > 0) dmg *= ap(1 - p.dmgReduce);   // 19차: 고강화 갑옷 각성 — 받는 피해 감소 %
   if (p.blessingT > 0) dmg *= ap(1 - blessingBuffPct(p.blessLv || 1));   // 블레싱: 공속·이속·방어 +12~28% 성장형
   if (p.immuneT > 0) dmg *= ap(1 - (p.immuneDr || 0));  // 이뮨 투 함: 받는 피해 감소
@@ -6725,16 +6743,19 @@ function spawnBoss(run, id, hpMul, opts) {
   }
   run.fx.push({ type: 'bossroar', x: e.x, y: e.y, r: 470, t: 0, dur: 0.5, color: b.aura });
   // 7차 대격변: 스테이지 보스 8종 + 최종 대보스 4대장 등장 시 거대 반투명 컷인 1.6초 (절전 모드 중에는 생략!)
-  if (!sleepState.active) {
+  // 41차: 불지옥 보스 무제한 — 이미 보스가 살아 있는 추가 스폰(secondary)은 컷인 1.6초 프리즈를 생략해 플레이를 끊지 않는다
+  if (!sleepState.active && !(opts && opts.secondary)) {
     run.cutin = { sprite: b.sprite, name: b.name, title: b.title || '', tier: b.tier, final: !!b.final, t: 0, dur: CFG.BOSS_CUTIN_SEC, color: b.aura, color2: b.aura2 };
     sfx('bossCutin');   // 18차: 보스 등장 컷인 — 묵직한 저음 브라스 혼 + 전쟁 북
   }
   run.banner = b.final
     ? { text: '👑 ' + b.name + ' 강림!', sub: b.title + ' — 최종 결전', kind: 'boss', dur: 2.2 }
     : { text: '⚠️ ' + b.name + ' 등장!', sub: (b.title || '보스 경고') + ' — 예고 표시를 보고 피하라', kind: 'boss', dur: 2.0 };
-  /* 38차: 불지옥 듀얼 보스 2번째 — 정반대에서 덮쳐오는 양면 협공 배너 */
-  if (opts && opts.dual) run.banner = { text: '⚠️ ' + b.name + ' 등장!', sub: '⚔️ 양면 협공 — 정반대에서 덮쳐오는 두 번째 보스!', kind: 'boss', dur: 2.0 };
-  run.camShake = Math.max(run.camShake || 0, b.final ? 10 : 6);
+  /* 38차: 불지옥 듀얼 보스 2번째 — 정반대에서 덮쳐오는 양면 협공 배너 (41차: 짧게 표시해 플레이를 가리지 않는다) */
+  if (opts && opts.dual) run.banner = { text: '⚠️ ' + b.name + ' 등장!', sub: '⚔️ 양면 협공 — 정반대에서 덮쳐오는 두 번째 보스!', kind: 'boss', dur: 1.4 };
+  /* 41차: 3마리 이상 보스 러시 — 짧은 비차단 배너 */
+  if (opts && opts.rush) run.banner = { text: '⚠️ ' + b.name + ' 등장!', sub: '🔥 보스 러시 — ' + (opts.stackN || 3) + '마리 동시 전투!', kind: 'boss', dur: 1.1 };
+  run.camShake = Math.max(run.camShake || 0, b.final ? 10 : ((opts && opts.secondary) ? 3 : 6));
   sfx('bossWarn');
   return e;
 }
@@ -6758,14 +6779,15 @@ function spawnBossAdd(run, id, hpAbs) {
   return e;
 }
 
-/* ---------- 38차: 불지옥(inferno) 전용 듀얼 보스 양면 협공 헬퍼 (최대 2마리) ---------- */
-const DUAL_BOSS_MAX = 2;               // 동시 활성 최대 2마리
+/* ---------- 38차: 불지옥(inferno) 전용 듀얼 보스 양면 협공 헬퍼 · 41차: 불지옥 보스 무제한 동시 스폰 ---------- */
+const DUAL_BOSS_MAX = 2;               // 38차 듀얼 기준값 (41차: 불지옥 일반 런은 마리 수 상한 없음 — 보통·지옥만 1마리 유지)
+const BOSS_BAR_MAX_ROWS = 3;           // 41차: 상단 보스 미니 HP 바 최대 줄 수 (4마리 이상은 3줄 + '+N' 배지)
 const DUAL_BOSS_MIN_SEP = 180;         // 두 보스 최소 이격 거리(px) — 이보다 가까우면 약한 반발력
 const DUAL_BOSS_OPP_JITTER = 0.87;     // 정반대 180° ± 25°(±0.435rad) 샌드위치 각도 지터
 const DUAL_BOSS_STAGGER_MIN = 1.2;     // 2번째 보스 초기 공격 타이머 오프셋 1.2~1.8초 엇박자
 const DUAL_BOSS_STAGGER_RANGE = 0.6;
 
-/* 살아 있는 스케줄 보스 목록(부활체 isAdd · 분신 제외, 최대 2마리) */
+/* 살아 있는 스케줄 보스 목록(부활체 isAdd · 분신 제외 — 41차: 불지옥 일반 런은 마리 수 무제한) */
 function liveBossesOf(run) {
   const out = [];
   if (!run || !run.enemies || !run.enemies.length) return out;
@@ -6798,27 +6820,50 @@ function isDualBossRun(run) {
 function dualBossOppAngle(b1, p) {
   return Math.atan2(b1.y - p.y, b1.x - p.x) + Math.PI;
 }
-/* 38차: 두 보스가 180px 이하로 가까워지면 약한 반발력으로 겹침 방지 (속박된 보스는 밀리지 않음) */
+/* 41차: 불지옥 보스 무제한 — 살아 있는 보스들과 각도가 가장 많이 벌어지는(최대 최소각) 원형 분산 스폰 각도.
+   · 1마리 = 정반대(180°) · 2마리 이상 = 보스 각도를 원형 정렬해 가장 큰 빈틈의 가운데(모든 후보 중 최소 각도가 최대) */
+function spreadBossSpawnAngle(live, p) {
+  const angs = [];
+  for (let i = 0; i < (live || []).length; i++) {
+    let a = Math.atan2(live[i].y - p.y, live[i].x - p.x);
+    if (a < 0) a += TAU;
+    angs.push(a);
+  }
+  if (!angs.length) return 0;
+  angs.sort(function (x, y) { return x - y; });
+  if (angs.length === 1) return (angs[0] + Math.PI) % TAU;
+  let bestMid = angs[0], bestGap = -1;
+  for (let i = 0; i < angs.length; i++) {
+    const a = angs[i], b = (i === angs.length - 1 ? angs[0] + TAU : angs[i + 1]);
+    const gap = b - a;
+    if (gap > bestGap) { bestGap = gap; bestMid = (a + b) / 2; }
+  }
+  return bestMid % TAU;
+}
+/* 38차: 두 보스가 180px 이하로 가까워지면 약한 반발력으로 겹침 방지 (속박된 보스는 밀리지 않음)
+   41차: 불지옥 보스 무제한 — 살아 있는 모든 주 보스 쌍에 같은 반발력 적용 (반환값 = 가장 겹친 쌍의 침투 깊이) */
 function separateDualBosses(run, dt) {
   if (!run || !run.enemies) return 0;
-  let a = null, b = null;
-  for (let i = 0; i < run.enemies.length; i++) {
-    const e = run.enemies[i];
-    if (!e || e.dead || !e.isBoss || e.isAdd) continue;
-    if (!a) a = e; else if (!b) { b = e; break; }
+  const list = isDualBossRun(run) ? liveBossesOf(run) : [];
+  let maxPen = 0;
+  for (let i = 0; i < list.length; i++) {
+    for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j];
+      if (!a || !b || a.dead || b.dead) continue;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const raw = Math.hypot(dx, dy);
+      const d = raw || 0.001;
+      if (d >= DUAL_BOSS_MIN_SEP) continue;
+      const nx = raw > 0.01 ? dx / d : 1, ny = raw > 0.01 ? dy / d : 0;   // 완전히 겹친 예외 상황은 수평으로 분리
+      const push = Math.min((DUAL_BOSS_MIN_SEP - d) * 8 * dt, 360 * dt);   // 프레임당 최대 360px/s · 겹칠수록 부드럽게 강해짐
+      const aRoot = a.rootT > 0, bRoot = b.rootT > 0;
+      if (!aRoot && !bRoot) { a.x -= nx * push * 0.5; a.y -= ny * push * 0.5; b.x += nx * push * 0.5; b.y += ny * push * 0.5; }
+      else if (!aRoot) { a.x -= nx * push; a.y -= ny * push; }
+      else if (!bRoot) { b.x += nx * push; b.y += ny * push; }
+      maxPen = Math.max(maxPen, DUAL_BOSS_MIN_SEP - d);
+    }
   }
-  if (!a || !b) return 0;
-  const dx = b.x - a.x, dy = b.y - a.y;
-  const raw = Math.hypot(dx, dy);
-  const d = raw || 0.001;
-  if (d >= DUAL_BOSS_MIN_SEP) return 0;
-  const nx = raw > 0.01 ? dx / d : 1, ny = raw > 0.01 ? dy / d : 0;   // 완전히 겹친 예외 상황은 수평으로 분리
-  const push = Math.min((DUAL_BOSS_MIN_SEP - d) * 8 * dt, 360 * dt);   // 프레임당 최대 360px/s · 겹칠수록 부드럽게 강해짐
-  const aRoot = a.rootT > 0, bRoot = b.rootT > 0;
-  if (!aRoot && !bRoot) { a.x -= nx * push * 0.5; a.y -= ny * push * 0.5; b.x += nx * push * 0.5; b.y += ny * push * 0.5; }
-  else if (!aRoot) { a.x -= nx * push; a.y -= ny * push; }
-  else if (!bRoot) { b.x += nx * push; b.y += ny * push; }
-  return DUAL_BOSS_MIN_SEP - d;
+  return maxPen;
 }
 
 function updateBossSpawns(run) {
@@ -6833,12 +6878,12 @@ function updateBossSpawns(run) {
     spawnBoss(run, bossId, 1);
     return;
   }
-  /* 38차: 불지옥(inferno) 전용 듀얼 보스 — 최대 2마리 동시 활성 (보통·지옥은 기존처럼 1마리) */
+  /* 38차: 불지옥(inferno) 전용 듀얼 보스 — 41차: 마리 수 무제한 동시 스폰 (보통·지옥은 기존처럼 1마리) */
   const dual = isDualBossRun(run);
   let live = null;
   if (dual) {
     live = liveBossesOf(run);
-    if (live.length >= DUAL_BOSS_MAX) return;   // 이미 2마리 생존 → 3번째는 보류 (nextBossIdx·nextBossAt 유지)
+    /* 41차: 불지옥은 살아 있는 보스 수 상한 없음 — 스케줄 시각이 도래하면 계속 스폰 (nextBossIdx·nextBossAt 정상 진행) */
   } else if (run.boss) return;
   if (run.time + 1e-9 < run.nextBossAt) return;
   let id, hpMul = 1;
@@ -6852,13 +6897,20 @@ function updateBossSpawns(run) {
   run.nextBossIdx++;
   if (run.nextBossIdx < BOSS_SCHEDULE.length) run.nextBossAt = BOSS_SCHEDULE[run.nextBossIdx].t;
   else run.nextBossAt = run.time + 82;   // 34.2차: 15분 템포 — 무한 순환 간격도 120 → 82초(×900/1320)
-  /* 38차: 살아 있는 주 보스가 있으면 그 정반대(180° ± 25°) 샌드위치 스폰 + 초기 공격 타이머 1.2~1.8초 엇박자 */
+  /* 38차: 살아 있는 주 보스가 있으면 그 정반대(180° ± 25°) 샌드위치 스폰 + 초기 공격 타이머 1.2~1.8초 엇박자
+     41차: 3마리 이상(이미 2마리 이상 생존)은 최대 최소각 원형 분산(spreadBossSpawnAngle) + 같은 엇박자 */
   let opts = null;
   if (dual && live.length >= 1) {
     const p = run.player;
-    const b1 = (run.boss && !run.boss.dead) ? run.boss : live[0];
-    const opp = dualBossOppAngle(b1, p) + (run.rng() - 0.5) * DUAL_BOSS_OPP_JITTER;
-    opts = { secondary: true, dual: true, angle: opp, stagger: DUAL_BOSS_STAGGER_MIN + run.rng() * DUAL_BOSS_STAGGER_RANGE };
+    const stagger = DUAL_BOSS_STAGGER_MIN + run.rng() * DUAL_BOSS_STAGGER_RANGE;
+    if (live.length === 1) {
+      const b1 = (run.boss && !run.boss.dead) ? run.boss : live[0];
+      const opp = dualBossOppAngle(b1, p) + (run.rng() - 0.5) * DUAL_BOSS_OPP_JITTER;
+      opts = { secondary: true, dual: true, angle: opp, stagger: stagger };
+    } else {
+      const ang = spreadBossSpawnAngle(live, p);
+      opts = { secondary: true, dual: true, rush: true, stackN: live.length + 1, angle: ang, stagger: stagger };
+    }
   }
   spawnBoss(run, id, hpMul, opts);
 }
@@ -7214,7 +7266,7 @@ function raidDamage(run, owner, mul, opts) {
   /* 22차: 보스 필살기 관통 — 기존처럼 방어력은 통째로 무시(방어로 못 막는다), 나머지 뎀감(받는 피해 감소·블레싱·이뮨)은
      damagePlayer 의 pierce 0.5 로 '절반만' 적용 + 최대 체력 기준 최소 관통 하한(보통 14% · 지옥 20% · 불지옥 32%).
      raw 를 관통 후 방어 배율로 나눠 기준선(뎀감 0일 때 최대 체력 ×%p)을 기존과 똑같이 유지한다. */
-  const pierceDef = 1 - (1 - defenseMul(p.def)) * (1 - D.raidPierce);
+  const pierceDef = 1 - (1 - defenseMul(p.def, run)) * (1 - D.raidPierce);
   const raw = p.maxHp * pct * sleepMul / pierceDef;
   // 23차: opts.trueHpPct — gimmick 고정 하한(예: grid_bomb 0.33). 절전 자동사냥(×0.55)은 하한에도 같은 비율로 적용
   const floorPct = Math.max(D.raidMinPct, (opts && opts.trueHpPct) || 0) * sleepMul;
@@ -7237,7 +7289,7 @@ function raidDamagePct(run, pct, opts) {
   if (sleepState.active) pc *= CFG.RAID_SLEEP_DMG_MUL;
   { const rdM = difficultyOf(run).raidDmgMul; if (rdM != null && rdM !== 1) pc *= rdM; }   // 31.2차: 보통 난이도 지속 장판·폭탄 피해 완화
   /* 22차: 지속 장판·폭탄도 뎀감을 50%만 적용(pierce 0.5). 최소 하한은 한 방 폭발(폭탄)에만 opts.trueHpPct 로 */
-  const pierceDef2 = 1 - (1 - defenseMul(p.def)) * (1 - CFG.RAID_PIERCE);
+  const pierceDef2 = 1 - (1 - defenseMul(p.def, run)) * (1 - CFG.RAID_PIERCE);
   const raw = p.maxHp * pc / pierceDef2;
   const dealt = damagePlayer(run, raw, (opts && opts.hurt) || null, { pierce: CFG.RAID_PIERCE, trueHpPct: (opts && opts.trueHpPct) || 0, raid: true });
   if (dealt > 0) {
@@ -7283,7 +7335,7 @@ function spawnBloodOrbs(run, owner, pos, speed, healPct, orbR, color, color2) {
 /* ---------- 👯 분신술 (clones) ---------- */
 function cloneVolley(run, e, count, spread, speed, pct) {
   const p = run.player;
-  const raw = p.maxHp * pct / defenseMul(p.def);
+  const raw = p.maxHp * pct / defenseMul(p.def, run);
   const ang = Math.atan2(p.y - e.y, p.x - e.x);
   for (let i = 0; i < count; i++) {
     const a = ang + (i - (count - 1) / 2) * spread;
@@ -7295,6 +7347,7 @@ function startClones(run, b, clonePos, dur) {
   if (!b || b.dead || b.cloning > 0) return 0;
   const def = BOSSES[b.id]; if (!def) return 0;
   b.cloning = dur || 5.0; b.cloneT = 0; b.cloneShotT = 0.55;
+  b.cloneStartHp = b.hp;   // 41차: 분신술 파훼 기준 — 분신 시작 시점 진짜 체력 (이후 15%를 깎아야 소멸)
   b.clones = [];
   for (let k = 0; k < clonePos.length; k++) {
     const cp = clonePos[k];
@@ -7307,7 +7360,7 @@ function startClones(run, b, clonePos, dur) {
     };
     run.enemies.push(e); b.clones.push(e);
   }
-  if (!sleepState.active) run.banner = { text: '👯 분신술 — 진짜를 찾아라!', sub: '눈·오라가 황금빛인 쪽이 진짜 · 진짜를 타격하면 분신 전체 소멸', kind: 'boss', dur: 1.8 };
+  if (!sleepState.active) run.banner = { text: '👯 분신술 — 진짜를 찾아라!', sub: '눈·오라가 황금빛인 쪽이 진짜 · 진짜 체력 15%를 깎아야 분신 소멸', kind: 'boss', dur: 1.8 };
   run.camShake = Math.max(run.camShake || 0, 7);
   sfx('summon');
   return b.clones.length;
@@ -9310,7 +9363,11 @@ function hurtEnemy(run, e, dmg, ang, kb, tag, special) {
   if (edm !== 1) dmg *= edm;
   const d = Math.max(1, Math.round(dmg));
   e.hp -= d; e.flash = 0.14; run.damageDealt += d;
-  if (e.isBoss && e.cloning > 0) collapseClones(run, e);   // 17차: 분신술 — 진짜(본체)를 타격하면 분신 전체 소멸
+  /* 41차: 바알 분신술 — 1타 스침으로 즉시 파훼되지 않는다. 분신 시작 시점 진짜 체력에서 최대 체력의 15%를 깎아야 분신 소멸 */
+  if (e.isBoss && e.cloning > 0) {
+    const targetHp = Math.max(0, (e.cloneStartHp != null ? e.cloneStartHp : e.hp) - e.maxHp * 0.15);
+    if (e.hp <= targetHp) collapseClones(run, e);
+  }
   if (kb) { const k = e.isBoss ? kb * 0.12 : kb; e.kbx += Math.cos(ang) * k; e.kby += Math.sin(ang) * k; }
   addDamageText(run, e.x, e.y - e.r - 14, d, crit, specialHit);   // 29.1차: 4색 데미지 숫자 (크기 12/19 불변 · 콤마 · 극대 크리 '!')
   // 마법사 원소 공명 — 원소 스킬 적중/치명 시(내부 쿨타임 1.4초) 주변 적에게 연쇄 비전 폭발
@@ -23716,7 +23773,9 @@ function updateHud() {
   if (!run) return;
   const p = run.player;
   $('lvText').textContent = 'Lv.' + run.level;
-  $('heroChip').textContent = run.hero.name + (run.player.evo ? ' · 진화' : '') + (run.hero.id === 'elf' && run.player.elfStacks > 0 ? ' · 질풍 ×' + run.player.elfStacks : '');
+  /* 41차: 요정 질풍 스택 배지 잘림 수정 — ' · 질풍 ×N' → ' 🌪×N' · 질풍 스택이 있으면 진화 표식도 짧은 '✦'로 */
+  const elfStormN = (run.hero.id === 'elf' && run.player.elfStacks > 0) ? run.player.elfStacks : 0;
+  $('heroChip').textContent = run.hero.name + (run.player.evo ? (elfStormN ? '✦' : ' · 진화') : '') + (elfStormN ? ' 🌪×' + elfStormN : '');
   const hpPct = clamp(p.hp / p.maxHp, 0, 1);
   $('hpFill').style.width = (hpPct * 100).toFixed(1) + '%';
   $('hpFill').classList.toggle('low', hpPct < 0.3);
@@ -23724,21 +23783,33 @@ function updateHud() {
   $('xpFill').style.width = (clamp(run.xp / run.xpNext, 0, 1) * 100).toFixed(1) + '%';
   $('timer').textContent = fmtTime(run.time);
   const badge = $('bossBadge');
-  /* 38차: 불지옥 듀얼 보스 — 1마리면 기존 단일 체력바 그대로, 2마리일 때만 얇은 2줄(상단=주 보스 · 하단=보조) 미니 체력바 */
+  /* 38차: 불지옥 듀얼 보스 — 1마리면 기존 단일 체력바 그대로, 2마리일 때만 얇은 2줄(상단=주 보스 · 하단=보조) 미니 체력바
+     41차: 불지옥 보스 무제한 — 2~3마리는 각 줄 미니 HP 바 · 4마리 이상은 최대 3줄 + '+N' 배지로 화면 상단을 가리지 않는다 */
   const liveB = liveBossesOf(run);
   if (liveB.length) {
     const bPri = (run.boss && !run.boss.dead) ? run.boss : liveB[0];
-    const bSec = liveB.length > 1 ? (liveB[0] === bPri ? liveB[1] : liveB[0]) : null;
+    const shown = [bPri];
+    for (let i = 0; i < liveB.length && shown.length < BOSS_BAR_MAX_ROWS; i++) if (liveB[i] !== bPri) shown.push(liveB[i]);
+    const moreN = Math.max(0, liveB.length - BOSS_BAR_MAX_ROWS);
     badge.classList.remove('hidden');
-    badge.classList.toggle('dual', !!bSec);
-    $('bossName').textContent = bPri.name;
-    $('bossHpFill').style.width = (clamp(bPri.hp / bPri.maxHp, 0, 1) * 100).toFixed(1) + '%';
-    const row2 = $('boss2Row');
-    if (bSec) {
+    badge.classList.toggle('dual', liveB.length > 1);
+    $('bossName').textContent = shown[0].name;
+    $('bossHpFill').style.width = (clamp(shown[0].hp / shown[0].maxHp, 0, 1) * 100).toFixed(1) + '%';
+    const row2 = $('boss2Row'), row3 = $('boss3Row'), more = $('bossMore');
+    if (shown.length > 1) {
       row2.classList.remove('hidden');
-      $('boss2Name').textContent = bSec.name;
-      $('boss2HpFill').style.width = (clamp(bSec.hp / bSec.maxHp, 0, 1) * 100).toFixed(1) + '%';
+      $('boss2Name').textContent = shown[1].name;
+      $('boss2HpFill').style.width = (clamp(shown[1].hp / shown[1].maxHp, 0, 1) * 100).toFixed(1) + '%';
     } else row2.classList.add('hidden');
+    if (shown.length > 2) {
+      row3.classList.remove('hidden');
+      $('boss3Name').textContent = shown[2].name;
+      $('boss3HpFill').style.width = (clamp(shown[2].hp / shown[2].maxHp, 0, 1) * 100).toFixed(1) + '%';
+    } else row3.classList.add('hidden');
+    if (more) {
+      if (moreN > 0) { more.classList.remove('hidden'); more.textContent = '+' + moreN; }
+      else more.classList.add('hidden');
+    }
   } else { badge.classList.add('hidden'); badge.classList.remove('dual'); }
   const pb = $('potionBtn');
   $('potionCount').textContent = String(run.potions.count);
@@ -28385,6 +28456,10 @@ const BN_KING_URI = 'data:image/webp;base64,UklGRghRAABXRUJQVlA4IPxQAABw4ACdASrv
 const BN_SUIT_NAME = ['spade', 'heart', 'diamond', 'club'];
 const BN_PIP_ID = ['bnPipS', 'bnPipH', 'bnPipD', 'bnPipC'];
 const BN_PIP_SIZE = { 2: 42, 3: 38, 4: 38, 5: 36, 6: 33, 7: 32, 8: 32, 9: 30, 10: 30 };
+/* 41차: 미니·테이블 카드 좌상단 랭크/코너 핍을 코너 금박 필리그리에서 안쪽으로 — viewBox 100×145 기준 +5
+   (54px 테이블 카드 ≈ 2.7px · 32px 스퀴즈 미니 카드 ≈ 1.6px · 랭크 x·y +5 / 코너 핍 x +5 · y +2로 중앙 큰 핍과 간격 유지) */
+const BN_MINI_IDX_PAD = 5;
+const BN_MINI_PIP_PAD_Y = 2;
 const BN_PIP_LAYOUT = {
   2: [[100, 78], [100, 212]],
   3: [[100, 72], [100, 145], [100, 218]],
@@ -28540,8 +28615,8 @@ function bnFaceHtml(c, mode) {
     g += '<use href="#bnCnrTiny"/><use href="#bnCnrTiny" transform="translate(100 0) scale(-1 1)"/><use href="#bnCnrTiny" transform="translate(0 145) scale(1 -1)"/><use href="#bnCnrTiny" transform="translate(100 145) scale(-1 -1)"/>';
     g += bnPipUse(s, 50, 88, 50);
     const fill = bnIsRedSuit(s) ? 'url(#bnRubyTxt)' : 'url(#bnGldTxt)';
-    g += '<text x="8.6" y="35" font-family="Georgia, \'Times New Roman\', serif" font-weight="700" font-size="' + (rl.length > 1 ? 30 : 36) + '" fill="' + fill + '">' + rl + '</text>';
-    g += bnPipUse(s, rl.length > 1 ? 17.5 : 16, 51, 13);
+    g += '<text x="' + (8.6 + BN_MINI_IDX_PAD) + '" y="' + (35 + BN_MINI_IDX_PAD) + '" font-family="Georgia, \'Times New Roman\', serif" font-weight="700" font-size="' + (rl.length > 1 ? 30 : 36) + '" fill="' + fill + '">' + rl + '</text>';
+    g += bnPipUse(s, (rl.length > 1 ? 17.5 : 16) + BN_MINI_IDX_PAD, 51 + BN_MINI_PIP_PAD_Y, 13);
     g += '</svg>';
     out += g;
   }
@@ -29252,6 +29327,8 @@ const API = {
   /* 38차: 불지옥 듀얼 보스 API */
   updateBossSpawns: updateBossSpawns, liveBossesOf: liveBossesOf, liveBossById: liveBossById, isDualBossRun: isDualBossRun, separateDualBosses: separateDualBosses, dualBossOppAngle: dualBossOppAngle,
   DUAL_BOSS_MAX: DUAL_BOSS_MAX, DUAL_BOSS_MIN_SEP: DUAL_BOSS_MIN_SEP, DUAL_BOSS_OPP_JITTER: DUAL_BOSS_OPP_JITTER, DUAL_BOSS_STAGGER_MIN: DUAL_BOSS_STAGGER_MIN, DUAL_BOSS_STAGGER_RANGE: DUAL_BOSS_STAGGER_RANGE,
+  /* 41차 API: 불지옥 보스 무제한 · 스윗스팟 · 바알 분신 15% · UI 폴리시 */
+  BOSS_BAR_MAX_ROWS: BOSS_BAR_MAX_ROWS, isInfernoRun: isInfernoRun, healOnHitCapPct: healOnHitCapPct, spreadBossSpawnAngle: spreadBossSpawnAngle,
   hurtEnemy: hurtEnemy, killEnemy: killEnemy, usePotion: usePotion, checkClear: checkClear, continueRun: continueRun,
   startBossAttack: startBossAttack, resolveHazard: resolveHazard, buildHash: buildHash, queryEnemies: queryEnemies, nearestEnemy: nearestEnemy,
   exportCode: exportCode, importCode: importCode, validateSave: validateSave, normalizeSave: normalizeSave, defaultSave: defaultSave,
@@ -29601,7 +29678,7 @@ Object.assign(API, {
 Object.assign(API, {
   BN: BN, BN_PAY: BN_PAY, BN_PROB: BN_PROB, BN_SQ_OPEN: BN_SQ_OPEN, BN_SQ_RANGE: BN_SQ_RANGE, BN_SHOE_SIZE: BN_SHOE_SIZE, BN_CUT_MIN: BN_CUT_MIN,
   BN_DECKS: BN_DECKS, BN_SANDBOX_GOLD: BN_SANDBOX_GOLD, BN_VIP_DEALER_URI: BN_VIP_DEALER_URI, BN_VIP_STUDIO_URI: BN_VIP_STUDIO_URI, BN_CARD_BACK_URI: BN_CARD_BACK_URI, BN_VIP_LINES: BN_VIP_LINES, BN_CHIPS: BN_CHIPS,
-  BN_ACE_SPADE_URI: BN_ACE_SPADE_URI, BN_KING_URI: BN_KING_URI, BN_SUIT_NAME: BN_SUIT_NAME, BN_PIP_LAYOUT: BN_PIP_LAYOUT, BN_PIP_SIZE: BN_PIP_SIZE, BN_PIP_ID: BN_PIP_ID,
+  BN_ACE_SPADE_URI: BN_ACE_SPADE_URI, BN_KING_URI: BN_KING_URI, BN_SUIT_NAME: BN_SUIT_NAME, BN_PIP_LAYOUT: BN_PIP_LAYOUT, BN_PIP_SIZE: BN_PIP_SIZE, BN_PIP_ID: BN_PIP_ID, BN_MINI_IDX_PAD: BN_MINI_IDX_PAD, BN_MINI_PIP_PAD_Y: BN_MINI_PIP_PAD_Y,
   bnFaceHtml: bnFaceHtml, bnCardHtml: bnCardHtml, bnSqCardHtml: bnSqCardHtml, bnCardDefsSvg: bnCardDefsSvg, bnEnsureCardDefs: bnEnsureCardDefs, bnPipUse: bnPipUse,
   bnShuffleNew: bnShuffleNew, bnEvalPunto: bnEvalPunto, bnSettle: bnSettle, bnPushRoad: bnPushRoad, bnRemaining: bnRemaining,
   bnIsSandbox: bnIsSandbox, bnVipActive: bnVipActive, bnVipLineNow: bnVipLineNow, bnGold: bnGold,
