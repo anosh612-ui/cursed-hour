@@ -1494,7 +1494,7 @@ button{font-family:inherit;color:inherit}
 .pr-fs-prog{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#7a5a22,#e6c27a);width:0%;pointer-events:none}
 .pr-fs-dot{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;margin-left:-5.5px;transform:translateY(-50%);box-shadow:0 0 0 1.5px rgba(8,6,3,.92),0 0 8px rgba(0,0,0,.7);pointer-events:none}
 .pr-fs-dot.d0{background:#ffd76a}.pr-fs-dot.d1{background:#7be0a0}.pr-fs-dot.d2{background:#7cc4ff}.pr-fs-dot.d3{background:#c79bff}
-.pr-expand{position:absolute;right:8px;top:8px;z-index:5;min-height:30px;padding:0 10px;border-radius:999px;border:1px solid rgba(230,194,122,.5);background:rgba(16,12,5,.82);color:#ffe2a0;font-size:10.5px;font-weight:800;cursor:pointer}
+.pr-expand{position:absolute;right:8px;top:34px;z-index:5;min-height:30px;padding:0 10px;border-radius:999px;border:1px solid rgba(230,194,122,.5);background:rgba(16,12,5,.82);color:#ffe2a0;font-size:10.5px;font-weight:800;cursor:pointer}
 .pr-wrap.fs .pr-stage{position:fixed;inset:0;z-index:70;border-radius:0;border:0;box-shadow:none;background:#040302;animation:prFsIn .2s ease-out}
 .pr-wrap.fs .pr-canvas{height:100%;cursor:default}
 .pr-wrap.fs .pr-fsbar{padding-top:calc(var(--safe-t) + 10px)}
@@ -2070,6 +2070,10 @@ button{font-family:inherit;color:inherit}
 .pr-chip.cap{opacity:.34;filter:grayscale(.85);border-style:dashed}
 .pr-notice{position:fixed;left:50%;bottom:calc(var(--safe-b) + 96px);transform:translate(-50%,8px);z-index:95;max-width:86vw;padding:8px 15px;border-radius:11px;border:1px solid rgba(232,196,116,.78);background:linear-gradient(180deg,rgba(46,33,12,.97),rgba(18,13,5,.98));color:#ffe9b8;font-size:12.5px;font-weight:800;line-height:1.35;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 14px rgba(255,200,100,.16);opacity:0;pointer-events:none;transition:opacity .18s ease-out,transform .18s ease-out}
 .pr-notice.show{opacity:1;transform:translate(-50%,0)}
+/* 40차: 📸 사진판정 카메라 셔터 화이트 플래시 (정산 오버레이 위) */
+.pr-flash{position:fixed;inset:0;z-index:230;pointer-events:none;background:#fff;opacity:0}
+.pr-flash.go{animation:prFlashGo .45s ease-out forwards}
+@keyframes prFlashGo{0%{opacity:.86}55%{opacity:.38}100%{opacity:0}}
 
 /* ============ 39.3차 추가: 타이틀 하단 3버튼 — 장비·강화 = 암시장 동일 크기 · 왼쪽 묶음 · 저장 코드 오른쪽 끝 ============ */
 .title-foot{justify-content:flex-start;gap:7px;padding:0 2px}
@@ -15956,6 +15960,10 @@ const Sfx = (function () {
     raceGo: function () { tone(1175, 0.09, 'square', 0.11); tone(1568, 0.24, 'triangle', 0.14, null, 0.03); noise(0.26, 0.18, 1800, 320, 'bandpass', 0.01); tone(98, 0.24, 'sine', 0.16, 45, 0.01); },
     raceSpurt: function () { noise(0.24, 0.13, 800, 3000, 'bandpass'); tone(420, 0.18, 'sawtooth', 0.07, 1180); },
     raceStumble: function () { noise(0.16, 0.13, 420, 160, 'lowpass'); tone(190, 0.14, 'triangle', 0.07, 110); },
+    /* 40차: ⚡번개 가속 · 🐢저주 · 📸사진판정 셔터 */
+    raceBoost: function () { tone(1320, 0.07, 'square', 0.06, 2400); noise(0.16, 0.1, 3200, 7000, 'bandpass'); tone(660, 0.16, 'triangle', 0.07, 1320, 0.04); },
+    raceCurse: function () { tone(233, 0.26, 'sawtooth', 0.06, 110); tone(155, 0.34, 'sine', 0.08, 78, 0.06); noise(0.24, 0.06, 360, 120, 'lowpass', 0.04); },
+    racePhoto: function () { noise(0.035, 0.22, 2600, 5200, 'bandpass'); noise(0.05, 0.16, 1800, 3600, 'bandpass', 0.06); tone(2400, 0.04, 'square', 0.05); },
     raceWin: function () { tone(523, 0.11, 'triangle', 0.13); tone(659, 0.11, 'triangle', 0.13, null, 0.08); tone(784, 0.11, 'triangle', 0.13, null, 0.16); tone(1046, 0.36, 'triangle', 0.15, null, 0.24); tone(1318, 0.34, 'sine', 0.09, null, 0.33); noise(0.32, 0.06, 5000, 8000, 'bandpass', 0.26); },
     raceLose: function () { tone(392, 0.18, 'triangle', 0.1); tone(330, 0.2, 'triangle', 0.09, null, 0.13); tone(262, 0.34, 'triangle', 0.1, null, 0.28); },
 
@@ -26093,8 +26101,22 @@ const PR_DAILY_PROFIT_CAP = 1000000;  // 39.3차: 🏇 경주장 KST 하루 순�
 const PR_RACE_ZOOM = 0.85;            // 39.3차: 레이스 중 카메라 조금 줌아웃 (1.0 대기 → 0.85 레이스 · 조금 뒤에서 보는 느낌)
 const PR_DOT_COLORS = ['#ffd76a', '#7be0a0', '#7cc4ff', '#c79bff'];
 const PR_PX_PER_M = 12;
-const PR_START_PAD = 26;
+const PR_START_PAD = 34;              // 40차: 0m 출발선(일렬 출발 게이트 뒤) — 스프라이트가 왼쪽에 잘리지 않게 26→34
 const PR_CURVE_DT = 0.05;
+/* 40차: 🏇 리니지 버그베어 경주 대격변 — 출발 게이트 · 돌발 기믹 4종 · 실시간 중계 띠 · 사진판정 슬로모 */
+const PR_EVENT_KINDS = ['boost', 'trip', 'curse', 'berserk'];
+const PR_EVENT_MIN = 2, PR_EVENT_MAX = 4;
+const PR_ANN_PRIO = { countdown: 1, final: 2, boost: 3, trip: 3, curse: 3, berserk: 3, lead: 4, start: 5, photo: 6, finish: 7 };
+const PR_ANN_DUR = { start: 1.05, boost: 0.90, trip: 0.95, curse: 0.95, berserk: 0.95, lead: 0.85, final: 0.95, photo: 0.80, finish: 1.20 };
+const PR_TICKER_HOLD = 1.9;            // 중계 한 줄 최대 유지(레이스 초)
+const PR_TICKER_H = 22;                // 중계 띠 높이(월드 px)
+const PR_PHOTO_GAP = 0.42;             // 1·2위 샘플 골(finishT 차) ≤ 0.42초 → 사진판정 후보
+const PR_PHOTO_ZONE_M = 285;           // 결승 15m 전
+const PR_PHOTO_NEAR_M = 14;            // 285m 시점 1·2위 표시 간격 ≤ 14m
+const PR_SLOW_SCALE = 0.35;            // 슬로모 시각 시간 배속(0.35×)
+const PR_SLOW_WALL = 0.55;             // 슬로모 지속(벽시계 초)
+const PR_FLASH_DUR = 0.30;             // 캔버스 카메라 셔터 화이트 플래시(초)
+const PR_HEAT_START_M = 220;           // 선두 220m 통과 → 2층 관중·횃불 열기(heat) 상승
 const PR_TILE_ASPECT = 1024 / 576;
 const PR_LANE_FRAC = [0.505, 0.615, 0.738, 0.883];
 const PR_FRONT_FEET = 0.425;
@@ -26266,12 +26288,17 @@ const PR = {
   phase: 'idle', racers: [], cast: [], castAudit: null,
   t: 0, duration: 10, pick: -1, bet: 0, chipSel: 10000, bubble: null, result: null,
   events: [], fired: [], cheers: [], cheerTimer: 0, leaderIdx: -1, winnerIdx: 0,
+  annList: [], tickerSched: [], leads: [], photo: null, flashAt: 0, heat: 0, racerSX: [], ticker: null, lastTickerKey: '', tickerBoxWorld: null,
+  slow: { active: false, left: 0, scale: 0.35, frames: 0, wall: 0, raceAdv: 0 },
   rafId: 0, rafActive: false, lastTs: 0, paused: false,
   rng: Math.random, goldBefore: 0,
   cd: 0, cdStep: -1, fs: false, finAt: 0, raceNo: 0, sandboxRace: false, sandboxRaces: 0, sandboxGold: null,   // 36.1차: 카운트다운 · 전체화면 · 체험 골드(메모리 전용)
   dayKey: '', dayProfit: 0,   // 39.3차: ?test=1 경주장 KST 일일 순이익 추적(메모리 전용 — 실모드는 save.prDayKey/prDayProfit)
   zoom: 1,   // 39.3차: 경주 카메라 줌 (1=대기 화면 · PR_RACE_ZOOM=레이스 중 조금 줌아웃)
-  draws: { frames: 0, crowdSeen: {}, vipDraws: 0, cheerDraws: 0, cheerTexts: {}, weaponDraws: 0, vipCheerDraws: 0, torchDraws: 0, railDraws: 0, fxDraws: 0, confettiDraws: 0, rankDraws: 0, laneFxDraws: 0 }
+  draws: { frames: 0, crowdSeen: {}, vipDraws: 0, cheerDraws: 0, cheerTexts: {}, weaponDraws: 0, vipCheerDraws: 0, torchDraws: 0, railDraws: 0, fxDraws: 0, confettiDraws: 0, rankDraws: 0, laneFxDraws: 0,
+    spurtDraws: 0, dustDraws: 0, dustPuffDraws: 0, gateDraws: 0, gateOpenDraws: 0, gateBurstDraws: 0,
+    boostDraws: 0, tripDraws: 0, curseDraws: 0, berserkDraws: 0, photoBadgeDraws: 0, flashDraws: 0, tickerDraws: 0,
+    crowdHeatDraws: 0, crowdHopMax: 0, heatMax: 0, tickerChanges: 0 }
 };
 
 function prUnlocked(s) {
@@ -26384,9 +26411,29 @@ function prLayout(zoom) {
   };
 }
 function prLineupSlots(L) {
+  /* 40차: 🏇 일렬 출발선 — 4마리 모두 0m(PR_START_PAD)에 나란히, 레인만 다르다 (계단식 X 오프셋 제거) */
   const out = [];
-  for (let i = 0; i < 4; i++) out.push({ x: L.W * (0.15 + 0.215 * i), feetY: L.lanes[i].feet });
+  for (let i = 0; i < 4; i++) out.push({ x: PR_START_PAD, feetY: L.lanes[i].feet });
   return out;
+}
+function prResetDraws() {
+  return { frames: 0, crowdSeen: {}, vipDraws: 0, cheerDraws: 0, cheerTexts: {}, weaponDraws: 0, vipCheerDraws: 0, torchDraws: 0, railDraws: 0, fxDraws: 0, confettiDraws: 0, rankDraws: 0, laneFxDraws: 0,
+    spurtDraws: 0, dustDraws: 0, dustPuffDraws: 0, gateDraws: 0, gateOpenDraws: 0, gateBurstDraws: 0,
+    boostDraws: 0, tripDraws: 0, curseDraws: 0, berserkDraws: 0, photoBadgeDraws: 0, flashDraws: 0, tickerDraws: 0,
+    crowdHeatDraws: 0, crowdHopMax: 0, heatMax: 0, tickerChanges: 0 };
+}
+/* 40차: 📸 사진판정 카메라 셔터 — 정산 오버레이 위로 0.45초 화이트 플래시 (DOM 고정 레이어) */
+let prFlashTimer = 0;
+function prShutterFlash() {
+  if (typeof document === 'undefined' || !document.body) return false;
+  let el = document.getElementById('prFlash');
+  if (!el) { el = document.createElement('div'); el.id = 'prFlash'; el.className = 'pr-flash'; document.body.appendChild(el); }
+  el.classList.remove('go');
+  try { void el.offsetWidth; } catch (e) {}
+  el.classList.add('go');
+  clearTimeout(prFlashTimer);
+  prFlashTimer = setTimeout(function () { try { el.classList.remove('go'); } catch (e) {} }, 520);
+  return true;
 }
 function prEnsureCanvas() {
   const cv = (typeof document !== 'undefined') ? document.getElementById('prCanvas') : null;
@@ -26438,7 +26485,9 @@ function prBuildCurve(r, segs, rand) {
   const step = PR_CURVE_DT, T = r.finishT;
   const total = Math.ceil(T / step) + 2;
   const cum = new Array(total + 2); cum[0] = 0;
-  const ph = rand() * 6.283;
+  /* 40차: 곡선 위상을 주자별로 한 번만 고정 → 이벤트 보정 재빌드에도 곡선이 결정적으로 안정 */
+  if (r.cph == null) r.cph = ((typeof rand === 'function') ? rand() : Math.random()) * 6.283;
+  const ph = r.cph;
   for (let i = 1; i <= total + 1; i++) {
     const t = (i - 0.5) * step;
     let mul = 1 + 0.035 * Math.sin(t * 2.7 + ph) + 0.02 * Math.sin(t * 5.3 + ph * 2);
@@ -26529,6 +26578,61 @@ function prAuditCast() {
   }
   return out;
 }
+/* ── 40차: 실시간 중계 해설 — 예약 발언(PR.annList)을 시간순으로 줄 세운 방송 스케줄(PR.tickerSched) ──
+   각 줄은 최소 표시 시간(PR_ANN_DUR)을 보장받고, 다음 줄이 오면 교체된다. 📸사진판정·결승은 즉시 선점. (순수 함수) */
+function prBuildTickerSchedule(list, T0) {
+  const out = [];
+  let cur = 0;
+  for (let i = 0; i < list.length; i++) {
+    const e = list[i];
+    const dur = PR_ANN_DUR[e.kind] || 0.85;
+    const hard = (e.kind === 'photo' || e.kind === 'finish');
+    let t0;
+    if (hard) {
+      t0 = e.t;
+    } else {
+      t0 = Math.max(e.t, cur);
+      if (t0 - e.t > 1.0) t0 = e.t + 1.0;                       // 밀려도 최대 1초 지연
+      if (out.length && out[out.length - 1].t0 + 0.34 > t0) t0 = out[out.length - 1].t0 + 0.34;   // 직전 줄 최소 0.34초
+      if (out.length && (out[out.length - 1].kind === 'photo' || out[out.length - 1].kind === 'finish')) t0 = Math.max(t0, out[out.length - 1].t0 + 0.28);
+    }
+    out.push({ t0: Math.max(0, t0), t1: T0 + 2, t: e.t, kind: e.kind, text: e.text, racer: e.racer });
+    cur = Math.max(0, t0) + dur;
+  }
+  for (let i = 0; i < out.length - 1; i++) out[i].t1 = out[i + 1].t0;
+  return out;
+}
+function prTickerAt(t) {
+  const list = (PR.tickerSched && PR.tickerSched.length) ? PR.tickerSched : [];
+  let hit = null;
+  for (let i = 0; i < list.length; i++) {
+    const e = list[i];
+    if (t + 1e-9 >= e.t0 && t < e.t1 - 1e-9) { hit = e; break; }
+  }
+  if (!hit && list.length && t >= list[list.length - 1].t0) hit = list[list.length - 1];
+  if (!hit) return null;
+  return { text: hit.text, kind: hit.kind, t: hit.t, t0: hit.t0, racer: hit.racer, age: Math.max(0, t - hit.t0) };
+}
+/* 1위 교체(역전) 타임라인 — raw 곡선 기준(표시 순위와 동일) · t >= 0.6초 구간만 */
+function prLeaderChanges() {
+  const out = [];
+  let prev = -1;
+  for (let tt = 0.10; tt <= PR.duration + 1e-9; tt += 0.05) {
+    let bi = 0, bv = -1;
+    for (let i = 0; i < PR.racers.length; i++) {
+      const v = prCurveRaw(PR.racers[i], tt);
+      if (v > bv + 1e-9) { bv = v; bi = i; }
+    }
+    if (prev >= 0 && bi !== prev && tt >= 0.6) out.push({ t: Math.round((tt - 0.05) * 1000) / 1000, racer: bi, prev: prev });
+    prev = bi;
+  }
+  return out;
+}
+function prCurveAtCurve(r, c, tt) {
+  const f = Math.min(r.finishT, Math.max(0, tt)) / PR_CURVE_DT; const k = Math.floor(f), fr = f - k;
+  const a = c[k] || 0, b = (c[k + 1] != null) ? c[k + 1] : PR_M;
+  return a + (b - a) * fr;
+}
 function prNewRace(seed) {
   prStop();
   PR.rng = (seed != null) ? mulberry32((seed >>> 0) || 1) : Math.random;
@@ -26538,7 +26642,7 @@ function prNewRace(seed) {
   PR.racers = [];
   for (let i = 0; i < ids.length; i++) {
     const p = PETS[ids[i]];
-    PR.racers.push({ idx: i, id: ids[i], name: p.name, sprite: p.sprite, cond: prRollCond(rand), odds: 0, place: 0, finishT: 0, curve: null, segs: [], strength: 0, winProb: 0 });
+    PR.racers.push({ idx: i, id: ids[i], name: p.name, sprite: p.sprite, cond: prRollCond(rand), odds: 0, place: 0, finishT: 0, curve: null, segs: [], strength: 0, winProb: 0, cph: rand() * 6.283 });
   }
   prCalcOdds(PR.racers);
   const order = prSampleRanking(PR.racers, rand);
@@ -26546,55 +26650,160 @@ function prNewRace(seed) {
   const T0 = 9.2 + rand() * 1.1;
   let tAcc = T0;
   for (let k = 0; k < order.length; k++) {
+    /* 40차: 1·2위 골 간격을 0.12~0.67초로 넓혀 '접전(≤0.42초)=사진판정' 과 '여유 있는 우승' 이 섞이게 */
     if (k === 0) PR.racers[order[k]].finishT = T0;
-    else { tAcc += 0.10 + rand() * 0.20; PR.racers[order[k]].finishT = tAcc; }
+    else { tAcc += (k === 1 ? (0.12 + rand() * 0.55) : (0.10 + rand() * 0.22)); PR.racers[order[k]].finishT = tAcc; }
   }
   PR.duration = T0;
   PR.winnerIdx = order[0];
-  PR.events = [];
+
+  /* ── 40차: 돌발 기믹 2~4개 사전 생성 (결정적) — 배율은 prBuildCurve 정규화가 흡수해 place·finishT 100% 보존 ── */
   const segsByIdx = [[], [], [], []];
-  const idxs = [0, 1, 2, 3];
-  for (let i = idxs.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); const tmp = idxs[i]; idxs[i] = idxs[j]; idxs[j] = tmp; }
-  const stumbleRacers = idxs.slice(0, 2);
-  for (let k = 0; k < stumbleRacers.length; k++) {
-    const ri = stumbleRacers[k], r = PR.racers[ri], T = r.finishT;
-    const t0 = T * (0.16 + rand() * 0.58);
-    segsByIdx[ri].push({ kind: 'stumble', t0: t0, t1: t0 + 0.65, mul: 0.5, racer: ri });
-    PR.events.push({ t: t0, kind: 'stumble', text: '삐끗! ' + r.name, racer: ri });
-  }
   const nonWin = order.slice(1);
-  const surgeRi = nonWin[Math.floor(rand() * nonWin.length)];
-  {
-    const r = PR.racers[surgeRi], T = r.finishT;
-    const t0 = T * (0.36 + rand() * 0.14);
-    segsByIdx[surgeRi].push({ kind: 'surge', t0: t0, t1: t0 + 1.15, mul: 1.34, racer: surgeRi });
-    PR.events.push({ t: t0, kind: 'surge', text: '역전 스퍼트! ' + r.name, racer: surgeRi });
+  const boostRi = nonWin[Math.floor(rand() * nonWin.length)];
+  const tripPool = [0, 1, 2, 3].filter(function (x) { return x !== boostRi; });
+  const tripRi = tripPool[Math.floor(rand() * tripPool.length)];
+  const boostT0 = T0 * (0.12 + rand() * 0.16);
+  const boostDur = 0.72 + rand() * 0.24;
+  const tripT0 = T0 * (0.30 + rand() * 0.22);
+  const tripDur = 0.55 + rand() * 0.16;
+  let curseT0 = T0 * (0.34 + rand() * 0.12);
+  const curseDur = 0.68 + rand() * 0.22;
+  const wantBerserk = rand() < 0.65;
+  const berserkRi = nonWin[Math.floor(rand() * nonWin.length)];
+  const berserkMul = 1.36 + rand() * 0.12;
+  let boostMul = 1.30 + rand() * 0.14, tripMul = 0.48 + rand() * 0.10, curseMul = 0.62 + rand() * 0.10;
+
+  const addSeg = function (kind, ri, t0, dur, mul) {
+    const r = PR.racers[ri]; if (!r) return null;
+    const t1 = Math.min(r.finishT, t0 + dur);
+    if (!(t1 > t0 + 0.06)) return null;
+    segsByIdx[ri].push({ kind: kind, t0: t0, t1: t1, mul: mul, racer: ri });
+    return { t: t0, t1: t1, dur: t1 - t0, kind: kind, racer: ri, mul: mul };
+  };
+  const textFor = function (kind, ri) {
+    const nm = PR.racers[ri].name, no = ri + 1;
+    if (kind === 'boost') return '⚡ ' + no + '번 ' + nm + ' 번개 가속!!';
+    if (kind === 'trip') return '어어?! ' + no + '번 ' + nm + ' 돌부리에 걸렸습니다!';
+    if (kind === 'curse') return '🐢 선두 ' + nm + '에 저주가 내려집니다!';
+    if (kind === 'berserk') return '🔥 ' + no + '번 ' + nm + ' 막판 광폭 스퍼트!!';
+    return '';
+  };
+  const curvesNow = function () { return [0, 1, 2, 3].map(function (i) { return prBuildCurve(PR.racers[i], segsByIdx[i], null); }); };
+  const leaderOfCurves = function (curves, tt) {
+    let bi = 0, bv = -1;
+    for (let i = 0; i < curves.length; i++) {
+      const v = prCurveAtCurve(PR.racers[i], curves[i], tt);
+      if (v > bv + 1e-9) { bv = v; bi = i; }
+    }
+    return bi;
+  };
+  const timeToM = function (curves, m) {
+    let lo = 0, hi = PR.duration;
+    for (let it = 0; it < 30; it++) {
+      const mid = (lo + hi) / 2;
+      let mx = 0;
+      for (let i = 0; i < curves.length; i++) { const v = prCurveAtCurve(PR.racers[i], curves[i], mid); if (v > mx) mx = v; }
+      if (mx < m) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2;
+  };
+  const applyPlan = function (bRi, bT0, bDur) {
+    for (let i = 0; i < 4; i++) segsByIdx[i].length = 0;
+    const evs = [];
+    let ev = addSeg('boost', (bRi == null ? boostRi : bRi), (bT0 == null ? boostT0 : bT0), (bDur == null ? boostDur : bDur), boostMul); if (ev) evs.push(ev);
+    ev = addSeg('trip', tripRi, tripT0, tripDur, tripMul); if (ev) evs.push(ev);
+    /* 🐢 저주: 그 시점의 선두에게 (앞선 두 기믹을 반영한 임시 곡선에서 선두 확인) */
+    let cv = curvesNow();
+    const curRi = leaderOfCurves(cv, curseT0);
+    ev = addSeg('curse', curRi, curseT0, curseDur, curseMul); if (ev) evs.push(ev);
+    /* 🔥 막판 광폭 스퍼트: 후반 200m~결승 (비우승 추격자) */
+    if (wantBerserk) {
+      cv = curvesNow();
+      const t200 = timeToM(cv, 200);
+      ev = addSeg('berserk', berserkRi, t200, Math.max(0.2, PR.racers[berserkRi].finishT - t200), berserkMul);
+      if (ev) evs.push(ev);
+    }
+    for (let i = 0; i < PR.racers.length; i++) {
+      const r = PR.racers[i]; r.segs = segsByIdx[i].slice(); r.curve = prBuildCurve(r, r.segs, null);
+    }
+    evs.sort(function (a, b) { return a.t - b.t; });
+    PR.events = evs;
+    return evs;
+  };
+  applyPlan();
+  PR.leads = prLeaderChanges();
+  /* 역전 드라마 보정: 시드 레이스에서 1위 교체가 없으면 추격자(2위) 번개 가속 + 선두 저주를 단계적으로 강화 (이벤트 수·종류 그대로) */
+  let rBoostRi = boostRi, rBoostT0 = boostT0, rBoostDur = boostDur;
+  for (let attempt = 0; attempt < 3 && PR.leads.length === 0; attempt++) {
+    rBoostRi = order[1]; rBoostT0 = T0 * [0.20, 0.16, 0.13][attempt]; rBoostDur = [0.95, 1.10, 1.25][attempt];
+    boostMul = [1.46, 1.56, 1.66][attempt];
+    curseMul = [0.56, 0.50, 0.46][attempt];
+    tripMul = [0.46, 0.44, 0.42][attempt];
+    if (attempt >= 1) curseT0 = T0 * [0.30, 0.26, 0.24][attempt];
+    applyPlan(rBoostRi, rBoostT0, rBoostDur);
+    PR.leads = prLeaderChanges();
   }
-  for (let i = 0; i < PR.racers.length; i++) {
-    const r = PR.racers[i]; r.segs = segsByIdx[i].slice(); r.curve = prBuildCurve(r, r.segs, rand);
+  /* 🐢 저주 대상 재확정: 최종 곡선에서 그 시점의 실제 선두가 다르면 저주를 선두에게 옮기고 재빌드 (≤3회) */
+  for (let fix = 0; fix < 3; fix++) {
+    const ce = PR.events.find(function (e) { return e.kind === 'curse'; });
+    if (!ce) break;
+    const curL = prLeaderIdxAt(ce.t);
+    if (curL === ce.racer) break;
+    const ceDur = ce.t1 - ce.t;
+    segsByIdx[ce.racer] = segsByIdx[ce.racer].filter(function (sg) { return sg.kind !== 'curse'; });
+    segsByIdx[curL].push({ kind: 'curse', t0: ce.t, t1: Math.min(PR.racers[curL].finishT, ce.t + ceDur), mul: ce.mul, racer: curL });
+    ce.racer = curL; ce.t1 = Math.min(PR.racers[curL].finishT, ce.t + ceDur); ce.dur = ce.t1 - ce.t;
+    for (let i = 0; i < PR.racers.length; i++) { const r = PR.racers[i]; r.segs = segsByIdx[i].slice(); r.curve = prBuildCurve(r, r.segs, null); }
   }
-  let t250 = PR.duration * 0.8;
-  for (let tt = 0; tt <= PR.duration + 1e-9; tt += 0.05) {
-    let mx = 0; for (let i = 0; i < PR.racers.length; i++) { const v = prCurveRaw(PR.racers[i], tt); if (v > mx) mx = v; }
-    if (mx >= 250) { t250 = tt; break; }
+  PR.leads = prLeaderChanges();
+  /* 저주 재확정으로 역전이 사라졌다면 한 번 더 추격자 번개 가속 강화 */
+  if (PR.leads.length === 0) {
+    rBoostRi = order[1]; rBoostT0 = T0 * 0.14; rBoostDur = 1.2; boostMul = 1.68; curseMul = Math.min(curseMul, 0.5);
+    applyPlan(rBoostRi, rBoostT0, rBoostDur);
+    PR.leads = prLeaderChanges();
   }
-  const finalRacers = [order[0]];
-  const otherPool = order.slice(1).filter(function (x) { return x !== surgeRi; });
-  finalRacers.push(otherPool.length ? otherPool[Math.floor(rand() * otherPool.length)] : order[1]);
-  for (let k = 0; k < finalRacers.length; k++) {
-    const ri = finalRacers[k], r = PR.racers[ri];
-    r.segs.push({ kind: 'final', t0: t250, t1: Math.min(r.finishT, t250 + 1.15), mul: 1.38, racer: ri });
-    r.curve = prBuildCurve(r, r.segs, rand);
-    PR.events.push({ t: t250, kind: 'final', text: '마지막 50m 스퍼트! ' + r.name, racer: ri });
+  for (let k = 0; k < PR.events.length; k++) PR.events[k].text = textFor(PR.events[k].kind, PR.events[k].racer);
+
+  /* ── 40차: 실시간 중계 해설 예약 목록 (출발 → 기믹 → 역전 → 막판 → 사진판정 → 결승) ── */
+  PR.annList = [];
+  const pushAnn = function (t, kind, text, racer) { PR.annList.push({ t: Math.max(0, Math.min(T0, t)), kind: kind, text: text, racer: (racer == null ? -1 : racer) }); };
+  pushAnn(0, 'start', '출발! 4마리 일제히 게이트 돌파!', -1);
+  for (let k = 0; k < PR.events.length; k++) { const e = PR.events[k]; pushAnn(e.t, e.kind, e.text, e.racer); }
+  for (let k = 0; k < PR.leads.length; k++) { const lc = PR.leads[k]; pushAnn(lc.t, 'lead', '역전!! ' + (lc.racer + 1) + '번 ' + PR.racers[lc.racer].name + ' 1위 탈환!!', lc.racer); }
+  const allCurves = [0, 1, 2, 3].map(function (i) { return PR.racers[i].curve; });
+  const t250 = timeToM(allCurves, 250);
+  pushAnn(t250, 'final', '결승선 코앞!! 끝까지 모릅니다!', -1);
+
+  /* ── 40차: 📸 사진판정 후보 — 1·2위 골 ≤ 0.42초 && 285m 시점 표시 간격 ≤ 14m ── */
+  const gapT = PR.racers[order[1]].finishT - PR.racers[order[0]].finishT;
+  let gapM = 999, t285 = T0;
+  for (let tt = 0; tt <= T0 + 1e-9; tt += 0.05) {
+    const raw = []; for (let i = 0; i < PR.racers.length; i++) raw.push(prCurveRaw(PR.racers[i], tt));
+    let lead = 0; for (let i = 0; i < raw.length; i++) if (raw[i] > lead) lead = raw[i];
+    if (lead >= PR_PHOTO_ZONE_M) {
+      let second = 0;
+      for (let i = 0; i < raw.length; i++) { const disp = lead - (lead - raw[i]) * PR_RUBBER_K; if (disp < lead - 1e-6 && disp > second) second = disp; }
+      gapM = lead - second; t285 = tt; break;
+    }
   }
-  PR.events.sort(function (a, b) { return a.t - b.t; });
+  const photoOk = (gapT <= PR_PHOTO_GAP + 1e-9) && (gapM <= PR_PHOTO_NEAR_M + 1e-9);
+  const pt0 = Math.max(0, T0 - PR_SLOW_WALL * PR_SLOW_SCALE);
+  PR.photo = { eligible: photoOk, gapT: gapT, gapM: gapM, t285: t285, t0: photoOk ? pt0 : T0, fired: false, firedAt: 0 };
+  if (photoOk) pushAnn(PR.photo.t0, 'photo', '📸 초접전!! 사진판정 갑니다!!', -1);
+  pushAnn(T0, 'finish', '결승!! ' + (order[0] + 1) + '번 ' + PR.racers[order[0]].name + ' 1위 우승!', order[0]);
+  PR.annList.sort(function (a, b) { return a.t - b.t || ((PR_ANN_PRIO[b.kind] || 0) - (PR_ANN_PRIO[a.kind] || 0)); });
+  PR.tickerSched = prBuildTickerSchedule(PR.annList, T0);
+
   PR.cast = prBuildCast(ids, rand);
   PR.castAudit = prAuditCast();
   PR.phase = 'idle'; PR.t = 0; PR.camPx = 0; PR.pick = -1; PR.bet = 0; PR.bubble = null; PR.result = null;
   PR.fired = []; PR.cheers = []; PR.cheerTimer = 0; PR.leaderIdx = -1; PR.paused = false;
   PR.fs = false; PR.cd = 0; PR.cdStep = -1; PR.finAt = 0; PR.sandboxRace = false;   // 36.1차: 다시 달리기 → 베팅 화면(인라인)으로 복귀
   PR.zoom = 1;   // 39.3차: 다시 달리기 → 줌 1.0(인라인 대기 화면)
-  PR.draws = { frames: 0, crowdSeen: {}, vipDraws: 0, cheerDraws: 0, cheerTexts: {}, weaponDraws: 0, vipCheerDraws: 0, torchDraws: 0, railDraws: 0, fxDraws: 0, confettiDraws: 0, rankDraws: 0, laneFxDraws: 0 };
+  PR.slow = { active: false, left: 0, scale: PR_SLOW_SCALE, frames: 0, wall: 0, raceAdv: 0 };
+  PR.flashAt = 0; PR.heat = 0; PR.ticker = null; PR.lastTickerKey = ''; PR.tickerBoxWorld = null; PR.racerSX = [];
+  PR.draws = prResetDraws();
   return true;
 }
 function prAllLineCount() {
@@ -26732,7 +26941,9 @@ function prStart() {
   PR.phase = 'countdown'; PR.cd = 0; PR.cdStep = -1; PR.finAt = 0; PR.fs = false;   // 39.3차: 화면 전환(전체화면) 없이 지금 경주장 화면에서 바로 인라인 출발 (전체화면은 ⛶ 버튼으로만)
   PR.zoom = 1;   // 39.3차: 출발과 함께 1.0 → PR_RACE_ZOOM 로 부드럽게 줌아웃
   PR.t = 0; PR.camPx = 0; PR.result = null; PR.fired = []; PR.cheers = []; PR.leaderIdx = -1; PR.cheerTimer = 0;
-  PR.draws = { frames: 0, crowdSeen: {}, vipDraws: 0, cheerDraws: 0, cheerTexts: {}, weaponDraws: 0, vipCheerDraws: 0, torchDraws: 0, railDraws: 0, fxDraws: 0, confettiDraws: 0, rankDraws: 0, laneFxDraws: 0 };
+  PR.draws = prResetDraws();
+  PR.slow = { active: false, left: 0, scale: PR_SLOW_SCALE, frames: 0, wall: 0, raceAdv: 0 }; PR.flashAt = 0; PR.heat = 0; PR.lastTickerKey = ''; PR.ticker = null;
+  if (PR.photo) { PR.photo.fired = false; PR.photo.firedAt = 0; }
   PR.bubble = null; PR.paused = false;
   if (!sbx) persistSave();
   renderMarket();
@@ -26762,7 +26973,10 @@ function prFinish() {
   if (PR.phase !== 'racing') return;
   PR.phase = 'finished'; PR.t = PR.duration; PR.paused = false;
   prStop();
+  PR.slow.active = false;   // 40차: 슬로모 종료
   PR.finAt = prNow();   // 36.1차: 결승 테이프 끊김 + 황금 색종이 애니메이션 기준 시각
+  /* 40차: 📸 사진판정 — 결승 테이프가 끊기는 정확한 순간 카메라 셔터 화이트 플래시 */
+  if (PR.photo && PR.photo.eligible && PR.photo.fired) { PR.flashAt = PR.finAt; prShutterFlash(); }
   let winner = null;
   for (let i = 0; i < PR.racers.length; i++) if (PR.racers[i].place === 1) winner = PR.racers[i];
   if (!winner) winner = PR.racers[PR.winnerIdx] || PR.racers[0];
@@ -26811,6 +27025,7 @@ function prSeek(meters) {
   }
   PR.t = Math.min(PR.duration, (lo + hi) / 2);
   PR.leaderIdx = prLeaderIdxAt(PR.t);
+  if (PR.photo && PR.photo.eligible && PR.t >= PR.photo.t0) PR.photo.fired = true;   // 40차: 시크 시 사진판정 배지 동기화
   prSeedCheers(PR.t);
   prDrawFrame();
   return true;
@@ -26849,7 +27064,7 @@ function prSpawnCheer(t) {
     }
   }
 }
-function prUpdate(dt) {
+function prUpdate(dt) {   // 40차: dt = 레이스 시간(슬로모 중에는 0.35×로 스케일된 값이 들어온다)
   if (PR.phase !== 'racing') return;
   const prev = PR.t;
   PR.t = Math.min(PR.duration, PR.t + dt);
@@ -26857,21 +27072,26 @@ function prUpdate(dt) {
   for (let i = 0; i < PR.events.length; i++) {
     const e = PR.events[i];
     if (e.t > prev && e.t <= nt) {
-      PR.fired.push({ t: e.t, kind: e.kind, text: e.text });
-      if (typeof sfx === 'function') {   // 36.1차: 스퍼트/삐끗 사운드 (sfx 가 음소거 설정 자동 존중)
-        if (e.kind === 'stumble') sfx('raceStumble');
-        else if (e.kind === 'surge' || e.kind === 'final') sfx('raceSpurt');
+      PR.fired.push({ t: e.t, kind: e.kind, text: e.text, racer: e.racer });
+      if (typeof sfx === 'function') {   // 40차: 기믹별 효과음 (sfx 가 음소거 설정 자동 존중)
+        if (e.kind === 'trip') sfx('raceStumble');
+        else if (e.kind === 'curse') sfx('raceCurse');
+        else if (e.kind === 'boost') sfx('raceBoost');
+        else if (e.kind === 'berserk') sfx('raceSpurt');
       }
     }
   }
-  const li = prLeaderIdxAt(nt);
-  if (PR.leaderIdx >= 0 && li !== PR.leaderIdx && nt > 0.4) {
-    const ev = { t: nt, kind: 'overtake', text: '역전!! ' + PR.racers[li].name + ' 선두 등장!', racer: li };
-    PR.events.push(ev); PR.fired.push({ t: nt, kind: 'overtake', text: ev.text });
+  /* 40차: 📸 사진판정 슬로모 진입 — 결승 직전(≈0.19초 레이스 시간)부터 0.55초 벽시계 동안 0.35× */
+  const ph = PR.photo;
+  if (ph && ph.eligible && !ph.fired && nt >= ph.t0) {
+    ph.fired = true; ph.firedAt = nt;
+    /* 슬로모는 결승 테이프를 끊는 순간까지 정확히 이어지도록 남은 레이스 시간 ÷ 0.35 = 벽시계 한도 (정상 0.55초) */
+    PR.slow.active = true; PR.slow.left = Math.max(0.05, (PR.duration - nt) / PR_SLOW_SCALE);
+    if (typeof sfx === 'function') sfx('racePhoto');
   }
-  PR.leaderIdx = li;
+  PR.leaderIdx = prLeaderIdxAt(nt);
   PR.cheerTimer -= dt;
-  if (PR.cheerTimer <= 0) { PR.cheerTimer = 0.16 + Math.random() * 0.16; prSpawnCheer(nt); }
+  if (PR.cheerTimer <= 0) { PR.cheerTimer = 0.11 + Math.random() * 0.13; prSpawnCheer(nt); }
   for (let i = PR.cheers.length - 1; i >= 0; i--) if (nt - PR.cheers[i].t0 > PR.cheers[i].dur) PR.cheers.splice(i, 1);
   if (PR.t >= PR.duration) prFinish();
 }
@@ -26907,7 +27127,14 @@ function prFrame(ts) {
   if (PR.phase === 'countdown') {
     prUpdateCountdown(dt); prDrawFrame(); PR.draws.frames++;
   } else if (PR.phase === 'racing') {
-    prUpdate(dt);
+    /* 40차: 📸 사진판정 슬로모 — 벽시계 dt 로 남은 슬로모 시간을 줄이고, 레이스 진행은 0.35× 로 느리게 */
+    let rdt = dt;
+    if (PR.slow.active) {
+      PR.slow.left -= dt; PR.slow.wall += dt; PR.slow.frames++;
+      rdt = dt * PR.slow.scale; PR.slow.raceAdv += rdt;
+      if (PR.slow.left <= 0.0001) { PR.slow.left = 0; PR.slow.active = false; }
+    }
+    prUpdate(rdt);
     if (PR.phase === 'racing') { prDrawFrame(); PR.draws.frames++; }
     else return;   // prFinish → renderMarket → prAfterRender 가 결승 색종이용 rAF를 새로 걸었다(중복 예약 방지)
   } else {   // finished: 결승 황금 색종이 애니메이션(약 2.6초)만 그린다
@@ -26946,7 +27173,8 @@ function prSpeech(c, sx, headY, text, opts) {
   const lh = Math.round(fs * 1.34), bh = lines.length * lh + 9;
   let bx = clamp(sx - bw / 2, 4, (PR.vw || 340) - bw - 4);
   let by = headY - bh - 9;
-  if (by < 4) by = 4;
+  const minTop = (o.minTop != null) ? o.minTop : 4;   // 40차: 중계 띠 아래로 말풍선 최소 y 제한
+  if (by < minTop) by = minTop;
   const fill = o.fill || 'rgba(24,16,4,.95)', border = o.border || '#e6c27a';
   c.beginPath();
   c.moveTo(clamp(sx, bx + 8, bx + bw - 8) - 5, by + bh - 0.5);
@@ -26963,12 +27191,12 @@ function prSpeech(c, sx, headY, text, opts) {
   c.restore();
   return { x: bx, y: by, w: bw, h: bh };
 }
-function prNameTag(c, sx, bottomY, text, color, bg) {
+function prNameTag(c, sx, bottomY, text, color, bg, anchorLeft) {
   c.save();
   c.font = '800 8px -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
   const tw = c.measureText(text).width;
   const bw = Math.min(92, Math.ceil(tw + 8)), bh = 11;
-  let bx = clamp(sx - bw / 2, 2, (PR.vw || 340) - bw - 2);
+  let bx = anchorLeft ? clamp(sx, 2, (PR.vw || 340) - bw - 2) : clamp(sx - bw / 2, 2, (PR.vw || 340) - bw - 2);
   const by = bottomY - bh;
   prRRect(c, bx, by, bw, bh, 4);
   c.fillStyle = bg; c.fill();
@@ -27005,6 +27233,49 @@ function prActiveEventAt(t) {
   }
   return ev;
 }
+/* 40차: 실시간 중계 해설 띠 — 상단 한 줄(거리·진행바 + 골드 해설) · 월드 좌표계 */
+function prTickerBarGeom(W) {
+  const fsOn = prFsOn();
+  return { x: 6, y: fsOn ? 64 : 6, w: Math.max(160, W - 12), h: PR_TICKER_H };
+}
+function prDrawTickerBar(c, W, t, leadM, tk, cdOn) {
+  const g = prTickerBarGeom(W);
+  const km = Math.min(PR_M, Math.round(leadM || 0));
+  c.save();
+  prRRect(c, g.x, g.y, g.w, g.h, 6);
+  const bg = c.createLinearGradient(0, g.y, 0, g.y + g.h);
+  bg.addColorStop(0, 'rgba(36,25,9,.94)'); bg.addColorStop(1, 'rgba(9,7,3,.94)');
+  c.fillStyle = bg; c.fill();
+  c.strokeStyle = 'rgba(230,194,122,.62)'; c.lineWidth = 1; c.stroke();
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  c.fillStyle = '#ffe2a0'; c.font = '800 9px -apple-system, "Apple SD Gothic Neo", sans-serif';
+  c.fillText('🏇 ' + km + 'm / ' + PR_M + 'm', g.x + 6, g.y + 14);
+  c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(g.x + 6, g.y + 17.5, 68, 2.5);
+  c.fillStyle = '#e6c27a'; c.fillRect(g.x + 6, g.y + 17.5, Math.max(1, 68 * km / PR_M), 2.5);
+  c.fillStyle = 'rgba(230,194,122,.35)'; c.fillRect(g.x + 80, g.y + 4, 1, g.h - 8);
+  const tx0 = g.x + 86, tw = g.w - 92;
+  const text = cdOn ? '🏁 출발 준비… 3 · 2 · 1' : (tk.text || '');
+  const kind = cdOn ? 'countdown' : tk.kind;
+  const age = cdOn ? 1 : (tk.age || 0);
+  const al = clamp(age / 0.16, 0, 1);
+  const col = kind === 'trip' ? '#ffb4a0' : kind === 'boost' ? '#a8e6ff' : kind === 'curse' ? '#d9bcff'
+    : kind === 'berserk' ? '#ffd27a' : kind === 'photo' ? '#ffe9a8' : kind === 'finish' ? '#ffe27a' : '#fff3d0';
+  c.globalAlpha = 0.25 + 0.75 * al;
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = '800 10.5px -apple-system, "Apple SD Gothic Neo", sans-serif';
+  c.fillStyle = col;
+  c.fillText(text, tx0 + tw / 2 + (1 - al) * 8, g.y + g.h / 2 + 0.5, tw);
+  c.restore();
+  PR.draws.tickerDraws = (PR.draws.tickerDraws | 0) + 1;
+  const key = kind + '|' + text;
+  if (key !== PR.lastTickerKey) {
+    PR.lastTickerKey = key;
+    PR.draws.tickerChanges = (PR.draws.tickerChanges | 0) + 1;
+    PR.ticker = { text: text, kind: kind, t: (cdOn ? 0 : tk.t) };
+  }
+  PR.tickerBoxWorld = g;
+  return g;
+}
 function prUpdateFsBar(compM) {
   if (typeof document === 'undefined' || !document.getElementById) return;
   const bar = document.getElementById('prFsBar'); if (!bar) return;
@@ -27040,12 +27311,17 @@ function prDrawFrame() {
   const racing = (PR.phase === 'racing' || PR.phase === 'finished' || cdOn) && PR.racers.length > 0;
   const t = cdOn ? 0 : PR.t;
   const animT = (PR.phase === 'racing' || cdOn) ? t : (prNow() / 1000);   // 36.1차: 횃불·레일 셔머(대기/정산에서도 살아 있게)
-  let compM = null, camPx = 0;
+  let compM = null, camPx = 0, leadM = 0;
   if (racing) {
     compM = prPositionsAt(t);
-    let lead = 0; for (let i = 0; i < compM.length; i++) if (compM[i] > lead) lead = compM[i];
-    camPx = Math.max(0, PR_START_PAD + lead * PR_PX_PER_M - PR_CAM_ANCHOR * W);
+    for (let i = 0; i < compM.length; i++) if (compM[i] > leadM) leadM = compM[i];
+    camPx = Math.max(0, PR_START_PAD + leadM * PR_PX_PER_M - PR_CAM_ANCHOR * W);
   }
+  const moving = (PR.phase === 'racing' || PR.phase === 'finished') && PR.racers.length > 0;
+  /* 40차: 선두 220m 통과 → 2층 관중·횃불 열기(heat) 상승 */
+  const heat = moving ? clamp((leadM - PR_HEAT_START_M) / 60, 0, 1) : 0;
+  PR.heat = heat;
+  if (heat > 0) { PR.draws.crowdHeatDraws = (PR.draws.crowdHeatDraws | 0) + 1; if (heat > (PR.draws.heatMax || 0)) PR.draws.heatMax = heat; }
   PR.camPx = camPx;
 
   /* 1) 아레나 심리스 스트립 배경 — 36.1차: 밝기·대비·채도 리프트(따뜻한 횃불 톤) */
@@ -27075,8 +27351,8 @@ function prDrawFrame() {
   for (let k = 0; k < 3; k++) {
     const tx = W * (0.14 + 0.36 * k) + Math.sin(animT * 0.9 + k * 1.7) * W * 0.012;
     const ty = H * 0.085 - H * 0.01;
-    const fl = 0.78 + 0.22 * Math.sin(animT * 7.1 + k * 2.3) * Math.sin(animT * 3.7 + k * 0.9);
-    const rad = H * 0.30 * (0.92 + 0.10 * fl);
+    const fl = (0.78 + 0.22 * Math.sin(animT * (7.1 + 3.2 * heat) + k * 2.3) * Math.sin(animT * (3.7 + 1.6 * heat) + k * 0.9)) * (1 + 0.38 * heat);   // 40차: 후반 열기로 횃불 더 밝게·빨리 일렁임
+    const rad = H * 0.30 * (0.92 + 0.10 * fl) * (1 + 0.14 * heat);
     const tg = c.createRadialGradient(tx, ty, 1, tx, ty, rad);
     tg.addColorStop(0, 'rgba(255,214,130,' + (0.34 * fl).toFixed(3) + ')');
     tg.addColorStop(0.35, 'rgba(255,160,66,' + (0.17 * fl).toFixed(3) + ')');
@@ -27186,8 +27462,10 @@ function prDrawFrame() {
       if (sx < -34 || sx > W + 34) continue;
       if (!/^assets\/(hero|pet|mob|boss)_/.test(e.sprite)) { PR.draws.weaponDraws++; continue; }
       const im = IMG[e.sprite]; if (!im) continue;
-      const hop = Math.abs(Math.sin(t * e.hop + e.phase * 6.283)) * (tier === 'front' ? 4.6 : 3.2);
-      const tilt = Math.sin(t * 2.0 + e.phase * 9.4) * 0.055;
+      /* 40차: 선두 220m 통과 후 2층 관중이 더 신나게 펄쩍펄쩍 (heat + 점프 높이·속도·기울기 상승) */
+      const hop = Math.abs(Math.sin(t * e.hop * (1 + 0.55 * heat) + e.phase * 6.283)) * ((tier === 'front' ? 4.6 : 3.2) * (1 + 0.85 * heat));
+      if (hop > (PR.draws.crowdHopMax || 0)) PR.draws.crowdHopMax = hop;
+      const tilt = Math.sin(t * (2.0 + 1.4 * heat) + e.phase * 9.4) * (0.055 + 0.03 * heat);
       const size = baseSize * e.sizeMul;
       c.save(); c.translate(sx, feetY - hop); c.rotate(tilt);
       drawSprite(c, im, 0, 0, size, false, bright, 1.0);
@@ -27199,7 +27477,7 @@ function prDrawFrame() {
         const a = Math.min(1, age / 0.12) * Math.min(1, Math.max(0, (ch.dur - age) / 0.25));
         if (a <= 0.01) continue;
         c.save(); c.globalAlpha = a;
-        prSpeech(c, sx, feetY - size - 1, ch.text, { fs: 8, maxW: 84, fill: 'rgba(12,14,10,.92)', border: '#c9a55e', color: '#fff3d0' });
+        prSpeech(c, sx, feetY - size - 1, ch.text, { fs: 8, maxW: 84, fill: 'rgba(12,14,10,.92)', border: '#c9a55e', color: '#fff3d0', minTop: (prFsOn() ? 64 : 6) + PR_TICKER_H + 4 });
         c.restore();
         PR.draws.cheerDraws++; PR.draws.cheerTexts[ch.text] = (PR.draws.cheerTexts[ch.text] || 0) + 1;
       }
@@ -27238,7 +27516,7 @@ function prDrawFrame() {
           const vtxt = PR_VIP_LINES[Math.floor(t / 2.2) % PR_VIP_LINES.length];
           const a = Math.min(1, cyc / 0.12) * Math.min(1, Math.max(0, (1.25 - cyc) / 0.25));
           c.save(); c.globalAlpha = a;
-          prSpeech(c, sx, vy - vs - 12, vtxt, { fs: 9, maxW: 110, fill: 'rgba(24,16,4,.95)', border: '#e6c27a', color: '#ffe6ae' });
+          prSpeech(c, sx, vy - vs - 12, vtxt, { fs: 9, maxW: 110, fill: 'rgba(24,16,4,.95)', border: '#e6c27a', color: '#ffe6ae', minTop: (prFsOn() ? 64 : 6) + PR_TICKER_H + 4 });
           c.restore();
           PR.draws.vipCheerDraws++;
         }
@@ -27246,7 +27524,7 @@ function prDrawFrame() {
     }
   }
 
-  /* 5) 출전 펫 4마리 — 39차: 레이스 중 실시간 순위 필 + 내 픽 황금 레인 하이라이트 */
+  /* 5) 출전 펫 4마리 — 40차: 0m 일렬 출발 게이트 정렬 · 속도 연동 점프/앞기울기 · 먼지 퍼프 · 발밑 그림자 · 실시간 순위 필 */
   const slots = prLineupSlots(L);
   let rankOf = null;
   if (racing && !cdOn) {
@@ -27257,16 +27535,22 @@ function prDrawFrame() {
     PR.draws.rankDraws = (PR.draws.rankDraws | 0) + 1;
   }
   PR.lastRanks = rankOf;
+  const size = L.racerSize;
+  const racerSX = [];
   for (let i = 0; i < PR.racers.length; i++) {
     const r = PR.racers[i];
     const lane = L.lanes[i];
     const feetY = lane.feet;
-    let sx;
-    const moving = racing && !cdOn;   // 36.1차: 카운트다운 중에는 출전 라인업 자리에 나란히 서서 3·2·1 을 기다린다
-    if (moving) sx = PR_START_PAD + compM[i] * PR_PX_PER_M - camPx;
-    else sx = slots[i].x;
-    const size = L.racerSize;
+    /* 40차: idle·카운트다운 모두 0m(PR_START_PAD) 한 줄 정렬 — 달리는 중에만 곡선 위치 */
+    const sx = moving ? (PR_START_PAD + compM[i] * PR_PX_PER_M - camPx) : PR_START_PAD;
+    racerSX.push(sx);
     const mine = PR.pick === i;
+    let spN = 0.7, sp = 0;
+    if (moving) {
+      const ta = Math.max(0, t - 0.12), tb = Math.min(r.finishT, t + 0.12);
+      sp = (prCurveRaw(r, tb) - prCurveRaw(r, ta)) / Math.max(0.05, tb - ta);
+      spN = clamp(sp / 30, 0.35, 1.9);
+    }
     if (moving && mine) {   // 39차: 내가 건 펫의 레인에 은은한 황금 하이라이트
       const ly = lane.top + 2, lh = lane.bot - lane.top - 4;
       const lg = c.createLinearGradient(0, ly, 0, ly + lh);
@@ -27279,8 +27563,25 @@ function prDrawFrame() {
       c.restore();
       PR.draws.laneFxDraws = (PR.draws.laneFxDraws | 0) + 1;
     }
+    const hop = moving ? Math.abs(Math.sin(t * 9.5 * (0.86 + 0.22 * spN) + i * 1.9)) * (2.2 + 2.8 * spN) : Math.sin(t * 2.4 + i * 1.1) * 1.1;
+    const lean = moving ? (0.035 + 0.05 * spN) : 0;
+    let tilt = moving ? lean + Math.sin(t * 7 + i * 2.1) * 0.045 : Math.sin(t * 1.8 + i) * 0.02;
+    let wob = 0;   // 40차: trip(돌부리) 순간 좌우 휘청 + curse(저주) 덜덜 떨림
+    if (moving) {
+      for (let k = 0; k < PR.events.length; k++) {
+        const e = PR.events[k];
+        if (e.kind === 'trip' && e.racer === i && t >= e.t && t < e.t1 + 0.1) {
+          const u = (t - e.t) / Math.max(0.1, e.t1 - e.t);
+          wob += Math.sin((t - e.t) * 38) * 0.24 * (1 - Math.min(1, u));
+        }
+        if (e.kind === 'curse' && e.racer === i && t >= e.t && t < e.t1 + 0.1) wob += Math.sin((t - e.t) * 30) * 0.07;
+      }
+    }
+    /* 발밑 접촉 그림자 — 점프가 높을수록 작고 옅게 (부드러운 착지감) */
     c.save();
-    c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.ellipse(sx, feetY + 1, size * 0.36, size * 0.11, 0, 0, TAU); c.fill();
+    const shk = clamp(1 - hop / 9, 0.45, 1);
+    c.fillStyle = 'rgba(0,0,0,' + (0.50 * (0.6 + 0.4 * shk)).toFixed(3) + ')';
+    c.beginPath(); c.ellipse(sx, feetY + 1, size * 0.36 * (0.72 + 0.28 * shk), size * 0.11 * (0.72 + 0.28 * shk), 0, 0, TAU); c.fill();
     c.restore();
     if (mine) {
       const gr = c.createRadialGradient(sx, feetY, 1, sx, feetY, size * 0.9);
@@ -27289,88 +27590,250 @@ function prDrawFrame() {
     }
     const im = IMG[r.sprite];
     if (im) {
-      const bob = moving ? Math.abs(Math.sin(t * 9.5 + i * 1.9)) * 3.4 : Math.sin(t * 2.4 + i * 1.1) * 1.2;
-      const tilt = moving ? Math.sin(t * 7 + i * 2.1) * 0.05 : Math.sin(t * 1.8 + i) * 0.02;
-      let wob = 0;   // 36.1차: 삐끗! 순간 좌우로 휘청
-      if (moving) {
-        for (let k = 0; k < PR.events.length; k++) {
-          const e = PR.events[k];
-          if (e.kind === 'stumble' && e.racer === i && t >= e.t && t < e.t + 0.65) wob = Math.sin((t - e.t) * 42) * 0.20 * (1 - (t - e.t) / 0.65);
-        }
-      }
-      c.save(); c.translate(sx, feetY - bob); c.rotate(tilt + wob);
+      c.save(); c.translate(sx, feetY - hop); c.rotate(tilt + wob);
       drawSprite(c, im, 0, 0, size, false, 1, 1.0);
       c.restore();
+    }
+    /* 40차: 달리는 내내 발밑에서 피어오르는 먼지 퍼프 (속도 비례) */
+    if (moving && spN > 0.2) {
+      c.save();
+      for (let p = 0; p < 3; p++) {
+        const ph = ((t * (1.7 + p * 0.35) + i * 0.23 + p * 0.37) % 1 + 1) % 1;
+        const px = sx - size * (0.20 + ph * 0.52);
+        const py = feetY - size * (0.03 + ph * 0.10);
+        const pr = size * (0.05 + ph * 0.11);
+        const pa = (1 - ph) * 0.34 * Math.min(1, spN);
+        const dg = c.createRadialGradient(px, py, 0, px, py, pr);
+        dg.addColorStop(0, 'rgba(214,198,168,' + pa.toFixed(3) + ')');
+        dg.addColorStop(1, 'rgba(190,170,140,0)');
+        c.fillStyle = dg; c.beginPath(); c.arc(px, py, pr, 0, TAU); c.fill();
+      }
+      c.restore();
+      PR.draws.dustPuffDraws = (PR.draws.dustPuffDraws | 0) + 1;
     }
     if (moving && mine) {   // 39차: 내 펫 둘레 은은한 황금 링 (이중 스트로크 — shadowBlur 미사용)
       c.save();
       const pul2 = 0.36 + 0.18 * Math.sin(animT * 5.5);
       c.strokeStyle = 'rgba(255,226,140,' + pul2.toFixed(3) + ')'; c.lineWidth = 5;
-      c.beginPath(); c.ellipse(sx, feetY - size * 0.5, size * 0.42, size * 0.54, 0, 0, TAU); c.stroke();
+      c.beginPath(); c.ellipse(sx, feetY - hop - size * 0.5, size * 0.42, size * 0.54, 0, 0, TAU); c.stroke();
       c.strokeStyle = 'rgba(255,236,170,' + (pul2 + 0.5).toFixed(3) + ')'; c.lineWidth = 1.8;
-      c.beginPath(); c.ellipse(sx, feetY - size * 0.5, size * 0.42, size * 0.54, 0, 0, TAU); c.stroke();
+      c.beginPath(); c.ellipse(sx, feetY - hop - size * 0.5, size * 0.42, size * 0.54, 0, 0, TAU); c.stroke();
       c.restore();
     }
-    prNameTag(c, sx, feetY - size - 2, r.name, mine ? '#ffe2a0' : '#e8dcc0', mine ? 'rgba(70,50,14,.95)' : 'rgba(8,10,8,.78)');
+    /* 40차: 일렬 출발(idle·카운트다운) 때는 이름표를 펫 오른쪽 옆에 — 위 레인 펫과 겹침 0 */
+    if (moving) prNameTag(c, sx, feetY - size - 2, r.name, mine ? '#ffe2a0' : '#e8dcc0', mine ? 'rgba(70,50,14,.95)' : 'rgba(8,10,8,.78)');
+    else prNameTag(c, sx + size * 0.5, feetY - size * 0.42, r.name, mine ? '#ffe2a0' : '#e8dcc0', mine ? 'rgba(70,50,14,.95)' : 'rgba(8,10,8,.78)', true);
     if (rankOf) prRankPill(c, sx, feetY - size - 13, rankOf[i], mine, rankOf[i] === 1);
   }
+  PR.racerSX = racerSX;
 
-  /* 5.5) 36.1차: 스퍼트 금빛 불꽃 잔불 · 삐끗! 먼지 퍼프 — 이벤트 시간에서 절차적으로 생성(시크에도 동일) */
-  if (racing) {
+  /* 5.5) 40차: 돌발 기믹 FX — ⚡boost 번개가속 · 💥trip 돌부리 · 🐢curse 저주연기 · 🔥berserk 광폭 스퍼트 (t에서 절차적·결정적) */
+  if (moving && compM) {
     for (let k = 0; k < PR.events.length; k++) {
       const e = PR.events[k];
-      const isSpurt = (e.kind === 'surge' || e.kind === 'final');
-      const isStumble = (e.kind === 'stumble');
-      if (!isSpurt && !isStumble) continue;
       const age = t - e.t;
-      if (age < 0 || age > (isStumble ? 0.8 : 1.4)) continue;
+      if (age < 0) continue;
+      const life = (e.kind === 'berserk') ? Math.max(0.2, e.t1 - e.t) : Math.max(0.35, e.t1 - e.t + 0.22);
+      if (age > life + (e.kind === 'berserk' ? 0.0 : 0.18)) continue;
       const ri = e.racer; if (!(ri >= 0 && ri < PR.racers.length)) continue;
       const ex = PR_START_PAD + compM[ri] * PR_PX_PER_M - camPx;
       const ey = L.lanes[ri].feet;
-      const sz = L.racerSize;
-      if (ex < -70 || ex > W + 70) continue;
+      if (ex < -80 || ex > W + 80) continue;
+      const fadeIn = Math.min(1, age / 0.10);
+      const fadeOut = e.kind === 'berserk' ? 1 : Math.min(1, Math.max(0, (life + 0.16 - age) / 0.22));
+      const a = Math.min(fadeIn, fadeOut);
       c.save();
-      if (isSpurt) {
+      if (e.kind === 'boost') {
+        /* ⚡ 번개 가속: 청금 번개 줄기 + 뒤로 흐르는 스트릭 + 방사형 섬광 */
         c.globalCompositeOperation = 'lighter';
-        for (let p = 0; p < 12; p++) {
-          const seed = p * 12.9898 + k * 78.233;
-          const ph = ((age * (1.7 + (p % 3) * 0.35) + (Math.abs(Math.sin(seed)) * 0.9)) % 1);
-          const h1 = Math.abs(Math.sin(seed * 1.7)); const h2 = Math.abs(Math.sin(seed * 2.9 + 1.3));
-          const px = ex - sz * 0.18 - ph * sz * (0.9 + h1 * 0.8);
-          const py = ey - sz * 0.22 - ph * sz * (0.42 + h2 * 0.5) - h1 * 4;
-          const pr = Math.max(0.6, sz * 0.05 * (1 - ph * 0.65));
-          const pa = (1 - ph) * Math.min(1, age / 0.12);
-          const em = c.createRadialGradient(px, py, 0, px, py, pr * 3);
-          em.addColorStop(0, 'rgba(255,240,170,' + (0.95 * pa).toFixed(3) + ')');
-          em.addColorStop(0.35, 'rgba(255,170,60,' + (0.72 * pa).toFixed(3) + ')');
-          em.addColorStop(1, 'rgba(255,110,20,0)');
-          c.fillStyle = em; c.beginPath(); c.arc(px, py, pr * 3, 0, TAU); c.fill();
+        const topX = ex + size * 0.04, topY = ey - size * 1.25, midY = ey - size * 0.72;
+        for (let pass = 0; pass < 2; pass++) {
+          c.beginPath();
+          const qn = 5;
+          for (let q = 0; q <= qn; q++) {
+            const u = q / qn;
+            const yy = topY + (midY - topY) * u;
+            const jig = (q === 0 || q === qn) ? 0 : Math.sin(q * 9.7 + k * 3.1 + Math.floor(age * 18) * 1.7) * size * 0.13;
+            const xx = topX + (ex - topX) * u + jig;
+            if (q === 0) c.moveTo(xx, yy); else c.lineTo(xx, yy);
+          }
+          c.lineWidth = pass === 0 ? 5.2 : 1.8;
+          c.strokeStyle = pass === 0 ? 'rgba(90,200,255,' + (0.38 * a).toFixed(3) + ')' : 'rgba(255,250,210,' + (0.95 * a).toFixed(3) + ')';
+          c.stroke();
         }
-        PR.draws.fxDraws++; PR.draws.spurtDraws = (PR.draws.spurtDraws | 0) + 1;
-      } else {
-        for (let p = 0; p < 7; p++) {
-          const seed = p * 9.31 + k * 41.7;
-          const ph = ((age * 1.5 + (Math.abs(Math.sin(seed)) * 0.6)) % 1);
-          const h1 = Math.abs(Math.sin(seed * 1.9));
-          const px = ex - sz * 0.10 - ph * sz * (0.35 + h1 * 0.35);
-          const py = ey - ph * sz * 0.22;
-          const pr = sz * (0.09 + ph * 0.16);
-          const pa = (1 - ph) * 0.5 * Math.min(1, age / 0.08);
+        for (let p = 0; p < 6; p++) {
+          const sd = p * 13.7 + k * 5.3;
+          const yy = ey - size * (0.18 + 0.13 * (p % 4));
+          const len = size * (0.36 + 0.22 * Math.abs(Math.sin(sd)));
+          const off = ((age * 3.2 + Math.abs(Math.sin(sd * 1.3))) % 1 + 1) % 1;
+          const x1 = ex - size * 0.16 - off * size * 0.35;
+          c.strokeStyle = (p % 2) ? 'rgba(255,226,140,' + (0.75 * a).toFixed(3) + ')' : 'rgba(140,220,255,' + (0.75 * a).toFixed(3) + ')';
+          c.lineWidth = 1.2; c.beginPath(); c.moveTo(x1, yy); c.lineTo(x1 - len, yy); c.stroke();
+        }
+        const rg = c.createRadialGradient(ex, ey - size * 0.55, 1, ex, ey - size * 0.55, size * 0.95);
+        rg.addColorStop(0, 'rgba(190,235,255,' + (0.36 * a).toFixed(3) + ')');
+        rg.addColorStop(0.5, 'rgba(255,214,110,' + (0.16 * a).toFixed(3) + ')');
+        rg.addColorStop(1, 'rgba(120,200,255,0)');
+        c.fillStyle = rg; c.beginPath(); c.arc(ex, ey - size * 0.55, size * 0.95, 0, TAU); c.fill();
+        PR.draws.boostDraws = (PR.draws.boostDraws | 0) + 1;
+      } else if (e.kind === 'trip') {
+        /* 💥 돌부리: 흙먼지 퍼프 + 머리 위 도는 별 3개 */
+        const u = Math.min(1, age / Math.max(0.12, e.t1 - e.t));
+        for (let p = 0; p < 8; p++) {
+          const sd = p * 9.31 + k * 41.7;
+          const ph = ((u * 1.15 + Math.abs(Math.sin(sd)) * 0.5) % 1 + 1) % 1;
+          const h1 = Math.abs(Math.sin(sd * 1.9));
+          const px = ex - size * 0.12 - ph * size * (0.30 + h1 * 0.34);
+          const py = ey - ph * size * 0.20;
+          const pr = size * (0.08 + ph * 0.16);
+          const pa = (1 - ph) * 0.55 * a;
           const dg = c.createRadialGradient(px, py, 0, px, py, pr);
-          dg.addColorStop(0, 'rgba(214,198,168,' + pa.toFixed(3) + ')');
+          dg.addColorStop(0, 'rgba(226,208,176,' + pa.toFixed(3) + ')');
           dg.addColorStop(1, 'rgba(190,170,140,0)');
           c.fillStyle = dg; c.beginPath(); c.arc(px, py, pr, 0, TAU); c.fill();
         }
-        PR.draws.fxDraws++; PR.draws.dustDraws = (PR.draws.dustDraws | 0) + 1;
+        const starY = ey - size * (0.98 + Math.sin(age * 6) * 0.05);
+        for (let s = 0; s < 3; s++) {
+          const ang = age * 7.2 + s * 2.094;
+          const sxp = ex + Math.cos(ang) * size * 0.30;
+          const syp = starY + Math.sin(ang) * size * 0.09;
+          c.fillStyle = 'rgba(255,230,120,' + (0.92 * a).toFixed(3) + ')';
+          c.beginPath();
+          for (let q = 0; q < 8; q++) {
+            const rr = (q % 2 === 0) ? size * 0.075 : size * 0.032;
+            const aa = ang + q * Math.PI / 4;
+            const xx = sxp + Math.cos(aa) * rr, yy = syp + Math.sin(aa) * rr;
+            if (q === 0) c.moveTo(xx, yy); else c.lineTo(xx, yy);
+          }
+          c.closePath(); c.fill();
+        }
+        PR.draws.tripDraws = (PR.draws.tripDraws | 0) + 1;
+      } else if (e.kind === 'curse') {
+        /* 🐢 저주: 보랏빛 연기 구름이 선두를 감싸며 피어오름 + 보라 오라 */
+        const cu = Math.min(1, age / Math.max(0.2, e.t1 - e.t));
+        const cau = c.createRadialGradient(ex, ey - size * 0.50, 2, ex, ey - size * 0.50, size * 0.95);
+        cau.addColorStop(0, 'rgba(168,104,255,' + (0.34 * a).toFixed(3) + ')');
+        cau.addColorStop(0.6, 'rgba(108,58,200,' + (0.18 * a).toFixed(3) + ')');
+        cau.addColorStop(1, 'rgba(60,26,130,0)');
+        c.fillStyle = cau; c.beginPath(); c.arc(ex, ey - size * 0.50, size * 0.95, 0, TAU); c.fill();
+        for (let p = 0; p < 9; p++) {
+          const sd = p * 7.73 + k * 23.1;
+          const ph = ((cu * 1.0 + Math.abs(Math.sin(sd)) * 0.35) % 1 + 1) % 1;
+          const px = ex + Math.sin(sd * 1.7 + age * 4) * size * 0.34 * (0.35 + ph);
+          const py = ey - size * (0.30 + ph * 0.72);
+          const pr = size * (0.13 + ph * 0.20);
+          const pa = (1 - ph * 0.85) * 0.82 * a;
+          const pg2 = c.createRadialGradient(px, py, 0, px, py, pr);
+          pg2.addColorStop(0, 'rgba(196,140,255,' + pa.toFixed(3) + ')');
+          pg2.addColorStop(0.55, 'rgba(128,72,220,' + (pa * 0.6).toFixed(3) + ')');
+          pg2.addColorStop(1, 'rgba(80,40,160,0)');
+          c.fillStyle = pg2; c.beginPath(); c.arc(px, py, pr, 0, TAU); c.fill();
+        }
+        PR.draws.curseDraws = (PR.draws.curseDraws | 0) + 1;
+      } else if (e.kind === 'berserk') {
+        /* 🔥 막판 광폭 스퍼트: 진홍·금빛 오라 + 타오르는 불티 + 잔상 스트릭 */
+        c.globalCompositeOperation = 'lighter';
+        const pul = 0.88 + 0.12 * Math.sin(age * 16 + k);
+        const au = c.createRadialGradient(ex, ey - size * 0.50, 2, ex, ey - size * 0.50, size * 1.05 * pul);
+        au.addColorStop(0, 'rgba(255,170,80,' + (0.58 * a).toFixed(3) + ')');
+        au.addColorStop(0.45, 'rgba(240,74,40,' + (0.34 * a).toFixed(3) + ')');
+        au.addColorStop(1, 'rgba(180,30,20,0)');
+        c.fillStyle = au; c.beginPath(); c.arc(ex, ey - size * 0.50, size * 1.05 * pul, 0, TAU); c.fill();
+        for (let p = 0; p < 18; p++) {
+          const sd = p * 12.9898 + k * 78.233;
+          const ph = ((age * (1.6 + (p % 3) * 0.35) + Math.abs(Math.sin(sd)) * 0.9) % 1 + 1) % 1;
+          const h1 = Math.abs(Math.sin(sd * 1.7)); const h2 = Math.abs(Math.sin(sd * 2.9 + 1.3));
+          const px = ex - size * 0.20 - ph * size * (0.85 + h1 * 0.75);
+          const py = ey - size * 0.18 - ph * size * (0.48 + h2 * 0.55) - h1 * 4;
+          const pr = Math.max(0.6, size * 0.05 * (1 - ph * 0.6));
+          const pa = (1 - ph) * a;
+          const em = c.createRadialGradient(px, py, 0, px, py, pr * 3);
+          em.addColorStop(0, 'rgba(255,232,150,' + (0.92 * pa).toFixed(3) + ')');
+          em.addColorStop(0.4, 'rgba(255,110,50,' + (0.70 * pa).toFixed(3) + ')');
+          em.addColorStop(1, 'rgba(200,30,20,0)');
+          c.fillStyle = em; c.beginPath(); c.arc(px, py, pr * 3, 0, TAU); c.fill();
+        }
+        for (let p = 0; p < 4; p++) {
+          const yy = ey - size * (0.16 + 0.14 * p);
+          const len = size * (0.34 + 0.1 * p);
+          const off = ((age * 3.0 + p * 0.27) % 1 + 1) % 1;
+          const x1 = ex - size * 0.22 - off * size * 0.3;
+          c.strokeStyle = 'rgba(255,170,90,' + (0.5 * a).toFixed(3) + ')';
+          c.lineWidth = 1.3; c.beginPath(); c.moveTo(x1, yy); c.lineTo(x1 - len, yy); c.stroke();
+        }
+        PR.draws.berserkDraws = (PR.draws.berserkDraws | 0) + 1;
       }
       c.restore();
+      PR.draws.fxDraws = (PR.draws.fxDraws | 0) + 1;
+    }
+  }
+
+  /* 5.6) 40차: 🏇 앤티크 골드 출발 게이트 — idle·3·2·1 닫힘 → GO! 활짝 열리며 황금 섬광 + 4마리 출발 먼지 폭발 */
+  if (PR.racers.length) {
+    const gx = PR_START_PAD + size * 0.30;
+    const y0 = L.lanes[0].top - 5, y1 = H - 3;
+    const open = moving ? clamp(PR.t / 0.55, 0, 1) : 0;
+    if (open < 1) {
+      c.save();
+      c.globalAlpha = 1 - open;
+      const pg3 = c.createLinearGradient(gx - 2.5, 0, gx + 2.5, 0);
+      pg3.addColorStop(0, '#4a3310'); pg3.addColorStop(0.45, '#ffe9a8'); pg3.addColorStop(0.6, '#c99a3c'); pg3.addColorStop(1, '#6a4c18');
+      c.fillStyle = pg3; c.fillRect(gx - 2.2, y0 - 18, 4.4, y1 - y0 + 18);
+      c.fillStyle = 'rgba(12,8,4,.92)'; prRRect(c, gx - 22, y0 - 31, 44, 13, 4); c.fill();
+      c.strokeStyle = '#e6c27a'; c.lineWidth = 1; c.stroke();
+      c.fillStyle = '#ffe2a0'; c.font = '900 7.5px -apple-system, "Apple SD Gothic Neo", sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('START', gx, y0 - 24);
+      c.beginPath(); c.arc(gx, y0 - 34, 2.6, 0, TAU); c.fillStyle = '#ffd76a'; c.fill();
+      for (let i = 0; i < 4; i++) {
+        const gy = L.lanes[i].feet - size * 0.62;
+        c.save(); c.translate(gx, gy); c.rotate(-open * 1.35);
+        c.fillStyle = 'rgba(255,226,150,.94)'; c.fillRect(0, -1.6, size * 0.24, 3.2);
+        c.fillStyle = 'rgba(255,246,210,.9)'; c.beginPath(); c.arc(size * 0.24, 0, 2.2, 0, TAU); c.fill();
+        c.restore();
+      }
+      c.restore();
+      PR.draws.gateDraws = (PR.draws.gateDraws | 0) + 1;
+    }
+    if (moving) {
+      if (PR.t < 0.35) {
+        const ga = 1 - PR.t / 0.35;
+        c.save(); c.globalCompositeOperation = 'lighter';
+        const gg2 = c.createLinearGradient(gx - 22, 0, gx + 22, 0);
+        gg2.addColorStop(0, 'rgba(255,214,110,0)'); gg2.addColorStop(0.5, 'rgba(255,236,170,' + (0.55 * ga).toFixed(3) + ')'); gg2.addColorStop(1, 'rgba(255,214,110,0)');
+        c.fillStyle = gg2; c.fillRect(gx - 22, y0, 44, y1 - y0);
+        c.restore();
+        PR.draws.gateOpenDraws = (PR.draws.gateOpenDraws | 0) + 1;
+      }
+      if (PR.t < 0.62 && compM) {
+        const ph = PR.t / 0.62;
+        c.save();
+        for (let i = 0; i < PR.racers.length; i++) {
+          const ex = PR_START_PAD + compM[i] * PR_PX_PER_M - camPx;
+          const ey = L.lanes[i].feet;
+          for (let p = 0; p < 7; p++) {
+            const sd = i * 17.3 + p * 5.9;
+            const h1 = Math.abs(Math.sin(sd * 1.37)); const h2 = Math.abs(Math.sin(sd * 2.11 + 0.7));
+            const px = ex - size * (0.14 + (0.35 + 0.95 * h1) * ph);
+            const py = ey - size * (0.04 + (0.10 + 0.34 * h2) * ph);
+            const pr = size * (0.10 + 0.24 * ph);
+            const pa = Math.pow(1 - ph, 1.25) * (0.36 + 0.24 * h1);
+            const dg = c.createRadialGradient(px, py, 0, px, py, pr);
+            dg.addColorStop(0, 'rgba(222,204,172,' + pa.toFixed(3) + ')');
+            dg.addColorStop(0.6, 'rgba(196,176,144,' + (pa * 0.55).toFixed(3) + ')');
+            dg.addColorStop(1, 'rgba(170,150,120,0)');
+            c.fillStyle = dg; c.beginPath(); c.arc(px, py, pr, 0, TAU); c.fill();
+          }
+        }
+        c.restore();
+        PR.draws.gateBurstDraws = (PR.draws.gateBurstDraws | 0) + 1;
+      }
     }
   }
 
   /* 6) 응원단 말풍선(출전 펫) — 탭하면 컨디션 힌트 */
   if (!racing && PR.bubble && PR.bubble.idx >= 0 && PR.racers[PR.bubble.idx]) {
     const i = PR.bubble.idx;
-    prSpeech(c, slots[i].x, slots[i].feetY - L.racerSize - 13, PR.bubble.text, { fs: 9.5, maxW: 230 });
+    prSpeech(c, PR_START_PAD, slots[i].feetY - L.racerSize - 13, PR.bubble.text, { fs: 9.5, maxW: 230 });
   }
 
   /* 7) 카운트다운 · 출발! · 이벤트 배너 · 진행 HUD */
@@ -27381,7 +27844,6 @@ function prDrawFrame() {
     c.fillStyle = 'rgba(255,226,160,.78)';
     c.fillText('펫 탭 = 컨디션 · 카드 탭 = 베팅', W / 2, 16);
   } else {
-    const ev = prActiveEventAt(t);
     if (cdOn) {
       /* 36.1차: 3 · 2 · 1 크리스프 카운트다운 (0.3초 × 3 = 0.9초) */
       const step = Math.min(2, Math.max(0, Math.floor((PR.cd || 0) / 0.3)));
@@ -27416,30 +27878,10 @@ function prDrawFrame() {
       c.restore();
       c.globalAlpha = 1;
     }
-    if (ev && !cdOn) {
-      const age = t - ev.t;
-      const a = Math.min(1, age / 0.1) * Math.min(1, Math.max(0, (1.35 - age) / 0.3));
-      c.globalAlpha = Math.max(0, Math.min(1, a));
-      c.font = '900 ' + Math.round(Math.max(12, H * 0.05)) + 'px -apple-system, "Apple SD Gothic Neo", sans-serif';
-      const text = ev.text;
-      const yy = H * 0.20 + Math.sin(age * 16) * 1.4;
-      c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.86)';
-      c.strokeText(text, W / 2, yy, W - 14);
-      c.fillStyle = ev.kind === 'stumble' ? '#ffb4a0' : (ev.kind === 'final' ? '#ffe27a' : '#9be8c0');
-      c.fillText(text, W / 2, yy, W - 14);
-      c.globalAlpha = 1;
-    }
-    /* 진행 HUD — 전체화면에서는 상단 DOM 바(#prFsBar)가 대신 표시 */
-    if (!prFsOn()) {
-      let lead = 0; for (let i = 0; i < compM.length; i++) if (compM[i] > lead) lead = compM[i];
-      const km = Math.min(PR_M, Math.round(lead));
-      c.textAlign = 'left';
-      prRRect(c, 6, 6, 98, 22, 6); c.fillStyle = 'rgba(8,7,4,.78)'; c.fill();
-      c.strokeStyle = 'rgba(230,194,122,.45)'; c.lineWidth = 1; c.stroke();
-      c.fillStyle = '#ffe2a0'; c.font = '800 9px -apple-system, "Apple SD Gothic Neo", sans-serif';
-      c.fillText('🏇 ' + km + 'm / ' + PR_M + 'm', 12, 15);
-      c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(12, 19, 86, 4);
-      c.fillStyle = '#e6c27a'; c.fillRect(12, 19, Math.max(1, 86 * km / PR_M), 4);
+    /* 40차: 실시간 중계 해설 띠 — 상단 한 줄(거리·진행바 + 골드 해설). 전체화면에서는 DOM 바 아래에 그린다 */
+    if (compM) {
+      const tk = prTickerAt(t) || { text: '', kind: 'start', t: t, age: 0 };
+      prDrawTickerBar(c, W, t, leadM, tk, cdOn);
     }
   }
   c.restore();
@@ -27468,6 +27910,37 @@ function prDrawFrame() {
       PR.draws.confettiDraws = (PR.draws.confettiDraws | 0) + 1;
     }
     c.restore();
+  }
+
+  /* 8.5) 40차: 📸 사진판정 배지 + 카메라 셔터 화이트 플래시(캔버스) */
+  if (PR.photo && PR.photo.eligible && PR.photo.fired) {
+    if (PR.phase === 'racing' || (PR.phase === 'finished' && finAge >= 0 && finAge < 1.8)) {
+      const pul = 0.94 + 0.06 * Math.sin(animT * 18);
+      const bw = 92, bh = 20, bx = W / 2 - bw / 2, by = H * 0.425;
+      c.save();
+      c.translate(W / 2, by + bh / 2); c.scale(pul, pul); c.translate(-W / 2, -(by + bh / 2));
+      prRRect(c, bx, by, bw, bh, 10);
+      const bg2 = c.createLinearGradient(0, by, 0, by + bh);
+      bg2.addColorStop(0, 'rgba(64,46,14,.96)'); bg2.addColorStop(1, 'rgba(24,16,5,.96)');
+      c.fillStyle = bg2; c.fill();
+      c.strokeStyle = '#ffd76a'; c.lineWidth = 1.4; c.stroke();
+      c.fillStyle = '#ffe9a8'; c.font = '900 10.5px -apple-system, "Apple SD Gothic Neo", sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('📸 사진판정!', W / 2, by + bh / 2 + 0.5);
+      c.restore();
+      PR.draws.photoBadgeDraws = (PR.draws.photoBadgeDraws | 0) + 1;
+    }
+  }
+  if (PR.flashAt) {
+    const fa = (prNow() - PR.flashAt) / 1000;
+    if (fa >= 0 && fa < PR_FLASH_DUR) {
+      const al2 = Math.pow(1 - fa / PR_FLASH_DUR, 1.35) * 0.78;
+      c.save();
+      c.fillStyle = 'rgba(255,255,255,' + al2.toFixed(3) + ')';
+      c.fillRect(-2, -2, W + 4, H + 4);
+      c.restore();
+      PR.draws.flashDraws = (PR.draws.flashDraws | 0) + 1;
+    }
   }
 
   /* 9) 전체화면 상단 진행 바 갱신 */
@@ -27609,10 +28082,10 @@ function prOnCanvasTap(ev) {
   let best = -1, bd = 1e9;
   for (let i = 0; i < slots.length && i < PR.racers.length; i++) {
     const cx = slots[i].x, cy = slots[i].feetY - L.racerSize * 0.5;
-    const d = Math.hypot((x - cx) * 0.75, y - cy);
+    const d = Math.hypot((x - cx) * 0.95, y - cy);
     if (d < bd) { bd = d; best = i; }
   }
-  if (best >= 0 && bd < 90) { if (ev.preventDefault) ev.preventDefault(); prPick(best); }
+  if (best >= 0 && bd < 76) { if (ev.preventDefault) ev.preventDefault(); prPick(best); }
 }
 function prAfterRender() {
   if (!marketOpen) return;
@@ -27652,16 +28125,46 @@ function prGetState() {
     maxBet: PR_MAX_BET, dailyCap: PR_DAILY_PROFIT_CAP, dayKey: prDayState().key, dayProfit: prDayProfit(), capReached: prCapReached(), zoom: +prZoomNow().toFixed(3),
     gold: save ? save.gold : 0, petRace: { races: rec.races | 0, wins: rec.wins | 0, bestWin: rec.bestWin | 0 },
     racers: racers, distinct: (function () { const o = {}; let n = 0; for (let i = 0; i < racers.length; i++) if (!o[racers[i].id]) { o[racers[i].id] = 1; n++; } return n; })(),
-    bubble: PR.bubble, events: PR.events.map(function (e) { return { t: e.t, kind: e.kind, text: e.text, racer: e.racer }; }),
+    bubble: PR.bubble, events: PR.events.map(function (e) { return { t: e.t, t1: e.t1, dur: e.dur, kind: e.kind, text: e.text, racer: e.racer, mul: e.mul }; }),
     fired: PR.fired.slice(), result: PR.result,
     vipActive: prVipActive(), crowd: PR.castAudit,
+    /* 40차: 리니지 버그베어 경주 대격변 — 일렬 출발·중계 띠·사진판정·열기 상태 */
+    racerWorldX: (function () {
+      const out = []; const mv = (PR.phase === 'racing' || PR.phase === 'finished');
+      let pos = null, cp = 0;
+      if (mv && PR.racers.length) { pos = prPositionsAt(PR.t); let lead = 0; for (let i = 0; i < pos.length; i++) if (pos[i] > lead) lead = pos[i]; cp = Math.max(0, PR_START_PAD + lead * PR_PX_PER_M - PR_CAM_ANCHOR * L.W); }
+      for (let i = 0; i < PR.racers.length; i++) out.push(+(mv ? (PR_START_PAD + pos[i] * PR_PX_PER_M - cp) : PR_START_PAD).toFixed(2));
+      return out;
+    })(),
+    racerScreenX: (function () {
+      const out = []; const z = prZoomNow(); const mv = (PR.phase === 'racing' || PR.phase === 'finished');
+      let pos = null, cp = 0;
+      if (mv && PR.racers.length) { pos = prPositionsAt(PR.t); let lead = 0; for (let i = 0; i < pos.length; i++) if (pos[i] > lead) lead = pos[i]; cp = Math.max(0, PR_START_PAD + lead * PR_PX_PER_M - PR_CAM_ANCHOR * L.W); }
+      for (let i = 0; i < PR.racers.length; i++) out.push(+((mv ? (PR_START_PAD + pos[i] * PR_PX_PER_M - cp) : PR_START_PAD) * z).toFixed(2));
+      return out;
+    })(),
+    gate: { xWorld: PR_START_PAD, xScreen: +(PR_START_PAD * prZoomNow()).toFixed(2), open: (PR.phase === 'racing' || PR.phase === 'finished') ? Math.min(1, PR.t / 0.55) : 0 },
+    ticker: (PR.phase === 'idle') ? null : (PR.phase === 'countdown' ? { text: '🏁 출발 준비… 3 · 2 · 1', kind: 'countdown', t: 0 } : prTickerAt(PR.t)),
+    tickerBox: (function () { const g = prTickerBarGeom(L.W), z = prZoomNow(); return { x: +(g.x * z).toFixed(2), y: +(g.y * z).toFixed(2), w: +(g.w * z).toFixed(2), h: +(g.h * z).toFixed(2), bottom: +((g.y + g.h) * z).toFixed(2) }; })(),
+    crowdTopScreen: +((L.upperFeetY - L.upperSize * 1.05) * prZoomNow()).toFixed(2),
+    lane0TopScreen: +(L.lanes[0].top * prZoomNow()).toFixed(2),
+    annList: PR.annList.map(function (e) { return { t: +e.t.toFixed(3), kind: e.kind, text: e.text, racer: e.racer }; }),
+    leads: PR.leads.map(function (e) { return { t: +e.t.toFixed(3), racer: e.racer, prev: e.prev }; }),
+    photo: PR.photo ? { eligible: !!PR.photo.eligible, gapT: +PR.photo.gapT.toFixed(3), gapM: +PR.photo.gapM.toFixed(2), t285: +PR.photo.t285.toFixed(3), t0: +PR.photo.t0.toFixed(3), fired: !!PR.photo.fired, firedAt: +PR.photo.firedAt.toFixed(3), gapToFinish: PR.photo.eligible ? +(PR.duration - PR.photo.t0).toFixed(4) : 0 } : null,
+    slow: { active: !!PR.slow.active, left: +(PR.slow.left || 0).toFixed(3), scale: PR.slow.scale, frames: PR.slow.frames | 0, wall: +(PR.slow.wall || 0).toFixed(3), raceAdv: +(PR.slow.raceAdv || 0).toFixed(3) },
+    flashAt: PR.flashAt || 0, flashAge: PR.flashAt ? +((prNow() - PR.flashAt) / 1000).toFixed(3) : -1,
+    heat: +(PR.heat || 0).toFixed(3),
     draws: {
       frames: PR.draws.frames, crowdSeen: Object.keys(PR.draws.crowdSeen).length,
       vipDraws: PR.draws.vipDraws, cheerDraws: PR.draws.cheerDraws, cheerTexts: Object.keys(PR.draws.cheerTexts),
       weaponDraws: PR.draws.weaponDraws, vipCheerDraws: PR.draws.vipCheerDraws,
       torchDraws: PR.draws.torchDraws | 0, railDraws: PR.draws.railDraws | 0, fxDraws: PR.draws.fxDraws | 0,
       spurtDraws: PR.draws.spurtDraws | 0, dustDraws: PR.draws.dustDraws | 0, confettiDraws: PR.draws.confettiDraws | 0,
-      rankDraws: PR.draws.rankDraws | 0, laneFxDraws: PR.draws.laneFxDraws | 0
+      rankDraws: PR.draws.rankDraws | 0, laneFxDraws: PR.draws.laneFxDraws | 0,
+      dustPuffDraws: PR.draws.dustPuffDraws | 0, gateDraws: PR.draws.gateDraws | 0, gateOpenDraws: PR.draws.gateOpenDraws | 0, gateBurstDraws: PR.draws.gateBurstDraws | 0,
+      boostDraws: PR.draws.boostDraws | 0, tripDraws: PR.draws.tripDraws | 0, curseDraws: PR.draws.curseDraws | 0, berserkDraws: PR.draws.berserkDraws | 0,
+      photoBadgeDraws: PR.draws.photoBadgeDraws | 0, flashDraws: PR.draws.flashDraws | 0, tickerDraws: PR.draws.tickerDraws | 0,
+      crowdHeatDraws: PR.draws.crowdHeatDraws | 0, crowdHopMax: +(PR.draws.crowdHopMax || 0).toFixed(2), heatMax: +(PR.draws.heatMax || 0).toFixed(3), tickerChanges: PR.draws.tickerChanges | 0
     },
     liveRanks: (function () {
       if (PR.phase !== 'racing' && PR.phase !== 'finished') return null;
@@ -28927,6 +29430,13 @@ Object.assign(API, {
   PR_MAX_BET: PR_MAX_BET, PR_DAILY_PROFIT_CAP: PR_DAILY_PROFIT_CAP, prKstDayKey: prKstDayKey, prDayState: prDayState,
   prDayProfit: prDayProfit, prCapReached: prCapReached, prAddDayProfit: prAddDayProfit, prNotice: prNotice, prCalcOdds: prCalcOdds,
   PR_RACE_ZOOM: PR_RACE_ZOOM, prZoomNow: prZoomNow, prLayout: prLayout,
+  /* 40차 API: 🏇 리니지 버그베어 경주 대격변 — 출발 게이트 · 돌발 기믹 4종 · 중계 띠 · 사진판정 슬로모 */
+  PR_START_PAD: PR_START_PAD, PR_EVENT_KINDS: PR_EVENT_KINDS, PR_EVENT_MIN: PR_EVENT_MIN, PR_EVENT_MAX: PR_EVENT_MAX,
+  PR_ANN_PRIO: PR_ANN_PRIO, PR_TICKER_HOLD: PR_TICKER_HOLD, PR_PHOTO_GAP: PR_PHOTO_GAP, PR_PHOTO_ZONE_M: PR_PHOTO_ZONE_M, PR_PHOTO_NEAR_M: PR_PHOTO_NEAR_M,
+  PR_SLOW_SCALE: PR_SLOW_SCALE, PR_SLOW_WALL: PR_SLOW_WALL, PR_FLASH_DUR: PR_FLASH_DUR, PR_HEAT_START_M: PR_HEAT_START_M,
+  prTickerAt: prTickerAt, prLeaderChanges: prLeaderChanges, prBuildTickerSchedule: prBuildTickerSchedule, prTickerBarGeom: prTickerBarGeom, prShutterFlash: prShutterFlash, prResetDraws: prResetDraws, prLineupSlots: prLineupSlots,
+  PR_ANN_DUR: PR_ANN_DUR, PR_TICKER_H: PR_TICKER_H,
+  prPositionsAt: prPositionsAt, prCurveRaw: prCurveRaw, prLeaderIdxAt: prLeaderIdxAt, prBuildCurve: prBuildCurve,
 });
 /* 37차 API: 🃏 어둠의 바카라 */
 Object.assign(API, {
