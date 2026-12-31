@@ -109,6 +109,7 @@ button{font-family:inherit;color:inherit}
   font-family:var(--font-display);font-weight:900;font-size:27px;line-height:1.25;color:#ffe6b8;
   text-shadow:0 2px 0 #000,0 0 22px rgba(255,140,60,.5);opacity:0;transition:opacity .25s, transform .25s;white-space:nowrap;max-width:90vw}
 #banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#banner.fit{font-size:22px}   /* 42차: 긴 배너(14자 이상) 자동 축소 — 412px 무잘림 */
 #banner small{display:block;font:600 12px/1.4 var(--font-body);color:#d9c9a6;text-shadow:0 1px 3px #000;margin-top:4px;letter-spacing:.02em;white-space:normal;word-break:keep-all}
 #toast{position:absolute;left:50%;bottom:calc(var(--safe-b) + 170px);transform:translateX(-50%);max-width:84vw;padding:8px 14px;border-radius:10px;
   border:1px solid var(--line);background:rgba(6,13,10,.92);font-size:13px;line-height:1.35;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
@@ -1354,7 +1355,10 @@ button{font-family:inherit;color:inherit}
 
 /* ===== 34.1차: 👑 창세의 신검 히든 예언 — 장비창 진행 바(해금 후에만 노출) & 최초 해금 배너 ===== */
 .gen-status{position:relative;display:flex;flex-direction:column;gap:5px;padding:9px 10px 10px;border-radius:13px;overflow:hidden;border:1px solid rgba(253,230,138,.42);
-  background:linear-gradient(180deg,rgba(30,24,14,.94),rgba(12,10,6,.96));box-shadow:inset 0 0 22px rgba(253,224,110,.08)}
+  background:linear-gradient(180deg,rgba(30,24,14,.94),rgba(12,10,6,.96));box-shadow:inset 0 0 22px rgba(253,224,110,.08);
+  /* 42차: 장비창(.fbody flex column) 안에서 overflow:hidden + flex-shrink 로 반토막 나던 문제 — 축소 금지 + 최소 높이 고정 */
+  flex:0 0 auto;min-height:92px}
+.gen-status>*{flex:0 0 auto}
 .gen-status::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(70% 90% at 12% 0%,rgba(253,224,110,.16),transparent 70%)}
 .gs-top{position:relative;display:flex;align-items:center;gap:6px;min-width:0}
 .gs-crown{font-size:13px;line-height:1;filter:drop-shadow(0 0 6px rgba(253,224,110,.7))}
@@ -2078,6 +2082,45 @@ button{font-family:inherit;color:inherit}
   .title-foot .forge-link,.title-foot .market-link{width:116px;height:44px;min-height:44px;padding:0 6px}
   .title-foot #codeBtn{padding:0 2px}
 }
+
+/* ============ 42차: 🐄 비밀의 젖소 방 톤 · 👻 실바나스 칭호 · 📦 암시장 밀수 상점 ============ */
+#cowRoomTint{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .35s ease;
+  background:radial-gradient(95% 58% at 50% 0%,rgba(255,120,50,.30),rgba(160,36,12,0) 70%),linear-gradient(180deg,rgba(120,36,12,.08),rgba(70,14,6,.36))}
+#cowRoomTint.on{opacity:1}
+.tbadge{margin-top:2px;padding:5px 10px;border-radius:999px;border:1px solid rgba(168,85,247,.6);background:linear-gradient(180deg,rgba(40,16,64,.92),rgba(14,8,26,.94));color:#e9d5ff;font-size:11px;font-weight:900;letter-spacing:.02em;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.85);box-shadow:0 0 14px rgba(168,85,247,.22)}
+.pr-modepill.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.smug-wrap{display:flex;flex-direction:column;gap:7px;flex:1;min-height:0;padding-bottom:6px}
+.smug-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;line-height:1.3;color:#c9b38a;min-width:0}
+.smug-gold{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;border:1px solid rgba(230,194,122,.45);background:rgba(24,18,7,.85);white-space:nowrap;flex:0 0 auto}
+.smug-gold b{font-family:var(--font-num);color:#fff3c9}
+.smug-gold.sb{border-color:rgba(124,196,255,.55);background:rgba(10,20,34,.9);color:#bfe2ff}
+.smug-sbbtn{flex:0 0 auto;min-height:28px;padding:0 9px;border-radius:999px;border:1px solid rgba(124,196,255,.6);background:linear-gradient(180deg,rgba(20,40,62,.95),rgba(10,20,34,.95));color:#bfe2ff;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap}
+.smug-day{font-size:10px;color:#8f835f;white-space:nowrap}
+.smug-note{font-size:10px;line-height:1.45;color:#9c8d6c;word-break:keep-all;padding:6px 8px;border-radius:9px;border:1px dashed rgba(222,184,102,.26);background:rgba(10,8,4,.55);flex:0 0 auto}
+.smug-note b{color:#ffe2a0}
+.smug-card{position:relative;display:flex;flex-direction:column;gap:6px;padding:10px 11px 11px;border-radius:13px;border:1px solid rgba(230,194,122,.42);background:linear-gradient(180deg,rgba(30,23,10,.94),rgba(12,9,4,.96));box-shadow:inset 0 0 22px rgba(253,224,110,.06);flex:0 0 auto;min-width:0}
+.smug-card.box{border-color:rgba(124,196,255,.42);background:linear-gradient(180deg,rgba(14,20,30,.94),rgba(6,8,12,.96));box-shadow:inset 0 0 22px rgba(124,196,255,.08)}
+.smug-head{display:flex;align-items:center;gap:6px;min-width:0}
+.smug-ic{flex:0 0 auto;font-size:19px;line-height:1;filter:drop-shadow(0 0 7px rgba(253,224,110,.5))}
+.smug-nm{flex:1;min-width:0;font-family:var(--font-display);font-weight:900;font-size:14px;color:#ffe9a8;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smug-card.box .smug-nm{color:#d8ecff}
+.smug-lim{flex:0 0 auto;font-family:var(--font-num);font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;border:1px solid rgba(230,194,122,.45);color:#ffe2a0;background:rgba(20,14,4,.8);white-space:nowrap}
+.smug-lim.out{border-color:rgba(160,70,60,.6);color:#ff9d8f;background:rgba(40,10,8,.8)}
+.smug-desc{font-size:10.5px;line-height:1.45;color:#b6a98a;word-break:keep-all}
+.smug-desc b{color:#ffe2a0}
+.smug-card.box .smug-desc b{color:#d8ecff}
+.smug-rate{display:flex;gap:4px;flex-wrap:wrap}
+.smug-rate span{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:7px;border:1px solid rgba(140,130,110,.3);background:rgba(8,10,14,.6);white-space:nowrap}
+.smug-rate .r-epic{color:#c084fc;border-color:rgba(192,132,252,.5)}
+.smug-rate .r-legend{color:#fb923c;border-color:rgba(251,146,60,.5)}
+.smug-rate .r-mythic{color:#f43f5e;border-color:rgba(244,63,94,.55)}
+.smug-rate .r-unique{color:#6f6a5c;border-color:rgba(110,100,80,.35);text-decoration:line-through}
+.smug-buy{min-height:42px;border-radius:11px;border:1px solid #a4823f;background:linear-gradient(180deg,#f0d08a,#a8823f);color:#1b1206;font:900 13px/1 var(--font-body);letter-spacing:.01em;cursor:pointer;padding:0 8px;white-space:nowrap}
+.smug-buy.box{border-color:#4f86b8;background:linear-gradient(180deg,#bfe2ff,#4f86b8);color:#08131f}
+.smug-buy:active{transform:scale(.98)}
+.smug-buy:disabled,.smug-buy.off{opacity:.42;filter:grayscale(.5);cursor:default}
+.smug-last{flex:0 0 auto;padding:8px 10px;border-radius:11px;border:1px solid var(--lc,rgba(230,194,122,.5));background:rgba(14,11,6,.9);color:var(--lc,#ffe2a0);font-size:11.5px;font-weight:800;line-height:1.4;word-break:keep-all}
+.smug-last.warn{border-color:rgba(160,70,60,.55);color:#ffb0a4}
 </style>
 </head>
 <body>
@@ -2088,6 +2131,7 @@ button{font-family:inherit;color:inherit}
   <div id="hurtFlash"></div>
   <div id="lowHpVignette" aria-hidden="true"></div>
   <div id="ch33HeatVignette" aria-hidden="true"></div>
+  <div id="cowRoomTint" aria-hidden="true"></div>   <!-- 42차: 🐄 비밀의 젖소 방 — 붉은 석양 초원 톤 -->
 
   <div id="hud" class="hidden">
     <div class="hud-top">
@@ -2160,6 +2204,7 @@ button{font-family:inherit;color:inherit}
         <div class="stat"><span>최고 기록</span><b id="tBest">00:00</b></div>
         <div class="stat"><span>총 클리어</span><b id="tClears">0</b></div>
       </div>
+      <div id="titleBadge" class="tbadge hidden" aria-label="칭호">👻 칭호 · 어둠의 추격자</div>   <!-- 42차: 실바나스 격파 칭호 -->
       <div class="togrow">
         <button id="qualityBtn" class="tbtn" type="button">그래픽: 상</button>
         <button id="soundBtn" class="tbtn" type="button">소리: ON</button>
@@ -2552,32 +2597,32 @@ const CFG = {
    · raidMinPct = 보스 필살기(레이드 기믹) 직격 시 최대 체력 기준 최소 관통 하한(진 체력 %) */
 const DIFF_ORDER = ['normal', 'hell', 'inferno'];
 /* 32.2차 카본 마스터: 9그리드(3난이도×3맵) EHP·공격력 단조 증가 정렬 + 순차 해금 게이트
-   · 보통  = 몹×0.85·공×0.78·보스 HP×0.72·보스 공×0.65·골드×1.0·물량×0.66
-   · 지옥  = 몹×3.8·방12%·공×1.95·보스 HP×5.2·보스 공×1.85·물량×1.45·골드×2.4  (보통 1회 클리어 시 해금)
-   · 불지옥 = 몹×13.5·방35%·공×5.61·보스 HP×18.5·보스 공×5.28·물량×2.2·골드×5.0  (지옥 1회 클리어 시 해금 · 41차 스윗스팟: 공격 ×1.65 · 방어 상한 54% · 회복 3.5%/초)
+   · 보통  = 몹×0.85·공×0.78·보스 HP×0.72·보스 공×0.65·골드×0.5·물량×0.66   (42차 골드 정상화 ×0.5)
+   · 지옥  = 몹×3.8·방12%·공×1.95·보스 HP×5.2·보스 공×1.85·물량×1.45·골드×1.2  (보통 1회 클리어 시 해금 · 42차 골드 ×0.5)
+   · 불지옥 = 몹×13.5·방35%·공×5.61·보스 HP×18.5·보스 공×5.28·물량×2.2·골드×2.5  (지옥 1회 클리어 시 해금 · 41차 스윗스팟: 공격 ×1.65 · 방어 상한 54% · 회복 3.5%/초 · 42차 골드 ×0.5)
    · raidMinPct = 보스 필살기(레이드 기믹) 직격 시 최대 체력 기준 최소 관통 하한(진 체력 %) */
 const DIFFICULTIES = {
   normal: { id: 'normal', name: '보통', en: 'NORMAL', color: '#8fd6a0',
-    mobHp: 0.85, mobAtk: 0.78, bossHp: 0.72, bossAtk: 0.65, gold: 1.0, drop: 1.0, bossCd: 1.20, mobDmgReduce: 0,
+    mobHp: 0.85, mobAtk: 0.78, bossHp: 0.72, bossAtk: 0.65, gold: 0.5, drop: 1.0, bossCd: 1.20, mobDmgReduce: 0,   // 42차 골드 ×0.5 (1.0→0.5)
     spawnMul: 1.15, swarmMul: 0.66, mobCap: 240,
     raidMinPct: 0.08, raidPierce: 0.5, raidDmgMul: 0.65,
     midFirst: 140, midGapMul: 1.65, midMax: 1, midPair: false,
-    pill: '몹×0.85 · 골드×1.0',
-    hint: '몹×0.85·공×0.78·보스×0.72·골드×1.0·물량×0.66',
+    pill: '몹×0.85 · 골드×0.5',
+    hint: '몹×0.85·공×0.78·보스×0.72·골드×0.5·물량×0.66',
     unlockText: '기본 오픈' },
   hell: { id: 'hell', name: '지옥', en: 'HELL', color: '#ff9a5c',
-    mobHp: 3.8, mobAtk: 1.95, bossHp: 5.2, bossAtk: 1.85, gold: 2.4, drop: 1.75, bossCd: 1.0, mobDmgReduce: 0.12,
+    mobHp: 3.8, mobAtk: 1.95, bossHp: 5.2, bossAtk: 1.85, gold: 1.2, drop: 1.75, bossCd: 1.0, mobDmgReduce: 0.12,   // 42차 골드 ×0.5 (2.4→1.2)
     spawnMul: 0.72, swarmMul: 1.45, mobCap: 280,
     raidMinPct: 0.20, raidPierce: 0.5,
-    pill: '몹×3.8 · 골드×2.4',
-    hint: '몹×3.8·방12%·공×1.95·보스×5.2·물량×1.45·골드×2.4',
+    pill: '몹×3.8 · 골드×1.2',
+    hint: '몹×3.8·방12%·공×1.95·보스×5.2·물량×1.45·골드×1.2',
     unlockText: '보통 난이도 1회 클리어 시 해금' },
   inferno: { id: 'inferno', name: '불지옥', en: 'INFERNO', color: '#ff5544',
-    mobHp: 13.5, mobAtk: 5.61, bossHp: 18.5, bossAtk: 5.28, gold: 5.0, drop: 2.8, bossCd: 0.78, mobDmgReduce: 0.35,   // 41차 스윗스팟: 공격 ×1.65 (3.40→5.61 · 3.20→5.28)
+    mobHp: 13.5, mobAtk: 5.61, bossHp: 18.5, bossAtk: 5.28, gold: 2.5, drop: 2.8, bossCd: 0.78, mobDmgReduce: 0.35,   // 41차 스윗스팟: 공격 ×1.65 (3.40→5.61 · 3.20→5.28) · 42차 골드 ×0.5 (5.0→2.5)
     spawnMul: 0.48, swarmMul: 2.2, mobCap: 360,
     raidMinPct: 0.32, raidPierce: 0.5,
-    pill: '몹×13.5 · 골드×5.0',
-    hint: '몹×13.5·방35%·공×5.61·보스×18.5·물량×2.2·골드×5.0',
+    pill: '몹×13.5 · 골드×2.5',
+    hint: '몹×13.5·방35%·공×5.61·보스×18.5·물량×2.2·골드×2.5',
     unlockText: '지옥 난이도 1회 클리어 시 해금' }
 };
 /* 32.2차: 난이도 순차 해금 — 보통은 항상 열림, 지옥은 보통(또는 아무 난이도) 1회 클리어 후, 불지옥은 지옥 1회 클리어 후.
@@ -4223,7 +4268,7 @@ const DROP_RATES = {
   boss:  { scroll: 0.5, blessed: 0.12, items: 2 },                                    // 12차: 주문서 ×0.5 (1→0.5)
 };
 const ELITE_CHANCE = 0.03;   // 12차 하드코어: 6% → 3% (한 판 정예 수백 마리 → 완화)
-const ENH_SUCCESS = [1.0, 0.92, 0.84, 0.76, 0.68, 0.58, 0.45, 0.36, 0.27, 0.18];   // +0→+1 … +9→+10  (32.2차 카본 마스터: +6→+7 0.42→0.45 · +7→+8 0.34→0.36 · +8→+9 0.26→0.27)
+const ENH_SUCCESS = [1.0, 0.92, 0.84, 0.76, 0.68, 0.58, 0.33, 0.15, 0.05, 0.02];   // +0→+1 … +9→+10  (42차 정통 리니지급: +6→+7 33% · +7→+8 15% · +8→+9 5% · +9→+10 2% · 실패 시 유지/하락뿐 파괴 없음)
 const ENH_BLESSED_JUMP = [0.60, 0.30, 0.10];   // 축복: +1 / +2 / +3
 const ENH_MAX = 10;
 const SYNTH_RATE = [0.80, 0.60, 0.40, 0.25, 0.03, 0.008];   // 11차 한 달 린저씨 공식: 전설→신화 3% · 신화→유일 0.8%
@@ -4265,6 +4310,8 @@ const MOBS = {
   felhound:   { id: 'felhound',   name: '펠하운드',     sprite: 'assets/mob_felhound.png',   hp: 135, atk: 16, speed: 116, r: 11, size: 36, xp: 11, gold: 2.6, color: '#ff7a5a', era: 'mid' },
   troll:      { id: 'troll',      name: '트롤',         sprite: 'assets/mob_troll.png',      hp: 205, atk: 20, speed: 84,  r: 12, size: 37, xp: 13, gold: 3.0, color: '#7fa8ff', era: 'mid' },
   infernal:   { id: 'infernal',   name: '지옥불 정령',  sprite: 'assets/mob_infernal.png',   hp: 360, atk: 27, speed: 78,  r: 14, size: 39, xp: 19, gold: 4.6, color: '#9dff5a', era: 'late' },
+  /* 42차: 🐄 비밀의 젖소 방 전용 — 도끼 든 지옥젖소 (실제 스탯은 spawnHellCow · 렌더는 drawHellCow 캔버스 벡터, 외부 파일 0) */
+  hellcow:    { id: 'hellcow',    name: '지옥젖소',    sprite: '', hp: 60, atk: 1, speed: 96, r: 13, size: 36, xp: 3, gold: 0, color: '#e0b070', era: 'late' },
 };
 
 /* 초반(0~3분) 7 · 중반(3~7분) 8 · 후반(7분+) 3(+ 잔향) — 모든 웨이브에 리니지·디아·와우가 골고루 섞인다 */
@@ -4360,6 +4407,13 @@ function swarmTimeAt(i, rift) { const A = rift ? SWARM_SCHEDULE_RIFT : SWARM_SCH
 function roundTo(v, dec) { const m = Math.pow(10, dec || 0); return Math.round(v * m) / m; }
 /* 19차: 고강화(+7~+10) 계단식 폭발 배율 — 26차: +7 +28%p · +8 +40%p · +9 +54%p · +10 +78%p 폭발 (저장 스키마 변경 0) */
 const TRANSCEND_MAX = 12;   // 33차: +10 강화 너머 +11/+12 초월 연성 상한
+/* 42차 정통 리니지급 초월 연성 — +10→+11 성공 10%·천장 15·1,500,000G·축복 5장·마력 가루 2,000 / +11→+12 성공 4%·천장 30·3,000,000G·축복 10장·마력 가루 5,000
+   (동일등급 +0 여분 1개 재료는 그대로 · 실패 시 본 장비 유지) */
+const TRANSCEND_COST = {
+  11: { rate: 0.10, pity: 15, gold: 1500000, blessed: 5, dust: 2000 },
+  12: { rate: 0.04, pity: 30, gold: 3000000, blessed: 10, dust: 5000 },
+};
+function transcendCostOf(next) { return TRANSCEND_COST[next === 12 ? 12 : 11]; }
 const ENH_MUL_TABLE = [1.00, 1.09, 1.19, 1.30, 1.43, 1.58, 1.78, 2.05, 2.40, 2.85, 3.50, 4.25, 5.20];   // 32.1차 마스터 밸런스 강화 곡선 + 33차 +11(×4.25)/+12(×5.20) 초월
 const ENH_JUMP_PCT = [9, 10, 11, 13, 15, 20, 27, 35, 45, 65, 75, 95];     // +0→+1 … +11→+12 배율 점프(%p) — 33차: [10]=75·[11]=95 초월 점프 추가
 /* 26차: +7~+10 시각 오라/배지 헬퍼 — CSS 클래스 .enh-glow-7~10 · 배지 .enhb.e7~e10 */
@@ -4405,9 +4459,9 @@ function enhNextLine(it) {
   if (cur >= TRANSCEND_MAX) return '👑 최대 초월 +12 완성 · ' + enhAwakeText(it);
   if (cur >= 10) {
     const next = cur + 1;
-    const pMax = next === 11 ? 5 : 8, bRate = next === 11 ? 25 : 15, gCost = next === 11 ? '250,000' : '450,000';
+    const tC = transcendCostOf(next), pMax = tC.pity, bRate = Math.round(tC.rate * 100);
     const pCur = (save && save.transcendPity && save.transcendPity[it.uid + '_' + next]) || 0;
-    return '✦ 초월 연성 +' + next + ' (×' + ENH_MUL_TABLE[next].toFixed(2) + ') · 성공 ' + bRate + '% (천장 ' + pCur + '/' + pMax + ') · 재료: 동일등급(+0) 여분 1개 + 축복 3장 + ' + gCost + 'G (실패 시 본 장비 유지)';
+    return '✦ 초월 연성 +' + next + ' (×' + ENH_MUL_TABLE[next].toFixed(2) + ') · 성공 ' + bRate + '% (천장 ' + pCur + '/' + pMax + ') · 재료: 동일등급(+0) 여분 1개 + 축복 ' + tC.blessed + '장 + 마력 가루 ' + fmtNum(tC.dust) + ' + ' + fmtNum(tC.gold) + 'G (실패 시 본 장비 유지)';
   }
   const next = cur + 1;
   const awakeNow = enhAwakeText(it), awakeNext = enhAwakeText({ slot: it.slot, grade: it.grade, enh: next });
@@ -4987,8 +5041,21 @@ function genesisStatusLine(saveObj) {
    해금 트리거(최초 1회): ① 첫 불지옥(inferno) 클리어 ② 아무 직업 전용 무기 +9 유일 최초 달성(강화/드랍/합성/장착 체크)
    구세이브는 normalizeSave 가 보유·4/4·불지옥 클리어·+9 유일 보유 시 자동 true 로 조용히 해금해 둔다(배너 없음). */
 const GENESIS_CLASS_SHORT = { knight: '기사', elf: '요정', mage: '법사', necro: '네크로' };
-const genesisProphecyState = { shown: 0, visible: false, text: '' };
+const GENESIS_PROPHECY_TOUCH_GUARD_MS = 800;   // 42차: 배너 표시 후 최소 0.8초 터치 보호(연타 닫힘 방지)
+const genesisProphecyState = { shown: 0, visible: false, text: '', shownAt: 0 };
 let genesisProphecyTimer = 0;
+function genesisProphecyNow() { return (typeof Date !== 'undefined' && Date.now) ? Date.now() : 0; }
+function genesisProphecyDismissible(nowMs) {
+  const t = (typeof nowMs === 'number') ? nowMs : genesisProphecyNow();
+  return (t - (genesisProphecyState.shownAt || 0)) >= GENESIS_PROPHECY_TOUCH_GUARD_MS;
+}
+/* 42차: 탭 닫기 — 0.8초 터치 보호(그 전 탭 무시) */
+function genesisProphecyTapClose() {
+  if (!genesisProphecyState.visible) return false;
+  if (!genesisProphecyDismissible()) return false;
+  hideGenesisProphecy();
+  return true;
+}
 function genesisHintCount(saveObj) {
   const p = genesisClassProgress(saveObj); let cnt = 0;
   for (let i = 0; i < WEAPON_CLASSES.length; i++) if (p[WEAPON_CLASSES[i]]) cnt++;
@@ -5007,6 +5074,7 @@ function genesisHintCondition(saveObj) { return genesisHintDerived(saveObj || sa
 function showGenesisProphecy() {
   genesisProphecyState.shown++;
   genesisProphecyState.visible = true;
+  genesisProphecyState.shownAt = genesisProphecyNow();   // 42차: 0.8초 터치 보호 기준 시각
   genesisProphecyState.text = '👑 봉인된 태초의 무기가 공명합니다… 나머지 직업의 +9 유일 무기를 모두 모으세요';
   if (typeof document !== 'undefined' && document.getElementById) {
     const el = document.getElementById('genesisProphecy');
@@ -5267,6 +5335,8 @@ function defaultSave() {
     _prologueDone: false,   // 33.3차: 첫 판 30초 각성 프롤로그 계정당 최초 1회 잠금(구세이브 호환 — 없으면 normalizeSave 가 false)
     petRace: { races: 0, wins: 0, bestWin: 0 },   // 36차: 🏇 지하 펫 경주장 전적(선택 필드)
     prDayKey: '', prDayProfit: 0,   // 39.3차: 🏇 경주장 KST 일일 순이익 상한 추적(선택 필드 — 구세이브 호환 0)
+    sylTitle: '', sylKills: 0,   // 42차: 👻 히든 보스 실바나스 전용 칭호('어둠의 추격자') · 격파 횟수(선택 필드)
+    smugKey: '', smugBlessed: 0, smugBox: 0,   // 42차: 📦 밀수 상점 KST 일일 구매 한도(축복 2 · 상자 1 — 선택 필드)
   };
 }
 
@@ -5379,6 +5449,12 @@ function validateSave(o) {
   /* 39.3차: 🏇 경주장 KST 일일 순이익 상한 추적(선택 필드 — 없으면 기본 0/'' , 순이익은 음수 가능) */
   if (o.prDayKey != null && typeof o.prDayKey !== 'string') return { ok: false, error: 'prDayKey 형식 오류' };
   if (o.prDayProfit != null && (!isFiniteNum(o.prDayProfit) || Math.floor(o.prDayProfit) !== o.prDayProfit)) return { ok: false, error: 'prDayProfit 값 오류' };
+  /* 42차: 👻 실바나스 칭호 · 📦 밀수 상점 일일 한도(선택 필드) */
+  if (o.sylTitle != null && typeof o.sylTitle !== 'string') return { ok: false, error: 'sylTitle 형식 오류' };
+  if (o.sylKills != null && (!isFiniteNum(o.sylKills) || o.sylKills < 0)) return { ok: false, error: 'sylKills 값 오류' };
+  if (o.smugKey != null && typeof o.smugKey !== 'string') return { ok: false, error: 'smugKey 형식 오류' };
+  if (o.smugBlessed != null && (!isFiniteNum(o.smugBlessed) || o.smugBlessed < 0)) return { ok: false, error: 'smugBlessed 값 오류' };
+  if (o.smugBox != null && (!isFiniteNum(o.smugBox) || o.smugBox < 0)) return { ok: false, error: 'smugBox 값 오류' };
   return { ok: true };
 }
 
@@ -5466,6 +5542,11 @@ function normalizeSave(o) {
     petRace: petRaceNormalize(o.petRace),   // 36차: 🏇 지하 펫 경주장 전적(선택)
     prDayKey: (typeof o.prDayKey === 'string') ? o.prDayKey : '',   // 39.3차: 🏇 경주장 KST 일일 순이익 추적(선택)
     prDayProfit: (isFiniteNum(o.prDayProfit) && Math.floor(o.prDayProfit) === o.prDayProfit) ? o.prDayProfit : 0,
+    sylTitle: (typeof o.sylTitle === 'string') ? o.sylTitle.slice(0, 24) : '',   // 42차: 👻 실바나스 칭호(선택)
+    sylKills: (isFiniteNum(o.sylKills) && o.sylKills > 0) ? Math.floor(o.sylKills) : 0,
+    smugKey: (typeof o.smugKey === 'string') ? o.smugKey : '',   // 42차: 📦 밀수 상점 KST 일일 한도(선택)
+    smugBlessed: (isFiniteNum(o.smugBlessed) && o.smugBlessed > 0) ? Math.floor(o.smugBlessed) : 0,
+    smugBox: (isFiniteNum(o.smugBox) && o.smugBox > 0) ? Math.floor(o.smugBox) : 0,
   };
   /* 34.1차: 창세의 신검 히든 예언 — 구세이브 자동 해금(보유·4/4·불지옥 클리어·+9 유일 보유) */
   out.genesisHintUnlocked = (o.genesisHintUnlocked === true) || genesisHintDerived(out);
@@ -5620,6 +5701,11 @@ function compactSave(saveObj) {
     while (c.length < 27) c.push(0);
     c.push(1);
   }
+  // 42차: 📦 밀수 상점 일일 한도 · 👻 실바나스 칭호(칸 28 = [smugKey, smugBlessed, smugBox, sylTitle, sylKills]) — 기록이 없으면 예전과 바이트 동일
+  if ((n.smugBlessed || 0) > 0 || (n.smugBox || 0) > 0 || (n.smugKey || '') || n.sylTitle) {
+    while (c.length < 28) c.push(0);
+    c.push([n.smugKey || '', n.smugBlessed | 0, n.smugBox | 0, n.sylTitle || '', n.sylKills | 0]);
+  }
   return JSON.stringify(c);
 }
 
@@ -5687,11 +5773,22 @@ function expandSave(text) {
   if (c.length > 26 && Array.isArray(c[26])) { diffClears.normal = c[26][0] | 0; diffClears.hell = c[26][1] | 0; diffClears.inferno = c[26][2] | 0; hellClears = c[26][3] | 0; }
   // 34.1차: 창세의 신검 히든 예언 해금(칸 27 = 1) — 구 코드에는 없어 false
   const genesisHintUnlocked = (c.length > 27 && c[27] === 1);
+  // 42차: 칸 28 — 📦 밀수 상점 일일 한도 · 👻 실바나스 칭호 (구 코드에는 없음)
+  let smugKey = '', smugBlessed = 0, smugBox = 0, sylTitle = '', sylKills = 0;
+  if (c.length > 28 && Array.isArray(c[28])) {
+    const s28 = c[28];
+    if (typeof s28[0] === 'string') smugKey = s28[0];
+    if (isFiniteNum(s28[1]) && s28[1] > 0) smugBlessed = Math.floor(s28[1]);
+    if (isFiniteNum(s28[2]) && s28[2] > 0) smugBox = Math.floor(s28[2]);
+    if (typeof s28[3] === 'string') sylTitle = s28[3];
+    if (isFiniteNum(s28[4]) && s28[4] > 0) sylKills = Math.floor(s28[4]);
+  }
   return {
     v: c[0], gold: c[1], dust: c[2], scrolls: scrolls, inventory: inventory, equipped: eq, equippedWeapons: ew, pets: pets, petDex: petDex, pity: pity,
     emblems: emblems, emblemPity: emblemPity, online: online, genesis: genesis, genesisHintUnlocked: genesisHintUnlocked,
     nextUid: c[9], bestTime: c[10], runs: c[11], clears: c[12], mapClears: mapClears, diffClears: diffClears, hellClears: hellClears, difficulty: difficulty, settings: settings,
-    createdAt: c[15], updatedAt: c[16]
+    createdAt: c[15], updatedAt: c[16],
+    smugKey: smugKey, smugBlessed: smugBlessed, smugBox: smugBox, sylTitle: sylTitle, sylKills: sylKills
   };
 }
 
@@ -5853,6 +5950,10 @@ function importCode(code) {
 
 /* 원자 저장: 임시 키에 쓰고 → 다시 읽어 검증 → 정상 키로 교체(직전 값은 _bak 백업 1개) */
 function atomicSave(storage, saveObj, now) {
+  /* 42차: 조용한 실패 방지 — 어떤 실패 경로에서도 SAVE_TMP 잔여물을 남기지 않는다.
+     · SAVE_TMP 쓰기가 QuotaExceededError 로 실패하면 TMP 를 지우고 SAVE_KEY 직접 쓰기 fallback 1회 (TMP+BAK+KEY 3벌 동시 쓰기 때문에 불필요하게 롤백되지 않게)
+     · BAK 쓰기 실패(용량)는 KEY 쓰기를 막지 않는다 */
+  const cleanTmp = function () { try { if (storage && storage.removeItem) storage.removeItem(CFG.SAVE_TMP); } catch (eC) {} };
   try {
     if (!storage) return { ok: false, error: '저장소 없음' };
     const out = Object.assign({}, saveObj);
@@ -5860,19 +5961,42 @@ function atomicSave(storage, saveObj, now) {
     const chk = validateSave(out);
     if (!chk.ok) return { ok: false, error: chk.error };
     const json = JSON.stringify(out);
-    storage.setItem(CFG.SAVE_TMP, json);
+    const writeDirect = function () {
+      try {
+        const cur2 = storage.getItem(CFG.SAVE_KEY);
+        if (cur2 !== null && cur2 !== json) { try { storage.setItem(CFG.SAVE_BAK, cur2); } catch (eBak2) {} }
+        storage.setItem(CFG.SAVE_KEY, json);
+        cleanTmp();
+        return { ok: true, save: out, direct: true };
+      } catch (eD) {
+        cleanTmp();
+        return { ok: false, error: '저장 실패: ' + (eD && eD.message ? eD.message : String(eD)) };
+      }
+    };
+    try {
+      storage.setItem(CFG.SAVE_TMP, json);
+    } catch (eTmp) {
+      cleanTmp();
+      return writeDirect();   // 42차: TMP 쓰기 용량 초과 → SAVE_KEY 직접 쓰기 1회 fallback
+    }
     const tmp = storage.getItem(CFG.SAVE_TMP);
-    if (tmp !== json) return { ok: false, error: '임시 저장 검증 실패' };
+    if (tmp !== json) { cleanTmp(); return { ok: false, error: '임시 저장 검증 실패' }; }
     let parsed = null;
-    try { parsed = JSON.parse(tmp); } catch (e) { return { ok: false, error: '임시 저장 파싱 실패' }; }
+    try { parsed = JSON.parse(tmp); } catch (e) { cleanTmp(); return { ok: false, error: '임시 저장 파싱 실패' }; }
     const v2 = validateSave(parsed);
-    if (!v2.ok) return { ok: false, error: v2.error };
+    if (!v2.ok) { cleanTmp(); return { ok: false, error: v2.error }; }
     const cur = storage.getItem(CFG.SAVE_KEY);
-    if (cur !== null && cur !== json) storage.setItem(CFG.SAVE_BAK, cur);
-    storage.setItem(CFG.SAVE_KEY, json);
+    if (cur !== null && cur !== json) { try { storage.setItem(CFG.SAVE_BAK, cur); } catch (eBak) {} }
+    try {
+      storage.setItem(CFG.SAVE_KEY, json);
+    } catch (eKey) {
+      cleanTmp();
+      return { ok: false, error: '저장 실패: ' + (eKey && eKey.message ? eKey.message : String(eKey)) };
+    }
     storage.removeItem(CFG.SAVE_TMP);
     return { ok: true, save: out };
   } catch (e) {
+    cleanTmp();
     return { ok: false, error: '저장 실패: ' + (e && e.message ? e.message : String(e)) };
   }
 }
@@ -6151,11 +6275,16 @@ function advance(run, dtReal, speedMult) {
 function stepRun(run, dt) {
   if (!run || !run.alive || run.phase || run.paused || run.levelUpPending) return false;
   if (run.hitstop > 0) { run.hitstop = Math.max(0, run.hitstop - dt); return true; }   // 18차: 기사 타격 히트스톱(0.022s 미세 경직 — 시뮬레이션만 잠깐 멈춤)
-  run.time += dt; run.ticks++;
+  run.ticks++;
+  /* 42차: 🐄 비밀의 젖소 방 — 차원문 유지 타이머 · 20초 보너스 스테이지 진행 (진행 중엔 생존 시간 run.time 정지) */
+  if (run.cow && (run.cow.portal || run.cow.active)) updateCowRoom(run, dt);
+  if (!cowRoomActive(run)) run.time += dt;
   updatePlayer(run, dt);
-  updateSpawning(run, dt);
-  updateBossSpawns(run);
-  updateMidBossSpawns(run);
+  if (!cowRoomActive(run)) {   // 젖소 방 20초 동안은 일반 스폰·보스 타임라인 정지 (종료 시 원래 보스전 그대로 복귀)
+    updateSpawning(run, dt);
+    updateBossSpawns(run);
+    updateMidBossSpawns(run);
+  }
   updateEnemies(run, dt);
   buildHash(run);
   updateGenesisAura(run, dt);   // 29차: 👑 태초 · 창세의 신검 패시브 — 천상의 심판 낙뢰
@@ -6176,12 +6305,14 @@ function stepRun(run, dt) {
   updateHazards(run, dt);
   updateZones(run, dt);
   updateRaid(run, dt);   // 17차: 레이드 15대 기믹 활성 효과 (빔·감옥·폭탄·피자·블랙홀·분신·구슬·장판)
+  if (run.sylZones && run.sylZones.length) updateSylZones(run, dt);   // 42차: 실바나스 밴시 비명 장판
   updateOrbs(run, dt);
   updateCoins(run, dt);
   updateGround(run, dt);
   updateFx(run, dt);
   if (run.potions.cd > 0) run.potions.cd = Math.max(0, run.potions.cd - dt);
   if (run.hitFlash > 0) run.hitFlash = Math.max(0, run.hitFlash - dt);
+  if (run.sylFlash > 0) run.sylFlash = Math.max(0, run.sylFlash - dt);   // 42차: 실바나스 난입 보랏빛 안개 플래시 감쇠
   if (run.fusionFlash) { run.fusionFlash.t += dt; if (run.fusionFlash.t >= run.fusionFlash.dur) run.fusionFlash = null; }   // 19차: 융합 발동 플래시 감쇠
   if (run.cutin) { run.cutin.t += dt; if (run.cutin.t >= run.cutin.dur) run.cutin = null; }   // 거대 보스 컷인 1.6s (일반 플레이에서는 advance()의 시네마틱 프리즈가 실시간으로 진행 · 절전 stepRun 직접 호출용 경로)
   if (run.halFlash > 0) run.halFlash = Math.max(0, run.halFlash - dt);
@@ -6290,6 +6421,7 @@ function updatePlayer(run, dt) {
     if (Math.abs(ix) > 0.08) p.facing = ix < 0 ? -1 : 1;
   }
   if (p.hurtCd > 0) p.hurtCd = Math.max(0, p.hurtCd - dt);
+  if (p.sylSilenceT > 0) p.sylSilenceT = Math.max(0, p.sylSilenceT - dt);   // 42차: 밴시 비명 침묵 잔여 시간
   if (p.swingT > 0) p.swingT = Math.max(0, p.swingT - dt);
   if (p.counterCd > 0) p.counterCd = Math.max(0, p.counterCd - dt);
   if (p.resonanceCd > 0) p.resonanceCd = Math.max(0, p.resonanceCd - dt);
@@ -6335,6 +6467,7 @@ function triggerPerfectDodge(run) {
   const dg = run.dodge || (run.dodge = makeDodgeState());
   if (dg.perfectDone) return false;
   dg.perfectDone = true; dg.perfects = (dg.perfects || 0) + 1;
+  sylOnEvade(run);   // 42차: 실바나스 난입 조건 — 한 판 누적 저스트 회피(EVADE) 15회
   dg.justT = CFG.DODGE_PERFECT_DUR + ((run.player && run.player.evadeDurBonus) || 0);   // 25차: 광기의 문양 각성 — EVADE 지속 +0.2초/10각성                                  // 치명타 100% + 공격력 +45% (2.5초)
   dg.flash = CFG.DODGE_PERFECT_FLASH;                                // 화면 테두리 황금/시안 플래시
   dg.iframe = Math.max(dg.iframe, CFG.DODGE_PERFECT_IFRAME);         // 추가 무적 0.35초
@@ -6396,6 +6529,7 @@ function damagePlayer(run, raw, hurtOverride, opts) {
   if (opts && opts.trueHpPct > 0) { const fl = p.maxHp * opts.trueHpPct; if (dmg < fl) dmg = fl; }   // 22차: 최대 체력 하한(관통)
   if (dmg < 1) dmg = 1;
   p.hp -= dmg; p.hurtCd = hurtOverride != null ? hurtOverride : CFG.PLAYER_HURT_CD; run.hitFlash = 0.2;
+  sylOnPlayerHit(run);   // 42차: 실바나스 난입 조건 — 보스전 중 피격 기록(노히트 스트릭 리셋)
   sfx('hurt');
   if (p.hp <= 0) { p.hp = 0; run.alive = false; run.phase = 'dead'; sfx('dead'); }
   else {
@@ -6434,6 +6568,7 @@ function knightCounterWave(run) {
 function usePotion(run) {
   if (!run || !run.alive || run.phase === 'dead') return { ok: false, reason: 'dead' };
   const p = run.player;
+  if ((p.sylSilenceT || 0) > 0) return { ok: false, reason: 'silence' };   // 42차: 밴시 비명 장판 — 침묵 중엔 물약 봉인
   if (run.potions.count <= 0) return { ok: false, reason: 'empty' };
   if (run.potions.cd > 0) return { ok: false, reason: 'cooldown', cd: run.potions.cd };
   if (p.hp >= p.maxHp - 0.5) return { ok: false, reason: 'full' };
@@ -6443,6 +6578,7 @@ function usePotion(run) {
   addText(run, p.x, p.y - 44, '+' + Math.round(heal), '#8dffb0', 15, false);
   addParticlesBurst(run, p.x, p.y - 10, 8, '#8dffb0', 90);
   sfx('potion');
+  sylOnPotionUsed(run);   // 42차: 실바나스 난입 조건 — 보스전 물약 사용 기록
   return { ok: true, healed: heal };
 }
 
@@ -6708,6 +6844,544 @@ function updateMidBossSpawns(run) {
   }
   run.midIdx++;
   run.nextMidAt = run.time + (CFG.MIDBOSS_EVERY_MIN + run.rng() * (CFG.MIDBOSS_EVERY_MAX - CFG.MIDBOSS_EVERY_MIN)) * ((Dm.midGapMul != null) ? Dm.midGapMul : 1);
+}
+
+/* =========================================================================
+   42차: 🐄 비밀의 젖소 방 (Secret Cow Level) — 불지옥 일반 런 전용 · 판당 최대 1회
+   · 보스 처치 시 3% 확률로 처치 위치에 붉은 차원문(Red Portal) 생성 → 12초 유지 · 접근/밟기 시 입장
+   · 입장 시 20초 보너스 스테이지: 붉은 석양 초원 톤 + 사방에서 몰려오는 지옥젖소(도끼 소) 떼
+   · 지옥젖소 처치 → 대량 골드 코인 + 강화 주문서 · 마력 가루 · 주문서 조각 폭우 드랍
+   · 20초 종료 시 생존 시간·경험치·보스전·원래 자리로 안전 복귀 (적·위협요소는 잠시 대피)
+   · 추가 파일 0 — 차원문·젖소 모두 캔버스 벡터 합성
+   ========================================================================= */
+const COW_ROOM = {
+  portalChance: 0.03, portalDur: 12, portalR: 46, enterDist: 44,
+  dur: 20, banner: '🐄 비밀의 젖소 방 오픈! (20초)',
+  spawnEvery: 0.28, spawnPer: 3, cap: 72,
+  cowHp: 60, cowAtk: 0.4, cowXp: 3,
+  coinMin: 480, coinMax: 880, scrollChance: 0.5, blessedChance: 0.04,
+  dustMin: 2, dustMax: 7, shardMin: 1, shardMax: 2
+};
+function cowState(run) {
+  if (!run) return null;
+  if (!run.cow) run.cow = { portalSpawned: false, portal: null, active: false, t: 0, dur: 0, used: false, stash: null, spawnT: 0, spawned: 0, killed: 0, retX: 0, retY: 0 };
+  return run.cow;
+}
+function cowRoomActive(run) { return !!(run && run.cow && run.cow.active); }
+function cowRoomLeft(run) { return (run && run.cow && run.cow.active) ? Math.max(0, run.cow.dur - run.cow.t) : 0; }
+function cowEligible(run) { return isInfernoRun(run); }   // 불지옥 일반 런만 (보통·지옥·균열·수련장 제외)
+/* 보스 처치 시 호출 — 3% 확률로 처치 위치에 붉은 차원문 생성 (판당 최대 1회 · rollOverride 는 검증용) */
+function cowOnBossKilled(run, e, rollOverride) {
+  if (!run || !e) return null;
+  if (!cowEligible(run)) return null;
+  if (run.halpasKilled || run.cleared) return null;   // 최종 보스 격파로 판이 끝나는 순간엔 열지 않는다
+  if (sleepState.active) return null;
+  const cs = cowState(run);
+  if (cs.portalSpawned || cs.used) return null;   // 판당 최대 1회
+  const roll = (typeof rollOverride === 'number') ? rollOverride : run.rng();
+  if (!(roll < COW_ROOM.portalChance)) return null;
+  cs.portalSpawned = true;
+  cs.portal = { x: e.x, y: e.y, t: 0, dur: COW_ROOM.portalDur, r: COW_ROOM.portalR };
+  if (!sleepState.active) run.banner = { text: '🔴 붉은 차원문이 열렸다!', sub: '🐄 비밀의 젖소 방 — 12초 안에 차원문으로 들어가라!', kind: 'boss', dur: 2.0 };
+  run.fx.push({ type: 'explosion', x: e.x, y: e.y, r: 96, t: 0, dur: 0.45, color: '#ff3a2a' });
+  addParticlesBurst(run, e.x, e.y, 22, '#ff5a3a', 280);
+  sfx('summon');
+  return cs.portal;
+}
+function cowEnter(run) {
+  if (!run || !run.alive || run.phase) return false;
+  const cs = cowState(run);
+  if (cs.active || cs.used) return false;
+  cs.used = true; cs.active = true; cs.t = 0; cs.dur = COW_ROOM.dur; cs.portal = null;
+  cs.spawnT = 0; cs.spawned = 0; cs.killed = 0;
+  const p = run.player;
+  cs.retX = p.x; cs.retY = p.y;
+  /* 원래 전장(보스·몹·중보)과 위협 요소는 잠시 대피 — 20초 뒤 그대로 복귀 */
+  cs.stash = [];
+  for (let i = 0; i < run.enemies.length; i++) { const en = run.enemies[i]; if (en && !en.dead) cs.stash.push(en); }
+  run.enemies = [];
+  run.hazards = []; run.raid = []; cs.stashZones = run.sylZones || null; run.sylZones = [];
+  run.eProj = []; run.pProj = [];
+  run.cutin = null;
+  buildHash(run);
+  if (!sleepState.active) run.banner = { text: COW_ROOM.banner, sub: '지옥젖소 떼가 사방에서 몰려온다 — 20초 폭우 드랍!', kind: 'boss', dur: 2.0 };
+  run.camShake = Math.max(run.camShake || 0, 8);
+  run.fx.push({ type: 'explosion', x: p.x, y: p.y, r: 120, t: 0, dur: 0.5, color: '#ff5a3a' });
+  addParticlesBurst(run, p.x, p.y, 24, '#ff8a5a', 280);
+  sfx('warn');
+  return true;
+}
+function cowExit(run) {
+  if (!run || !run.cow || !run.cow.active) return false;
+  const cs = run.cow;
+  cs.active = false; cs.t = 0;
+  /* 남은 젖소 정리 */
+  for (let i = 0; i < run.enemies.length; i++) { const e = run.enemies[i]; if (e && e.isCow) e.dead = true; }
+  cleanup(run);
+  /* 원래 전장 복원 */
+  const st = cs.stash || [];
+  for (let i = 0; i < st.length; i++) {
+    const e = st[i]; if (!e || e.dead) continue;
+    e.winding = false; e.cast = null; e.spiral = null;
+    if (e.attackCd != null) e.attackCd = Math.max(e.attackCd, 1.2);
+    run.enemies.push(e);
+  }
+  cs.stash = null;
+  if (cs.stashZones && cs.stashZones.length) run.sylZones = cs.stashZones;
+  cs.stashZones = null;
+  const p = run.player;
+  p.x = cs.retX; p.y = cs.retY;   // 원래 자리로 안전 복귀
+  run.eProj = [];
+  buildHash(run);
+  if (!sleepState.active) run.banner = { text: '🐄 젖소 방 종료 — 복귀!', sub: '생존 시간·경험치·보스전 그대로 이어집니다', kind: 'swarm', dur: 1.5 };
+  return true;
+}
+function updateCowRoom(run, dt) {
+  const cs = run && run.cow; if (!cs) return;
+  if (cs.active) {
+    cs.t += dt;
+    if (cs.t >= cs.dur) { cowExit(run); return; }
+    /* 사방에서 지옥젖소 떼 스폰 */
+    cs.spawnT -= dt;
+    let guard = 0;
+    while (cs.spawnT <= 0 && guard++ < 6) {
+      cs.spawnT += COW_ROOM.spawnEvery;
+      const p = run.player;
+      const per = 2 + Math.floor(run.rng() * 2);
+      for (let k = 0; k < per; k++) {
+        if (run.enemies.length >= COW_ROOM.cap) break;
+        const a = run.rng() * TAU;
+        const R = run.viewR + 24 + run.rng() * 90;
+        spawnHellCow(run, p.x + Math.cos(a) * R, p.y + Math.sin(a) * R);
+        cs.spawned++;
+      }
+    }
+    return;
+  }
+  if (cs.portal) {
+    cs.portal.t += dt;
+    if (cs.portal.t >= cs.portal.dur) { cs.portal = null; return; }
+    const p = run.player;
+    if (Math.hypot(p.x - cs.portal.x, p.y - cs.portal.y) <= COW_ROOM.enterDist) cowEnter(run);
+  }
+}
+function spawnHellCow(run, x, y) {
+  const m = MOBS.hellcow;
+  const e = {
+    uid: run.uid++, kind: 'mob', isCow: true, isBoss: false, elite: false, id: 'hellcow', name: '지옥젖소',
+    x: x, y: y, r: m.r, hp: COW_ROOM.cowHp, maxHp: COW_ROOM.cowHp, atk: COW_ROOM.cowAtk, speed: m.speed, xp: COW_ROOM.cowXp, gold: 0, color: m.color,
+    kbx: 0, kby: 0, atkCd: 0.4 + run.rng() * 0.5, shootCd: 0, slowT: 0, slowF: 0, shieldCd: 0, flash: 0, dead: false, face: 1, aim: 0,
+    burn: null, stunT: 0, chargeCd: 0, dash: null, rootT: 0, rootDps: 0, curseT: 0, curseAmp: 0
+  };
+  run.enemies.push(e);
+  return e;
+}
+/* 지옥젖소 처치 — 대량 골드 코인 + 강화 주문서/마력 가루/주문서 조각 폭우 드랍 */
+function cowKill(run, e) {
+  e.dead = true; run.kills++;
+  const r = run.lootRng || run.rng || Math.random;
+  addParticlesBurst(run, e.x, e.y, 9, '#ffb347', 170);
+  if (e.xp > 0) addOrb(run, e.x, e.y, e.xp);
+  const gv = COW_ROOM.coinMin + r() * (COW_ROOM.coinMax - COW_ROOM.coinMin);
+  addCoin(run, e.x, e.y, gv * 0.6); addCoin(run, e.x, e.y, gv * 0.4);
+  if (r() < COW_ROOM.scrollChance) spawnGround(run, e.x + (r() - 0.5) * 22, e.y + (r() - 0.5) * 22, 'scroll');
+  if (r() < COW_ROOM.blessedChance) spawnGround(run, e.x + (r() - 0.5) * 22, e.y + (r() - 0.5) * 22, 'blessed');
+  run.loot.dust += COW_ROOM.dustMin + Math.floor(r() * (COW_ROOM.dustMax - COW_ROOM.dustMin + 1));
+  run.loot.scrolls.shards += COW_ROOM.shardMin + Math.floor(r() * (COW_ROOM.shardMax - COW_ROOM.shardMin + 1));
+  if (run.orbs.length > CFG.XP_MERGE_LIMIT) mergeOrbs(run);
+  if (run.hero && run.hero.id === 'necro') necroOnKill(run, e);
+  const cs = cowState(run); cs.killed = (cs.killed || 0) + 1;
+  return true;
+}
+/* 붉은 석양 초원 톤 — 월드 공간 틴트 (추가 파일 0) */
+function drawCowTint(c, run, camX, camY, vw, vh) {
+  const cs = run && run.cow; const t = cs ? cs.t : 0;
+  c.save();
+  const g = c.createLinearGradient(0, camY, 0, camY + vh);
+  g.addColorStop(0, 'rgba(255,110,40,0.36)'); g.addColorStop(0.42, 'rgba(190,50,18,0.22)'); g.addColorStop(1, 'rgba(90,20,8,0.30)');
+  c.fillStyle = g; c.fillRect(camX, camY, vw, vh);
+  const sx = camX + vw * 0.5, sy = camY + vh * 0.16;
+  const sg = c.createRadialGradient(sx, sy, 4, sx, sy, vw * 0.42);
+  sg.addColorStop(0, 'rgba(255,220,150,0.55)'); sg.addColorStop(0.35, 'rgba(255,140,60,0.26)'); sg.addColorStop(1, 'rgba(255,90,30,0)');
+  c.fillStyle = sg; c.fillRect(camX, camY, vw, vh);
+  c.strokeStyle = 'rgba(255,170,90,0.10)'; c.lineWidth = 2;
+  const span = 46;
+  for (let i = 0; i < 8; i++) {
+    const yy = camY + ((i * span + (t * 26) % span) % vh);
+    c.beginPath(); c.moveTo(camX, yy); c.lineTo(camX + vw, yy); c.stroke();
+  }
+  c.restore();
+}
+/* 붉은 차원문 — 회전하는 소용돌이 + 빛기둥 + 남은 시간 링 (12초) */
+function drawCowPortal(c, run, q) {
+  const cs = run && run.cow; if (!cs || !cs.portal) return;
+  const pt = cs.portal, x = pt.x, y = pt.y, t = (run.time || 0) + pt.t;
+  const left = Math.max(0, pt.dur - pt.t), k = clamp(left / pt.dur, 0, 1);
+  c.save();
+  const g = c.createRadialGradient(x, y, 2, x, y, 74);
+  g.addColorStop(0, 'rgba(255,120,70,0.5)'); g.addColorStop(0.5, 'rgba(200,40,24,0.28)'); g.addColorStop(1, 'rgba(120,10,6,0)');
+  c.fillStyle = g; c.beginPath(); c.ellipse(x, y, 74, 74 * 0.6, 0, 0, TAU); c.fill();
+  for (let i = 0; i < 3; i++) {
+    const rr = 18 + i * 11, a0 = t * (2.4 + i * 0.7) * (i % 2 ? -1 : 1) + i * 1.7;
+    c.strokeStyle = i === 1 ? 'rgba(255,200,140,0.9)' : 'rgba(255,80,50,0.85)';
+    c.lineWidth = 4.2 - i * 0.9; c.lineCap = 'round';
+    c.beginPath(); c.ellipse(x, y, rr, rr * 0.62, 0, a0, a0 + 2.2); c.stroke();
+    c.beginPath(); c.ellipse(x, y, rr, rr * 0.62, 0, a0 + Math.PI, a0 + Math.PI + 2.2); c.stroke();
+  }
+  const bg = c.createLinearGradient(x, y - 150, x, y);
+  bg.addColorStop(0, 'rgba(255,80,40,0)'); bg.addColorStop(1, 'rgba(255,110,60,' + (0.22 + 0.14 * Math.sin(t * 6)).toFixed(3) + ')');
+  c.fillStyle = bg; c.beginPath(); c.moveTo(x - 26, y); c.lineTo(x - 16, y - 150); c.lineTo(x + 16, y - 150); c.lineTo(x + 26, y); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(255,220,160,0.85)'; c.lineWidth = 3;
+  c.beginPath(); c.ellipse(x, y, 40, 25, 0, -Math.PI / 2, -Math.PI / 2 + TAU * k); c.stroke();
+  c.lineCap = 'butt';
+  c.restore();
+}
+/* 지옥젖소(도끼 소) — canvas vector (붉은 갈색 몸 + 외날 도끼 + 뿔/밝은 주둥이 + 빛나는 붉은 눈) */
+function drawHellCow(c, run, e, q) {
+  const t = (run.time || 0) + e.uid * 0.7;
+  const bob = Math.sin(t * 9) * 1.4;
+  const f = e.face < 0 ? -1 : 1;
+  c.save(); c.translate(e.x, e.y + bob * 0.4);
+  if (q && q.shadows) { c.fillStyle = 'rgba(0,0,0,.36)'; c.beginPath(); c.ellipse(0, e.r * 0.82, e.r * 1.2, e.r * 0.44, 0, 0, TAU); c.fill(); }
+  c.scale(f, 1);
+  c.lineJoin = 'round';
+  /* 네 다리 */
+  c.strokeStyle = '#3a150c'; c.lineWidth = 4.2; c.lineCap = 'round';
+  const step = Math.sin(t * 12) * 3;
+  c.beginPath(); c.moveTo(-12, 1); c.lineTo(-12 + step, 11); c.moveTo(8, 1); c.lineTo(8 - step, 11); c.moveTo(-3, 2); c.lineTo(-3 - step, 12); c.moveTo(14, 1); c.lineTo(14 + step, 11); c.stroke();
+  /* 몸통 + 등 무늬 */
+  c.fillStyle = '#7a2f1c'; c.strokeStyle = '#2c0f08'; c.lineWidth = 1.5;
+  c.beginPath(); c.ellipse(-2, -7, 17.5, 12.2, 0, 0, TAU); c.fill(); c.stroke();
+  c.fillStyle = '#a8432a'; c.beginPath(); c.ellipse(-5, -12, 10.5, 5.2, -0.12, 0, TAU); c.fill();
+  /* 꼬리 */
+  c.strokeStyle = '#3a150c'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(-18.5, -9); c.quadraticCurveTo(-24.5, -4, -21.5 + Math.sin(t * 7) * 2, 3); c.stroke();
+  /* 몸 옆에 세워 든 큰 외날 도끼 */
+  c.save(); c.translate(9, -6); c.rotate(0.24 + Math.sin(t * 9) * 0.12);
+  c.strokeStyle = '#6b4a2a'; c.lineWidth = 3.8; c.lineCap = 'round'; c.beginPath(); c.moveTo(-2, 12); c.lineTo(4, -34); c.stroke();
+  c.fillStyle = '#cfd6de'; c.strokeStyle = '#30343c'; c.lineWidth = 1.3;
+  c.beginPath(); c.moveTo(4, -34); c.quadraticCurveTo(23, -38, 25, -17); c.quadraticCurveTo(15, -22, 8, -20); c.closePath(); c.fill(); c.stroke();
+  c.strokeStyle = '#ff6a4a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(6, -32); c.quadraticCurveTo(21, -35, 23, -19); c.stroke();
+  c.restore();
+  /* 머리 + 밝은 주둥이 + 콧구멍 */
+  c.fillStyle = '#8f3a22'; c.strokeStyle = '#2c0f08'; c.lineWidth = 1.5;
+  c.beginPath(); c.ellipse(17, -12, 9.6, 8.2, 0.08, 0, TAU); c.fill(); c.stroke();
+  c.fillStyle = '#d9a98a'; c.beginPath(); c.ellipse(24, -9, 4.8, 4, 0, 0, TAU); c.fill();
+  c.fillStyle = '#3a140c'; c.beginPath(); c.arc(23, -10, 1.05, 0, TAU); c.fill(); c.beginPath(); c.arc(25.8, -9.4, 1.05, 0, TAU); c.fill();
+  /* 뿔 · 귀 */
+  c.fillStyle = '#f1e3c4'; c.strokeStyle = '#8a7a5a'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(11, -19); c.quadraticCurveTo(3, -30, 0, -22); c.quadraticCurveTo(8, -24, 12, -17); c.closePath(); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(19, -19); c.quadraticCurveTo(28, -31, 31, -22); c.quadraticCurveTo(23, -24, 19, -17); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = '#6a2818'; c.beginPath(); c.ellipse(8, -16, 4.2, 2.5, -0.5, 0, TAU); c.fill();
+  /* 빛나는 붉은 눈 */
+  c.fillStyle = '#ff3a2a'; c.beginPath(); c.arc(19, -13.5, 2.0, 0, TAU); c.fill();
+  c.fillStyle = '#ffd8b0'; c.beginPath(); c.arc(19.8, -14, 0.8, 0, TAU); c.fill();
+  c.lineCap = 'butt';
+  c.restore();
+  if (e.flash > 0) { c.fillStyle = 'rgba(255,255,255,' + (clamp(e.flash / 0.14, 0, 1) * 0.5).toFixed(3) + ')'; c.beginPath(); c.ellipse(e.x, e.y - 6, 20, 22, 0, 0, TAU); c.fill(); }
+  if (e.hp < e.maxHp) {
+    const w = 24, h = 3, x = e.x - w / 2, y = e.y - e.r - 20;
+    c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(x, y, w, h);
+    c.fillStyle = '#ff8a4a'; c.fillRect(x, y, w * clamp(e.hp / e.maxHp, 0, 1), h);
+  }
+}
+
+/* =========================================================================
+   42차: 👻 히든 보스 실바나스 (Hidden Boss: Sylvanas) — 불지옥 일반 런 전용 · 판당 최대 1회
+   · 난입 조건 (둘 중 하나):
+     ① 노포션·노피격 보스 3연속 처치 (보스전 중 플레이어 피격 0회 × 3연속 & 물약 사용 0회)
+     ② 한 판 누적 저스트 회피(EVADE) 15회 이상
+   · 패턴: 고속 그림자 이동(그림자 질주) + 밴시 비명(원형 침묵/슬로우 장판) + 검은 화살 부채꼴 3연사
+   · 격파 보상: 대량 골드 + 마력 가루 + 확정 전설 이상(전설 20% · 신화 79.9% · 유일 0.1%) + 칭호 「어둠의 추격자」
+   · 41차 불지옥 보스 무제한 시스템과 공존 — isBoss 로 등록되어 상단 미니 HP 바에 함께 표시
+   ========================================================================= */
+const SYL = {
+  id: 'sylvanas', name: '실바나스', title: '어둠의 추격자 · 히든 보스',
+  banner: '👻 어둠의 추격자 · 실바나스 난입!', awardTitle: '어둠의 추격자',
+  noHitStreak: 3, evadeNeed: 15,
+  baseHp: 8000, baseAtk: 60, speed: 168, r: 30, xp: 4000,
+  goldBase: 20000, dust: 150,
+  drop: { legend: 0.20, mythic: 0.799, unique: 0.001 },
+  contactMul: 0.6,
+  blinkSpeed: 520, blinkDur: 0.34, blinkCd: 3.2, blinkCdJitter: 1.0,
+  fanCd: 4.4, fanCdJitter: 0.9, fanGap: 0.22, fanVolleys: 3, fanCount: 5, fanSpread: 0.2, arrowSpeed: 300, arrowDmgMul: 0.55,
+  screamCd: 7.2, screamCdJitter: 1.2, screamR: 120, screamWindup: 0.7, screamDur: 3.0, screamSlow: 0.38
+};
+function sylState(run) {
+  if (!run) return null;
+  if (!run.syl) run.syl = { used: false, triggered: false, reason: '', streak: 0, hitWin: false, potWin: false, evades: 0, kills: 0 };
+  return run.syl;
+}
+function sylEligible(run) { return isInfernoRun(run); }   // 불지옥 일반 런만 (보통·지옥·균열·수련장 제외)
+function liveSylvanasOf(run) {
+  if (!run || !run.enemies) return null;
+  for (let i = 0; i < run.enemies.length; i++) { const e = run.enemies[i]; if (e && !e.dead && e.isSyl) return e; }
+  return null;
+}
+/* 보스전 중 피격 — 노히트 스트릭 리셋 (보스가 살아 있을 때만) */
+function sylOnPlayerHit(run) {
+  if (!sylEligible(run)) return false;
+  const st = sylState(run);
+  if (liveBossesOf(run).length > 0) { st.hitWin = true; st.streak = 0; return true; }
+  return false;
+}
+/* 보스전 중 물약 사용 — 노포션 조건 위반 (보스가 살아 있을 때만) */
+function sylOnPotionUsed(run) {
+  if (!sylEligible(run)) return false;
+  const st = sylState(run);
+  if (liveBossesOf(run).length > 0) { st.potWin = true; st.streak = 0; return true; }
+  return false;
+}
+/* 보스 처치 — 피격 0회 & 물약 0회로 3연속 처치 시 난입 */
+function sylOnBossKilled(run, e) {
+  if (!run || !e || !sylEligible(run)) return null;
+  const st = sylState(run);
+  if (st.used) return null;
+  if (!st.hitWin && !st.potWin) st.streak = (st.streak || 0) + 1; else st.streak = 0;
+  st.hitWin = false; st.potWin = false;
+  if (st.streak >= SYL.noHitStreak) return sylTryTrigger(run, 'nohit3');
+  return null;
+}
+/* 저스트 회피 누적 15회 — 난입 */
+function sylOnEvade(run) {
+  if (!run || !sylEligible(run)) return null;
+  const st = sylState(run);
+  st.evades = (run.dodge && run.dodge.perfects) || 0;
+  if (st.evades >= SYL.evadeNeed) return sylTryTrigger(run, 'evade15');
+  return null;
+}
+function sylTryTrigger(run, reason) {
+  if (!run || !sylEligible(run)) return null;
+  if (!run.alive || run.phase || run.cleared) return null;
+  if (sleepState.active) return null;
+  if (cowRoomActive(run)) return null;   // 젖소 방 20초 동안은 보류 (복귀 후 다음 조건에서 다시 판정)
+  const st = sylState(run);
+  if (st.used) return null;
+  st.used = true; st.triggered = true; st.reason = reason || '';
+  return spawnSylvanas(run);
+}
+function spawnSylvanas(run) {
+  const p = run.player;
+  const a = run.rng() * TAU;
+  const dist = Math.round(250 / CFG.WORLD_ZOOM);
+  const hp = Math.round(SYL.baseHp * bossHpScale(run.time, run));
+  const e = {
+    uid: run.uid++, kind: 'boss', isBoss: true, isSyl: true, id: 'sylvanas', name: SYL.name, title: SYL.title, final: false,
+    x: p.x + Math.cos(a) * dist, y: p.y + Math.sin(a) * dist, r: SYL.r, hp: hp, maxHp: hp,
+    atk: SYL.baseAtk * CFG.BOSS_ATK_MUL * bossAtkScale(run.time, run), speed: SYL.speed, xp: SYL.xp, gold: 0,
+    color: '#c084fc', aura: '#a855f7', aura2: '#5eead4', kbx: 0, kby: 0, slowT: 0, slowF: 0, shieldCd: 0, flash: 0, dead: false, face: 1, aim: a, tier: 18, stunT: 0,
+    patternIdx: 0, attackCd: 1.2, winding: false, cast: null, spiral: null, contactCd: 0, atkCd: 0,
+    rootT: 0, rootDps: 0, curseT: 0, curseAmp: 0,
+    blinkCd: 2.2, blinkT: 0, blinkAngle: a, fanCd: 1.8, fanLeft: 0, fanGap: 0, screamCd: 3.6
+  };
+  run.enemies.push(e);
+  if (!run.boss || run.boss.dead) run.boss = e;   // 살아 있는 주 보스가 있으면 보조 보스로 공존 (불지옥 무제한 시스템)
+  run.bossLog.push({ t: run.time, id: 'sylvanas' });
+  run.fx.push({ type: 'bossroar', x: e.x, y: e.y, r: 420, t: 0, dur: 0.6, color: '#a855f7' });
+  if (!sleepState.active) run.banner = { text: SYL.banner, sub: '검은 화살 3연사 · 밴시 비명 장판 — 어둠의 추격자를 쓰러뜨려라!', kind: 'boss', dur: 2.2 };
+  run.camShake = Math.max(run.camShake || 0, 9);
+  run.sylFlash = 0.9;
+  sfx('bossWarn');
+  return e;
+}
+function sylRollGrade(rng) {
+  const r = ((typeof rng === 'function') ? rng() : Math.random());
+  if (r < SYL.drop.unique) return 6;                                   // 유일 0.1% (극저확률)
+  if (r < SYL.drop.unique + SYL.drop.mythic) return 5;                 // 신화 79.9% (높은 확률)
+  return 4;                                                            // 전설 20% (확정 전설 이상)
+}
+function sylFireFan(run, e) {
+  const p = run.player;
+  const base = Math.atan2(p.y - e.y, p.x - e.x);
+  const n = SYL.fanCount;
+  for (let i = 0; i < n; i++) {
+    const a = base + (i - (n - 1) / 2) * SYL.fanSpread;
+    run.eProj.push({ kind: 'sylarrow', x: e.x + Math.cos(a) * (e.r * 0.8), y: e.y + Math.sin(a) * (e.r * 0.8), vx: Math.cos(a) * SYL.arrowSpeed, vy: Math.sin(a) * SYL.arrowSpeed, r: 9, dmg: e.atk * SYL.arrowDmgMul, life: 3.2, color: '#7c3aed', color2: '#5eead4', ang: a });
+  }
+  sfx('arrow');
+  return n;
+}
+/* 밴시 비명 — 0.7초 예고 후 3초간 서는 원형 장판(침묵: 물약 봉인 · 슬로우) */
+function sylScream(run, e) {
+  const p = run.player;
+  if (!run.sylZones) run.sylZones = [];
+  run.sylZones.push({ x: p.x, y: p.y, r: SYL.screamR, t: 0, windup: SYL.screamWindup, dur: SYL.screamDur });
+  const a = run.rng() * TAU;
+  run.sylZones.push({ x: e.x + Math.cos(a) * 70, y: e.y + Math.sin(a) * 70, r: Math.round(SYL.screamR * 0.85), t: 0, windup: SYL.screamWindup + 0.25, dur: SYL.screamDur });
+  run.fx.push({ type: 'explosion', x: p.x, y: p.y, r: SYL.screamR, t: 0, dur: 0.4, color: '#a855f7' });
+  sfx('skCurse');
+  return run.sylZones[run.sylZones.length - 2];
+}
+function updateSylZones(run, dt) {
+  const zs = run && run.sylZones; if (!zs || !zs.length) return;
+  const p = run.player;
+  for (let i = zs.length - 1; i >= 0; i--) {
+    const z = zs[i]; z.t += dt;
+    if (z.t >= z.windup + z.dur) { zs.splice(i, 1); continue; }
+    if (z.t < z.windup) continue;
+    if (Math.hypot(p.x - z.x, p.y - z.y) <= z.r + p.r * 0.5) {
+      p.raidSlowT = Math.max(p.raidSlowT || 0, 0.3); p.raidSlowF = Math.max(p.raidSlowF || 0, SYL.screamSlow);
+      p.sylSilenceT = Math.max(p.sylSilenceT || 0, 0.35);
+      if (!z.hitShown) { z.hitShown = true; addText(run, p.x, p.y - 50, '밴시의 비명 — 침묵!', '#c084fc', 13, true); }
+    }
+  }
+}
+function updateSylvanas(run, e, dt) {
+  if (e.rootT > 0) return;
+  const p = run.player;
+  if (e.contactCd > 0) e.contactCd -= dt;
+  const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
+  e.aim = Math.atan2(dy, dx); e.face = Math.cos(e.aim) < 0 ? -1 : 1;
+  if (d < e.r + p.r + 2 && e.contactCd <= 0) { damagePlayer(run, e.atk * SYL.contactMul); e.contactCd = 0.9; }
+  /* 고속 그림자 이동 — 그림자 질주(블링크 대시) */
+  if (e.blinkT > 0) {
+    e.blinkT -= dt;
+    const sp = SYL.blinkSpeed;
+    e.x += Math.cos(e.blinkAngle) * sp * dt; e.y += Math.sin(e.blinkAngle) * sp * dt;
+    if (run.rng() < 0.8) addParticle(run, e.x + (run.rng() - 0.5) * 26, e.y + 8 + (run.rng() - 0.5) * 20, (run.rng() - 0.5) * 30, -18 - run.rng() * 24, 0.34, 7 + run.rng() * 6, run.rng() < 0.5 ? '#7c3aed' : '#2dd4bf');
+    if (e.blinkT <= 0) e.blinkCd = SYL.blinkCd + run.rng() * SYL.blinkCdJitter;
+  } else {
+    if (d > e.r + 44) { const ps = 1 - ((p.petSlowPct || 0) / 100); e.x += dx / d * e.speed * ps * dt; e.y += dy / d * e.speed * ps * dt; }
+    e.blinkCd -= dt;
+    if (e.blinkCd <= 0) {
+      e.blinkAngle = e.aim + (run.rng() - 0.5) * 1.3;
+      e.blinkT = SYL.blinkDur;
+      run.fx.push({ type: 'explosion', x: e.x, y: e.y, r: 52, t: 0, dur: 0.3, color: '#7c3aed' });
+      addParticlesBurst(run, e.x, e.y, 14, '#a855f7', 220);
+      sfx('dash');
+    }
+  }
+  /* 검은 화살 부채꼴 3연사 */
+  if (e.fanLeft > 0) {
+    e.fanGap -= dt;
+    if (e.fanGap <= 0) { e.fanGap += SYL.fanGap; sylFireFan(run, e); e.fanLeft--; }
+  }
+  e.fanCd -= dt;
+  if (e.fanCd <= 0 && e.fanLeft <= 0) {
+    e.fanCd = SYL.fanCd + run.rng() * SYL.fanCdJitter;
+    e.fanLeft = SYL.fanVolleys; e.fanGap = 0.02;
+    run.fx.push({ type: 'explosion', x: e.x, y: e.y, r: 40, t: 0, dur: 0.24, color: '#5eead4' });
+  }
+  /* 밴시 비명 — 원형 침묵/슬로우 장판 */
+  e.screamCd -= dt;
+  if (e.screamCd <= 0) {
+    e.screamCd = SYL.screamCd + run.rng() * SYL.screamCdJitter;
+    sylScream(run, e);
+  }
+}
+/* 격파 — 대량 골드 + 마력 가루 + 확정 전설 이상 장비 + 칭호 「어둠의 추격자」 저장/표시 */
+function sylOnKilled(run, e) {
+  if (!run || !e) return null;
+  const r = run.lootRng || run.rng || Math.random;
+  for (let i = 0; i < 8; i++) { const a = r() * TAU; addCoin(run, e.x + Math.cos(a) * 26, e.y + Math.sin(a) * 26, SYL.goldBase / 8); }
+  run.loot.dust += SYL.dust;
+  const grade = sylRollGrade(r);
+  const slot = SLOT_IDS[Math.floor(r() * SLOT_IDS.length) % SLOT_IDS.length];
+  const item = makeItem(r, slot, grade, slot === 'weapon' ? rollWeaponClass(run.weaponRng || r, run.heroId) : undefined);
+  spawnGround(run, e.x + 18, e.y + 4, 'item', { item: item });
+  spawnGround(run, e.x + 44, e.y - 14, 'blessed');
+  spawnGround(run, e.x - 40, e.y + 16, 'scroll');
+  addOrb(run, e.x, e.y, SYL.xp);
+  addParticlesBurst(run, e.x, e.y, 42, '#c084fc', 360);
+  addParticlesBurst(run, e.x, e.y, 24, '#5eead4', 260);
+  run.fx.push({ type: 'explosion', x: e.x, y: e.y, r: 220, t: 0, dur: 0.6, color: '#a855f7' });
+  run.camShake = Math.max(run.camShake || 0, 14);
+  run.sylFlash = 1.0;
+  run.sylZones = [];
+  run.bossKills = (run.bossKills || 0) + 1;
+  if (run.boss === e) {
+    let nextB = null;
+    for (let i = 0; i < run.enemies.length; i++) { const o = run.enemies[i]; if (o && o !== e && !o.dead && o.isBoss && !o.isAdd) { nextB = o; break; } }
+    run.boss = nextB;
+  }
+  const st = sylState(run); st.kills = (st.kills || 0) + 1;
+  /* 전용 칭호 저장 — '어둠의 추격자' (실명 0건) */
+  if (!run.isSandbox && typeof save !== 'undefined' && save) {
+    save.sylTitle = SYL.awardTitle;
+    save.sylKills = (save.sylKills || 0) + 1;
+    if (typeof persistSave === 'function') persistSave();
+    if (typeof refreshTitle === 'function') refreshTitle();
+  }
+  if (!sleepState.active) run.banner = { text: '👻 실바나스 격파!', sub: '칭호 「어둠의 추격자」 획득 · 확정 전설 이상 장비!', kind: 'bossdown', dur: 2.6 };
+  if (typeof pushWorldTicker === 'function') pushWorldTicker('👻 히든 보스 실바나스 격파! 「어둠의 추격자」', '#c084fc');
+  sfx('bossKill');
+  return { grade: grade, item: item };
+}
+/* 실바나스 — 검은 안개 오라 위 캔버스 벡터 (보랏빛 망토 + 청록 눈 + 검은 활 · 추가 파일 0) */
+function drawSylvanas(c, run, e, q) {
+  const t = (run.time || 0) + e.uid * 0.3;
+  const f = e.face < 0 ? -1 : 1;
+  const bob = Math.sin(t * 3.4) * 2.2;
+  c.save(); c.translate(e.x, e.y + bob * 0.3);
+  if (q && q.shadows) { c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(0, e.r * 0.8, e.r * 1.25, e.r * 0.46, 0, 0, TAU); c.fill(); }
+  drawAura(c, 0, e.r * 0.6, e.r * 1.65, '#a855f7', '#5eead4', t);
+  const mg = c.createRadialGradient(0, -e.r * 0.4, 4, 0, -e.r * 0.4, e.r * 2.2);
+  mg.addColorStop(0, 'rgba(90,30,160,0.34)'); mg.addColorStop(0.6, 'rgba(20,60,70,0.2)'); mg.addColorStop(1, 'rgba(10,10,20,0)');
+  c.fillStyle = mg; c.beginPath(); c.arc(0, -e.r * 0.4, e.r * 2.2, 0, TAU); c.fill();
+  c.scale(f, 1);
+  c.fillStyle = '#241238';
+  c.beginPath(); c.moveTo(-4, -e.r * 1.15); c.quadraticCurveTo(-e.r * 1.25, -e.r * 0.2, -e.r * 1.05 + Math.sin(t * 5) * 5, e.r * 0.95);
+  c.quadraticCurveTo(-e.r * 0.3, e.r * 0.7, 0, e.r * 0.95); c.quadraticCurveTo(e.r * 0.35, e.r * 0.7, e.r * 0.72, e.r * 0.9);
+  c.quadraticCurveTo(e.r * 0.62, -e.r * 0.2, 6, -e.r * 1.15); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(94,234,212,0.55)'; c.lineWidth = 1.6; c.stroke();
+  const bg2 = c.createLinearGradient(0, -e.r * 1.1, 0, e.r * 0.8);
+  bg2.addColorStop(0, '#5b2a94'); bg2.addColorStop(0.55, '#31184f'); bg2.addColorStop(1, '#150b25');
+  c.fillStyle = bg2;
+  c.beginPath(); c.moveTo(-11, -e.r * 1.05); c.lineTo(11, -e.r * 1.05); c.lineTo(14, e.r * 0.35); c.lineTo(-14, e.r * 0.35); c.closePath(); c.fill();
+  c.fillStyle = '#3b2170'; c.beginPath(); c.ellipse(-13, -e.r * 0.95, 8, 6, -0.4, 0, TAU); c.fill(); c.beginPath(); c.ellipse(13, -e.r * 0.95, 8, 6, 0.4, 0, TAU); c.fill();
+  c.fillStyle = '#1a0e2c'; c.beginPath(); c.arc(0, -e.r * 1.5, 12, Math.PI, 0); c.lineTo(12, -e.r * 1.28); c.lineTo(-12, -e.r * 1.28); c.closePath(); c.fill();
+  c.fillStyle = '#e8d8f4'; c.beginPath(); c.ellipse(0, -e.r * 1.42, 8, 9.5, 0, 0, TAU); c.fill();
+  c.fillStyle = '#14091f'; c.beginPath(); c.arc(0, -e.r * 1.55, 11, Math.PI, 0); c.closePath(); c.fill();
+  c.fillStyle = '#5eead4'; c.beginPath(); c.arc(-3.2, -e.r * 1.44, 1.9, 0, TAU); c.fill(); c.beginPath(); c.arc(3.2, -e.r * 1.44, 1.9, 0, TAU); c.fill();
+  c.fillStyle = '#eafffb'; c.beginPath(); c.arc(-2.6, -e.r * 1.48, 0.8, 0, TAU); c.fill(); c.beginPath(); c.arc(3.8, -e.r * 1.48, 0.8, 0, TAU); c.fill();
+  c.fillStyle = '#e8d8f4'; c.beginPath(); c.moveTo(-8, -e.r * 1.5); c.lineTo(-18, -e.r * 1.7); c.lineTo(-9, -e.r * 1.34); c.closePath(); c.fill();
+  c.strokeStyle = '#3f1f6e'; c.lineWidth = 3.2; c.lineCap = 'round';
+  c.beginPath(); c.arc(16, -e.r * 0.5, 19, -1.15, 1.15); c.stroke();
+  c.strokeStyle = 'rgba(94,234,212,0.8)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(16 + Math.cos(-1.15) * 19, -e.r * 0.5 + Math.sin(-1.15) * 19); c.lineTo(16 + Math.cos(1.15) * 19, -e.r * 0.5 + Math.sin(1.15) * 19); c.stroke();
+  c.lineCap = 'butt';
+  c.restore();
+  if (e.flash > 0) { c.fillStyle = 'rgba(255,255,255,' + (clamp(e.flash / 0.14, 0, 1) * 0.4).toFixed(3) + ')'; c.beginPath(); c.ellipse(e.x, e.y - e.r * 0.5, e.r * 0.9, e.r * 1.5, 0, 0, TAU); c.fill(); }
+}
+/* 밴시 비명 장판 — 예고 원형(보스 장판에만 원) → 활성 시 보랏빛·청록 비명 물결 */
+function drawSylvanasGround(c, run, q) {
+  const zs = run && run.sylZones; if (!zs || !zs.length) return;
+  for (let i = 0; i < zs.length; i++) {
+    const z = zs[i];
+    const wind = z.t < z.windup;
+    const k = wind ? clamp(z.t / z.windup, 0, 1) : clamp(1 - (z.t - z.windup) / z.dur, 0, 1);
+    c.save();
+    const g = c.createRadialGradient(z.x, z.y, z.r * 0.2, z.x, z.y, z.r);
+    if (wind) { g.addColorStop(0, 'rgba(20,60,70,0.05)'); g.addColorStop(0.8, 'rgba(94,234,212,' + (0.10 + 0.16 * k).toFixed(3) + ')'); g.addColorStop(1, 'rgba(168,85,247,' + (0.10 + 0.2 * k).toFixed(3) + ')'); }
+    else { g.addColorStop(0, 'rgba(30,10,50,0.25)'); g.addColorStop(0.7, 'rgba(88,60,160,' + (0.26 * k + 0.06).toFixed(3) + ')'); g.addColorStop(1, 'rgba(94,234,212,' + (0.34 * k).toFixed(3) + ')'); }
+    c.fillStyle = g; c.beginPath(); c.arc(z.x, z.y, z.r, 0, TAU); c.fill();
+    c.strokeStyle = 'rgba(190,150,255,' + (0.5 + 0.4 * Math.abs(Math.sin(((run.time || 0) + z.t) * 6))).toFixed(3) + ')'; c.lineWidth = wind ? 2.4 : 3.2;
+    c.beginPath(); c.arc(z.x, z.y, z.r, 0, TAU); c.stroke();
+    if (!wind) {
+      for (let j = 0; j < 2; j++) { const rr = z.r * ((((run.time || 0) * 1.6 + j * 0.5) % 1) * 0.9 + 0.1); c.strokeStyle = 'rgba(94,234,212,' + (0.4 * (1 - rr / z.r)).toFixed(3) + ')'; c.lineWidth = 2; c.beginPath(); c.arc(z.x, z.y, rr, 0, TAU); c.stroke(); }
+    }
+    c.restore();
+  }
+}
+/* 실바나스 난입 — 화면 전체 보랏빛/청록 안개 톤 (실시간 캔버스 오버레이) */
+function drawSylvanasMist(c, run) {
+  const syl = run ? liveSylvanasOf(run) : null;
+  const flash = (run && run.sylFlash) || 0;
+  if (!syl && flash <= 0) return;
+  const t = run.time || 0;
+  const a = syl ? (0.20 + 0.05 * Math.sin(t * 2.2)) : 0;
+  const g = c.createRadialGradient(VW * 0.5, VH * 0.45, Math.min(VW, VH) * 0.18, VW * 0.5, VH * 0.5, Math.max(VW, VH) * 0.75);
+  g.addColorStop(0, 'rgba(90,40,160,' + (a * 0.25).toFixed(3) + ')');
+  g.addColorStop(0.55, 'rgba(76,34,140,' + (a * 0.7).toFixed(3) + ')');
+  g.addColorStop(0.85, 'rgba(20,110,110,' + a.toFixed(3) + ')');
+  g.addColorStop(1, 'rgba(10,6,26,' + Math.min(0.6, a * 1.5).toFixed(3) + ')');
+  c.fillStyle = g; c.fillRect(0, 0, VW, VH);
+  for (let i = 0; i < 5; i++) {
+    const px = VW * (0.5 + 0.42 * Math.sin(t * 0.22 + i * 1.7)), py = VH * (0.5 + 0.34 * Math.cos(t * 0.17 + i * 2.3));
+    const rg = c.createRadialGradient(px, py, 4, px, py, VW * 0.42);
+    rg.addColorStop(0, (i % 2 ? 'rgba(94,234,212,' : 'rgba(150,90,230,') + (0.07 + a * 0.18).toFixed(3) + ')');
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = rg; c.fillRect(0, 0, VW, VH);
+  }
+  if (flash > 0) { c.fillStyle = 'rgba(120,60,200,' + (0.35 * clamp(flash / 0.9, 0, 1)).toFixed(3) + ')'; c.fillRect(0, 0, VW, VH); }
 }
 
 /* ---------- 보스 릴레이 ---------- */
@@ -7158,7 +7832,7 @@ function updateEnemies(run, dt) {
       if ((e.isBoss || e.isMidBoss) && e.cast && e.cast.type === 'dash') e.cast = null;
       if (e.isClone) { updateClone(run, e, dt); continue; }
       if (e.isTotem || e.isEliteBomb) continue;
-      if (e.isBoss) { updateBoss(run, e, dt); continue; }      // updateBoss 안에서 rootT 조기 반환(정지)
+      if (e.isBoss) { if (e.isSyl) updateSylvanas(run, e, dt); else updateBoss(run, e, dt); continue; }      // updateBoss 안에서 rootT 조기 반환(정지) · 42차: 실바나스는 전용 AI
       if (e.isMidBoss) { updateMidBoss(run, e, dt); continue; } // updateMidBoss 안에서 rootT 조기 반환(정지)
       continue;                                                // 일반 몹 — 이동·공격 정지
     }
@@ -7171,7 +7845,7 @@ function updateEnemies(run, dt) {
     if (e.isClone) { updateClone(run, e, dt); continue; }   // 17차: 분신술 분신
     if (e.isTotem) continue;                                // 17차: 수호 토템 (고정) · 21차 불꽃 토템 포함
     if (e.isEliteBomb) { updateEliteBomb(run, e, dt); continue; }   // 21차: 정예 폭탄 쫄 떼
-    if (e.isBoss) { updateBoss(run, e, dt); continue; }
+    if (e.isBoss) { if (e.isSyl) updateSylvanas(run, e, dt); else updateBoss(run, e, dt); continue; }   // 42차: 히든 보스 실바나스 전용 AI
     if (e.isMidBoss) { updateMidBoss(run, e, dt); continue; }
     const def = MOBS[e.id];
     const dx = p.x - e.x, dy = p.y - e.y; const d = Math.hypot(dx, dy) || 0.001;
@@ -9520,6 +10194,8 @@ function killEnemy(run, e) {
   if (e.isTotem) { e.dead = true; addParticlesBurst(run, e.x, e.y, 16, '#ffb347', 210); if (e.totemOf) onTotemDestroyed(run, e); return; }        // 17차: 수호 토템 · 21차 불꽃 토템
   if (e.isFlameSpirit) { e.dead = true; addParticlesBurst(run, e.x, e.y, 12, '#ff9a3c', 190); return; }   // 21차: 화염 감옥의 화염 정령 (보상 없음)
   if (e.isDummy) { e.hp = e.maxHp; return; }   // 32차: 수련장 허수아비 — 무한 HP(절대 죽지 않음·보상 없음)
+  if (e.isCow) { cowKill(run, e); return; }   // 42차: 🐄 지옥젖소 — 대량 골드 코인 + 가루/조각/주문서 폭우
+  if (e.isBoss && e.isSyl) { e.dead = true; run.kills++; addParticlesBurst(run, e.x, e.y, 46, '#c084fc', 300); sylOnKilled(run, e); return; }   // 42차: 👻 실바나스 — 전용 보상·칭호(일반 보스 드랍 로직 우회)
   const wasBoss = !!(e && e.isBoss && !e.isAdd);
   e.dead = true; run.kills++;
   const gMul = (run.player && run.player.goldMul) || 1;   // 32.2차: 보스·부활체·중보 골드에도 플레이어 골드 배율 반영(누락 버그 수정)
@@ -9574,6 +10250,8 @@ function killEnemy(run, e) {
       // 군주의 부름으로 소환된 부활체도 함께 소멸
       for (let i = 0; i < run.enemies.length; i++) { const ad = run.enemies[i]; if (ad && !ad.dead && ad.isAdd) { ad.dead = true; addParticlesBurst(run, ad.x, ad.y, 18, '#ff8a5a', 220); } }
     }
+    /* 42차: 불지옥 일반 런 — 보스 처치 시 🐄 비밀의 젖소 방 차원문(3%) · 👻 실바나스 노히트 3연속 판정 */
+    if (!run.isSandbox && !sleepState.active) { cowOnBossKilled(run, e); sylOnBossKilled(run, e); }
     sfx('bossKill');   // 18차: 보스 격파 — 강렬한 폭발 저음 + 영웅적 황금 화음
     onlineOnBossKill(run, e);   // 27차: 협동 월드 보스 딜 합산
   } else if (e.isMidBoss) {
@@ -17909,6 +18587,8 @@ function drawCurseSigil(c, e, t) {
 }
 
 function drawEnemy(c, run, e, q) {
+  if (e.isCow) { drawHellCow(c, run, e, q); return; }   // 42차: 🐄 비밀의 젖소 방 — 도끼 든 지옥젖소(캔버스 벡터)
+  if (e.isSyl) { drawSylvanas(c, run, e, q); return; }   // 42차: 👻 히든 보스 실바나스(캔버스 벡터)
   if (e.isClone) { drawCloneEnemy(c, run, e, q); return; }
   if (e.isTotem) { drawTotem(c, run, e, q); return; }
   if (e.isDummy) {   // 32차: 수련장 허수아비 — 나무 기둥·짚 십자팔·과녁 표적·무한 HP 표식
@@ -19454,6 +20134,16 @@ function drawProjectiles(c, run, q) {
       c.strokeStyle = '#e6f8ff'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(-14, 0); c.lineTo(-6, -4); c.lineTo(0, 3); c.lineTo(8, -2); c.lineTo(14, 0); c.stroke();
       c.fillStyle = '#ffffff'; c.beginPath(); c.arc(12, 0, 3.2, 0, TAU); c.fill();
       c.restore();
+    } else if (qq.kind === 'sylarrow') {
+      // 42차: 실바나스의 검은 화살 — 보랏빛 잔상 + 청록 마력 촉
+      const ay = qq.ang != null ? qq.ang : Math.atan2(qq.vy, qq.vx);
+      c.save(); c.translate(qq.x, qq.y); c.rotate(ay);
+      c.fillStyle = hexA('#a855f7', 0.32); c.beginPath(); c.ellipse(-8, 0, qq.r + 12, qq.r * 0.62, 0, 0, TAU); c.fill();
+      c.strokeStyle = '#2a0f3a'; c.lineWidth = 3.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-14, 0); c.lineTo(9, 0); c.stroke();
+      c.fillStyle = '#0d0714'; c.beginPath(); c.moveTo(14, 0); c.lineTo(5, -4); c.lineTo(8, 0); c.lineTo(5, 4); c.closePath(); c.fill();
+      c.fillStyle = '#5eead4'; c.beginPath(); c.arc(11, 0, 2.2, 0, TAU); c.fill();
+      c.lineCap = 'butt';
+      c.restore();
     } else {
       c.fillStyle = hexA(qq.color || '#ff8f6a', 0.35); c.beginPath(); c.arc(qq.x, qq.y, qq.r + 4, 0, TAU); c.fill();
       c.fillStyle = qq.color || '#ff8f6a'; c.beginPath(); c.arc(qq.x, qq.y, qq.r, 0, TAU); c.fill();
@@ -20956,9 +21646,12 @@ function renderGame() {
   c.save();
   c.setTransform(DPR * Z, 0, 0, DPR * Z, -camX * DPR * Z, -camY * DPR * Z);
   drawFloor(c, camX, camY, vw, vh, run.map, run);   // 35차: 맵·난이도 전용 바닥 셀
+  if (cowRoomActive(run)) drawCowTint(c, run, camX, camY, vw, vh);   // 42차: 🐄 비밀의 젖소 방 — 붉은 석양 초원 톤
   const vl = camX - 90, vr = camX + vw + 90, vt = camY - 110, vb = camY + vh + 110;
   drawGroundFx(c, run, q);
   drawRaidGround(c, run, q);
+  drawSylvanasGround(c, run, q);   // 42차: 밴시 비명 장판(예고 원형 → 활성 물결)
+  drawCowPortal(c, run, q);   // 42차: 붉은 차원문(12초)
   drawGround(c, run, q);
   drawPickups(c, run, q);
   drawEntities(c, run, q, vl, vr, vt, vb);
@@ -20973,6 +21666,7 @@ function renderGame() {
   c.setTransform(DPR, 0, 0, DPR, 0, 0);
   // 7차: 할파스 4막 암흑 일식 · 화면 플래시 · 1.6초 거대 보스 컷인
   const halB = liveBossById(run, CFG.CLEAR_BOSS);   // 38차: 듀얼 보스 중 살게라스가 2번째여도 4막 암흑 일식 표시
+  drawSylvanasMist(c, run);   // 42차: 👻 실바나스 난입 — 보랏빛/청록 안개 톤 (+ 난입 플래시)
   if (halB && halB.hal && halB.hal.act >= 4) drawHalpasEclipse(c, run, q, camX, camY, Z);
   if (run.halFlash > 0) { c.fillStyle = 'rgba(150,12,30,' + (0.42 * clamp(run.halFlash / 0.7, 0, 1)).toFixed(3) + ')'; c.fillRect(0, 0, VW, VH); }
   // 22차: 저스트 회피 화면 테두리 플래시 — 황금/시안 글로우
@@ -21041,11 +21735,21 @@ function safeStorage() {
   return null;
 }
 
+let saveFailNoticeAt = 0;   // 42차: 저장 실패 경고 최소 3초 쿨다운 (중복 도배 방지)
 function persistSave() {
   if (sbActive()) return false;   // 32차: 수련장(run.isSandbox) 중에는 실제 세이브 절대 쓰기 0건
   if (!save) return false;
   const res = atomicSave(safeStorage(), save, Date.now());
   if (res && res.ok && res.save) { save.updatedAt = res.save.updatedAt; return true; }
+  /* 42차: 조용한 실패 금지 — 저장이 실패하면 사용자에게 즉시 경고 (3초 쿨다운) */
+  try {
+    const nowMs = Date.now();
+    if ((nowMs - saveFailNoticeAt) >= 3000) {
+      saveFailNoticeAt = nowMs;
+      pushWorldTicker('⚠️ 저장 실패! 용량 부족 — 펫 [전체 합성]으로 정리해 주세요', '#fca5a5');
+      if (typeof console !== 'undefined' && console.warn) console.warn('[저장 실패]', (res && res.error) ? res.error : 'unknown');
+    }
+  } catch (eN) {}
   return false;
 }
 
@@ -21064,8 +21768,8 @@ function forgeHintState(s) {
     const e = it.enh | 0;
     if (e >= ENH_MAX) {
       if (e < TRANSCEND_MAX) {
-        const nextT = e + 1, gT = nextT === 11 ? 250000 : 450000;
-        if (((sc.blessed) || 0) >= 3 && gold >= gT && transcendFodderIdx(sv, it) >= 0) { out.canEnhance = true; break; }
+        const nextT = e + 1, tC = transcendCostOf(nextT);
+        if (((sc.blessed) || 0) >= tC.blessed && gold >= tC.gold && (sv.dust || 0) >= tC.dust && transcendFodderIdx(sv, it) >= 0) { out.canEnhance = true; break; }
       }
     } else if ((sc.normal || 0) >= 1 && gold >= enhanceCost(e, it.grade, false)) { out.canEnhance = true; break; }
     else if (e <= 7 && (sc.blessed || 0) >= 1 && gold >= enhanceCost(e, it.grade, true)) { out.canEnhance = true; break; }
@@ -21095,6 +21799,7 @@ function refreshForgeHint() {
 }
 function refreshTitle() {
   if (!save) return;
+  const tb42 = $('titleBadge'); if (tb42) tb42.classList.toggle('hidden', !(save.sylTitle === '어둠의 추격자'));   // 42차: 👻 칭호 표시
   $('tGold').textContent = fmtNum(save.gold);
   $('tBest').textContent = fmtTime(save.bestTime);
   $('tClears').textContent = String(save.clears);
@@ -21211,6 +21916,7 @@ function flashNote(msg) {
 function showBanner(text, sub, dur, iconId) {
   const el = $('banner'); if (!el) return;
   el.innerHTML = (iconId ? skillArtImg(iconId, 'bnr-art') : '') + escHtml(text) + (sub ? '<small>' + escHtml(sub) + '</small>' : '');
+  el.classList.toggle('fit', String(text || '').length >= 14);   // 42차: 긴 배너 자동 축소
   el.classList.add('show');
   clearTimeout(bannerTimer);
   bannerTimer = setTimeout(function () { el.classList.remove('show'); }, (dur || 1.8) * 1000);
@@ -21477,24 +22183,28 @@ function enhanceItem(uid, blessed, rngFn) {
   const ent = findItemEntry(uid);
   if (!ent) return { ok: false, msg: '장비를 찾을 수 없습니다' };
   const it = ent.item;
-  /* 33차: +10 → +11 / +11 → +12 초월 연성 — 가방 내 잠금 해제·동일 부위·동일 등급·+0 여분 1개 + 축복 주문서 3장 + 골드
-     성공률 25%(+11) / 15%(+12) · 천장 5회 / 8회 · 실패해도 본 장비는 +10/+11 안전 유지(제물만 소멸) */
+  /* 33차: +10 → +11 / +11 → +12 초월 연성 — 가방 내 잠금 해제·동일 부위·동일 등급·+0 여분 1개 + 축복 주문서 + 마력 가루 + 골드
+     42차 정통 리니지급 상향: +11 성공 10%·천장 15·1,500,000G·축복 5장·가루 2,000 / +12 성공 4%·천장 30·3,000,000G·축복 10장·가루 5,000
+     실패해도 본 장비는 +10/+11 안전 유지(제물만 소멸) */
   if ((it.enh | 0) >= ENH_MAX) {
     if (it.enh >= TRANSCEND_MAX) return { ok: false, msg: '이미 +12 태초 초월 최대 단계입니다!' };
     const curT = it.enh | 0, nextT = curT + 1;
-    const goldCostT = nextT === 11 ? 250000 : 450000, blessNeedT = 3;
+    const tC = transcendCostOf(nextT);
+    const goldCostT = tC.gold, blessNeedT = tC.blessed, dustNeedT = tC.dust;
     const fodderIdxT = transcendFodderIdx(save, it);
     if (fodderIdxT < 0) return { ok: false, msg: '+' + nextT + ' 초월 연성 재료 부족: 가방에 잠금 해제된 동일 부위·동일 등급(+0) 여분 장비 1개가 필요합니다.' };
     if (((save.scrolls && save.scrolls.blessed) || 0) < blessNeedT) return { ok: false, msg: '+' + nextT + ' 초월 연성 재료 부족: 축복받은 주문서 ' + blessNeedT + '장이 필요합니다.' };
+    if ((save.dust || 0) < dustNeedT) return { ok: false, msg: '+' + nextT + ' 초월 연성 재료 부족: 마력 가루 ' + fmtNum(dustNeedT) + '개가 필요합니다.' };
     if (save.gold < goldCostT) return { ok: false, msg: '+' + nextT + ' 초월 연성 골드 부족: ' + fmtNum(goldCostT) + 'G가 필요합니다.' };
     save.inventory.splice(fodderIdxT, 1);
     save.scrolls.blessed -= blessNeedT;
+    save.dust -= dustNeedT;
     save.gold -= goldCostT;
     if (!save.transcendPity) save.transcendPity = {};
     const pityKeyT = it.uid + '_' + nextT;
     const pityNowT = save.transcendPity[pityKeyT] || 0;
-    const pityMaxT = nextT === 11 ? 5 : 8;
-    const baseRateT = nextT === 11 ? 0.25 : 0.15;
+    const pityMaxT = tC.pity;
+    const baseRateT = tC.rate;
     const rngT = rngFn || Math.random;
     const guaranteedT = (pityNowT + 1) >= pityMaxT;
     const successT = guaranteedT || (rngT() < baseRateT);
@@ -22050,7 +22760,8 @@ function forgeEnhanceHtml() {
   for (let c = 0; c < WEAPON_CLASSES.length; c++) { const w = getEquippedWeapon(save, WEAPON_CLASSES[c]); if (w && !seen[w.uid]) { seen[w.uid] = 1; list.push(w); } }
   for (let i = 0; i < SLOT_IDS.length; i++) { if (SLOT_IDS[i] === 'weapon') continue; const it = save.equipped && save.equipped[SLOT_IDS[i]]; if (it && !seen[it.uid]) { seen[it.uid] = 1; list.push(it); } }
   for (let i = 0; i < save.inventory.length; i++) list.push(save.inventory[i]);   // 6차 패치: 먹은 순서 그대로 (자동 등급 정렬 없음)
-  let h = '<div class="fhint">일반 주문서 1장 + 골드로 강화. +0→+6 실패 시 유지, +7 이상 실패 시 -1 (파괴 없음). <b>+7 ×2.05 · +8 ×2.40 · +9 ×2.85 · +10 ×3.50</b> + 고강화 각성 보너스! <b>+10 이상은 ✦ 초월 연성</b>(+11 ×4.25 · +12 ×5.20 · 여분 장비 제물 · 실패 시 본 장비 유지)</div>';
+  const enhRateTxt42 = '+6→+7 ' + Math.round(ENH_SUCCESS[6] * 100) + '% · +7→+8 ' + Math.round(ENH_SUCCESS[7] * 100) + '% · +8→+9 ' + Math.round(ENH_SUCCESS[8] * 100) + '% · +9→+10 ' + Math.round(ENH_SUCCESS[9] * 100) + '%';
+  let h = '<div class="fhint">일반 주문서 1장 + 골드로 강화. <b>리니지급 확률</b> — ' + enhRateTxt42 + ' · +0→+6 실패 시 유지, +7 이상 실패 시 -1 (파괴 없음). <b>+7 ×2.05 · +8 ×2.40 · +9 ×2.85 · +10 ×3.50</b> + 고강화 각성 보너스! <b>+10 이상은 ✦ 초월 연성</b>(+11 ×4.25 · +12 ×5.20 · 여분 장비 제물 · 실패 시 본 장비 유지)</div>';
   h += '<div class="fsec">보유 — 일반 주문서 ' + save.scrolls.normal + '장 · 축복 주문서 ' + save.scrolls.blessed + '장</div>';
   if (!list.length) { h += '<div class="fempty">강화할 장비가 없습니다. 사냥에서 장비를 줍거나 합성 탭에서 만드세요.</div>'; return h; }
   for (let i = 0; i < list.length; i++) {
@@ -22071,9 +22782,9 @@ function forgeEnhanceHtml() {
       const nextT = curEnh + 1;
       const nextItT = { slot: it.slot, grade: it.grade, enh: nextT };
       const pCurT = (save.transcendPity && save.transcendPity[it.uid + '_' + nextT]) || 0;
-      const pMaxT = nextT === 11 ? 5 : 8, bRateT = nextT === 11 ? 25 : 15, gCostT = nextT === 11 ? 250000 : 450000;
+      const tCT = transcendCostOf(nextT), pMaxT = tCT.pity, bRateT = Math.round(tCT.rate * 100), gCostT = tCT.gold;
       statHtml = escHtml(curStat) + ' <b class="enha">→ ' + escHtml(itemMainStatVal(nextItT)) + '</b> <span class="enhp">+' + nextT + ' 초월 · ×' + ENH_MUL_TABLE[nextT].toFixed(2) + '</span>';
-      jumpHtml = '✦ 초월 연성 +' + nextT + ' · 성공 ' + bRateT + '% (천장 ' + pCurT + '/' + pMaxT + ') · 재료: 동일등급(+0) 여분 1개 + 축복 3장 + ' + fmtNum(gCostT) + 'G (실패 시 본 장비 유지)';
+      jumpHtml = '✦ 초월 연성 +' + nextT + ' · 성공 ' + bRateT + '% (천장 ' + pCurT + '/' + pMaxT + ') · 재료: 동일등급(+0) 여분 1개 + 축복 ' + tCT.blessed + '장 + 마력 가루 ' + fmtNum(tCT.dust) + ' + ' + fmtNum(gCostT) + 'G (실패 시 본 장비 유지)';
     } else {
       const nextIt = { slot: it.slot, grade: it.grade, enh: it.enh + 1 };
       statHtml = escHtml(curStat) + ' <b class="enha">→ ' + escHtml(itemMainStatVal(nextIt)) + '</b> <span class="enhp">+' + enhJumpPct(it.enh) + '%p · ×' + ENH_MUL_TABLE[it.enh + 1].toFixed(2) + '</span>';
@@ -22083,10 +22794,13 @@ function forgeEnhanceHtml() {
     if (maxed) btns = '<span class="fbtnmax">👑 최대 초월 +12 완성</span>';
     else if (trans) {
       const nextT = curEnh + 1;
-      const bRateT = nextT === 11 ? 25 : 15, gCostT = nextT === 11 ? 250000 : 450000;
+      const tCT = transcendCostOf(nextT), bRateT = Math.round(tCT.rate * 100), gCostT = tCT.gold;
       const hasFodderT = transcendFodderIdx(save, it) >= 0;
-      const canT = hasFodderT && ((save.scrolls && save.scrolls.blessed) || 0) >= 3 && save.gold >= gCostT;
-      btns = '<div class="fbtnnote">' + (hasFodderT ? '초월 연성 재료 충족 — 동일 등급(+0) 여분 1개 + 축복 3장' : '재료 부족 — 동일 부위·동일 등급(+0) 잠금 해제 여분 장비 1개 필요') + '</div>' +
+      const hasBlesT = ((save.scrolls && save.scrolls.blessed) || 0) >= tCT.blessed;
+      const hasDustT = (save.dust || 0) >= tCT.dust;
+      const canT = hasFodderT && hasBlesT && hasDustT && save.gold >= gCostT;
+      const needT = !hasFodderT ? '동일 부위·동일 등급(+0) 잠금 해제 여분 장비 1개' : (!hasBlesT ? '축복 주문서 ' + tCT.blessed + '장' : (!hasDustT ? '마력 가루 ' + fmtNum(tCT.dust) : (save.gold < gCostT ? '골드 ' + fmtNum(gCostT) : '')));
+      btns = '<div class="fbtnnote">' + (canT ? ('초월 연성 재료 충족 — 동일 등급(+0) 여분 1개 + 축복 ' + tCT.blessed + '장 + 가루 ' + fmtNum(tCT.dust)) : ('재료 부족 — ' + needT + ' 필요')) + '</div>' +
         '<button class="fbtn full" data-act="enh" data-uid="' + it.uid + '" data-blessed="0" type="button"' + (canT ? '' : ' disabled') + '>✦ +' + nextT + ' 초월 연성 ' + bRateT + '% · ' + fmtNum(gCostT) + 'G</button>';
     }
     else {
@@ -22463,10 +23177,11 @@ function itemEnhanceButtonsState(it) {
   const curE = it.enh | 0;
   if (curE >= ENH_MAX) {   // 33차: 초월 연성 구간 (+10 → +11 → +12)
     if (curE >= TRANSCEND_MAX) return { maxed: true, transMax: true, transcend: true, costN: 0, costB: 0, rate: 0, canN: false, canB: false, next: curE };
-    const nextT = curE + 1, costT = nextT === 11 ? 250000 : 450000, rateT = nextT === 11 ? 0.25 : 0.15;
+    const nextT = curE + 1, tCT = transcendCostOf(nextT), costT = tCT.gold, rateT = tCT.rate;
     const hasFodderT = transcendFodderIdx(save, it) >= 0;
     return { maxed: false, transcend: true, next: nextT, fodder: hasFodderT, costN: costT, costB: 0, rate: rateT,
-      canN: hasFodderT && ((save.scrolls && save.scrolls.blessed) || 0) >= 3 && save.gold >= costT, canB: false };
+      blessedNeed: tCT.blessed, dustNeed: tCT.dust, pityMax: tCT.pity, pity: (save.transcendPity && save.transcendPity[it.uid + '_' + nextT]) || 0,
+      canN: hasFodderT && ((save.scrolls && save.scrolls.blessed) || 0) >= tCT.blessed && (save.dust || 0) >= tCT.dust && save.gold >= costT, canB: false };
   }
   const maxed = it.enh >= ENH_MAX;
   const cN = maxed ? 0 : enhanceCost(it.enh, it.grade, false);
@@ -22510,9 +23225,10 @@ function renderItemModal() {
   const purseBShort = !es.maxed && it.enh <= 7 && save.scrolls.blessed < 1;
   h += '<div class="im-purse"><span class="purse-it' + (purseGoldShort ? ' short' : '') + '">보유: 골드 <b>' + fmtNum(save.gold) + ' G</b></span>' +
     '<span class="purse-it' + (purseNShort ? ' short' : '') + '">· 주문서 <b>' + save.scrolls.normal + '장</b></span>' +
-    '<span class="purse-it' + (purseBShort ? ' short' : '') + '">· 축복 <b>' + save.scrolls.blessed + '장</b></span></div>';
+    '<span class="purse-it' + (purseBShort ? ' short' : '') + '">· 축복 <b>' + save.scrolls.blessed + '장</b></span>' +
+    (es.transcend ? '<span class="purse-it' + ((save.dust || 0) < es.dustNeed ? ' short' : '') + '">· 가루 <b>' + fmtNum(save.dust || 0) + '</b></span>' : '') + '</div>';
   if (es.maxed) h += (es.transMax ? '<div class="im-enhprob">👑 최대 초월 +12 달성</div>' : '<div class="im-enhprob">최대 강화 +10 달성</div>');
-  else if (es.transcend) h += '<div class="im-enhprob">✦ +' + es.next + ' 초월 연성 · 성공 ' + Math.round(es.rate * 100) + '% · 재료: 동일등급(+0) 여분 1개 + 축복 3장 + ' + fmtNum(es.costN) + 'G · 실패해도 본 장비 +' + it.enh + ' 안전 유지</div>';
+  else if (es.transcend) h += '<div class="im-enhprob">✦ +' + es.next + ' 초월 연성 · 성공 ' + Math.round(es.rate * 100) + '% (천장 ' + es.pity + '/' + es.pityMax + ') · 재료: 동일등급(+0) 여분 1개 + 축복 ' + es.blessedNeed + '장 + 가루 ' + fmtNum(es.dustNeed) + ' + ' + fmtNum(es.costN) + 'G · 실패해도 본 장비 +' + it.enh + ' 안전 유지</div>';
   else h += '<div class="im-enhprob">일반: 성공 ' + Math.round(es.rate * 100) + '% · ' + fmtNum(es.costN) + 'G + 주문서 1장' + (it.enh >= 7 ? ' · 실패 시 -1' : ' · 실패 시 유지') +
     (it.enh <= 7 ? ('<br>축복: +1~+3 점프 · ' + fmtNum(es.costB) + 'G + 축복 1장') : '<br>축복 주문서는 +7 이하에서만 사용') + '</div>';
   h += '<div class="im-actions">';
@@ -23781,7 +24497,7 @@ function updateHud() {
   $('hpFill').classList.toggle('low', hpPct < 0.3);
   $('hpText').textContent = Math.max(0, Math.ceil(p.hp)) + ' / ' + Math.round(p.maxHp);
   $('xpFill').style.width = (clamp(run.xp / run.xpNext, 0, 1) * 100).toFixed(1) + '%';
-  $('timer').textContent = fmtTime(run.time);
+  $('timer').textContent = cowRoomActive(run) ? ('🐄 ' + Math.max(0, Math.ceil(cowRoomLeft(run))) + '초') : fmtTime(run.time);
   const badge = $('bossBadge');
   /* 38차: 불지옥 듀얼 보스 — 1마리면 기존 단일 체력바 그대로, 2마리일 때만 얇은 2줄(상단=주 보스 · 하단=보조) 미니 체력바
      41차: 불지옥 보스 무제한 — 2~3마리는 각 줄 미니 HP 바 · 4마리 이상은 최대 3줄 + '+N' 배지로 화면 상단을 가리지 않는다 */
@@ -23837,6 +24553,7 @@ function updateHud() {
   const hf = $('hurtFlash');
   hf.style.opacity = (run.hitFlash > 0 && run.alive) ? String(Math.min(1, run.hitFlash * 3.5)) : '0';
   updateLowHpVignette(run);
+  const cvt42 = $('cowRoomTint'); if (cvt42) cvt42.classList.toggle('on', cowRoomActive(run));   // 42차: 젖소 방 붉은 석양 톤
   renderSkillMiniBar(run);
   const sb = $('skillMiniBar');
   if (sb) sb.classList.toggle('hidden', (typeof sleepState !== 'undefined' && sleepState && sleepState.active) || (typeof bgmMode === 'function' && bgmMode() === 'lullaby'));
@@ -23858,6 +24575,7 @@ function usePotionRun() {
     if (res.reason === 'cooldown') showToast('물약 재사용까지 ' + Math.ceil(res.cd) + '초');
     else if (res.reason === 'empty') showToast('남은 물약이 없습니다');
     else if (res.reason === 'full') showToast('체력이 가득 차 있습니다');
+    else if (res.reason === 'silence') showToast('밴시의 비명 — 침묵 중에는 물약을 쓸 수 없습니다');   // 42차
     return;
   }
   updateHud();
@@ -24047,7 +24765,7 @@ function wireScreens() {
   const iscr = $('itemScreen'); if (iscr) iscr.addEventListener('click', onItemScreenClick);
   const efx = $('enhFx'); if (efx) efx.addEventListener('click', function () { hideEnhanceDrama(); });
   const p10x = $('pet10Fx'); if (p10x) p10x.addEventListener('click', onPet10Click);
-  const gpx = $('genesisProphecy'); if (gpx) gpx.addEventListener('click', function () { hideGenesisProphecy(); sfx('click'); });   // 34.1차: 히든 예언 배너 탭해서 닫기
+  const gpx = $('genesisProphecy'); if (gpx) gpx.addEventListener('click', function () { if (genesisProphecyTapClose()) sfx('click'); });   // 34.1차: 히든 예언 배너 탭해서 닫기 · 42차: 표시 후 0.8초 터치 보호
   const psb = $('pauseSleepBtn'); if (psb) psb.addEventListener('click', function () { sfx('click'); enterSleep(); });
   const swb = $('sleepWakeBtn'); if (swb) swb.addEventListener('click', function () { exitSleep(); });
   const prb = $('pauseRecipeBtn'); if (prb) prb.addEventListener('click', function () { sfx('click'); openRecipeModal(); });
@@ -28050,16 +28768,141 @@ function prResultHtml() {
     '<button class="pr-res-btn" type="button" data-act="prretry" id="prRetryBtn">🏇 다시 달리기</button>' +
     '</div>';
 }
+/* =========================================================================
+   42차: 📦 암시장 — 밀수 상점 (리니지급 골드 소모처 · 인라인 3번째 탭)
+   · 💎 축복 주문서     500,000 G · KST 기준 하루 2장 제한
+   · 📦 밀수 비밀 상자 5,000,000 G · KST 기준 하루 1개 제한 · 유일 0% 완전 잠금
+     (영웅 45% / 전설 47% / 신화 8% — 유일은 불지옥 사냥 0.018% · 실바나스 히든 보스에서만)
+   · ?test=1 에서는 메모리 전용 체험 골드·체험 한도 — 실제 save/localStorage 무변
+   ========================================================================= */
+const SMUG = {
+  scrollCost: 500000, scrollDaily: 2,
+  boxCost: 5000000, boxDaily: 1,
+  boxRates: { epic: 0.45, legend: 0.47, mythic: 0.08 },   // 유일(6) 0% — 합 1.00
+  sandboxStart: 10000000,
+  sandboxGold: 10000000,
+  sandboxDay: '', sandboxBlessed: 0, sandboxBox: 0,
+  msg: '', last: null
+};
+function smugIsSandbox() { try { return sbGateOn(); } catch (e) { return false; } }
+function smugKstDayKey(nowMs) { return prKstDayKey(nowMs); }
+function smugDayState() {
+  const key = prKstDayKey();
+  if (smugIsSandbox()) {
+    if (SMUG.sandboxDay !== key) { SMUG.sandboxDay = key; SMUG.sandboxBlessed = 0; SMUG.sandboxBox = 0; }   // KST 00:00 자동 리셋(메모리)
+    return { key: key, blessed: SMUG.sandboxBlessed | 0, box: SMUG.sandboxBox | 0 };
+  }
+  if (!save) return { key: key, blessed: 0, box: 0 };
+  if (save.smugKey !== key) { save.smugKey = key; save.smugBlessed = 0; save.smugBox = 0; }   // KST 00:00 자동 리셋(save)
+  return { key: key, blessed: save.smugBlessed | 0, box: save.smugBox | 0 };
+}
+function smugGold() {
+  if (smugIsSandbox()) return Math.max(0, Math.floor(isFiniteNum(SMUG.sandboxGold) ? SMUG.sandboxGold : SMUG.sandboxStart));
+  return save ? Math.max(0, Math.floor(save.gold || 0)) : 0;
+}
+function smugScrollLeft() { return Math.max(0, SMUG.scrollDaily - smugDayState().blessed); }
+function smugBoxLeft() { return Math.max(0, SMUG.boxDaily - smugDayState().box); }
+/* 상자 등급 추첨 — 영웅(3) 45% · 전설(4) 47% · 신화(5) 8% · 유일(6) 0% 완전 잠금 */
+function smugRollGrade(rng) {
+  const r = ((typeof rng === 'function') ? rng() : Math.random());
+  if (r < SMUG.boxRates.epic) return 3;
+  if (r < SMUG.boxRates.epic + SMUG.boxRates.legend) return 4;
+  return 5;
+}
+function smugBuy(kind) {
+  const sbx = smugIsSandbox();
+  if (!save) return { ok: false, msg: '저장 데이터가 없습니다' };
+  const st = smugDayState();
+  if (kind === 'scroll') {
+    if (st.blessed >= SMUG.scrollDaily) {
+      SMUG.msg = '오늘의 축복 주문서 한도(2장)를 모두 사용했습니다'; SMUG.last = null;
+      if (typeof prNotice === 'function') prNotice('💎 축복 주문서 — 오늘 한도(2장) 소진!', 1.8);
+      sfx('bnDeny'); renderMarket();
+      return { ok: false, msg: SMUG.msg };
+    }
+    const g = smugGold();
+    if (g < SMUG.scrollCost) {
+      SMUG.msg = '골드가 부족합니다 (' + fmtNum(SMUG.scrollCost) + ' G 필요)'; SMUG.last = null;
+      sfx('bnDeny'); renderMarket();
+      return { ok: false, msg: SMUG.msg };
+    }
+    if (sbx) { SMUG.sandboxGold = g - SMUG.scrollCost; SMUG.sandboxBlessed = st.blessed + 1; }
+    else { save.gold = g - SMUG.scrollCost; save.smugKey = st.key; save.smugBlessed = st.blessed + 1; save.scrolls.blessed = (save.scrolls.blessed || 0) + 1; persistSave(); }
+    SMUG.msg = '💎 축복 주문서 1장 획득 — 오늘 ' + (SMUG.scrollDaily - (st.blessed + 1)) + '장 남음' + (sbx ? ' (체험 — 저장 안 함)' : '');
+    SMUG.last = { kind: 'scroll', name: '축복 주문서', color: '#ffd76a' };
+    sfx('bless'); renderMarket();
+    return { ok: true, left: SMUG.scrollDaily - (st.blessed + 1) };
+  }
+  if (kind === 'box') {
+    if (st.box >= SMUG.boxDaily) {
+      SMUG.msg = '오늘의 밀수 상자 한도(1개)를 모두 사용했습니다'; SMUG.last = null;
+      if (typeof prNotice === 'function') prNotice('📦 밀수 상자 — 오늘 한도(1개) 소진!', 1.8);
+      sfx('bnDeny'); renderMarket();
+      return { ok: false, msg: SMUG.msg };
+    }
+    const g = smugGold();
+    if (g < SMUG.boxCost) {
+      SMUG.msg = '골드가 부족합니다 (' + fmtNum(SMUG.boxCost) + ' G 필요)'; SMUG.last = null;
+      sfx('bnDeny'); renderMarket();
+      return { ok: false, msg: SMUG.msg };
+    }
+    const rng = Math.random;
+    const grade = smugRollGrade(rng);   // 영웅 45% · 전설 47% · 신화 8% · 유일 0%
+    const slot = SLOT_IDS[Math.floor(rng() * SLOT_IDS.length) % SLOT_IDS.length];
+    const item = makeItem(rng, slot, grade, slot === 'weapon' ? rollWeaponClass(rng, heroClass()) : undefined);
+    if (sbx) { SMUG.sandboxGold = g - SMUG.boxCost; SMUG.sandboxBox = st.box + 1; }
+    else { save.gold = g - SMUG.boxCost; save.smugKey = st.key; save.smugBox = st.box + 1; }
+    let stored = false, dismantled = false;
+    if (!sbx) {
+      if (save.inventory.length < CFG.INV_MAX) { item.uid = save.nextUid++; save.inventory.push(item); stored = true; }
+      else { const d = dismantleValues(item); save.gold += d.gold; save.dust += d.dust; save.scrolls.shards += d.shards; dismantled = true; }
+      persistSave();
+    }
+    const gd = GRADES[grade];
+    SMUG.msg = '📦 밀수 비밀 상자 개봉! [' + gd.name + '] ' + itemDisplayName(item) + (sbx ? ' (체험 — 저장 안 함)' : (stored ? ' 획득' : (dismantled ? ' — 가방 가득으로 분해 정산' : '')));
+    SMUG.last = { kind: 'box', grade: grade, name: itemDisplayName(item), color: gd.color, sandbox: sbx, stored: stored };
+    sfx('ding');
+    if (typeof pushWorldTicker === 'function') pushWorldTicker('📦 밀수 상자 → [' + gd.name + '] ' + itemDisplayName(item), gd.color);
+    renderMarket();
+    return { ok: true, grade: grade, item: item, stored: stored, left: SMUG.boxDaily - (st.box + 1) };
+  }
+  return { ok: false, msg: '알 수 없는 상품입니다' };
+}
+function smugForgeHtml() {
+  const sbx = smugIsSandbox();
+  const st = smugDayState();
+  const gold = smugGold();
+  const sLeft = smugScrollLeft(), bLeft = smugBoxLeft();
+  const G = function (n) { return fmtNum(n); };
+  const canS = sLeft > 0 && gold >= SMUG.scrollCost, canB = bLeft > 0 && gold >= SMUG.boxCost;
+  let h = '<div class="smug-wrap" id="smugWrap" data-sandbox="' + (sbx ? '1' : '0') + '">';
+  h += '<div class="smug-top"><span class="smug-gold' + (sbx ? ' sb' : '') + '">' + (sbx ? '🧪 체험 골드 ' : '💰 보유 골드 ') + '<b id="smugGold">' + G(gold) + '</b> G</span>' +
+       (sbx ? '<button class="smug-sbbtn" id="smugSandboxBtn" type="button" data-act="prsmugsandboxgold">+체험 골드 충전</button>' : '<span class="smug-day">KST ' + escHtml(st.key) + ' 한도</span>') + '</div>';
+  h += '<div class="smug-note">리니지급 희소성 — <b>유일</b>은 오직 <b>불지옥 사냥(0.018%)</b>과 <b>실바나스</b> 히든 보스에서만. 밀수 상자는 <b>유일 0%</b> 완전 잠금.</div>';
+  h += '<div class="smug-card" id="smugCardScroll"><div class="smug-head"><span class="smug-ic" aria-hidden="true">💎</span><span class="smug-nm">축복 주문서</span><span class="smug-lim' + (sLeft > 0 ? '' : ' out') + '" id="smugScrollLeft">오늘 ' + sLeft + '/' + SMUG.scrollDaily + '</span></div>' +
+       '<div class="smug-desc">강화 성공률을 높이고 +1~+3 상승을 노리는 축복받은 주문서 1장. KST 기준 하루 2장까지.</div>' +
+       '<button class="smug-buy' + (canS ? '' : ' off') + '" id="smugBuyScroll" type="button" data-act="prsmugscroll"' + (canS ? '' : ' disabled') + '>💎 ' + G(SMUG.scrollCost) + ' G' + (sLeft > 0 ? '' : ' · 오늘 한도 소진') + '</button></div>';
+  h += '<div class="smug-card box" id="smugCardBox"><div class="smug-head"><span class="smug-ic" aria-hidden="true">📦</span><span class="smug-nm">밀수 비밀 상자</span><span class="smug-lim' + (bLeft > 0 ? '' : ' out') + '" id="smugBoxLeft">오늘 ' + bLeft + '/' + SMUG.boxDaily + '</span></div>' +
+       '<div class="smug-rate"><span class="r-epic">영웅 45%</span><span class="r-legend">전설 47%</span><span class="r-mythic">신화 8%</span><span class="r-unique">유일 0%</span></div>' +
+       '<div class="smug-desc">봉인된 밀수품 상자 — 확정 <b>영웅 이상</b> 장비 1개. <b>유일 0%</b> 완전 잠금. KST 기준 하루 1개까지.</div>' +
+       '<button class="smug-buy box' + (canB ? '' : ' off') + '" id="smugBuyBox" type="button" data-act="prsmugbox"' + (canB ? '' : ' disabled') + '>📦 ' + G(SMUG.boxCost) + ' G' + (bLeft > 0 ? '' : ' · 오늘 한도 소진') + '</button></div>';
+  if (SMUG.last && SMUG.last.color) h += '<div class="smug-last" id="smugLast" style="--lc:' + SMUG.last.color + '">' + escHtml(SMUG.msg) + '</div>';
+  else if (SMUG.msg) h += '<div class="smug-last warn" id="smugLast">' + escHtml(SMUG.msg) + '</div>';
+  h += '</div>';
+  return h;
+}
 function prForgeHtml() {
   const pill = prModePillHtml();
   if (prSubMode === 'bacc') return pill + bnForgeHtml();   // 37차: 🃏 어둠의 바카라 (?test=1 테이블 / 일반 🔜 오픈 예정 티저)
+  if (prSubMode === 'smug') return pill + smugForgeHtml();   // 42차: 📦 밀수 상점 (리니지급 골드 소모처)
   return pill + prRaceForgeHtml();
 }
 function prModePillHtml() {
-  const b = prSubMode === 'bacc';
-  return '<div class="pr-modepill" id="prModePill" role="tablist" aria-label="경주장 · 바카라 모드">' +
-    '<button class="pr-modebtn' + (b ? '' : ' on') + '" id="prModeRace" type="button" role="tab" aria-selected="' + (b ? 'false' : 'true') + '" data-act="prmode" data-mode="race">🏇 경주장</button>' +
+  const b = prSubMode === 'bacc', s = prSubMode === 'smug';
+  return '<div class="pr-modepill three" id="prModePill" role="tablist" aria-label="경주장 · 바카라 · 밀수 상점">' +
+    '<button class="pr-modebtn' + ((!b && !s) ? ' on' : '') + '" id="prModeRace" type="button" role="tab" aria-selected="' + ((!b && !s) ? 'true' : 'false') + '" data-act="prmode" data-mode="race">🏇 경주장</button>' +
     '<button class="pr-modebtn' + (b ? ' on' : '') + '" id="prModeBacc" type="button" role="tab" aria-selected="' + (b ? 'true' : 'false') + '" data-act="prmode" data-mode="bacc">🃏 바카라</button>' +
+    '<button class="pr-modebtn' + (s ? ' on' : '') + '" id="prModeSmug" type="button" role="tab" aria-selected="' + (s ? 'true' : 'false') + '" data-act="prmode" data-mode="smug">📦 밀수 상점</button>' +
     '</div>';
 }
 function prRaceForgeHtml() {
@@ -28124,7 +28967,7 @@ function prRaceForgeHtml() {
 }
 
 function prOnAction(act, el) {
-  if (act === 'prmode') { prSubMode = (el && el.dataset && el.dataset.mode === 'bacc') ? 'bacc' : 'race'; if (prSubMode === 'bacc' && BN.phase !== 'squeeze') { BN.vipFace = 'idle'; BN.vipLine = BN_VIP_LINES.idle; } if (prSubMode === 'race') bnStop(); if (typeof sfx === 'function') sfx('click'); renderMarket(); return true; }   // 37차: 경주장↔바카라 모드 필 · 39차: 경주 전환 시 바카라 자동정리 타이머 취소
+  if (act === 'prmode') { const md42 = (el && el.dataset && el.dataset.mode) || 'race'; prSubMode = md42 === 'bacc' ? 'bacc' : (md42 === 'smug' ? 'smug' : 'race'); if (prSubMode === 'bacc' && BN.phase !== 'squeeze') { BN.vipFace = 'idle'; BN.vipLine = BN_VIP_LINES.idle; } if (prSubMode !== 'bacc') bnStop(); if (typeof sfx === 'function') sfx('click'); renderMarket(); return true; }   // 37차: 경주장↔바카라 모드 필 · 39차: 경주 전환 시 바카라 자동정리 타이머 취소 · 42차: 📦 밀수 상점 탭
   if (act === 'prpick') { prCardTap(Number(el.dataset.i)); return true; }
   if (act === 'prchip') { prSelectChip(el.dataset.amt === 'all' ? 'all' : Number(el.dataset.amt)); return true; }
   if (act === 'prstart') { prStart(); return true; }
@@ -28132,6 +28975,9 @@ function prOnAction(act, el) {
   if (act === 'prsandboxgold') { if (prIsSandbox()) { PR.sandboxGold = PR_SANDBOX_GOLD; if (typeof sfx === 'function') sfx('ding'); renderMarket(); } return true; }
   if (act === 'prcollapse') { PR.fs = false; renderMarket(); return true; }
   if (act === 'prexpand') { if (PR.phase !== 'idle') { PR.fs = true; renderMarket(); } return true; }
+  if (act === 'prsmugscroll') { smugBuy('scroll'); return true; }   // 42차: 📦 밀수 상점 — 💎 축복 주문서
+  if (act === 'prsmugbox') { smugBuy('box'); return true; }         // 42차: 📦 밀수 상점 — 📦 밀수 비밀 상자
+  if (act === 'prsmugsandboxgold') { if (smugIsSandbox()) { SMUG.sandboxGold = SMUG.sandboxStart; if (typeof sfx === 'function') sfx('ding'); renderMarket(); } return true; }
   return false;
 }
 function prOnCanvasTap(ev) {
@@ -28152,6 +28998,7 @@ function prOnCanvasTap(ev) {
 function prAfterRender() {
   if (!marketOpen) return;
   if (prSubMode === 'bacc') { bnAfterRender(); return; }   // 37차: 🃏 바카라 (빅 로드 스크롤 · 스퀴즈 카드 바인딩)
+  if (prSubMode === 'smug') return;   // 42차: 📦 밀수 상점 — 캔버스 없음
   if (!prUnlocked()) return;
   const cv = prEnsureCanvas(); if (!cv) return;
   if (!cv._prBound) { cv._prBound = true; cv.addEventListener('pointerdown', prOnCanvasTap); }
@@ -29567,7 +30414,7 @@ const API = {
   genesisHintCount: genesisHintCount, genesisHintDerived: genesisHintDerived, genesisHintCondition: genesisHintCondition, genesisUnlockHint: genesisUnlockHint, genesisCheckHintUnlock: genesisCheckHintUnlock,
   showGenesisProphecy: showGenesisProphecy, hideGenesisProphecy: hideGenesisProphecy, genesisProphecyState: genesisProphecyState, GENESIS_CLASS_SHORT: GENESIS_CLASS_SHORT,
   MAP_LEGACY_ORDER: MAP_LEGACY_ORDER, MAP_LEGACY_TO_NEW: MAP_LEGACY_TO_NEW, legacyMapClearsMerge: legacyMapClearsMerge, isLegacyMapClears: isLegacyMapClears, mapOf: mapOf,
-  persistSave: persistSave, atomicSave: atomicSave,
+  persistSave: persistSave, atomicSave: atomicSave, getSaveFailNoticeAt: function () { return saveFailNoticeAt; },
   onlineUrl: onlineUrl, onlineRequest: onlineRequest, onlineGet: onlineGet, onlinePut: onlinePut, onlineTransact: onlineTransact,
   onlineSyncRanking: onlineSyncRanking, onlineFetchRankings: onlineFetchRankings, onlinePublishFeed: onlinePublishFeed, onlineSanitizeFeed: onlineSanitizeFeed,
   onlineIngestFeed: onlineIngestFeed, onlinePollFeed: onlinePollFeed, onlineFeedRowHtml: onlineFeedRowHtml, onlineTickerPush: onlineTickerPush, onlineTickerBlocked: onlineTickerBlocked, onlineHideTicker: onlineHideTicker,
@@ -29627,7 +30474,7 @@ Object.assign(API, {
 });
 /* 33차 API: 30일 엔드게임 확장 — 초월(+11/+12) · 무기 각인 · 세트 공명 · 심연의 균열 · 전광판 */
 Object.assign(API, {
-  TRANSCEND_MAX: TRANSCEND_MAX, WEAPON_ASPECTS: WEAPON_ASPECTS, equippedWeaponAspectOf: equippedWeaponAspectOf, procWeaponAspect: procWeaponAspect,
+  TRANSCEND_MAX: TRANSCEND_MAX, TRANSCEND_COST: TRANSCEND_COST, transcendCostOf: transcendCostOf, WEAPON_ASPECTS: WEAPON_ASPECTS, equippedWeaponAspectOf: equippedWeaponAspectOf, procWeaponAspect: procWeaponAspect,
   calcSetResonance: calcSetResonance, worldTickerTopCss: worldTickerTopCss, worldTickerTitleSlot: worldTickerTitleSlot, layoutWorldTicker: layoutWorldTicker, pushWorldTicker: pushWorldTicker, getLastWorldTicker: function () { return lastWorldTicker; },
   RIFT_BOSS_POOL: RIFT_BOSS_POOL, currentRiftTier: currentRiftTier, isRiftModeOn: isRiftModeOn, syncRiftToggleUi: syncRiftToggleUi, toggleRiftMode: toggleRiftMode,
   transcendFodderIdx: transcendFodderIdx, forgeHintState: forgeHintState, refreshForgeHint: refreshForgeHint,
@@ -29688,7 +30535,21 @@ Object.assign(API, {
   /* 39차 API: 칩-퍼스트 멀티 베팅 · 되돌리기 · 자동 정리 · 대형 스퀴즈 오버레이 */
   bnSpotTap: bnSpotTap, bnSelectChip: bnSelectChip, bnUndo: bnUndo, bnRebetDeal: bnRebetDeal, bnNewBet: bnNewBet,
   bnScheduleAutoClear: bnScheduleAutoClear, bnCtaHtml: bnCtaHtml, bnSqModalHtml: bnSqModalHtml, BN_AUTO_CLEAR_MS: BN_AUTO_CLEAR_MS,
-  getPrSubMode: function () { return prSubMode; }, setPrSubMode: function (m) { prSubMode = (m === 'bacc') ? 'bacc' : 'race'; }
+  getPrSubMode: function () { return prSubMode; }, setPrSubMode: function (m) { prSubMode = (m === 'bacc') ? 'bacc' : (m === 'smug' ? 'smug' : 'race'); }
+});
+/* 42차 API: 🐄 비밀의 젖소 방 · 👻 히든 보스 실바나스 · 📦 밀수 상점 · UI 수정 2건 */
+Object.assign(API, {
+  COW_ROOM: COW_ROOM, SYL: SYL, SMUG: SMUG,
+  cowState: cowState, cowRoomActive: cowRoomActive, cowRoomLeft: cowRoomLeft, cowEligible: cowEligible, cowOnBossKilled: cowOnBossKilled,
+  cowEnter: cowEnter, cowExit: cowExit, updateCowRoom: updateCowRoom, spawnHellCow: spawnHellCow, cowKill: cowKill,
+  drawCowTint: drawCowTint, drawCowPortal: drawCowPortal, drawHellCow: drawHellCow,
+  sylState: sylState, sylEligible: sylEligible, sylOnEvade: sylOnEvade, sylOnBossKilled: sylOnBossKilled, sylOnPlayerHit: sylOnPlayerHit, sylOnPotionUsed: sylOnPotionUsed,
+  sylTryTrigger: sylTryTrigger, spawnSylvanas: spawnSylvanas, updateSylvanas: updateSylvanas, sylFireFan: sylFireFan, sylScream: sylScream, sylOnKilled: sylOnKilled, sylRollGrade: sylRollGrade,
+  updateSylZones: updateSylZones, liveSylvanasOf: liveSylvanasOf, drawSylvanas: drawSylvanas, drawSylvanasGround: drawSylvanasGround, drawSylvanasMist: drawSylvanasMist,
+  smugIsSandbox: smugIsSandbox, smugDayState: smugDayState, smugGold: smugGold, smugScrollLeft: smugScrollLeft, smugBoxLeft: smugBoxLeft, smugRollGrade: smugRollGrade, smugBuy: smugBuy, smugForgeHtml: smugForgeHtml,
+  GENESIS_PROPHECY_TOUCH_GUARD_MS: GENESIS_PROPHECY_TOUCH_GUARD_MS, genesisProphecyDismissible: genesisProphecyDismissible, genesisProphecyTapClose: genesisProphecyTapClose,
+  showBanner: showBanner, showToast: showToast,
+  addCoin: addCoin
 });
 if (typeof window !== 'undefined') window.__CH = API;
 
