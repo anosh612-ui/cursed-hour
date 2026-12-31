@@ -2258,7 +2258,7 @@ button{font-family:inherit;color:inherit}
       <div class="diffs" id="diffRow" role="radiogroup" aria-label="난이도 선택">
         <button class="dpill sel" type="button" data-diff="normal" aria-label="보통 난이도 선택 (최고 드랍 전설 0.3%, 신화·유일 0%)"><b>보통</b><i>전설 0.3%</i></button>
         <button class="dpill locked" type="button" data-diff="hell" aria-label="지옥 난이도 — 🔒 보통 난이도 1회 클리어 시 해금 (최고 드랍 신화 0.15%, 유일 0%)"><b>🔒 지옥</b><i>신화 0.15%</i></button>
-        <button class="dpill locked" type="button" data-diff="inferno" aria-label="불지옥 난이도 — 🔒 지옥 난이도 1회 클리어 시 해금 (최고 드랍 유일 0.05%)"><b>🔒 불지옥</b><i>유일 0.05%</i></button>
+        <button class="dpill locked" type="button" data-diff="inferno" aria-label="불지옥 난이도 — 🔒 지옥 난이도 1회 클리어 시 해금 (최고 드랍 유일 0.004%)"><b>🔒 불지옥</b><i>유일 0.004%</i></button>
       </div>
       <p class="diffhint" id="diffHint">입문 추천 · 전설 0.3% · 보스 드랍 6배</p>
       <button id="startBtn" class="startbtn" type="button">모험 시작</button>
@@ -4248,15 +4248,15 @@ const GRADE_WEIGHTS = {   // 12차 하드코어: 전설·영웅을 한 번 더 �
 /* 29차: 난이도별 드랍 등급 잠금(1-A) — 각 난이도 최고 등급과 확률(아이템 1개 드랍 기준) · 그 위 등급은 가중치 0 → 절대 드랍 불가
    · 보통: 일반~영웅 주력 · 전설 0.3% · 신화/유일 0%   (보스 처치 시 최고 등급 확률 ×bossBonus)
    · 지옥: 희귀~전설 주력 · 신화 0.15% · 유일 0%      (+9 전설 권장)
-   · 불지옥: 영웅~신화 주력 · 유일 0.05%              (+9 신화 권장 · 유일 착용 시 쾌적) */
+   · 불지옥: 영웅~신화 주력 · 유일 0.004% (44차 리니지급 하향)  (+9 신화 권장 · 유일 착용 시 쾌적) */
 /* 32.2차 카본 마스터: 상위 등급 역전(지옥 전설·불지옥 신화 폭락) 해결 — 등급별 rates(개별 아이템 1개 기준 확률)로 전 구간 우상향 보장
    · 보통: 전설 0.30%                          (신화·유일 잠금)
    · 지옥: 전설 0.65% · 신화 0.15%              (유일 잠금)
-   · 불지옥: 전설 1.20% · 신화 0.35% · 유일 0.05% */
+   · 불지옥: 전설 1.20% · 신화 0.35% · 유일 0.004% (44차 리니지급 하향) */
 const DIFF_DROP = {
   normal:  { id: 'normal',  maxGrade: 4, topName: '전설', topRate: 0.0030, rates: { 4: 0.0030 }, eliteBonus: 2.2, bossBonus: 6, recommend: '입문' },
   hell:    { id: 'hell',    maxGrade: 5, topName: '신화', topRate: 0.0012, rates: { 4: 0.0060, 5: 0.0012 }, eliteBonus: 2.2, bossBonus: 6, recommend: '+9 전설 권장' },
-  inferno: { id: 'inferno', maxGrade: 6, topName: '유일', topRate: 0.00018, rates: { 4: 0.0110, 5: 0.0022, 6: 0.00018 }, eliteBonus: 2.2, bossBonus: 6, recommend: '+9 신화 권장' },
+  inferno: { id: 'inferno', maxGrade: 6, topName: '유일', topRate: 0.00004, rates: { 4: 0.0110, 5: 0.0022, 6: 0.00004 }, eliteBonus: 2.2, bossBonus: 6, recommend: '+9 신화 권장' },   // 44차: 유일 리니지급 하향 (0.004% · topRate 동기화)
 };
 function diffDropOf(diffId) {
   const id = (typeof diffId === 'string') ? diffId : ((diffId && diffId.id) || 'normal');
@@ -6134,6 +6134,764 @@ function createRun(heroId, opts) {
   return run;
 }
 
+/* =========================================================================
+   PATCH 44: 👹 카본 보스 신규 카운터·상호작용 레이드 기믹 8종 (RAID8)
+   · 18종 보스 전원에 테마별 1~4기믹 배정 (RAID8_META · BOSS_RAID8_POOL)
+   · 기존 17차 레이드 기믹·보스 패턴과 100% 독립 병행 —
+     stepRun 에서 updateRaid(run, dt) 바로 뒤 updateRaid8(run, dt) 로 구동,
+     recalc(태양 성역)·hurtEnemy(거울상 배후 약점)에는 최소 훅만 직접 연동한다.
+   · 안전장치 3종:
+       ① 동시 기믹 예산 상한 ≤ 3점 (raid8BudgetNow)
+       ② 착탄 시차 최소 0.35초 자동 분리 (spawnRaid8Event 의 충돌 재시도 루프)
+       ③ 세로 화면 좌우 38px 안전 클램프 (해일 안전 통로 · 일식 구슬 좌표)
+   · 파훼 리턴: 팀킬 오폭 12%+1.8초 그로기 · 일섬 6%+2.5초 그로기 ·
+     사형 반송 175px 연쇄 폭발 · 배후 BACK 130° 확정 치명 ×1.80 ·
+     해일 정면 돌파 → 저스트 회피 즉시 점등 · 사슬 역류 절단 5%+2.0초 기절 ·
+     반동 혜성 강타 광역 스턴 · 태양 성역(일식 면역 + 3.5초 공속 +35%·쿨감 가속)
+   ========================================================================= */
+const RAID8_META = {
+  dim_snipe:       { cost: 2, windup: 0.85, name: '차원 관통 저격' },
+  soul_iaijutsu:   { cost: 1, windup: 0.72, name: '영혼 일섬' },
+  doom_pass:       { cost: 2, windup: 0.75, name: '사형 선고 전이' },
+  mirror_backstab: { cost: 1, windup: 0.70, name: '거울상 배후 약점' },
+  magma_tsunami:   { cost: 3, windup: 0.80, name: '대지 해일 파도' },
+  fate_chain:      { cost: 2, windup: 0.75, name: '운명의 사슬' },
+  gravity_rebound: { cost: 3, windup: 0.85, name: '중력 역전 척력장' },
+  eclipse_lantern: { cost: 3, windup: 0.90, name: '황혼의 일식 등불' }
+};
+const RAID8_LIMITS = {
+  maxBudget: 3, minGap: 0.35, gapPad: 0.36, sidePad: 38,
+  tsunamiGapHalf: 37,                               // 74px 안전 통로 (좌우 37px)
+  doomDur: 2.1, doomRadius: 175,
+  mirrorDur: 2.2, mirrorBackHalf: Math.PI * 65 / 180, mirrorBackMul: 1.80, mirrorFrontMul: 0.65,   // 후방 130° BACK
+  chainDur: 2.2, chainBreak: 255, chainKnotR: 32, knotCutDist: 44,
+  tideSpeed: 340, pullDur: 1.15, pullSpeed: 135, pullMax: 160, pullHitMin: 145,
+  sunDur: 3.5, sunAtkSpeed: 1.35, sunCdrMul: 0.80, orbCollectDur: 2.0
+};
+const BOSS_RAID8_POOL = {
+  baphomet:    ['fate_chain'],
+  butcher:     ['soul_iaijutsu'],
+  lichking:    ['mirror_backstab', 'doom_pass'],
+  kurtz:       ['soul_iaijutsu', 'mirror_backstab'],
+  andariel:    ['doom_pass'],
+  illidan:     ['dim_snipe', 'soul_iaijutsu'],
+  deathknight: ['soul_iaijutsu', 'mirror_backstab'],
+  duriel:      ['gravity_rebound'],
+  ragnaros:    ['magma_tsunami'],
+  grimreaper:  ['fate_chain', 'doom_pass'],
+  izual:       ['dim_snipe', 'mirror_backstab'],
+  oldgod:      ['eclipse_lantern', 'fate_chain'],
+  radahn:      ['gravity_rebound', 'soul_iaijutsu'],
+  diablo:      ['dim_snipe', 'gravity_rebound'],
+  deathwing:   ['magma_tsunami'],
+  halpas:      ['eclipse_lantern', 'doom_pass'],
+  baal:        ['doom_pass', 'fate_chain'],
+  sargeras:    ['dim_snipe', 'magma_tsunami', 'eclipse_lantern', 'gravity_rebound']
+};
+for (const k8 in RAID8_META) PATTERN_WINDUP[k8] = RAID8_META[k8].windup;
+
+/* 화면 크기 기준 월드 반폭/반높이 계산 + 좌우 38px 안전 클램프 */
+function raid8HalfExtents() {
+  const z = (typeof CFG !== 'undefined' && CFG.WORLD_ZOOM) ? CFG.WORLD_ZOOM : 0.78;
+  const sw = (typeof VW === 'number' && VW > 0) ? VW : ((typeof window !== 'undefined' && window.innerWidth) ? window.innerWidth : 412);
+  const sh = (typeof VH === 'number' && VH > 0) ? VH : ((typeof window !== 'undefined' && window.innerHeight) ? window.innerHeight : 915);
+  return { hw: (sw * 0.5) / z, hh: (sh * 0.5) / z, pad: RAID8_LIMITS.sidePad / z, zoom: z, sw: sw, sh: sh };
+}
+function raid8ClampX(x, centerX, ext) { return Math.max(centerX - ext.hw + ext.pad, Math.min(centerX + ext.hw - ext.pad, x)); }
+function raid8ClampY(y, centerY, ext) { return Math.max(centerY - ext.hh + ext.pad, Math.min(centerY + ext.hh - ext.pad, y)); }
+
+function raid8BudgetNow(evs) {
+  let b = 0;
+  for (let i = 0; i < evs.length; i++) b += (RAID8_META[evs[i].type] ? RAID8_META[evs[i].type].cost : 1);
+  return b;
+}
+
+/* 보스에게 직접 기믹 역류/카운터 피해 + 그로기 부여 */
+function applyBossCounterHit(runObj, boss, hpFrac, atkMul, staggerSec, label, col) {
+  if (!runObj || !boss || boss.dead) return 0;
+  const p = runObj.player;
+  const pctDmg = boss.isDummy ? (10000 * hpFrac) : (boss.maxHp * hpFrac);
+  const rawDmg = Math.min(pctDmg, (p ? p.atk : 50) * 65) + (p ? p.atk * atkMul : 0);
+  boss.hp -= rawDmg;
+  boss.flash = 0.25;
+  boss.staggerT = Math.max(boss.staggerT || 0, staggerSec);
+  boss.staggerMul = 2.0;
+  if (!boss.isBoss) boss.stunT = Math.max(boss.stunT || 0, staggerSec);
+  else boss.stunT = Math.max(boss.stunT || 0, Math.min(1.6, staggerSec * 0.75));
+  runObj.damageDealt = (runObj.damageDealt || 0) + rawDmg;
+  if (!(typeof sleepState !== 'undefined' && sleepState && sleepState.active)) {
+    addText(runObj, boss.x, boss.y - boss.r - 28, label, col || '#fde047', 18, true);
+    addDamageText(runObj, boss.x, boss.y - boss.r - 10, Math.round(rawDmg), true, true);
+    addExplosion(runObj, boss.x, boss.y, boss.r + 54, col || '#fde047');
+    addParticlesBurst(runObj, boss.x, boss.y, 18, col || '#fde047', 240);
+    runObj.camShake = Math.max(runObj.camShake || 0, 5.0);
+    sfx('justDodge');
+  }
+  if (boss.hp <= 0) { boss.hp = 0; killEnemy(runObj, boss); }
+  return rawDmg;
+}
+
+/* 플레이어 레이드 기믹 피격 (회피 무적 프레임이면 자동으로 저스트 회피 발동!) */
+function hitPlayerRaid8(runObj, pctHp) {
+  if (!runObj || !runObj.alive || !runObj.player) return 0;
+  const D = typeof difficultyOf === 'function' ? difficultyOf(runObj) : { raidMinPct: 0.20, raidPierce: 0.5, raidDmgMul: 1.0 };
+  const mul = D.raidDmgMul != null ? D.raidDmgMul : 1.0;
+  const p = runObj.player;
+  return damagePlayer(runObj, p.maxHp * pctHp * mul, 0.45, {
+    pierce: D.raidPierce != null ? D.raidPierce : 0.5,
+    trueHpPct: Math.min(pctHp * mul, D.raidMinPct || 0.20)
+  });
+}
+
+/* 기믹 스케줄러: 살아있는 각 보스가 주기적으로 고유 카운터 기믹 발동 (예산제 <= 3점 & 착탄 시차 >= 0.35초 준수) */
+function spawnRaid8Event(runObj, boss, type) {
+  if (!runObj || !boss || boss.dead) return false;
+  const evs = runObj._raid8 || (runObj._raid8 = []);
+  const meta = RAID8_META[type];
+  if (!meta) return false;
+  if (raid8BudgetNow(evs) + meta.cost > RAID8_LIMITS.maxBudget) return false;
+
+  /* 중복 제한 검사 */
+  let sameCnt = 0;
+  for (let i = 0; i < evs.length; i++) {
+    if (evs[i].type === type) sameCnt++;
+    if (meta.cost >= 3 && RAID8_META[evs[i].type] && RAID8_META[evs[i].type].cost >= 3) return false;
+  }
+  if ((type === 'dim_snipe' && sameCnt >= 2) || (type !== 'dim_snipe' && sameCnt >= 1)) return false;
+  if (type === 'gravity_rebound' && (runObj._gravImmuneT || 0) > 0) return false;
+
+  /* 착탄 시차 최소 0.35초 강제 분리 — 앞선 기믹과 겹치지 않을 때까지 0.36초씩 밀어낸다(재검사 루프) */
+  const now = runObj.time || 0;
+  let wind = meta.windup;
+  for (let guard = 0; guard < 48; guard++) {
+    let clash = false;
+    for (let i = 0; i < evs.length; i++) {
+      if (Math.abs(evs[i].impactAt - (now + wind)) < RAID8_LIMITS.minGap) { wind += RAID8_LIMITS.gapPad; clash = true; break; }
+    }
+    if (!clash) break;
+  }
+
+  const p = runObj.player;
+  const ext = raid8HalfExtents();
+  const ang = Math.atan2(p.y - boss.y, p.x - boss.x);
+  const ev = {
+    type: type, boss: boss, t: 0, windup: wind, impactAt: now + wind,
+    phase: 'windup', ang: ang, x: boss.x, y: boss.y, done: false
+  };
+
+  if (type === 'magma_tsunami') {
+    const gapHalf = RAID8_LIMITS.tsunamiGapHalf;
+    const maxOff = Math.max(0, ext.hw - ext.pad - gapHalf);          // ③ 좌우 38px 안전 클램프 — 통로 전체가 화면 안에 들어온다
+    const side = (runObj.rng ? runObj.rng() : Math.random()) < 0.5 ? -1 : 1;
+    const want = p.x + side * Math.min(135, ext.hw * 0.52);
+    ev.gapX = Math.max(p.x - maxOff, Math.min(p.x + maxOff, want));
+    ev.gapHalf = gapHalf;
+    ev.waveY = p.y - ext.hh + 10;
+    ev.endY = p.y + ext.hh + 30;
+    ev.hitDone = false;
+  } else if (type === 'gravity_rebound') {
+    ev.dirX = (runObj.rng ? runObj.rng() : Math.random()) < 0.5 ? -1 : 1;
+    ev.pullDur = RAID8_LIMITS.pullDur;
+  } else if (type === 'eclipse_lantern') {
+    const a = (runObj.rng ? runObj.rng() : Math.random()) * Math.PI * 2;
+    const dist = 135 + (runObj.rng ? runObj.rng() : Math.random()) * 40;
+    ev.orbX = raid8ClampX(p.x + Math.cos(a) * dist, p.x, ext);      // ③ 좌우 38px 안전 클램프
+    ev.orbY = raid8ClampY(p.y + Math.sin(a) * dist * 0.8, p.y, ext);
+    ev.collectDur = RAID8_LIMITS.orbCollectDur;
+  }
+
+  evs.push(ev);
+  if (!(typeof sleepState !== 'undefined' && sleepState && sleepState.active)) sfx('warn');
+  return true;
+}
+
+function updateRaid8(runObj, dt) {
+  if (!runObj || !runObj.alive || !runObj.player) return;
+  const p = runObj.player;
+  if (runObj._gravImmuneT > 0) runObj._gravImmuneT = Math.max(0, runObj._gravImmuneT - dt);
+  if (runObj._parryFlashT > 0) runObj._parryFlashT = Math.max(0, runObj._parryFlashT - dt);
+  if (runObj._sunSanctuaryT > 0) {
+    runObj._sunSanctuaryT -= dt;
+    if (runObj._sunSanctuaryT <= 0) { runObj._sunSanctuaryT = 0; recalc(runObj); }   // ⑧ 성역 종료 → 공속/쿨감 원복
+  }
+  const evs = runObj._raid8 || (runObj._raid8 = []);
+
+  /* 1) 살아있는 보스들의 신규 기믹 발동 타이머 구동 */
+  const D = typeof difficultyOf === 'function' ? difficultyOf(runObj) : { bossCd: 1.0 };
+  for (let i = 0; i < runObj.enemies.length; i++) {
+    const b = runObj.enemies[i];
+    if (!b || b.dead || !b.isBoss || b.isAdd || b.shielded || b.diving) continue;
+    const pool = BOSS_RAID8_POOL[b.id];
+    if (!pool || !pool.length) continue;
+    if (b._r8Cd == null) b._r8Cd = 4.2 + ((b.uid || 0) % 4) * 0.9;
+    const enrageMul = (b.hp <= b.maxHp * 0.5) ? 0.76 : 1.0;
+    b._r8Cd -= dt;
+    if (b._r8Cd <= 0 && (b.stunT || 0) <= 0 && (b.staggerT || 0) <= 0) {
+      b._r8Idx = ((b._r8Idx || 0) + 1) % pool.length;
+      const pick = pool[b._r8Idx];
+      if (spawnRaid8Event(runObj, b, pick)) {
+        b._r8Cd = (6.8 * (D.bossCd || 1.0)) * enrageMul;
+      } else {
+        b._r8Cd = 1.4;
+      }
+    }
+  }
+
+  /* 2) 활성 기믹 상태 머신 업데이트 */
+  if (!evs.length) return;
+  const dg = runObj.dodge;
+  const dodging = !!(dg && (dg.t > 0 || dg.iframe > 0));
+
+  for (let i = evs.length - 1; i >= 0; i--) {
+    const ev = evs[i];
+    const b = ev.boss;
+    if (!b || b.dead) {
+      if (ev.type === 'mirror_backstab' && b) b._mirrorActive = false;
+      evs.splice(i, 1); continue;
+    }
+    ev.t += dt;
+
+    /* ── ① 차원 관통 저격 (아군 보스 팀킬 오폭 유도) ── */
+    if (ev.type === 'dim_snipe') {
+      if (ev.t < ev.windup - 0.25) {
+        ev.ang = Math.atan2(p.y - b.y, p.x - b.x);
+      } else if (ev.lockX == null) {
+        ev.lockX = p.x; ev.lockY = p.y;   // 황금 고정 순간의 조준점(렌더용)
+      }
+      if (ev.t >= ev.windup) {
+        const lx = Math.cos(ev.ang), ly = Math.sin(ev.ang);
+        let teamKilled = false;
+        for (let k = 0; k < runObj.enemies.length; k++) {
+          const ob = runObj.enemies[k];
+          if (!ob || ob.dead || ob === b || (!ob.isBoss && !ob.isMidBoss)) continue;
+          const dx = ob.x - b.x, dy = ob.y - b.y;
+          const proj = dx * lx + dy * ly;
+          if (proj > 20 && proj < 950) {
+            const perp = Math.abs(dx * (-ly) + dy * lx);
+            if (perp <= ob.r + 24) {
+              applyBossCounterHit(runObj, ob, 0.12, 8.0, 1.8, '⚡ TEAM KILL! 차원 오폭!', '#67e8f9');
+              if (typeof pushWorldTicker === 'function') pushWorldTicker('⚡ 명장면! [' + b.name + ']의 차원 저격으로 [' + ob.name + '] 팀킬 오폭 성공!', '#67e8f9');
+              teamKilled = true;
+            }
+          }
+        }
+        /* 플레이어 피격 판정 */
+        const pdx = p.x - b.x, pdy = p.y - b.y;
+        const pProj = pdx * lx + pdy * ly;
+        const pPerp = Math.abs(pdx * (-ly) + pdy * lx);
+        if (pProj > 0 && pProj < 950 && pPerp <= 22 + (CFG.PLAYER_RADIUS || 14) * 0.7) {
+          if (!teamKilled) hitPlayerRaid8(runObj, 0.30);
+        }
+        if (!(typeof sleepState !== 'undefined' && sleepState && sleepState.active)) {
+          runObj.fx.push({ type: 'wraithdash', p10: 1, x: b.x, y: b.y, ang: ev.ang, len: 780, t: 0, dur: 0.28, color: '#fde047' });
+          sfx('zap');
+        }
+        runObj.camShake = Math.max(runObj.camShake || 0, 4.5);
+        evs.splice(i, 1); continue;
+      }
+    }
+
+    /* ── ② 운명의 검 맞대기 — 영혼 일섬 (정면 EVADE 패링 카운터) ── */
+    else if (ev.type === 'soul_iaijutsu') {
+      if (ev.t < ev.windup * 0.55) ev.ang = Math.atan2(p.y - b.y, p.x - b.x);
+      /* 발도 직전/직후 창(windup-0.24 ~ windup+0.12)에 선 위에서 EVADE 시 일섬 패링 발동! */
+      if (dodging && ev.t >= ev.windup - 0.24) {
+        const lx = Math.cos(ev.ang), ly = Math.sin(ev.ang);
+        const dx = p.x - b.x, dy = p.y - b.y;
+        const perp = Math.abs(dx * (-ly) + dy * lx);
+        if (perp <= 48 && Math.hypot(dx, dy) <= 420) {
+          triggerPerfectDodge(runObj);
+          if (dg) dg.iframe = Math.max(dg.iframe || 0, 0.55);
+          runObj.hitstop = Math.max(runObj.hitstop || 0, 0.16);
+          runObj._parryFlashT = 0.20;   // 흑백 반전(difference) 섬광 — 렌더 쪽에서 처리
+          applyBossCounterHit(runObj, b, 0.06, 7.5, 2.5, '⚔️ 일섬 파훼! (PARRY!)', '#fde047');
+          evs.splice(i, 1); continue;
+        }
+      }
+      if (ev.t >= ev.windup) {
+        const lx = Math.cos(ev.ang), ly = Math.sin(ev.ang);
+        const dashLen = 360;
+        const nx = b.x + lx * dashLen, ny = b.y + ly * dashLen;
+        const dx = p.x - b.x, dy = p.y - b.y;
+        const proj = dx * lx + dy * ly, perp = Math.abs(dx * (-ly) + dy * lx);
+        if (proj >= -15 && proj <= dashLen + 15 && perp <= 22) hitPlayerRaid8(runObj, 0.28);
+        if (!(typeof sleepState !== 'undefined' && sleepState && sleepState.active)) {
+          runObj.fx.push({ type: 'wraithdash', p10: 1, x: b.x, y: b.y, ang: ev.ang, len: dashLen, t: 0, dur: 0.25, color: '#e2e8f0' });
+          sfx('skSlash');
+        }
+        b.x = nx; b.y = ny;
+        evs.splice(i, 1); continue;
+      }
+    }
+
+    /* ── ③ 사형 선고 전이 — 역병 폭탄 돌리기 ── */
+    else if (ev.type === 'doom_pass') {
+      if (ev.phase === 'windup' && ev.t >= ev.windup) {
+        ev.phase = 'ticking'; ev.t = 0; ev.dur = RAID8_LIMITS.doomDur; ev.passedBoss = null;
+      } else if (ev.phase === 'ticking') {
+        if (!ev.passedBoss && dodging) {
+          for (let k = 0; k < runObj.enemies.length; k++) {
+            const ob = runObj.enemies[k];
+            if (!ob || ob.dead || (!ob.isBoss && !ob.isMidBoss)) continue;
+            if (Math.hypot(ob.x - p.x, ob.y - p.y) <= ob.r + 54) {
+              ev.passedBoss = ob;
+              triggerPerfectDodge(runObj);
+              addText(runObj, ob.x, ob.y - ob.r - 22, '💀 사형 전이 완료!', '#5eead4', 15, true);
+              break;
+            }
+          }
+        }
+        if (ev.t >= ev.dur) {
+          if (ev.passedBoss && !ev.passedBoss.dead) {
+            const tb = ev.passedBoss, R = RAID8_LIMITS.doomRadius;
+            applyBossCounterHit(runObj, tb, 0.08, 9.0, 2.0, '💀 사형 반송 대폭발!', '#2dd4bf');
+            if (!(typeof sleepState !== 'undefined' && sleepState && sleepState.active)) {
+              addExplosion(runObj, tb.x, tb.y, R, '#2dd4bf');
+              addParticlesBurst(runObj, tb.x, tb.y, 26, '#5eead4', 320);
+            }
+            runObj.camShake = Math.max(runObj.camShake || 0, 9);
+            const list = queryEnemies(runObj, tb.x, tb.y, R + 24, []);
+            for (let k = 0; k < list.length; k++) {
+              const m = list[k]; if (!m || m.dead || m === tb) continue;
+              if (Math.hypot(m.x - tb.x, m.y - tb.y) <= R + m.r) {
+                hurtEnemy(runObj, m, p.atk * 5.5, 0, 140, null, true);
+              }
+            }
+          } else {
+            hitPlayerRaid8(runObj, 0.30);
+            if (!(typeof sleepState !== 'undefined' && sleepState && sleepState.active)) addExplosion(runObj, p.x, p.y, 75, '#f43f5e');
+          }
+          evs.splice(i, 1); continue;
+        }
+      }
+    }
+
+    /* ── ④ 거울상 반사 방패 — 배후 약점 강타 ── */
+    else if (ev.type === 'mirror_backstab') {
+      if (ev.phase === 'windup') {
+        ev.ang = Math.atan2(p.y - b.y, p.x - b.x);
+        if (ev.t >= ev.windup) {
+          ev.phase = 'active'; ev.t = 0; ev.dur = RAID8_LIMITS.mirrorDur;
+          b._mirrorActive = true; b._mirrorAng = ev.ang;
+        }
+      } else if (ev.phase === 'active') {
+        b.kbx = 0; b.kby = 0;
+        if (ev.t >= ev.dur) {
+          b._mirrorActive = false;
+          evs.splice(i, 1); continue;
+        }
+      }
+    }
+
+    /* ── ⑤ 대지 해일 파도 넘기 ── */
+    else if (ev.type === 'magma_tsunami') {
+      if (ev.phase === 'windup') {
+        const ext = raid8HalfExtents();
+        ev.waveY = p.y - ext.hh + 10;
+        ev.endY = p.y + ext.hh + 30;
+        if (ev.t >= ev.windup) { ev.phase = 'sweep'; ev.t = 0; }
+      } else if (ev.phase === 'sweep') {
+        ev.waveY += RAID8_LIMITS.tideSpeed * dt;
+        if (!ev.hitDone && Math.abs(p.y - ev.waveY) <= 28) {
+          const inSafeGap = Math.abs(p.x - ev.gapX) <= ev.gapHalf;
+          if (dodging) {
+            ev.hitDone = true;
+            triggerPerfectDodge(runObj);
+            addText(runObj, p.x, p.y - 46, '🌊 파도 돌파!', '#38bdf8', 16, true);
+            addParticlesBurst(runObj, p.x, p.y, 16, '#7dd3fc', 260);
+            runObj.camShake = Math.max(runObj.camShake || 0, 5);
+          } else if (!inSafeGap) {
+            ev.hitDone = true;
+            hitPlayerRaid8(runObj, 0.28);
+          }
+        }
+        if (ev.waveY >= ev.endY) { evs.splice(i, 1); continue; }
+      }
+    }
+
+    /* ── ⑥ 운명의 사슬 절단 ── */
+    else if (ev.type === 'fate_chain') {
+      if (ev.phase === 'windup' && ev.t >= ev.windup) {
+        ev.phase = 'tether'; ev.t = 0; ev.dur = RAID8_LIMITS.chainDur;
+      } else if (ev.phase === 'tether') {
+        const dist = Math.hypot(p.x - b.x, p.y - b.y);
+        const kx = (p.x + b.x) * 0.5, ky = (p.y + b.y) * 0.5;
+        if (dist >= RAID8_LIMITS.chainBreak) {
+          addText(runObj, p.x, p.y - 38, '⛓️ 사슬 이탈!', '#cbd5e1', 14, true);
+          evs.splice(i, 1); continue;
+        }
+        if (dodging && Math.hypot(p.x - kx, p.y - ky) <= RAID8_LIMITS.knotCutDist) {
+          triggerPerfectDodge(runObj);
+          applyBossCounterHit(runObj, b, 0.05, 6.5, 2.0, '⛓️ 사슬 역류 절단!', '#c084fc');
+          addParticlesBurst(runObj, kx, ky, 18, '#e9d5ff', 260);
+          evs.splice(i, 1); continue;
+        }
+        if (ev.t >= ev.dur) {
+          hitPlayerRaid8(runObj, 0.26);
+          evs.splice(i, 1); continue;
+        }
+      }
+    }
+
+    /* ── ⑦ 중력 역전 척력장 — 반동 혜성 돌격 ── */
+    else if (ev.type === 'gravity_rebound') {
+      if (ev.phase === 'windup' && ev.t >= ev.windup) {
+        ev.phase = 'pull'; ev.t = 0; ev.pushed = 0;
+      } else if (ev.phase === 'pull') {
+        /* 역방향 EVADE 입력 시 보스 코앞으로 반동 혜성 돌격! */
+        if (dodging && dg && (dg.dx * ev.dirX < -0.25)) {
+          const angToB = Math.atan2(b.y - p.y, b.x - p.x);
+          p.x = b.x - Math.cos(angToB) * (b.r + 32);
+          p.y = b.y - Math.sin(angToB) * (b.r + 32);
+          triggerPerfectDodge(runObj);
+          if (dg) dg.iframe = Math.max(dg.iframe || 0, 0.50);
+          runObj._gravImmuneT = 5.0;
+          applyBossCounterHit(runObj, b, 0.06, 8.0, 2.0, '☄️ 반동 혜성 강타!', '#f59e0b');
+          if (!(typeof sleepState !== 'undefined' && sleepState && sleepState.active)) {
+            addExplosion(runObj, p.x, p.y, 150, '#f59e0b');
+            addParticlesBurst(runObj, p.x, p.y, 24, '#fbbf24', 320);
+          }
+          runObj.camShake = Math.max(runObj.camShake || 0, 8);
+          evs.splice(i, 1); continue;
+        }
+        const step = Math.min(RAID8_LIMITS.pullSpeed * dt, Math.max(0, RAID8_LIMITS.pullMax - ev.pushed));
+        p.x += ev.dirX * step;
+        ev.pushed += step;
+        if (ev.t >= ev.pullDur) {
+          if (ev.pushed >= RAID8_LIMITS.pullHitMin) hitPlayerRaid8(runObj, 0.24);
+          runObj._gravImmuneT = 5.0;
+          evs.splice(i, 1); continue;
+        }
+      }
+    }
+
+    /* ── ⑧ 황혼의 일식 — 성광 등불 탈취 ── */
+    else if (ev.type === 'eclipse_lantern') {
+      if (ev.phase === 'windup' && ev.t >= ev.windup) {
+        ev.phase = 'orb'; ev.t = 0;
+      } else if (ev.phase === 'orb') {
+        if (Math.hypot(p.x - ev.orbX, p.y - ev.orbY) <= 42) {
+          runObj._sunSanctuaryT = RAID8_LIMITS.sunDur;
+          runObj._sunX = p.x; runObj._sunY = p.y;
+          recalc(runObj);
+          addText(runObj, p.x, p.y - 46, '☀️ 태양 성역 전개! (공속+35%)', '#fde047', 16, true);
+          addExplosion(runObj, p.x, p.y, 145, '#fde047');
+          addParticlesBurst(runObj, p.x, p.y, 22, '#fef08a', 280);
+          runObj.camShake = Math.max(runObj.camShake || 0, 4);
+          sfx('bless');
+          evs.splice(i, 1); continue;
+        }
+        if (ev.t >= ev.collectDur) {
+          if ((runObj._sunSanctuaryT || 0) <= 0) hitPlayerRaid8(runObj, 0.30);   // 성역 중이면 일식 면역
+          evs.splice(i, 1); continue;
+        }
+      }
+    }
+  }
+}
+
+/* ── PATCH 44 렌더러: 메인 캔버스 월드 좌표계 안에서 그린다(카메라/줌 자동 동기화) ── */
+function drawRaid8(c, run, q, camX, camY, vw, vh) {
+  if (!run || !run.player) return;
+  const p = run.player, t = run.time || 0;
+  const evs = run._raid8;
+  const sunT = run._sunSanctuaryT || 0;
+  if ((!evs || !evs.length) && sunT <= 0) return;
+
+  /* ☀️ 태양 성역 — 황금 성역 오라 (일식 면역 + 공속 +35% · 쿨감 가속) */
+  if (sunT > 0) {
+    const kSun = clamp(sunT / RAID8_LIMITS.sunDur, 0, 1);
+    const R = 145;
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    const rg = c.createRadialGradient(p.x, p.y, 8, p.x, p.y, R);
+    rg.addColorStop(0, 'rgba(253,224,71,0.30)'); rg.addColorStop(0.55, 'rgba(253,224,71,0.14)'); rg.addColorStop(1, 'rgba(253,224,71,0)');
+    c.fillStyle = rg; c.beginPath(); c.arc(p.x, p.y, R, 0, TAU); c.fill();
+    c.strokeStyle = 'rgba(254,240,138,' + (0.42 + 0.18 * Math.sin(t * 5)).toFixed(3) + ')';
+    c.lineWidth = 2.6;
+    for (let k = 0; k < 12; k++) {
+      const a = k * TAU / 12 + t * 0.7, r1 = R * 0.62, r2 = R * (0.86 + 0.08 * Math.sin(t * 4 + k));
+      c.beginPath(); c.moveTo(p.x + Math.cos(a) * r1, p.y + Math.sin(a) * r1); c.lineTo(p.x + Math.cos(a) * r2, p.y + Math.sin(a) * r2); c.stroke();
+    }
+    c.globalCompositeOperation = 'source-over';
+    c.strokeStyle = 'rgba(253,224,71,' + (0.62 + 0.3 * kSun).toFixed(3) + ')';
+    c.lineWidth = 3.2;
+    c.beginPath(); c.arc(p.x, p.y, R, 0, TAU); c.stroke();
+    c.restore();
+  }
+  if (!evs || !evs.length) return;
+
+  for (let i = 0; i < evs.length; i++) {
+    const ev = evs[i], b = ev.boss;
+    if (!b || b.dead) continue;
+
+    /* ① 차원 관통 저격 — 붉은 추적선 → 0.25초 황금 고정선 */
+    if (ev.type === 'dim_snipe') {
+      const locked = ev.t >= ev.windup - 0.25;
+      const pulse = 0.5 + 0.5 * Math.sin(t * 26);
+      const ex = b.x + Math.cos(ev.ang) * 900, ey = b.y + Math.sin(ev.ang) * 900;
+      c.save();
+      const lg = c.createLinearGradient(b.x, b.y, ex, ey);
+      if (locked) { lg.addColorStop(0, 'rgba(253,224,71,0.02)'); lg.addColorStop(0.18, 'rgba(253,224,71,0.26)'); lg.addColorStop(1, 'rgba(253,224,71,0.07)'); }
+      else { lg.addColorStop(0, 'rgba(244,63,94,0.02)'); lg.addColorStop(0.22, 'rgba(244,63,94,0.20)'); lg.addColorStop(1, 'rgba(244,63,94,0.05)'); }
+      c.strokeStyle = lg; c.lineWidth = locked ? 26 : 18; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(ex, ey); c.stroke();
+      c.setLineDash(locked ? [] : [14, 10]);
+      c.lineWidth = locked ? 4.5 : 3;
+      c.strokeStyle = locked ? 'rgba(254,240,138,0.95)' : 'rgba(255,138,156,0.85)';
+      c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(ex, ey); c.stroke();
+      c.setLineDash([]);
+      const rg = c.createRadialGradient(b.x, b.y, 0, b.x, b.y, locked ? 66 : 44);
+      rg.addColorStop(0, locked ? 'rgba(254,240,138,0.85)' : 'rgba(255,130,150,0.62)');
+      rg.addColorStop(1, 'rgba(253,224,71,0)');
+      c.fillStyle = rg; c.beginPath(); c.arc(b.x, b.y, locked ? 66 : 44, 0, TAU); c.fill();
+      if (locked && ev.lockX != null) {
+        c.globalCompositeOperation = 'lighter';
+        c.strokeStyle = 'rgba(253,224,71,' + (0.42 + 0.40 * pulse).toFixed(2) + ')';
+        c.lineWidth = 2.2;
+        c.beginPath(); c.arc(ev.lockX, ev.lockY, 26 + pulse * 6, 0, TAU); c.stroke();
+        c.beginPath(); c.moveTo(ev.lockX - 38, ev.lockY); c.lineTo(ev.lockX - 16, ev.lockY); c.moveTo(ev.lockX + 16, ev.lockY); c.lineTo(ev.lockX + 38, ev.lockY); c.stroke();
+        c.beginPath(); c.moveTo(ev.lockX, ev.lockY - 38); c.lineTo(ev.lockX, ev.lockY - 16); c.moveTo(ev.lockX, ev.lockY + 16); c.lineTo(ev.lockX, ev.lockY + 38); c.stroke();
+        c.globalCompositeOperation = 'source-over';
+      }
+      c.restore();
+    }
+
+    /* ② 영혼 일섬 — 은빛 발도선 + 정점 ✦ 안광 */
+    else if (ev.type === 'soul_iaijutsu') {
+      const prog = Math.min(1, ev.t / ev.windup);
+      const dxL = Math.cos(ev.ang), dyL = Math.sin(ev.ang);
+      const ex = b.x + dxL * 360, ey = b.y + dyL * 360;
+      c.save();
+      let lg = c.createLinearGradient(b.x, b.y, ex, ey);
+      lg.addColorStop(0, 'rgba(203,213,225,0.02)'); lg.addColorStop(0.5, 'rgba(226,232,240,0.16)'); lg.addColorStop(1, 'rgba(226,232,240,0.05)');
+      c.strokeStyle = lg; c.lineWidth = 34; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(ex, ey); c.stroke();
+      const gx = b.x + dxL * 360 * Math.min(1, prog * 1.05), gy = b.y + dyL * 360 * Math.min(1, prog * 1.05);
+      lg = c.createLinearGradient(b.x, b.y, gx, gy);
+      lg.addColorStop(0, 'rgba(226,232,240,0.22)'); lg.addColorStop(1, prog > 0.72 ? '#7dd3fc' : '#f8fafc');
+      c.strokeStyle = lg; c.lineWidth = prog > 0.72 ? 5 : 2.4; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(gx, gy); c.stroke();
+      if (prog > 0.5) {
+        const txp = b.x + dxL * 24, typ = b.y + dyL * 24;
+        c.globalCompositeOperation = 'lighter';
+        const rg2 = c.createRadialGradient(txp, typ, 0, txp, typ, 30);
+        rg2.addColorStop(0, 'rgba(186,230,253,' + (0.55 + 0.45 * prog).toFixed(2) + ')'); rg2.addColorStop(1, 'rgba(56,189,248,0)');
+        c.fillStyle = rg2; c.beginPath(); c.arc(txp, typ, 30, 0, TAU); c.fill();
+        c.strokeStyle = 'rgba(224,242,254,0.95)'; c.lineWidth = 2.2;
+        c.beginPath(); c.moveTo(txp - 10, typ); c.lineTo(txp + 10, typ); c.moveTo(txp, typ - 10); c.lineTo(txp, typ + 10); c.stroke();
+        c.globalCompositeOperation = 'source-over';
+      }
+      c.restore();
+    }
+
+    /* ③ 사형 선고 전이 — 수축 카운트 링 (붉음 → 반송 후 청록) */
+    else if (ev.type === 'doom_pass' && ev.phase === 'ticking') {
+      const host = ev.passedBoss || p;
+      const rem = Math.max(0, 1 - ev.t / ev.dur);
+      const col = ev.passedBoss ? '45,212,191' : '244,63,94';
+      const rr = 20 + rem * 56;
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      const rg3 = c.createRadialGradient(host.x, host.y, Math.max(0, rr - 22), host.x, host.y, rr + 10);
+      rg3.addColorStop(0, 'rgba(' + col + ',0)'); rg3.addColorStop(0.7, 'rgba(' + col + ',' + (0.16 + 0.14 * (1 - rem)).toFixed(3) + ')'); rg3.addColorStop(1, 'rgba(' + col + ',0)');
+      c.fillStyle = rg3; c.beginPath(); c.arc(host.x, host.y, rr + 10, 0, TAU); c.fill();
+      c.globalCompositeOperation = 'source-over';
+      c.strokeStyle = 'rgba(' + col + ',' + (rem < 0.34 && !ev.passedBoss ? 0.95 : 0.78).toFixed(2) + ')';
+      c.lineWidth = 3;
+      c.beginPath(); c.arc(host.x, host.y, rr, 0, TAU); c.stroke();
+      c.setLineDash([6, 7]); c.lineWidth = 1.4;
+      c.strokeStyle = 'rgba(' + col + ',0.45)';
+      c.beginPath(); c.arc(host.x, host.y, rr + 9, 0, TAU); c.stroke();
+      c.setLineDash([]);
+      c.restore();
+    }
+
+    /* ④ 거울상 배후 약점 — 전방 은빛 반사 방패 + 후방 130° 황금 BACK 구역 */
+    else if (ev.type === 'mirror_backstab') {
+      const a = ev.ang, dist = b.r + 24;
+      const backHalf = RAID8_LIMITS.mirrorBackHalf, frontHalf = Math.PI - backHalf;
+      const active = ev.phase === 'active';
+      const pulseB = 0.5 + 0.5 * Math.sin(t * 8);
+      c.save();
+      c.lineCap = 'round';
+      /* 전방 은빛 방패 호 (±115° = 230°) */
+      c.strokeStyle = 'rgba(203,213,225,' + (active ? 0.16 : 0.10) + ')';
+      c.lineWidth = 16;
+      c.beginPath(); c.arc(b.x, b.y, dist, a - frontHalf, a + frontHalf); c.stroke();
+      c.strokeStyle = 'rgba(241,245,249,' + (active ? 0.9 : 0.45 + 0.3 * (ev.t / Math.max(0.01, ev.windup))).toFixed(2) + ')';
+      c.lineWidth = 4;
+      c.beginPath(); c.arc(b.x, b.y, dist, a - frontHalf, a + frontHalf); c.stroke();
+      /* 후방 황금 BACK 호 (±65° = 130°) */
+      c.globalCompositeOperation = 'lighter';
+      const bg = c.createRadialGradient(b.x, b.y, b.r, b.x, b.y, dist + 26);
+      bg.addColorStop(0, 'rgba(253,224,71,0)'); bg.addColorStop(0.72, 'rgba(253,224,71,' + (active ? 0.30 + 0.12 * pulseB : 0.14).toFixed(3) + ')'); bg.addColorStop(1, 'rgba(253,224,71,0)');
+      c.fillStyle = bg; c.beginPath(); c.arc(b.x, b.y, dist + 26, a + Math.PI - backHalf, a + Math.PI + backHalf); c.closePath(); c.fill();
+      c.globalCompositeOperation = 'source-over';
+      c.strokeStyle = 'rgba(253,224,71,' + (active ? 0.95 : 0.5) + ')';
+      c.lineWidth = active ? 7 : 4;
+      c.beginPath(); c.arc(b.x, b.y, dist + 2, a + Math.PI - backHalf, a + Math.PI + backHalf); c.stroke();
+      if (active) {
+        c.font = 'bold 13px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillStyle = 'rgba(254,240,138,' + (0.72 + 0.25 * pulseB).toFixed(2) + ')';
+        c.fillText('BACK ×1.8', b.x + Math.cos(a + Math.PI) * (dist + 46), b.y + Math.sin(a + Math.PI) * (dist + 46));
+      }
+      c.restore();
+    }
+
+    /* ⑤ 대지 해일 파도 — 상단 용암 끓음 → 파도 하강 · 74px 안전 통로 · 흰 패링선 */
+    else if (ev.type === 'magma_tsunami') {
+      const leftX = camX - 4, rightX = camX + vw + 4;
+      const gx0 = ev.gapX - ev.gapHalf, gx1 = ev.gapX + ev.gapHalf;
+      const y = ev.waveY;
+      c.save();
+      /* 안전 통로 (상시 초록빛 기둥) */
+      const gl = c.createLinearGradient(gx0, 0, gx1, 0);
+      gl.addColorStop(0, 'rgba(52,211,153,0.03)'); gl.addColorStop(0.5, 'rgba(52,211,153,' + (ev.phase === 'sweep' ? 0.18 : 0.12) + ')'); gl.addColorStop(1, 'rgba(52,211,153,0.03)');
+      c.fillStyle = gl; c.fillRect(gx0, y, gx1 - gx0, ev.endY - y);
+      c.strokeStyle = 'rgba(110,231,183,0.45)'; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(gx0, y); c.lineTo(gx0, ev.endY); c.moveTo(gx1, y); c.lineTo(gx1, ev.endY); c.stroke();
+      if (ev.phase === 'windup') {
+        const wg = c.createLinearGradient(0, y - 24, 0, y + 24);
+        wg.addColorStop(0, 'rgba(249,115,22,0)'); wg.addColorStop(0.5, 'rgba(249,115,22,0.26)'); wg.addColorStop(1, 'rgba(251,146,60,0.04)');
+        c.fillStyle = wg; c.fillRect(leftX, y - 24, (gx0 - leftX), 48); c.fillRect(gx1, y - 24, rightX - gx1, 48);
+        c.strokeStyle = 'rgba(253,186,116,0.55)'; c.lineWidth = 2; c.setLineDash([10, 8]);
+        c.beginPath(); c.moveTo(leftX, y); c.lineTo(gx0, y); c.moveTo(gx1, y); c.lineTo(rightX, y); c.stroke(); c.setLineDash([]);
+      } else {
+        const hh2 = 60;
+        const wg = c.createLinearGradient(0, y - hh2 * 0.55, 0, y + hh2 * 0.45);
+        wg.addColorStop(0, 'rgba(185,28,28,0.06)'); wg.addColorStop(0.45, 'rgba(239,68,68,0.62)'); wg.addColorStop(0.8, 'rgba(249,115,22,0.78)'); wg.addColorStop(1, 'rgba(254,249,195,0.92)');
+        c.fillStyle = wg;
+        c.fillRect(leftX, y - hh2 * 0.55, (gx0 - leftX), hh2);
+        c.fillRect(gx1, y - hh2 * 0.55, rightX - gx1, hh2);
+        /* 하얀 패링선 (파도 앞면) */
+        c.strokeStyle = 'rgba(255,255,255,0.92)'; c.lineWidth = 3;
+        c.beginPath(); c.moveTo(leftX, y + hh2 * 0.42); c.lineTo(gx0, y + hh2 * 0.42); c.moveTo(gx1, y + hh2 * 0.42); c.lineTo(rightX, y + hh2 * 0.42); c.stroke();
+        /* 흩어지는 불티 (결정론적) */
+        c.globalCompositeOperation = 'lighter';
+        for (let k = 0; k < 14; k++) {
+          const fx = leftX + hash01(k * 3.1 + 7) * (rightX - leftX);
+          if (fx > gx0 && fx < gx1) continue;
+          const fy = y - hh2 * 0.5 - hash01(k * 1.7 + 2) * 26 - ((t * 90 + k * 13) % 22);
+          c.fillStyle = 'rgba(253,186,116,' + (0.5 + 0.3 * Math.sin(t * 14 + k)).toFixed(2) + ')';
+          c.beginPath(); c.arc(fx, fy, 1.8 + (k % 3) * 0.9, 0, TAU); c.fill();
+        }
+        c.globalCompositeOperation = 'source-over';
+      }
+      c.restore();
+    }
+
+    /* ⑥ 운명의 사슬 — 보라 사슬 + 중앙 황금 매듭(r=32) */
+    else if (ev.type === 'fate_chain') {
+      const kx = (p.x + b.x) * 0.5, ky = (p.y + b.y) * 0.5;
+      const tether = ev.phase === 'tether';
+      const pulseK = 0.5 + 0.5 * Math.sin(t * 7);
+      c.save();
+      const sg = c.createLinearGradient(b.x, b.y, p.x, p.y);
+      sg.addColorStop(0, 'rgba(192,132,252,' + (tether ? 0.25 : 0.12) + ')'); sg.addColorStop(0.5, 'rgba(216,180,254,' + (tether ? 0.8 : 0.35) + ')'); sg.addColorStop(1, 'rgba(192,132,252,' + (tether ? 0.25 : 0.12) + ')');
+      c.strokeStyle = sg; c.lineWidth = tether ? 12 : 6; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(p.x, p.y); c.stroke();
+      c.setLineDash([10, 9]); c.lineDashOffset = -t * 60;
+      c.strokeStyle = tether ? 'rgba(233,213,255,0.95)' : 'rgba(216,180,254,0.55)'; c.lineWidth = 2.6;
+      c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(p.x, p.y); c.stroke();
+      c.setLineDash([]); c.lineDashOffset = 0;
+      /* 중앙 황금 매듭 r=32 */
+      c.globalCompositeOperation = 'lighter';
+      const kg = c.createRadialGradient(kx, ky, 0, kx, ky, 48);
+      kg.addColorStop(0, 'rgba(253,224,71,' + (tether ? 0.55 + 0.2 * pulseK : 0.25) + ')'); kg.addColorStop(1, 'rgba(253,224,71,0)');
+      c.fillStyle = kg; c.beginPath(); c.arc(kx, ky, 48, 0, TAU); c.fill();
+      c.globalCompositeOperation = 'source-over';
+      c.fillStyle = 'rgba(253,224,71,' + (tether ? 0.30 + 0.14 * pulseK : 0.16) + ')';
+      c.beginPath(); c.arc(kx, ky, RAID8_LIMITS.chainKnotR, 0, TAU); c.fill();
+      c.strokeStyle = 'rgba(254,240,138,' + (tether ? 0.95 : 0.6) + ')'; c.lineWidth = 3.5;
+      c.beginPath(); c.arc(kx, ky, RAID8_LIMITS.chainKnotR, 0, TAU); c.stroke();
+      c.strokeStyle = 'rgba(254,240,138,0.85)'; c.lineWidth = 1.6;
+      c.beginPath(); c.arc(kx, ky, RAID8_LIMITS.chainKnotR - 9, 0, TAU); c.stroke();
+      for (let k = 0; k < 4; k++) {
+        const aK = k * Math.PI / 2 + t * 1.6;
+        c.fillStyle = '#fef08a';
+        c.beginPath(); c.arc(kx + Math.cos(aK) * (RAID8_LIMITS.chainKnotR - 16), ky + Math.sin(aK) * (RAID8_LIMITS.chainKnotR - 16), 2.6, 0, TAU); c.fill();
+      }
+      c.restore();
+    }
+
+    /* ⑦ 중력 역전 척력장 — 바닥 중력 화살표(>>>>) + 밀려나는 벽면 */
+    else if (ev.type === 'gravity_rebound') {
+      const wallX = camX + (ev.dirX > 0 ? vw - 12 : 12);
+      const pulling = ev.phase === 'pull';
+      const leftX = camX - 4, topY = camY - 4;
+      c.save();
+      /* 은은한 호박빛 장판 톤 */
+      const fg = c.createRadialGradient(camX + vw * 0.5, camY + vh * 0.5, 40, camX + vw * 0.5, camY + vh * 0.5, Math.max(vw, vh) * 0.62);
+      fg.addColorStop(0, 'rgba(245,158,11,0)'); fg.addColorStop(1, 'rgba(245,158,11,' + (pulling ? 0.16 : 0.09) + ')');
+      c.fillStyle = fg; c.fillRect(leftX, topY, vw + 8, vh + 8);
+      /* 중력 화살표 (>>>>) — 밀려나는 방향으로 흐른다 */
+      const dir = ev.dirX;
+      const cols = 5, rows = 4, sp = 66;
+      const flow = (t * 90) % sp;
+      c.strokeStyle = 'rgba(253,186,116,' + (pulling ? 0.82 : 0.42) + ')'; c.lineWidth = 3.2; c.lineCap = 'round'; c.lineJoin = 'round';
+      for (let r = 0; r < rows; r++) {
+        for (let k = 0; k < cols; k++) {
+          let x = camX + (k * sp + flow * dir + sp * 2 + vw) % (vw + sp) - sp * 0.5;
+          if (dir < 0) x = camX + vw - (x - camX);
+          const y = camY + vh * (0.22 + r * 0.2) + Math.sin(t * 3 + k + r) * 3;
+          const ax = x + dir * 9;
+          c.beginPath(); c.moveTo(x - dir * 8, y - 9); c.lineTo(ax, y); c.lineTo(x - dir * 8, y + 9); c.stroke();
+        }
+      }
+      /* 벽면 — 붉은 척력 장막 */
+      const wl = c.createLinearGradient(wallX - dir * 46, 0, wallX, 0);
+      wl.addColorStop(0, 'rgba(244,63,94,0)'); wl.addColorStop(1, 'rgba(244,63,94,' + (pulling ? 0.65 : 0.38) + ')');
+      c.fillStyle = wl;
+      c.fillRect(Math.min(wallX, wallX - dir * 46), camY, 46, vh);
+      c.strokeStyle = 'rgba(251,113,133,' + (pulling ? 0.95 : 0.6) + ')'; c.lineWidth = 6;
+      c.beginPath(); c.moveTo(wallX, camY); c.lineTo(wallX, camY + vh); c.stroke();
+      c.restore();
+    }
+
+    /* ⑧ 황혼의 일식 — 어둠 장막 + 황금 성광 구슬 + 수집 타이머 링 */
+    else if (ev.type === 'eclipse_lantern') {
+      const leftX = camX - 4, topY = camY - 4;
+      c.save();
+      c.fillStyle = 'rgba(5,6,16,0.50)';
+      c.fillRect(leftX, topY, vw + 8, vh + 8);
+      const orb = ev.orbX, orby = ev.orbY;
+      const orbOn = ev.phase === 'orb';
+      if (ev.phase === 'windup') {
+        const prog = Math.min(1, ev.t / ev.windup);
+        /* 암흑 예고 — 검은 일식 원반이 구슬 자리 위로 내려온다 */
+        c.fillStyle = 'rgba(2,2,8,0.9)';
+        c.beginPath(); c.arc(orb, orby - 70 * (1 - prog), 26, 0, TAU); c.fill();
+        c.strokeStyle = 'rgba(253,224,71,0.8)'; c.lineWidth = 3;
+        c.beginPath(); c.arc(orb, orby - 70 * (1 - prog), 28, 0, TAU); c.stroke();
+        c.strokeStyle = 'rgba(253,224,71,0.4)'; c.lineWidth = 2; c.setLineDash([5, 6]);
+        c.beginPath(); c.arc(orb, orby, 34, 0, TAU); c.stroke(); c.setLineDash([]);
+      } else if (orbOn) {
+        const remK = clamp(1 - ev.t / (ev.collectDur || RAID8_LIMITS.orbCollectDur), 0, 1);
+        const pulseO = 0.5 + 0.5 * Math.sin(t * 9);
+        c.globalCompositeOperation = 'lighter';
+        const og = c.createRadialGradient(orb, orby, 0, orb, orby, 64);
+        og.addColorStop(0, 'rgba(254,240,138,' + (0.6 + 0.25 * pulseO) + ')'); og.addColorStop(0.45, 'rgba(253,224,71,0.30)'); og.addColorStop(1, 'rgba(253,224,71,0)');
+        c.fillStyle = og; c.beginPath(); c.arc(orb, orby, 64, 0, TAU); c.fill();
+        c.globalCompositeOperation = 'source-over';
+        c.fillStyle = 'rgba(253,224,71,0.45)'; c.beginPath(); c.arc(orb, orby, 26, 0, TAU); c.fill();
+        c.fillStyle = '#fef08a'; c.beginPath(); c.arc(orb, orby, 12, 0, TAU); c.fill();
+        c.strokeStyle = '#fde047'; c.lineWidth = 3; c.beginPath(); c.arc(orb, orby, 26, 0, TAU); c.stroke();
+        /* 남은 시간 링 */
+        c.strokeStyle = 'rgba(254,249,195,0.9)'; c.lineWidth = 2.5;
+        c.beginPath(); c.arc(orb, orby, 36, -Math.PI / 2, -Math.PI / 2 + TAU * remK); c.stroke();
+        /* 회전 성광 */
+        c.strokeStyle = 'rgba(254,240,138,0.55)'; c.lineWidth = 1.6;
+        for (let k = 0; k < 8; k++) {
+          const aO = k * TAU / 8 + t * 1.2;
+          c.beginPath(); c.moveTo(orb + Math.cos(aO) * 30, orby + Math.sin(aO) * 30); c.lineTo(orb + Math.cos(aO) * (40 + 4 * pulseO), orby + Math.sin(aO) * (40 + 4 * pulseO)); c.stroke();
+        }
+      }
+      c.restore();
+    }
+  }
+}
+
 function recalc(run) {
   const p = run.player, h = run.hero, L = run.lv;
   /* 33차: 런 최초 진입 1회 초기화 — 심연의 균열 세팅 또는 첫 판 30초 '고대 영웅의 각성' 프롤로그 */
@@ -6254,6 +7012,11 @@ function recalc(run) {
   /* 33.3차: 기사 가시 갑옷 — 장착 중 받는 피해 추가 감소 Lv당 +2%p (상한 36%까지 안전 확장) */
   const thLv33 = (run && run.lv && run.lv.thornsArmor) ? (run.lv.thornsArmor | 0) : 0;
   if (thLv33 > 0 && p) p.dmgReduce = Math.min(0.36, (p.dmgReduce || 0) + 0.02 * thLv33);
+  /* PATCH 44: ⑧ ☀️ 태양 성역 — 일식 면역 + 공속 +35% · 쿨감 가속(cdrMul ×0.80, 하한 0.35) */
+  if (run && (run._sunSanctuaryT || 0) > 0) {
+    p.atkSpeed *= RAID8_LIMITS.sunAtkSpeed;
+    p.cdrMul = Math.max(0.35, (p.cdrMul || 1) * RAID8_LIMITS.sunCdrMul);
+  }
   return p;
 }
 
@@ -6323,6 +7086,7 @@ function stepRun(run, dt) {
   updateHazards(run, dt);
   updateZones(run, dt);
   updateRaid(run, dt);   // 17차: 레이드 15대 기믹 활성 효과 (빔·감옥·폭탄·피자·블랙홀·분신·구슬·장판)
+  updateRaid8(run, dt);   // PATCH 44: 카본 보스 신규 카운터·상호작용 기믹 8종 (RAID8)
   if (run.sylZones && run.sylZones.length) updateSylZones(run, dt);   // 42차: 실바나스 밴시 비명 장판
   updateOrbs(run, dt);
   updateCoins(run, dt);
@@ -10130,6 +10894,16 @@ function hurtEnemy(run, e, dmg, ang, kb, tag, special) {
     if (run.time - (e.shieldFlashT || -9) > 0.55) { e.shieldFlashT = run.time; addText(run, e.x, e.y - e.r - 18, '무적!', '#9fe8ff', 14, true); }
     return 0;
   }
+  /* PATCH 44: ④ 거울상 배후 약점 — 후방 130° BACK 구역 타격은 확정 치명타 + 최종 피해 ×1.80배, 정면 방패 타격은 ×0.65 */
+  let mirrorBack44 = false;
+  if (e._mirrorActive && run && run.player) {
+    const plm44 = run.player;
+    const hitAng44 = Math.atan2(plm44.y - e.y, plm44.x - e.x);
+    let diff44 = Math.abs(hitAng44 - (e._mirrorAng || 0));
+    while (diff44 > Math.PI) diff44 = Math.abs(diff44 - Math.PI * 2);
+    if (diff44 >= Math.PI - RAID8_LIMITS.mirrorBackHalf) { dmg *= RAID8_LIMITS.mirrorBackMul; special = true; mirrorBack44 = true; }
+    else if (!special && tag !== 'elem') { dmg *= RAID8_LIMITS.mirrorFrontMul; }
+  }
   let crit = false;
   // 네이처스 블레싱: 치명타 +10%
   const ccNow = (pl.critChance != null ? pl.critChance : CFG.CRIT_CHANCE) + (pl.natureT > 0 ? naturesBlessingCrit(pl.natureLv || 1) : 0);
@@ -10137,6 +10911,7 @@ function hurtEnemy(run, e, dmg, ang, kb, tag, special) {
   const justBuff = !!(run.dodge && run.dodge.justT > 0);   // 22차: 저스트 회피 — 치명타 100% + 공격력 +45%
   const specialHit = !!special || justBuff;   // 29.1차: 특수 강타 — EVADE 반격 · 반격 스킬 · 창세의 신검 낙뢰 등
   if (justBuff || critRoll < ccNow) { crit = true; dmg *= (pl.critMult != null ? pl.critMult : CFG.CRIT_MULT); }
+  if (mirrorBack44 && !crit) { crit = true; dmg *= (pl.critMult != null ? pl.critMult : CFG.CRIT_MULT); }   // PATCH 44: 배후 BACK 확정 치명타
   if (justBuff) dmg *= 1 + CFG.DODGE_PERFECT_ATK;
   if ((e.isBoss || e.elite) && pl.bossDmg && pl.bossDmg !== 1) dmg *= pl.bossDmg;   // 서큐버스 펫: 보스/정예 추가 피해
   /* 32.2차 카본: 디크레피파이(curseAmp) + 저주 증폭/전투의 함성(vulnAmp) 감쇠 합연산 (상한 +65%) */
@@ -21769,6 +22544,7 @@ function renderGame() {
   drawEntities(c, run, q, vl, vr, vt, vb);
   drawTelegraphTop(c, run, q);   // 35차: 보스 바닥 예고 장판 — 오라·캐릭터 위로 선명한 테두리를 한 번 더 (lighter)
   drawRaidTop(c, run, q);
+  drawRaid8(c, run, q, camX, camY, vw, vh);   // PATCH 44: 카본 보스 카운터 기믹 8종 — 그라데이션·글로우·입자 연출
   drawBlizzardSnow(c, run, q);   // 블리자드·빙하 종말: 몬스터 위로 쏟아지는 하얀 눈
   drawProjectiles(c, run, q);
   drawFxLayer(c, run, q);
@@ -21788,6 +22564,19 @@ function renderGame() {
     fg2.addColorStop(0, 'rgba(255,226,122,0)'); fg2.addColorStop(0.72, hexA('#ffe27a', aF * 0.28)); fg2.addColorStop(1, hexA('#7fe8ff', aF));
     c.fillStyle = fg2; c.fillRect(0, 0, VW, VH);
     c.strokeStyle = hexA('#ffe27a', Math.min(1, aF * 1.4)); c.lineWidth = 6; c.strokeRect(3, 3, VW - 6, VH - 6);
+  }
+  /* PATCH 44: ⚔️ 영혼 일섬 패링 — 흑백 반전(difference) 섬광 + 은빛 잔광 (0.20초) */
+  if ((run._parryFlashT || 0) > 0) {
+    const kP44 = clamp(run._parryFlashT / 0.20, 0, 1);
+    c.save();
+    c.globalCompositeOperation = 'difference';
+    c.fillStyle = 'rgba(255,255,255,' + (0.88 * kP44).toFixed(3) + ')';
+    c.fillRect(0, 0, VW, VH);
+    c.restore();
+    c.save();
+    c.strokeStyle = 'rgba(186,230,253,' + (0.8 * kP44).toFixed(3) + ')';
+    c.lineWidth = 5; c.strokeRect(3, 3, VW - 6, VH - 6);
+    c.restore();
   }
   // 19차: 융합 발동 플래시 — 속성색 라디얼 번짐 + 가장자리 황금 글로우 (0.26초 감쇠)
   if (run.fusionFlash) {
@@ -28893,14 +29682,14 @@ function prResultHtml() {
 /* =========================================================================
    42차: 📦 암시장 — 밀수 상점 (리니지급 골드 소모처 · 인라인 3번째 탭)
    · 💎 축복 주문서     500,000 G · KST 기준 하루 2장 제한
-   · 📦 밀수 비밀 상자 5,000,000 G · KST 기준 하루 1개 제한 · 유일 0% 완전 잠금
-     (영웅 45% / 전설 47% / 신화 8% — 유일은 불지옥 사냥 0.018% · 실바나스 히든 보스에서만)
+   · 📦 밀수 비밀 상자 2,500,000 G · KST 기준 하루 1개 제한 (44차 개편)
+     (전설 70% / 신화 28% / 유일 2% — 영웅 제거 · 유일은 불지옥 사냥 0.004% · 실바나스 · 밀수 상자 2%)
    · ?test=1 에서는 메모리 전용 체험 골드·체험 한도 — 실제 save/localStorage 무변
    ========================================================================= */
 const SMUG = {
   scrollCost: 500000, scrollDaily: 2,
-  boxCost: 5000000, boxDaily: 1,
-  boxRates: { epic: 0.45, legend: 0.47, mythic: 0.08 },   // 유일(6) 0% — 합 1.00
+  boxCost: 2500000, boxDaily: 1,
+  boxRates: { legend: 0.70, mythic: 0.28, unique: 0.02 },   // 44차 개편 — 영웅 제거(0%) · 전설 70% / 신화 28% / 유일 2% (합 1.00)
   sandboxStart: 10000000,
   sandboxGold: 10000000,
   sandboxDay: '', sandboxBlessed: 0, sandboxBox: 0,
@@ -28924,12 +29713,12 @@ function smugGold() {
 }
 function smugScrollLeft() { return Math.max(0, SMUG.scrollDaily - smugDayState().blessed); }
 function smugBoxLeft() { return Math.max(0, SMUG.boxDaily - smugDayState().box); }
-/* 상자 등급 추첨 — 영웅(3) 45% · 전설(4) 47% · 신화(5) 8% · 유일(6) 0% 완전 잠금 */
+/* 상자 등급 추첨 (44차 개편) — 유일(6) 2% · 신화(5) 28% · 전설(4) 70% · 영웅(3) 0%(제거) */
 function smugRollGrade(rng) {
   const r = ((typeof rng === 'function') ? rng() : Math.random());
-  if (r < SMUG.boxRates.epic) return 3;
-  if (r < SMUG.boxRates.epic + SMUG.boxRates.legend) return 4;
-  return 5;
+  if (r < SMUG.boxRates.unique) return 6;
+  if (r < SMUG.boxRates.unique + SMUG.boxRates.mythic - 1e-9) return 5;   // 0.02 + 0.28 부동소수점 경계 보정 — 정확히 0.30 이상은 전설
+  return 4;
 }
 function smugBuy(kind) {
   const sbx = smugIsSandbox();
@@ -28969,7 +29758,7 @@ function smugBuy(kind) {
       return { ok: false, msg: SMUG.msg };
     }
     const rng = Math.random;
-    const grade = smugRollGrade(rng);   // 영웅 45% · 전설 47% · 신화 8% · 유일 0%
+    const grade = smugRollGrade(rng);   // 44차: 유일 2% · 신화 28% · 전설 70% (영웅 제거)
     const slot = SLOT_IDS[Math.floor(rng() * SLOT_IDS.length) % SLOT_IDS.length];
     const item = makeItem(rng, slot, grade, slot === 'weapon' ? rollWeaponClass(rng, heroClass()) : undefined);
     if (sbx) { SMUG.sandboxGold = g - SMUG.boxCost; SMUG.sandboxBox = st.box + 1; }
@@ -29000,13 +29789,14 @@ function smugForgeHtml() {
   let h = '<div class="smug-wrap" id="smugWrap" data-sandbox="' + (sbx ? '1' : '0') + '">';
   h += '<div class="smug-top"><span class="smug-gold' + (sbx ? ' sb' : '') + '">' + (sbx ? '🧪 체험 골드 ' : '💰 보유 골드 ') + '<b id="smugGold">' + G(gold) + '</b> G</span>' +
        (sbx ? '<button class="smug-sbbtn" id="smugSandboxBtn" type="button" data-act="prsmugsandboxgold">+체험 골드 충전</button>' : '<span class="smug-day">KST ' + escHtml(st.key) + ' 한도</span>') + '</div>';
-  h += '<div class="smug-note">리니지급 희소성 — <b>유일</b>은 오직 <b>불지옥 사냥(0.018%)</b>과 <b>실바나스</b> 히든 보스에서만. 밀수 상자는 <b>유일 0%</b> 완전 잠금.</div>';
+  const rateTxt44 = '전설 ' + Math.round(SMUG.boxRates.legend * 100) + '% · 신화 ' + Math.round(SMUG.boxRates.mythic * 100) + '% · 유일 ' + Math.round(SMUG.boxRates.unique * 100) + '%';
+  h += '<div class="smug-note">리니지급 희소성 — <b>유일</b>은 <b>불지옥 사냥(' + fmtRatePct(DIFF_DROP.inferno.topRate) + ')</b> · <b>실바나스</b> 히든 보스 · <b>밀수 상자 ' + Math.round(SMUG.boxRates.unique * 100) + '%</b>. 밀수 상자 등급: <b>' + rateTxt44 + '</b>.</div>';
   h += '<div class="smug-card" id="smugCardScroll"><div class="smug-head"><span class="smug-ic" aria-hidden="true">💎</span><span class="smug-nm">축복 주문서</span><span class="smug-lim' + (sLeft > 0 ? '' : ' out') + '" id="smugScrollLeft">오늘 ' + sLeft + '/' + SMUG.scrollDaily + '</span></div>' +
        '<div class="smug-desc">강화 성공률을 높이고 +1~+3 상승을 노리는 축복받은 주문서 1장. KST 기준 하루 2장까지.</div>' +
        '<button class="smug-buy' + (canS ? '' : ' off') + '" id="smugBuyScroll" type="button" data-act="prsmugscroll"' + (canS ? '' : ' disabled') + '>💎 ' + G(SMUG.scrollCost) + ' G' + (sLeft > 0 ? '' : ' · 오늘 한도 소진') + '</button></div>';
   h += '<div class="smug-card box" id="smugCardBox"><div class="smug-head"><span class="smug-ic" aria-hidden="true">📦</span><span class="smug-nm">밀수 비밀 상자</span><span class="smug-lim' + (bLeft > 0 ? '' : ' out') + '" id="smugBoxLeft">오늘 ' + bLeft + '/' + SMUG.boxDaily + '</span></div>' +
-       '<div class="smug-rate"><span class="r-epic">영웅 45%</span><span class="r-legend">전설 47%</span><span class="r-mythic">신화 8%</span><span class="r-unique">유일 0%</span></div>' +
-       '<div class="smug-desc">봉인된 밀수품 상자 — 확정 <b>영웅 이상</b> 장비 1개. <b>유일 0%</b> 완전 잠금. KST 기준 하루 1개까지.</div>' +
+       '<div class="smug-rate"><span class="r-legend">전설 ' + Math.round(SMUG.boxRates.legend * 100) + '%</span><span class="r-mythic">신화 ' + Math.round(SMUG.boxRates.mythic * 100) + '%</span><span class="r-unique">유일 ' + Math.round(SMUG.boxRates.unique * 100) + '%</span></div>' +
+       '<div class="smug-desc">봉인된 밀수품 상자 — 확정 <b>전설 이상</b> 장비 1개. KST 기준 하루 1개까지.</div>' +
        '<button class="smug-buy box' + (canB ? '' : ' off') + '" id="smugBuyBox" type="button" data-act="prsmugbox"' + (canB ? '' : ' disabled') + '>📦 ' + G(SMUG.boxCost) + ' G' + (bLeft > 0 ? '' : ' · 오늘 한도 소진') + '</button></div>';
   if (SMUG.last && SMUG.last.color) h += '<div class="smug-last" id="smugLast" style="--lc:' + SMUG.last.color + '">' + escHtml(SMUG.msg) + '</div>';
   else if (SMUG.msg) h += '<div class="smug-last warn" id="smugLast">' + escHtml(SMUG.msg) + '</div>';
@@ -30682,6 +31472,13 @@ Object.assign(API, {
   pet10PopupOpen: pet10PopupOpen,
   forgeRenderCounts: function () { return { render: forgeRenderCount, body: forgeBodyRenderCount, popupOpen: pet10PopupOpen() }; },
   resetForgeRenderCounts: function () { forgeRenderCount = 0; forgeBodyRenderCount = 0; }
+});
+/* PATCH 44 API: 👹 카본 보스 카운터·상호작용 기믹 8종 (RAID8) · 불지옥 유일 0.004% · 밀수 상자 250만 G */
+Object.assign(API, {
+  RAID8_META: RAID8_META, RAID8_LIMITS: RAID8_LIMITS, BOSS_RAID8_POOL: BOSS_RAID8_POOL,
+  raid8HalfExtents: raid8HalfExtents, raid8ClampX: raid8ClampX, raid8ClampY: raid8ClampY, raid8BudgetNow: raid8BudgetNow,
+  applyBossCounterHit: applyBossCounterHit, hitPlayerRaid8: hitPlayerRaid8,
+  spawnRaid8Event: spawnRaid8Event, updateRaid8: updateRaid8, drawRaid8: drawRaid8,
 });
 if (typeof window !== 'undefined') window.__CH = API;
 
