@@ -2554,13 +2554,13 @@ const CFG = {
   BURN_TICK: 0.4,         // 화염 장판 피해 간격
   BURN_DUR: 3,            // 메테오 화염 장판 지속
   /* --- 3단계: 스킬 등급 뽑기 · 펫 · 맵 --- */
-  PET_SUMMON_COST: 3000,  // 29.1차: 골드 소환 1회 비용 (800 → 3,000)
-  PET_SUMMON10_COST: 30000, // 29.1차: 10연 소환 비용 (3,000 × 10)
+  PET_SUMMON_COST: 20000,  // 45차 리니지 하드: 골드 소환 1회 비용 (20,000 G)
+  PET_SUMMON10_COST: 200000, // 45차 리니지 하드: 10연 소환 비용 (20,000 × 10)
   PET_MAX_GRADE: 4,       // 펫 등급 상한(8차 5등급: 0 희귀 ~ 4 유일)
   PET_MERGE_N: 3,         // 같은 종·같은 등급 3마리 → 상급 1마리
   BOSS_EGG_CHANCE: 0.20,  // 16차: 보스 처치 시 펫 알 드랍 확률 (0.35 → 0.20)
-  // 35.5차 현실화 확률(소환·보스 펫 알 공통, 합 1.00000): 희귀 77.4% · 영웅 18.0% · 전설 4.0% · 신화 0.5% · 유일 0.1%
-  PET_GRADE_RATES: [0.774, 0.18, 0.04, 0.005, 0.001],
+  // 45차 리니지 하드 확률(소환·보스 펫 알 공통, 합 1.00000): 희귀 82.89% · 영웅 14.5% · 전설 2.5% · 신화 0.1% · 유일 0.01%
+  PET_GRADE_RATES: [0.8289, 0.145, 0.025, 0.001, 0.0001],
   /* 17차 대격변: 레이드 15대 기믹 — 안 피하면 아픈 정직한 피격(최대 체력 22~42%) · 50% 광폭화 · 절전 경감 */
   RAID_ENRAGE_HP: 0.50,          // HP 50% 이하 광폭화
   RAID_ENRAGE_CD_MUL: 0.72,      // 광폭화 패턴 쿨타임 ×0.72
@@ -3523,7 +3523,7 @@ function petAttackLine(petId) { const d = PETS[petId]; return d ? ('전용 공�
 function petWorldOf(petId) { const d = PETS[petId]; return d ? (d.world || '') : ''; }
 function petRatePctText(g) {
   const r = (CFG.PET_GRADE_RATES && CFG.PET_GRADE_RATES[g]) || 0;
-  const pct = r * 100;   // 26차: 확률이 반올림으로 0%/0.01% 로 깨지지 않게 소수점 셋째 자리까지 정확 표기 (35.5차: 유일 0.1%·신화 0.5% 도 그대로 표기)
+  const pct = r * 100;   // 26차: 확률이 반올림으로 0%/0.01% 로 깨지지 않게 소수점 셋째 자리까지 정확 표기 (45차: 희귀 82.89%·영웅 14.5%·전설 2.5%·신화 0.1%·유일 0.01% 그대로 표기)
   if (Math.abs(pct - Math.round(pct)) < 1e-9) return Math.round(pct) + '%';
   if (Math.abs(pct * 10 - Math.round(pct * 10)) < 1e-9) return pct.toFixed(1) + '%';
   if (Math.abs(pct * 100 - Math.round(pct * 100)) < 1e-9) return pct.toFixed(2) + '%';
@@ -13175,7 +13175,7 @@ function collectGround(run, g) {
     addText(run, g.x, g.y - 18, '작은 말굽 자석!', '#ff8a8a', 13, true);
     sfx('magnet');
   } else if (g.kind === 'petegg') {
-    // 16차: 보스 펫 알 — 소환과 같은 매운맛 확률(희귀 78.23 · 영웅 17.5 · 전설 4 · 신화 0.25 · 유일 0.02)로 등급을 롤 → 그 등급의 종 중 랜덤
+    // 16차: 보스 펫 알 — 소환과 같은 확률(45차 리니지 하드: 희귀 82.89 · 영웅 14.5 · 전설 2.5 · 신화 0.1 · 유일 0.01)로 등급을 롤 → 그 등급의 종 중 랜덤
     let sp, grade;
     if (g.species && PETS[g.species]) { sp = g.species; grade = (g.grade != null) ? clamp(g.grade | 0, 0, CFG.PET_MAX_GRADE) : rollPetGrade(run.lootRng); }
     else { const rolled = rollPetDropOne(run.lootRng ? run.lootRng() : Math.random()); sp = rolled.id; grade = rolled.grade; }
@@ -23258,7 +23258,7 @@ function summonPet(rngFn) {
   const cost = CFG.PET_SUMMON_COST;
   if (save.gold < cost) return { ok: false, msg: '골드가 부족합니다 (' + fmtNum(cost) + 'G 필요)' };
   const rng = rngFn || Math.random;
-  // 16차: 등급을 먼저 매운맛 확률로 롤(희귀 78.23 · 영웅 17.5 · 전설 4 · 신화 0.25 · 유일 0.02) → 그 등급 풀(유일은 데스나이트) 중 랜덤
+  // 16차: 등급을 먼저 확률로 롤(45차 리니지 하드: 희귀 82.89 · 영웅 14.5 · 전설 2.5 · 신화 0.1 · 유일 0.01) → 그 등급 풀(유일은 데스나이트) 중 랜덤
   const rolled = rollPetDrop(rng);
   save.gold -= cost;
   const pet = addPetToSave(rolled.id, rolled.grade);
@@ -23270,7 +23270,7 @@ function summonPet(rngFn) {
   return { ok: true, pet: pet, cost: cost, autoEquipped: auto, grade: rolled.grade, isNew: !!pet.isNew };
 }
 
-/* ===== 29.1차: 펫 10연 소환 (30,000 G) — 한 화면 5×2 결과 팝업 ===== */
+/* ===== 29.1차: 펫 10연 소환 (45차: 200,000 G) — 한 화면 5×2 결과 팝업 ===== */
 function pet10TallyText(counts) {
   const parts = [];
   for (let g = 0; g < PET_GRADES.length; g++) if (counts && counts[g] > 0) parts.push(PET_GRADES[g].name + ' ' + counts[g]);
