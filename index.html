@@ -2260,7 +2260,7 @@ button{font-family:inherit;color:inherit}
           <span class="hrole">바람의 명사수</span>
           <span class="hstat">HP 115 · ATK 16 · DEF 4</span>
           <span class="hskill">엘븐 멀티샷</span>
-          <span class="hsub">Lv.5 진화 · 트리플 애로우 레인</span>
+          <span class="hsub">Lv.5 진화 · 은빛 화살비</span>
           <span class="hpass">관통+1 · 치명+8% · 질풍 스텝</span>
         </button>
         <button class="hcard" type="button" data-hero="mage" aria-label="마법사 선택">
@@ -3006,11 +3006,11 @@ const UPGRADES = {
   hero_elf: {
     id: 'hero_elf', name: '엘븐 멀티샷', kind: 'hero', hero: 'elf', maxLv: 5, glyph: '🏹', color: '#a8f0a8',
     desc(lv) { return '자동 조준 관통 화살 ' + arrowCount(lv) + '발 · 공격력 ' + Math.round(arrowMul(lv) * 100) + '%'; },
-    evoText: '진화: Lv.5 + 바람의 깃털 Lv.1 → 트리플 애로우 레인',
+    evoText: '진화: Lv.5 + 바람의 깃털 Lv.1 → 은빛 화살비',
   },
   evo_arrowrain: {
-    id: 'evo_arrowrain', name: '트리플 애로우 레인', kind: 'evo', hero: 'elf', maxLv: 1, glyph: '🌠', color: '#b6ffb0',
-    desc() { return '5연사 관통 화살 · 공격력 115% + 8 · 적중 시 1.6초 둔화 30%'; },
+    id: 'evo_arrowrain', name: '은빛 화살비', kind: 'evo', hero: 'elf', maxLv: 1, glyph: '🌧️', color: '#9db8aa',
+    desc() { return '하늘에서 수직 강철 화살비가 쏟아지는 광역 룬 마법진(반경 134) · 공격력 115% + 8 · 둔화 35% 장판 1.6초'; },
   },
   hero_mage: {
     id: 'hero_mage', name: '파이어볼', kind: 'hero', hero: 'mage', maxLv: 5, glyph: '🔥', color: '#ff9a3c',
@@ -3924,9 +3924,9 @@ const MAPS = {
   tower: {
     id: 'tower', name: '오만의 탑', short: '오만의 탑', role: '장비·엔드게임 결전 성지!', tint: null, shade: 0.22,
     goldMul: 4.5, scrollMul: 1.8, itemMul: 2.0, blessedMul: 2.0, eggMul: 1.0, dustMul: 2.0, mythicMul: 2.0, coopBossDmgMul: 2.5,
-    mobHpMul: 4.0, mobAtkMul: 1.60, bossHpMul: 5.0, defReduce: 0.16, highGrade: 1.0,   // 47차 하드코어: 몹 HP 2.8→4.0 · 보스 HP 3.2→5.0
+    mobHpMul: 8.0, mobAtkMul: 1.60, bossHpMul: 10.0, defReduce: 0.16, highGrade: 1.0,   // 49차: 오만의 탑 전체 몹·보스 피통 2배 (몹 4.0→8.0 · 보스 5.0→10.0)
     particle: 'rune', color: '#ffe08a',
-    desc: '몹 HP×4.0·공×1.60·보스 HP×5.0·방어 +16% | 골드×4.5·주문서×1.8·장비×2.0·신화/유일×2.0·협동 보스 딜×2.5',
+    desc: '몹 HP×8.0·공×1.60·보스 HP×10.0·방어 +16% | 골드×4.5·주문서×1.8·장비×2.0·신화/유일×2.0·협동 보스 딜×2.5',
     unlockText: '저주받은 성터 클리어 또는 총 클리어 3회',
   },
 };
@@ -11405,15 +11405,20 @@ function updateHeroSkill(run, dt) {
     const lv = run.lv.hero_elf || 1;
     const isEvo = sid === 'evo_arrowrain';
     const near = nearestEnemy(run, p.x, p.y, 560);
-    if (!near) return;
-    const ang = Math.atan2(near.y - p.y, near.x - p.x);
+    if (!near && !isEvo) return;   // 49차: 은빛 화살비는 적이 없어도 플레이어 전방에 마법진을 내릴 수 있다
+    const ang = near ? Math.atan2(near.y - p.y, near.x - p.x) : (p.facing < 0 ? Math.PI : 0);
     p.aim = ang; p.facing = Math.cos(ang) < 0 ? -1 : 1;
     if (isEvo) {
-      for (let i = 0; i < 5; i++) {
-        const a = ang + (i - 2) * 0.11;
-        run.pProj.push({ type: 'arrow', x: p.x + Math.cos(a) * 18, y: p.y + Math.sin(a) * 18, vx: Math.cos(a) * 545, vy: Math.sin(a) * 545, r: 7, dmg: (p.atk * 1.15 + 8) * hgm, pierce: 4, life: 1.15, hit: new Set(), slow: { f: 0.30, t: 1.6 }, color: '#b6ffb0', ang: a, big: true });
+      // 49차: 은빛 화살비 — 가장 가까운 적(없으면 전방 110px) 중심 룬 마법진 → 수직 강철 화살비 4틱 AoE + 둔화 35%(slowF 0.35) 1.6초
+      //       피해 계수는 기존과 동일(공격력 115% + 8) · 4틱 합계 = 기존 5발 중 4발 적중과 같은 총 피해(약화/과잉폭주 방지)
+      const tx = near ? near.x : p.x + Math.cos(ang) * 110;
+      const ty = near ? near.y : p.y + Math.sin(ang) * 110;
+      const dmg = (p.atk * 1.15 + 8) * hgm;
+      for (let k = 0; k < EVO_RAIN.ticks; k++) {
+        run.scheduled.push({ at: run.time + EVO_RAIN.first + k * EVO_RAIN.step, kind: 'p10sagerain', x: tx, y: ty, r: EVO_RAIN.rad, dmg: dmg, slowF: EVO_RAIN.slowF, slowT: EVO_RAIN.slowT });
       }
-      sfx('evoArrow');
+      run.fx.push({ type: 'arrowrain', p10: 1, style: 'sage', x: tx, y: ty, r: EVO_RAIN.rad, n: EVO_RAIN.arrows, t: 0, dur: EVO_RAIN.dur, color: '#c8dad0', seed: hash01(tx * 0.013 + ty * 0.017 + run.time) * 5 });
+      sfx('skArrow');   // 49차: 은빛 화살비 — 강철 화살이 빗발치는 활시위
       p.heroCd = 0.66 / p.atkSpeed * p.cdrMul;
     } else {
       const cnt = arrowCount(lv);
@@ -14166,6 +14171,8 @@ function arrowRainMul(lv) { return [0.83, 0.98, 1.50, 1.13, 1.58][Math.max(0, Ma
 function arrowRainRad(lv) { return 120 + 6 * lv; }
 function arrowRainCount(lv) { return [4, 6, 8, 10, 12][Math.max(0, Math.min(4, lv - 1))]; }   // 34차: 연출 화살 수 완화 (기존 6·10·14·18·24)
 function arrowRainTicks(lv) { return [2, 2, 2, 3, 3][Math.max(0, Math.min(4, lv - 1))]; }       // 34차: 2·2·2·3·3틱 (기존 3·3·4·4·5틱)
+/* 🏹 49차: 요정 진화 은빛 화살비 — 룬 마법진 AoE + 수직 강철 화살비 (둔화 35% = slowF 0.35 / 적 이동속도 ×0.65) */
+const EVO_RAIN = { rad: 134, ticks: 4, first: 0.16, step: 0.20, dur: 1.06, arrows: 30, slowF: 0.35, slowT: 1.6 };
 function frostArrowCd(lv) { return Math.max(1.74, 2.3 - 0.14 * (lv - 1)); }
 function frostArrowMul(lv) { return 1.0 + 0.18 * (lv - 1); }
 function frostArrowAoe(lv) { return 70 + 8 * (lv - 1); }                // 70 → 102
@@ -16051,6 +16058,20 @@ function handlePatch10Scheduled(run, s) {
     if (hit) sfx('arrow');
     return true;
   }
+  /* 49차: 🌧️ 은빛 화살비 — 룬 마법진 범위 AoE + 둔화 35%(slowF 0.35 · 1.6초) */
+  if (s.kind === 'p10sagerain') {
+    const list = queryEnemies(run, s.x, s.y, s.r, []);
+    let hit = 0;
+    for (let i = 0; i < list.length; i++) {
+      const e = list[i]; if (e.dead) continue;
+      if (Math.hypot(e.x - s.x, e.y - s.y) > s.r + e.r) continue;
+      hurtEnemy(run, e, s.dmg, Math.atan2(e.y - s.y, e.x - s.x), 20);
+      if (!e.dead) { e.slowT = Math.max(e.slowT || 0, s.slowT || 1.6); e.slowF = Math.max(e.slowF || 0, s.slowF || 0.35); }
+      hit++;
+    }
+    if (hit) sfx('arrow');
+    return true;
+  }
   if (s.kind === 'p10thunder') {
     run.fx.push({ type: 'bolt', x1: s.x + 18, y1: s.y - 330, x2: s.x, y2: s.y - 6, t: 0, dur: 0.2, color: '#d8f0ff' });
     run.fx.push({ type: 'explosion', x: s.x, y: s.y, r: s.r, t: 0, dur: 0.28, color: '#9fd8ff' });
@@ -16285,6 +16306,129 @@ function p10Jag(c, x1, y1, x2, y2, seed, col, w, alpha) {
   c.restore();
 }
 
+/* =========================================================================
+   PATCH 49: 🌧️ 요정 진화 은빛 화살비(evo_arrowrain) 전용 2D Canvas 연출
+   저채도 세이지·연은빛·강철 다크판타지 — 기존 하늘색 화살 비(style 없음)와 분리(공존)
+   · 바닥(drawPatch10Ground → drawSageRuneGround): 이중 룬 마법진 + 8방 각인 틱 + 반투명 안개
+   · 상층(drawPatch10Fx → drawSageArrowFall): 거의 수직 낙하 강철 화살 + 착탄 파문·먼지
+   · 쨍한 네온·글로우 합성(lighter) 없음 · 전부 source-over 저알파 · 결정론적 hash01 배치
+   ========================================================================= */
+function drawSageRuneGround(c, f) {
+  const t = f.t || 0, R = f.r * (0.88 + 0.12 * clamp(t / 0.16, 0, 1));
+  const fade = clamp(t / 0.14, 0, 1) * clamp((f.dur - t) / 0.30, 0, 1);
+  if (fade <= 0) return;
+  const seed = f.seed || 0;
+  c.save(); c.translate(f.x, f.y); c.scale(1, 0.72);   // 기존 arrowrain(0.72)과 같은 지면 원근
+  // 반투명 세이지 안개 그라데이션 (과발광 없음)
+  const gg = c.createRadialGradient(0, 0, 0, 0, 0, R * 1.08);
+  gg.addColorStop(0, hexA('#7da390', 0.24 * fade));
+  gg.addColorStop(0.52, hexA('#7da390', 0.15 * fade));
+  gg.addColorStop(0.86, hexA('#c8dad0', 0.08 * fade));
+  gg.addColorStop(1, hexA('#7da390', 0));
+  c.fillStyle = gg; c.beginPath(); c.arc(0, 0, R * 1.08, 0, TAU); c.fill();
+  // 천천히 피어나는 안개 결 4겹
+  for (let k = 0; k < 4; k++) {
+    const aa = seed * 1.3 + k * 1.571 + t * 0.22, dd = R * (0.26 + 0.16 * k);
+    c.fillStyle = hexA(k % 2 ? '#c8dad0' : '#7da390', (0.05 + 0.022 * (k % 2)) * fade);
+    c.beginPath(); c.ellipse(Math.cos(aa) * dd * 0.5, Math.sin(aa) * dd * 0.5, R * 0.40, R * 0.30, aa, 0, TAU); c.fill();
+  }
+  // 이중 룬 링 — 바깥 세이지 #7da390 · 안쪽 연은빛 #c8dad0
+  c.strokeStyle = hexA('#7da390', 0.60 * fade); c.lineWidth = 2.4;
+  c.beginPath(); c.arc(0, 0, R * 0.92, 0, TAU); c.stroke();
+  c.strokeStyle = hexA('#c8dad0', 0.36 * fade); c.lineWidth = 1;
+  c.beginPath(); c.arc(0, 0, R * 0.875, 0, TAU); c.stroke();
+  c.strokeStyle = hexA('#7da390', 0.46 * fade); c.lineWidth = 1.8;
+  c.beginPath(); c.arc(0, 0, R * 0.64, 0, TAU); c.stroke();
+  c.strokeStyle = hexA('#c8dad0', 0.30 * fade); c.lineWidth = 1;
+  c.beginPath(); c.arc(0, 0, R * 0.60, 0, TAU); c.stroke();
+  // 8방 각인 틱 + 룬 마름모 (천천히 회전)
+  const rot = t * 0.14 + seed * 0.4;
+  for (let k = 0; k < 8; k++) {
+    const a = rot + k * TAU / 8, ca = Math.cos(a), sa = Math.sin(a);
+    c.strokeStyle = hexA('#c8dad0', 0.52 * fade); c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(ca * R * 0.64, sa * R * 0.64); c.lineTo(ca * R * 0.92, sa * R * 0.92); c.stroke();
+    c.strokeStyle = hexA('#7da390', 0.62 * fade); c.lineWidth = 2.4;
+    c.beginPath(); c.moveTo(ca * R * 0.92, sa * R * 0.92); c.lineTo(ca * R * 0.99, sa * R * 0.99); c.stroke();
+    const mx = ca * R * 0.78, my = sa * R * 0.78;
+    c.save(); c.translate(mx, my); c.rotate(a + Math.PI / 4);
+    c.strokeStyle = hexA('#c8dad0', 0.40 * fade); c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(0, -4.6); c.lineTo(3.8, 0); c.lineTo(0, 4.6); c.lineTo(-3.8, 0); c.closePath(); c.stroke();
+    c.fillStyle = hexA('#7da390', 0.34 * fade); c.beginPath(); c.arc(0, 0, 1.3, 0, TAU); c.fill();
+    c.restore();
+  }
+  // 안쪽 8각 성형 — 얇은 저대비 각인 2겹 (역회전)
+  c.save(); c.rotate(-rot * 0.55);
+  for (let s = 0; s < 2; s++) {
+    c.strokeStyle = hexA('#7da390', (s ? 0.16 : 0.24) * fade); c.lineWidth = 1.1;
+    c.beginPath();
+    for (let k = 0; k < 4; k++) { const a = s * Math.PI / 4 + k * Math.PI / 2, x = Math.cos(a) * R * 0.56, y = Math.sin(a) * R * 0.56; if (k === 0) c.moveTo(x, y); else c.lineTo(x, y); }
+    c.closePath(); c.stroke();
+  }
+  c.restore();
+  // 중심 룬 핵
+  c.fillStyle = hexA('#c8dad0', 0.12 * fade); c.beginPath(); c.arc(0, 0, R * 0.19, 0, TAU); c.fill();
+  c.strokeStyle = hexA('#c8dad0', 0.32 * fade); c.lineWidth = 1.3; c.beginPath(); c.arc(0, 0, R * 0.19, 0, TAU); c.stroke();
+  c.restore();
+}
+
+function drawSageArrow(c, x, y, al, tilt) {
+  const len = 44;
+  c.save(); c.translate(x, y); c.rotate(tilt); c.globalAlpha = clamp(al, 0, 1);
+  // 옅은 낙하 잔영
+  c.strokeStyle = 'rgba(200,218,208,0.12)'; c.lineWidth = 5; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(1.4, -len - 2); c.lineTo(2.6, -len - 32); c.stroke();
+  // 깃털 꼬리 2쌍 — 저채도 강철 회색
+  c.lineCap = 'round'; c.strokeStyle = '#6b7a75'; c.lineWidth = 1.9;
+  for (let k = 0; k < 2; k++) { const fy = -len + 4 + k * 7; c.beginPath(); c.moveTo(0, fy); c.lineTo(-6.4, fy - 5.6); c.moveTo(0, fy); c.lineTo(6.4, fy - 5.6); c.stroke(); }
+  // 강철 축 — #6b7a75 → 은빛 하이라이트 #d6e6dd
+  c.lineCap = 'butt';
+  c.strokeStyle = '#56625e'; c.lineWidth = 3.8; c.beginPath(); c.moveTo(0, -len + 13); c.lineTo(0, -9); c.stroke();
+  c.strokeStyle = '#8b9c95'; c.lineWidth = 2.1; c.beginPath(); c.moveTo(0, -len + 13); c.lineTo(0, -9); c.stroke();
+  c.strokeStyle = '#d6e6dd'; c.lineWidth = 1; c.beginPath(); c.moveTo(0.95, -len + 14); c.lineTo(0.95, -10); c.stroke();
+  // 삼각 화살촉
+  c.fillStyle = '#c8dad0'; c.beginPath(); c.moveTo(0, 0); c.lineTo(-5.4, -12); c.lineTo(0, -8.6); c.lineTo(5.4, -12); c.closePath(); c.fill();
+  c.fillStyle = '#6b7a75'; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -8.6); c.lineTo(5.4, -12); c.closePath(); c.fill();
+  c.restore();
+}
+
+function drawSageArrowFall(c, f, e, prog) {
+  const R = f.r, seed = f.seed || 0, N = f.n || 30;
+  const span = 0.26, stagger = 0.60, hgt = 192, landDur = 0.17;
+  c.save(); c.translate(f.x, f.y);
+  for (let i = 0; i < N; i++) {
+    const a = hash01(i * 3.1 + seed) * TAU, d = Math.sqrt(hash01(i * 5.7 + seed + 1)) * R * 0.90;
+    const bx = Math.cos(a) * d, by = Math.sin(a) * d * 0.72;
+    const off = hash01(i * 7.3 + seed + 2) * stagger;
+    const u = (prog - off) / span;
+    if (u >= 0 && u <= 1) {
+      const fall = 1 - Math.pow(1 - u, 1.55);
+      const ay = by - hgt * (1 - fall), ax = bx - 13 * (1 - u) + (hash01(i * 4.7 + seed) - 0.5) * 8;
+      const tilt = -0.075 + (hash01(i * 2.9 + seed + 5) - 0.5) * 0.05;   // 거의 수직(약간의 입체 원근)
+      drawSageArrow(c, ax, ay, clamp(u / 0.14, 0, 1) * clamp((1 - u) / 0.10, 0, 1), tilt);
+    }
+    // 착탄 파문 + 미세 먼지 (바닥에 남는 잔물결)
+    const age = prog - (off + span);
+    if (age >= 0 && age < landDur) {
+      const k = age / landDur, rr = 4 + 15 * k, ra = (1 - k) * 0.60;
+      c.strokeStyle = hexA('#c8dad0', ra); c.lineWidth = 1.5;
+      c.beginPath(); c.ellipse(bx, by + 1, rr, rr * 0.42, 0, 0, TAU); c.stroke();
+      c.fillStyle = hexA('#7da390', ra * 0.42); c.beginPath(); c.ellipse(bx, by + 1, rr * 0.55, rr * 0.24, 0, 0, TAU); c.fill();
+      for (let m = 0; m < 2; m++) {
+        const ma = hash01(i * 9.1 + m * 2.3 + seed) * TAU, md = 5 + 15 * Math.sqrt(k);
+        c.fillStyle = hexA(m ? '#9fb3a9' : '#c8dad0', ra * 0.9);
+        c.beginPath(); c.arc(bx + Math.cos(ma) * md, by + 1 + Math.sin(ma) * md * 0.42 - 4 * k, 1.5 * (1 - k * 0.55), 0, TAU); c.fill();
+      }
+    }
+  }
+  // 마법진 위 옅게 피어오르는 안개 (저채도)
+  for (let k = 0; k < 5; k++) {
+    const cyc = ((prog * 1.25 + k * 0.19) % 1), aa = hash01(k * 3.7 + seed) * TAU;
+    c.fillStyle = hexA('#c8dad0', (1 - cyc) * 0.10);
+    c.beginPath(); c.ellipse(Math.cos(aa) * R * 0.45, Math.sin(aa) * R * 0.45 * 0.72 - cyc * 26, 16, 9, 0, 0, TAU); c.fill();
+  }
+  c.restore();
+}
+
 function drawPatch10Fx(c, f, e, prog, q) {
   if (q && q.glow === false) { /* 저품질: 글로우 그라디언트 없이 단색만 */ }
   if (f.type === 'swordfall') {
@@ -16387,6 +16531,9 @@ function drawPatch10Fx(c, f, e, prog, q) {
     }
     c.restore();
   } else if (f.type === 'arrowrain') {
+    // 49차: 은빛 화살비(style:'sage')는 저채도 세이지·강철 전용 연출로 분기 — 기존 하늘색 화살 비(style 없음)는 아래 그대로 보존
+    if (f.style === 'sage') { drawSageArrowFall(c, f, e, prog); }
+    else {
     c.save(); c.translate(f.x, f.y);
     const N = (f.n != null ? f.n : 18);   // 34차: 연출 화살 수 완화 [4,6,8,10,12]
     for (let i = 0; i < N; i++) {
@@ -16406,6 +16553,7 @@ function drawPatch10Fx(c, f, e, prog, q) {
     }
     for (let i = 0; i < 10; i++) { const a = hash01(i * 2.9 + f.seed) * TAU, d = Math.sqrt(hash01(i * 4.3 + f.seed)) * f.r * 0.86; c.fillStyle = hexA('#cfe8ff', 0.16 * e); c.beginPath(); c.ellipse(Math.cos(a) * d, Math.sin(a) * d * 0.7, 14, 5, 0, 0, TAU); c.fill(); }
     c.lineCap = 'butt'; c.restore();
+    }
   } else if (f.type === 'frostburst') {
     c.save(); c.translate(f.x, f.y);
     const grow = 0.45 + 0.65 * prog;
@@ -17009,6 +17157,12 @@ function drawPatch10Ground(c, run, q) {
     for (let k = 0; k < 4; k++) { const cyc = ((pr.t * 1.1 + k * 0.25) % 1); c.fillStyle = hexA(k % 2 ? '#c9a8ff' : '#f2f8ec', (1 - cyc) * 0.75 * up); c.beginPath(); c.arc(Math.cos(k * 1.7 + (pr.seed || 1)) * R * 0.6, -H * 0.5 - cyc * 26, 2.4 - cyc * 1.2, 0, TAU); c.fill(); }
     c.restore();
   }
+  /* 49차: 🌧️ 은빛 화살비 — 저채도 세이지 룬 마법진 + 반투명 안개 (엔티티 아래 바닥 레이어) */
+  const fx49 = run.fx || [];
+  for (let i = 0; i < fx49.length; i++) {
+    const f49 = fx49[i];
+    if (f49.type === 'arrowrain' && f49.style === 'sage' && f49.t >= 0) drawSageRuneGround(c, f49);
+  }
 }
 
 function drawPatch10Top(c, run, q) {
@@ -17344,7 +17498,7 @@ function miniArt(g, src, x, y, w) {
 SKILL_MINI.hero_knight = function (g) { mGlow(g, 26, 26, 18, 'rgba(255,207,107,.14)'); mCrescent(g, 24, 28, 19, -0.5, 0.95, 9, '#ffcf6b'); mCrescent(g, 24, 28, 17, -0.5, 0.8, 4, '#fff6d0'); mGlow(g, 42, 12, 3, '#fff2c0'); };
 SKILL_MINI.evo_deathblade = function (g) { mGlow(g, 26, 26, 20, 'rgba(255,123,90,.18)'); for (let k = 0; k < 3; k++) mCrescent(g, 26, 26, 19, k * TAU / 3 + 0.4, 0.72, 8, k === 0 ? '#ffd0b0' : '#ff7b5a'); mGlow(g, 26, 26, 4, '#fff2c0'); };
 SKILL_MINI.hero_elf = function (g) { mGlow(g, 26, 26, 18, 'rgba(168,240,168,.14)'); mArrow(g, 8, 42, 42, 12, '#a8f0a8', 2.6); mArrow(g, 10, 30, 40, 22, '#c8ffb0', 2); mArrow(g, 14, 46, 30, 34, '#c8ffb0', 2); mFeather(g, 12, 14, 0.7, 12, '#7dffd0'); };
-SKILL_MINI.evo_arrowrain = function (g) { mGlow(g, 26, 26, 20, 'rgba(182,255,176,.16)'); mArrow(g, 6, 44, 36, 10, '#b6ffb0', 2.6); mArrow(g, 16, 46, 44, 14, '#d8ffd0', 2.4); mArrow(g, 4, 28, 28, 6, '#d8ffd0', 2.2); mStar(g, 40, 38, 4, 7, 2.6, 0.3, '#fff6c0'); };
+SKILL_MINI.evo_arrowrain = function (g) { mGlow(g, 26, 34, 19, 'rgba(125,163,144,.16)'); mArcLine(g, 26, 38, 15, 0, TAU, hexA('#7da390', 0.85), 2); mArcLine(g, 26, 38, 9.5, 0, TAU, hexA('#c8dad0', 0.55), 1.2); mArrow(g, 26, 6, 26, 38, '#d6e6dd', 2.4); mArrow(g, 16, 10, 16, 42, '#b9c9c1', 2); mArrow(g, 36, 10, 36, 42, '#b9c9c1', 2); mGlow(g, 26, 38, 3, '#c8dad0'); };
 SKILL_MINI.hero_mage = function (g) { mGlow(g, 26, 26, 20, 'rgba(255,154,60,.2)'); mGlow(g, 26, 28, 15, '#ff6a1a'); mGlow(g, 26, 28, 11, '#ff9a3c'); mGlow(g, 22, 25, 5, '#ffe08a'); mFlame(g, 40, 16, 5, 12, '#ff8a3c', '#ffe08a'); };
 SKILL_MINI.evo_meteor = function (g) { mGlow(g, 26, 26, 20, 'rgba(255,106,60,.2)'); mLine(g, 10, 8, 30, 32, hexA('#ffb066', 0.5), 7); mLine(g, 10, 8, 30, 32, '#ffe27a', 3); mGlow(g, 32, 34, 13, '#ff6a3c'); mGlow(g, 32, 34, 8, '#ffb066'); mStar(g, 32, 34, 6, 15, 4, 0.3, hexA('#ffe27a', 0.8)); mGlow(g, 18, 42, 5, '#ff8a3c'); };
 SKILL_MINI.hero_necro = function (g) { mGlow(g, 26, 26, 19, 'rgba(168,240,200,.15)'); mSkull(g, 26, 24, 11, '#e8f4e8', '#3a1020'); mLine(g, 12, 40, 22, 30, '#b8d8c0', 2.4); mLine(g, 40, 40, 30, 30, '#b8d8c0', 2.4); mGlow(g, 26, 22, 2.6, '#7dffb0'); };
@@ -31790,6 +31944,8 @@ Object.assign(API, {
   applyBossCounterHit: applyBossCounterHit, hitPlayerRaid8: hitPlayerRaid8,
   spawnRaid8Event: spawnRaid8Event, updateRaid8: updateRaid8, drawRaid8: drawRaid8,
 });
+/* PATCH 49 API: 🌧️ 요정 진화 은빛 화살비 · 오만의 탑 피통 2배 */
+Object.assign(API, { EVO_RAIN: EVO_RAIN, drawSageRuneGround: drawSageRuneGround, drawSageArrowFall: drawSageArrowFall, drawSageArrow: drawSageArrow });
 if (typeof window !== 'undefined') window.__CH = API;
 
 if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
