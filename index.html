@@ -1831,13 +1831,13 @@ button{font-family:inherit;color:inherit}
 /* ============ 39.1차: 🃏 바카라 정산 리액션 — 잔고 롤링 + 소형 델타 칩 + 부드러운 글로우(큰 팝업·폭죽 0 · 레이아웃 시프트 0) ============ */
 .bn-gold{position:relative}
 .bn-fx-delta{position:absolute;left:50%;top:calc(100% + 3px);z-index:6;pointer-events:none;display:inline-flex;align-items:center;justify-content:center;padding:1px 8px;border-radius:999px;font:900 11px/1.5 var(--font-num);letter-spacing:-.01em;white-space:nowrap;transform:translateX(-50%);will-change:transform,opacity}
-.bn-fx-delta.win{color:#fff8d2;border:1px solid #ffd76a;background:linear-gradient(180deg,rgba(22,104,66,.96),rgba(8,48,32,.96));box-shadow:0 0 10px rgba(255,215,100,.5),0 0 16px rgba(70,220,140,.28);animation:bnDeltaRise .95s cubic-bezier(.2,.8,.25,1) both}
-.bn-fx-delta.lose{color:#ffd9d4;border:1px solid rgba(255,122,112,.85);background:linear-gradient(180deg,rgba(100,20,24,.95),rgba(44,8,10,.95));box-shadow:0 0 8px rgba(255,90,80,.32);animation:bnDeltaDrift .95s cubic-bezier(.2,.8,.25,1) both}
-.bn-fx-delta.push{color:#eef1f5;border:1px solid rgba(200,206,214,.82);background:linear-gradient(180deg,rgba(74,80,88,.94),rgba(32,36,42,.94));box-shadow:0 0 8px rgba(200,206,214,.22);animation:bnDeltaRise .9s cubic-bezier(.2,.8,.25,1) both}
+.bn-fx-delta.win{color:#fff8d2;border:1px solid #ffd76a;background:linear-gradient(180deg,rgba(22,104,66,.96),rgba(8,48,32,.96));box-shadow:0 0 10px rgba(255,215,100,.5),0 0 16px rgba(70,220,140,.28);animation:bnDeltaRise 2.2s cubic-bezier(.2,.8,.25,1) both}
+.bn-fx-delta.lose{color:#ffd9d4;border:1px solid rgba(255,122,112,.85);background:linear-gradient(180deg,rgba(100,20,24,.95),rgba(44,8,10,.95));box-shadow:0 0 8px rgba(255,90,80,.32);animation:bnDeltaDrift 2.2s cubic-bezier(.2,.8,.25,1) both}
+.bn-fx-delta.push{color:#eef1f5;border:1px solid rgba(200,206,214,.82);background:linear-gradient(180deg,rgba(74,80,88,.94),rgba(32,36,42,.94));box-shadow:0 0 8px rgba(200,206,214,.22);animation:bnDeltaRise 2.0s cubic-bezier(.2,.8,.25,1) both}
 @keyframes bnDeltaRise{0%{opacity:0;transform:translate(-50%,6px) scale(.86)}16%{opacity:1;transform:translate(-50%,0) scale(1.05)}38%{transform:translate(-50%,-2px) scale(1)}100%{opacity:0;transform:translate(-50%,-15px) scale(1)}}
 @keyframes bnDeltaDrift{0%{opacity:0;transform:translate(-50%,-6px) scale(.86)}16%{opacity:1;transform:translate(-50%,0) scale(1.05)}38%{transform:translate(-50%,2px) scale(1)}100%{opacity:0;transform:translate(-50%,15px) scale(1)}}
-.bn-gold.bn-fx-bal-win{animation:bnBalWin .66s ease-out}
-.bn-gold.bn-fx-bal-lose{animation:bnBalLose .66s ease-out}
+.bn-gold.bn-fx-bal-win{animation:bnBalWin 1.8s ease-out}
+.bn-gold.bn-fx-bal-lose{animation:bnBalLose 1.8s ease-out}
 @keyframes bnBalWin{0%{transform:scale(1)}26%{transform:scale(1.06);border-color:#ffd76a;box-shadow:0 0 0 1px rgba(255,215,106,.7),0 0 14px rgba(80,225,145,.5),0 0 20px rgba(255,215,100,.3);background:linear-gradient(180deg,rgba(20,84,54,.96),rgba(8,36,24,.96))}100%{transform:scale(1)}}
 @keyframes bnBalLose{0%{transform:scale(1)}26%{transform:scale(1.06);border-color:#ff8078;box-shadow:0 0 0 1px rgba(255,120,110,.6),0 0 12px rgba(255,80,80,.4);background:linear-gradient(180deg,rgba(86,22,26,.96),rgba(36,8,10,.96))}100%{transform:scale(1)}}
 .bn-felt.bn-fx-win{animation:bnFeltWin .72s ease-out}
@@ -31356,7 +31356,7 @@ function bnApplySettleFx() {
     chip.textContent = kind === 'win' ? ('+' + fmtNum(Math.max(0, Math.round(r.net)))) : (kind === 'lose' ? ('-' + fmtNum(Math.max(0, Math.round(-r.net)))) : '원금 반환');
     pill.appendChild(chip);   // position:absolute → 레이아웃 시프트 0
   }
-  /* 잔고 숫자 롤링: 정산 직전 잔고(= 새 잔고 − net) → 새 잔고, 0.45초 ease-out */
+  /* 잔고 숫자 롤링: 정산 직전 잔고(= 새 잔고 − net) → 새 잔고, 1.8초 ease-out (50차: 0.45초 → 1.8초 쫀득 롤링) */
   const target = bnGold();
   const from = target - (isFiniteNum(r.net) ? Math.round(r.net) : 0);
   const goldEl = document.getElementById('bnGold');
@@ -31368,7 +31368,7 @@ function bnApplySettleFx() {
     } else {
       goldEl.textContent = fmtNum(from);
       const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-      const DUR = 450;
+      const DUR = 1800;
       const step = function (now) {
         if (BN.phase !== 'result' || !BN.fx || BN.fx.shown !== fx.nonce) { BN.fxRaf = 0; return; }
         const tt = Math.max(0, Math.min(1, ((now || Date.now()) - t0) / DUR));
@@ -31381,8 +31381,8 @@ function bnApplySettleFx() {
       BN.fxRaf = requestAnimationFrame(step);
     }
   }
-  /* 델타 칩·글로우는 약 1초 뒤 자동 제거(잔고 숫자는 최종값 유지) */
-  BN.fxT = setTimeout(function () { BN.fxT = 0; if (BN.fx && BN.fx.nonce === fx.nonce) bnClearSettleFx(); }, 1000);
+  /* 델타 칩·글로우는 약 2.3초 뒤 자동 제거(잔고 숫자는 최종값 유지 · 50차: 1초 → 2.3초, 2.2초 델타 애니메이션이 잘리지 않게) */
+  BN.fxT = setTimeout(function () { BN.fxT = 0; if (BN.fx && BN.fx.nonce === fx.nonce) bnClearSettleFx(); }, 2300);
 }
 function bnOnAction(act, el) {
   if (act === 'bnside') { bnSpotTap(el.dataset.side); return true; }
