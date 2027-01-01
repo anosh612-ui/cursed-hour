@@ -2492,7 +2492,7 @@ const CFG = {
   BOSS_ATK_CURVE: 0.5,       // 보스 공격력은 곡선 상승분의 50%만 반영
   MOB_HP_CURVE: 0.70,        // 32.1차: 몹 체력은 곡선 상승분의 85% → 70%만 반영
   BOSS_HP_CURVE: 0.5,        // 보스 체력은 곡선 상승분의 50%만 반영
-  HEAL_ON_HIT_CAP_PCT: 0.06, // 12차: 적중 시 회복 초당 상한 = 최대 체력 6%/s (HSO Survivor lsCap 공식 그대로 이식)
+  HEAL_ON_HIT_CAP_PCT: 0.02, // 47차 하드코어: 0.06 → 0.02 (적중 시 회복 초당 상한 = 최대 체력 2%/s · 41차 불지옥 예외 3.5%도 2%로 통일)
   SWARM_MIN: 10,            // 무리 습격 최소 마리 수
   SWARM_MAX: 20,            // 무리 습격 최대 마리 수
   MAX_STEPS_FRAME: 12,
@@ -2521,7 +2521,7 @@ const CFG = {
   CRIT_CHANCE: 0.05,        // 32.2차: 0.02 → 0.05 (기본 치명타 5% 표준화)
   CRIT_MULT: 1.85,          // 32.2차: 1.80 → 1.85 (기본 치명타 피해 185%)
   PLAYER_RADIUS: 14,
-  PLAYER_HURT_CD: 0.35,
+  PLAYER_HURT_CD: 0.22,    // 47차 하드코어: 0.35 → 0.22 (포위 시 연타가 훨씬 아파짐 — 단발 한방컷은 damagePlayer 상한으로 차단)
   MAX_TEXTS: 60,
   MAX_PARTICLES: 280,
   JOY_RADIUS: 48,
@@ -2580,32 +2580,32 @@ const CFG = {
    · raidMinPct = 보스 필살기(레이드 기믹) 직격 시 최대 체력 기준 최소 관통 하한(진 체력 %) */
 const DIFF_ORDER = ['normal', 'hell', 'inferno'];
 /* 32.2차 카본 마스터: 9그리드(3난이도×3맵) EHP·공격력 단조 증가 정렬 + 순차 해금 게이트
-   · 보통  = 몹×0.85·공×0.78·보스 HP×0.72·보스 공×0.65·골드×0.5·물량×0.66   (42차 골드 정상화 ×0.5)
-   · 지옥  = 몹×3.8·방12%·공×1.95·보스 HP×5.2·보스 공×1.85·물량×1.45·골드×1.2  (보통 1회 클리어 시 해금 · 42차 골드 ×0.5)
-   · 불지옥 = 몹×13.5·방35%·공×5.61·보스 HP×18.5·보스 공×5.28·물량×2.2·골드×2.5  (지옥 1회 클리어 시 해금 · 41차 스윗스팟: 공격 ×1.65 · 방어 상한 54% · 회복 3.5%/초 · 42차 골드 ×0.5)
-   · raidMinPct = 보스 필살기(레이드 기믹) 직격 시 최대 체력 기준 최소 관통 하한(진 체력 %) */
+   · 보통  = 몹×1.35·공×0.78·보스 HP×1.15·보스 공×0.65·골드×0.5·물량×0.66   (42차 골드 정상화 ×0.5 · 47차 하드코어: 몹 0.85→1.35 · 보스 0.72→1.15)
+   · 지옥  = 몹×7.6·방12%·공×1.95·보스 HP×10.4·보스 공×1.85·물량×1.45·골드×1.2  (보통 1회 클리어 시 해금 · 42차 골드 ×0.5 · 47차 하드코어: 몹 3.8→7.6 · 보스 5.2→10.4 = ×2.0)
+   · 불지옥 = 몹×33.75·방35%·공×5.61·보스 HP×46.25·보스 공×5.28·물량×2.2·골드×2.5  (지옥 1회 클리어 시 해금 · 41차 스윗스팟: 공격 ×1.65 · 방어 상한 54% · 42차 골드 ×0.5 · 47차 하드코어: 몹 13.5→33.75 · 보스 18.5→46.25 = ×2.5 · 회복 2%/s 통일)
+   · raidMinPct = 보스 필살기(레이드 기믹) 직격 시 최대 체력 기준 최소 관통 하한(진 체력 %) — 47차 단발 상한(보스 0.45)보다 항상 낮아 풀피 1타 즉사 0건 */
 const DIFFICULTIES = {
   normal: { id: 'normal', name: '보통', en: 'NORMAL', color: '#8fd6a0',
-    mobHp: 0.85, mobAtk: 0.78, bossHp: 0.72, bossAtk: 0.65, gold: 0.5, drop: 1.0, bossCd: 1.20, mobDmgReduce: 0,   // 42차 골드 ×0.5 (1.0→0.5)
+    mobHp: 1.35, mobAtk: 0.78, bossHp: 1.15, bossAtk: 0.65, gold: 0.5, drop: 1.0, bossCd: 1.20, mobDmgReduce: 0,   // 47차 하드코어: mobHp 0.85→1.35 · bossHp 0.72→1.15 · 42차 골드 ×0.5 (1.0→0.5)
     spawnMul: 1.15, swarmMul: 0.66, mobCap: 240,
     raidMinPct: 0.08, raidPierce: 0.5, raidDmgMul: 0.65,
     midFirst: 140, midGapMul: 1.65, midMax: 1, midPair: false,
-    pill: '몹×0.85 · 골드×0.5',
-    hint: '몹×0.85·공×0.78·보스×0.72·골드×0.5·물량×0.66',
+    pill: '몹×1.35 · 골드×0.5',
+    hint: '몹×1.35·공×0.78·보스×1.15·골드×0.5·물량×0.66',
     unlockText: '기본 오픈' },
   hell: { id: 'hell', name: '지옥', en: 'HELL', color: '#ff9a5c',
-    mobHp: 3.8, mobAtk: 1.95, bossHp: 5.2, bossAtk: 1.85, gold: 1.2, drop: 1.75, bossCd: 1.0, mobDmgReduce: 0.12,   // 42차 골드 ×0.5 (2.4→1.2)
+    mobHp: 7.6, mobAtk: 1.95, bossHp: 10.4, bossAtk: 1.85, gold: 1.2, drop: 1.75, bossCd: 1.0, mobDmgReduce: 0.12,   // 47차 하드코어: mobHp 3.8→7.6 · bossHp 5.2→10.4 (×2.0) · 42차 골드 ×0.5 (2.4→1.2)
     spawnMul: 0.72, swarmMul: 1.45, mobCap: 280,
     raidMinPct: 0.20, raidPierce: 0.5,
-    pill: '몹×3.8 · 골드×1.2',
-    hint: '몹×3.8·방12%·공×1.95·보스×5.2·물량×1.45·골드×1.2',
+    pill: '몹×7.6 · 골드×1.2',
+    hint: '몹×7.6·방12%·공×1.95·보스×10.4·물량×1.45·골드×1.2',
     unlockText: '보통 난이도 1회 클리어 시 해금' },
   inferno: { id: 'inferno', name: '불지옥', en: 'INFERNO', color: '#ff5544',
-    mobHp: 13.5, mobAtk: 5.61, bossHp: 18.5, bossAtk: 5.28, gold: 2.5, drop: 2.8, bossCd: 0.78, mobDmgReduce: 0.35,   // 41차 스윗스팟: 공격 ×1.65 (3.40→5.61 · 3.20→5.28) · 42차 골드 ×0.5 (5.0→2.5)
+    mobHp: 33.75, mobAtk: 5.61, bossHp: 46.25, bossAtk: 5.28, gold: 2.5, drop: 2.8, bossCd: 0.78, mobDmgReduce: 0.35,   // 47차 하드코어: mobHp 13.5→33.75 · bossHp 18.5→46.25 (×2.5) · 41차 스윗스팟: 공격 ×1.65 (3.40→5.61 · 3.20→5.28) · 42차 골드 ×0.5 (5.0→2.5)
     spawnMul: 0.48, swarmMul: 2.2, mobCap: 360,
     raidMinPct: 0.32, raidPierce: 0.5,
-    pill: '몹×13.5 · 골드×2.5',
-    hint: '몹×13.5·방35%·공×5.61·보스×18.5·물량×2.2·골드×2.5',
+    pill: '몹×33.75 · 골드×2.5',
+    hint: '몹×33.75·방35%·공×5.61·보스×46.25·물량×2.2·골드×2.5',
     unlockText: '지옥 난이도 1회 클리어 시 해금' }
 };
 /* 32.2차: 난이도 순차 해금 — 보통은 항상 열림, 지옥은 보통(또는 아무 난이도) 1회 클리어 후, 불지옥은 지옥 1회 클리어 후.
@@ -3849,9 +3849,9 @@ const MAPS = {
   tower: {
     id: 'tower', name: '오만의 탑', short: '오만의 탑', role: '장비·엔드게임 결전 성지!', tint: null, shade: 0.22,
     goldMul: 4.5, scrollMul: 1.8, itemMul: 2.0, blessedMul: 2.0, eggMul: 1.0, dustMul: 2.0, mythicMul: 2.0, coopBossDmgMul: 2.5,
-    mobHpMul: 2.8, mobAtkMul: 1.60, bossHpMul: 3.2, defReduce: 0.16, highGrade: 1.0,
+    mobHpMul: 4.0, mobAtkMul: 1.60, bossHpMul: 5.0, defReduce: 0.16, highGrade: 1.0,   // 47차 하드코어: 몹 HP 2.8→4.0 · 보스 HP 3.2→5.0
     particle: 'rune', color: '#ffe08a',
-    desc: '몹 HP×2.8·공×1.60·보스 HP×3.2·방어 +16% | 골드×4.5·주문서×1.8·장비×2.0·신화/유일×2.0·협동 보스 딜×2.5',
+    desc: '몹 HP×4.0·공×1.60·보스 HP×5.0·방어 +16% | 골드×4.5·주문서×1.8·장비×2.0·신화/유일×2.0·협동 보스 딜×2.5',
     unlockText: '저주받은 성터 클리어 또는 총 클리어 3회',
   },
 };
@@ -4042,7 +4042,8 @@ const SLOT_CORE_OPTS = {
   ring:   ['critPct', 'critDmgPct', 'atkPct', 'goldPct', 'healOnHit'],
 };
 const SLOT_UNIQUE_EXTRA = { weapon: 'critDmgPct', helmet: 'speedPct', armor: 'speedPct', ring: null };
-const STAT_CAPS = { cdrPct: 45, healOnHit: 6 };
+const STAT_CAPS = { cdrPct: 50, healOnHit: 6, atkSpeedMul: 2.3, speedMul: 1.45, defCap: 180 };   // 47차 하드코어: 쿨감 상한 45%→50% · 공속 상한 직업 기본×2.3 · 이속 상한 기본×1.45 신설 · 방어 상한 180
+const CDR_FLOOR = 1 - STAT_CAPS.cdrPct / 100;   // 0.50 — 47차: 모든 쿨감 곱연산(패러곤 가속·신화 4세트·태양 성역)이 지켜야 할 최종 하한
 
 /* =========================================================================
    25차: 리니지식 `수호의 문양` 5종 — 확정 성장 + 매 10레벨 각성 관문 돌파(확률 · 천장) + 수호 공명
@@ -5133,7 +5134,7 @@ function strikeGenesis(run, e) {
   const pctCap = atk * (GENESIS.aura.pctCapAtkMul || 45);
   const pctPart = (e.isBoss || e.isMidBoss) ? Math.min(rawPct, pctCap) : rawPct;
   const critF = 1 + Math.min(1, pl.critChance || CFG.CRIT_CHANCE) * ((pl.critMult || CFG.CRIT_MULT) - 1);
-  const bossF = (e.isBoss || e.elite) ? (pl.bossDmg || 1) : 1;
+  const bossF = (e.isBoss || e.isMidBoss || e.elite) ? (pl.bossDmg || 1) : 1;   // PATCH 47: paragon_boss(처단) 보스·중보 피해 +5%/중첩 적용
   const atkPart = atk * (GENESIS.aura.atkMul || 6.5) * critF * bossF * enemyDamageMul(run);
   const dmg = Math.max(1, pctPart + atkPart);
   e.hp -= dmg; e.flash = 0.18; run.damageDealt += dmg;
@@ -6020,7 +6021,14 @@ function loadSave(storage) {
 /* =========================================================================
    런 상태 · 고정 틱(1/60) 시뮬레이션
    ========================================================================= */
-function xpToNext(lv) { return Math.round(8 + 6.9 * Math.pow(lv, 1.3)); }
+/* PATCH 47: 고레벨 경험치 커브 상향 — Lv 1~30 기존 그대로(초반 템포 보존) · Lv 30 초과 완만 가속 · Lv 100 초과 급가속 (15분 런 Lv 300 폭주 원천 차단)
+   Lv 10 = 146 · Lv 30 = 582 · Lv 50 = 1,261 · Lv 100 = 4,959 · Lv 150 = 62,947 · Lv 200 = 636,401 · Lv 300 = 44,072,501 (기존 11,466 대비 ×3,844) */
+function xpToNext(lv) {
+  let x = 8 + 6.9 * Math.pow(lv, 1.3);
+  if (lv > 30) x *= (1 + Math.pow((lv - 30) / 70, 1.5) * 0.8);
+  if (lv > 100) x *= Math.pow(1.032, lv - 100);
+  return Math.round(x);
+}
 
 /* 41차: 불지옥(inferno) 일반 런 — 수련장(isSandbox)·심연의 균열(isRift)은 제외 (스윗스팟 밸런스 전용 판정) */
 function isInfernoRun(run) {
@@ -6081,8 +6089,8 @@ function createRun(heroId, opts) {
     autoDismantle: (save && save.settings && isFiniteNum(save.settings.autoDismantle)) ? save.settings.autoDismantle : -1,
     hash: new Map(),
     potions: { count: CFG.POTION_MAX, cd: 0 },
-    healCapPool: 0,          // 12차: 적중 시 회복·흡혈류가 공유하는 초당 회복 예산 버킷 (최대 체력 6%/s)
-    boss: null, nextBossIdx: 0, nextBossAt: BOSS_SCHEDULE[0].t, bossLog: [],
+    healCapPool: 0,          // 12차: 적중 시 회복·흡혈류가 공유하는 초당 회복 예산 버킷 (47차 하드코어: 최대 체력 2%/s)
+    boss: null, nextBossIdx: 0, nextBossAt: BOSS_SCHEDULE[0].t, bossLog: [], endlessBossKills: 0,   // PATCH 47: 무한 순환 보스 처치 수(간격 가속용)
     /* 7차 대격변: 중간 보스 · 거대 보스 컷인 · 할파스 특수기 · 새 스킬 오브젝트 */
     nextMidAt: (diffSel.midFirst != null ? diffSel.midFirst : CFG.MIDBOSS_FIRST), midIdx: 0,
     cutin: null, halFlash: 0, halpasKilled: false,
@@ -6222,7 +6230,8 @@ function hitPlayerRaid8(runObj, pctHp) {
   const p = runObj.player;
   return damagePlayer(runObj, p.maxHp * pctHp * mul, 0.45, {
     pierce: D.raidPierce != null ? D.raidPierce : 0.5,
-    trueHpPct: Math.min(pctHp * mul, D.raidMinPct || 0.20)
+    trueHpPct: Math.min(pctHp * mul, D.raidMinPct || 0.20),
+    boss: true
   });
 }
 
@@ -6904,6 +6913,7 @@ function recalc(run) {
   // 21차: 만렙 후 무한 성장(패러곤) 각인 — 이번 판 실제 스탯에 즉시 누적
   const pgAtk = paragonCount(run, 'paragon_atk'), pgHaste = paragonCount(run, 'paragon_haste'), pgCrit = paragonCount(run, 'paragon_crit');
   const pgVital = paragonCount(run, 'paragon_vital'), pgGreed = paragonCount(run, 'paragon_greed');
+  const pgBoss = paragonCount(run, 'paragon_boss'), pgDef = paragonCount(run, 'paragon_def'), pgMove = paragonCount(run, 'paragon_move');   // PATCH 47: 전투형 초월 각인 3종
   const luckyLv = L.luckyDie || 0;
   const hps = HERO_PASSIVES[h.id] || null;
 
@@ -6915,18 +6925,18 @@ function recalc(run) {
   p.eq = eq;
   p.atk = (h.atk + eq.atkFlat + genAtkFlatAdd + pc.atkFlat + em.atkFlat + em.resAtk) * (1 + 0.12 * (L.whetstone || 0) * pg('whetstone') + (eq.atkPct + genAtkPctAdd) / 100) * (1 + pb.atkPct / 100);
   p.atkSpeed = h.atkSpeed * (1 + 0.08 * (L.feather || 0) * pg('feather') + eq.atkSpeedPct / 100 + pb.atkSpeedPct / 100 + pc.atkSpeedPct / 100);   // 16차 미니 폴른 + 20차 도감 컬렉션
-  p.def = Math.min(180, (h.def + 4 * (L.ironplate || 0) * pg('ironplate') + eq.defFlat + pc.defFlat + em.defFlat + em.resDef) * (1 + pb.defPct / 100));   // 32.2차: 방어 상한 120 → 180 (DEF_K 1.25)
+  p.def = Math.min(STAT_CAPS.defCap, (h.def + 4 * (L.ironplate || 0) * pg('ironplate') + 6 * pgDef + eq.defFlat + pc.defFlat + em.defFlat + em.resDef) * (1 + pb.defPct / 100));   // 32.2차: 방어 상한 120 → 180 (DEF_K 1.25) · 47차: paragon_def 방어력 +6/중첩 (상한 180)
   const knightDrPct = (hps && hps.baseDmgReduce) ? (hps.baseDmgReduce * 100) : 0;   // 32.2차: 기사 상시 받피감 +8%
   p.dmgReduce = Math.min(0.28, ((eq.dmgReducePct || 0) + pc.dmgReducePct + (pb.dmgReducePct || 0) + em.dmgReducePct + knightDrPct) / 100);   // 32.2차: 합계 상한 25% → 28% (기사 패시브 포함)
   p.pickup = CFG.PICKUP_BASE * (1 + 0.25 * (L.magnet || 0) * pg('magnet') + eq.pickupPct / 100 + pb.pickupPct / 100);
-  p.speed = h.speed * (1 + eq.speedPct / 100 + pc.speedPct / 100);
+  p.speed = h.speed * (1 + eq.speedPct / 100 + pc.speedPct / 100 + 0.03 * pgMove);   // 47차: paragon_move 이동속도 +3%/중첩 (최종 상한 기본 이속 ×1.45)
   const baseHp = h.maxHp + eq.hpFlat + pc.maxHpFlat + em.hpFlat + em.resHp + 25 * pgVital + 10 * (L.soulLantern || 0) * pg('soulLantern');
   p.maxHp = Math.round(baseHp * (1 + eq.maxHpPct / 100 + 0.12 * (L.lifeAmulet || 0) * pg('lifeAmulet') + pb.maxHpPct / 100)) + (run.bonusMaxHp || 0);
   if (prevMax > 0 && p.maxHp > prevMax) p.hp = Math.min(p.maxHp, p.hp + (p.maxHp - prevMax));
   if (p.hp > p.maxHp) p.hp = p.maxHp;
   p.critChance = CFG.CRIT_CHANCE + eq.critPct / 100 + 0.04 * luckyLv * pg('luckyDie') + pb.critPct / 100 + pc.critPct / 100 + em.critChance;
   p.critMult = CFG.CRIT_MULT + eq.critDmgPct / 100 + pc.critDmgPct / 100 + em.critDmg;
-  p.cdrMul = 1 - Math.min(STAT_CAPS.cdrPct, eq.cdrPct + 6 * (L.spellbook || 0) * pg('spellbook') + pb.cdrPct + pc.cdrPct) / 100;
+  p.cdrMul = Math.max(CDR_FLOOR, 1 - Math.min(STAT_CAPS.cdrPct, eq.cdrPct + 6 * (L.spellbook || 0) * pg('spellbook') + pb.cdrPct + pc.cdrPct) / 100);   // 47차: 장비·주문서 쿨감 상한 50% (cdrMul 하한 0.50)
   p.xpMul = 1 + eq.xpPct / 100 + pb.xpPct / 100;
   p.goldMul = (1 + eq.goldPct / 100 + 0.05 * luckyLv * pg('luckyDie') + pb.goldPct / 100 + pc.goldPct / 100 + em.goldPct / 100 + em.resGoldPct / 100) * map.goldMul;
   p.dmgMul = 1 + pb.dmgPct / 100;           // (공용) 모든 피해 +
@@ -6950,7 +6960,7 @@ function recalc(run) {
   p.emblemHighGrade = em.highGradeMul;  // 25차 탐욕의 문양 — 고등급(전설·신화·유일) 가중치 배율(최대 ×2)
   // ---------- 4직업 고유 패시브 ----------
   if (hps && hps.id === 'elf') {
-    p.speed = h.speed * (1 + eq.speedPct / 100 + pc.speedPct / 100) * hps.speedMul;
+    p.speed = h.speed * (1 + eq.speedPct / 100 + pc.speedPct / 100 + 0.03 * pgMove) * hps.speedMul;   // 47차: paragon_move 포함
     p.atkSpeed = h.atkSpeed * (1 + 0.08 * (L.feather || 0) * pg('feather') + eq.atkSpeedPct / 100 + pb.atkSpeedPct / 100 + pc.atkSpeedPct / 100) * hps.atkSpeedMul;
     p.critChance += hps.critBonus;
     p.critMult += hps.critDmgBonus;
@@ -6959,10 +6969,13 @@ function recalc(run) {
   if (hps && hps.id === 'elf' && p.elfStacks > 0) { const m = 1 + hps.stepPerStack * p.elfStacks; p.speed = p.speedBase * m; p.atkSpeed = p.atkSpeedBase * m; }
   // 21차: 패러곤 각인 누적 (공격력 +6% · 공속/쿨감 +4% · 치명타 피해 +12% · 골드/경험치 +10%)
   if (pgAtk) p.atk *= (1 + 0.06 * pgAtk);
-  if (pgHaste) { p.atkSpeed *= (1 + 0.04 * pgHaste); p.cdrMul = Math.max(0.35, p.cdrMul * (1 - 0.04 * pgHaste)); }
+  if (pgHaste) { p.atkSpeed *= (1 + 0.04 * pgHaste); p.cdrMul = Math.max(CDR_FLOOR, p.cdrMul * (1 - 0.04 * pgHaste)); }   // 47차: 패러곤 가속 쿨감도 하한 0.50
   if (pgCrit) p.critMult += 0.12 * pgCrit;
   if (pgGreed) { p.goldMul *= (1 + 0.10 * pgGreed); p.xpMul *= (1 + 0.10 * pgGreed); }
+  /* PATCH 47: 전투형 초월 각인 3종 — 처단(보스·중보 피해 +5%/중첩) · 불굴(방어력 +6/중첩 — 상한 180은 p.def 계산에 반영) · 질주(이동속도 +3%/중첩 — 위 p.speed 계산에 반영, 최종 상한 기본 이속 ×1.45) */
+  if (pgBoss) p.bossDmg = (p.bossDmg || 1) + 0.05 * pgBoss;
   p.paragonAtk = pgAtk; p.paragonHaste = pgHaste; p.paragonCrit = pgCrit; p.paragonVital = pgVital; p.paragonGreed = pgGreed;
+  p.paragonBoss = pgBoss; p.paragonDef = pgDef; p.paragonMove = pgMove;
   /* 33차: 4부위 세트 공명 · 무기 고유 각인 · 심연의 균열 보상 배율 · 첫 판 30초 각성 프롤로그 */
   const hid33 = run.heroId || (run.hero && run.hero.id) || heroClass();
   const srcSave33 = run.isSandbox ? (run.sbView || {}) : save;
@@ -6975,7 +6988,7 @@ function recalc(run) {
   if (sr33.myth4) {
     p.bossDmg = (p.bossDmg || 1) + 0.08;
     const rawCdr33 = (p.eq ? p.eq.cdrPct : 0) + 6 * (L.spellbook || 0) + pb.cdrPct + pc.cdrPct;
-    p.cdrMul = Math.min(p.cdrMul, 1 - Math.min(52, rawCdr33) / 100);
+    p.cdrMul = Math.max(CDR_FLOOR, Math.min(p.cdrMul, 1 - Math.min(STAT_CAPS.cdrPct, rawCdr33) / 100));   // 47차: 신화 4세트 52% → 50% (하한 0.50)
   }
   if (sr33.uniq2) { p.atk *= 1.10; p.maxHp = Math.round(p.maxHp * 1.15); if (p.hp != null && p.hp > p.maxHp) p.hp = p.maxHp; }
   if (sr33.uniq4) p.dmgMul = (p.dmgMul || 1) * 1.22;
@@ -6986,8 +6999,9 @@ function recalc(run) {
   }
   /* 34.2차 15분 템포 성장 동기화: 일반 런 한정 XP ×1.45 — 15분(900초) 동안 22분(1320초) 수준의 레벨·골드 (1/0.6818 ≈ 1.45 배속)
      ※ 심연의 균열(isRift)·수련장(isSandbox)은 제외 · XP 는 이 한 곳(p.xpMul)에서만 정확히 1회 적용
-     ※ 골드는 tempoGoldK(D) 로 골드 원천 값(몹·보스·분해)에 1회만 곱한다 — 코인 줍기에서 p.goldMul 이 한 번 더 곱해지는 기존 구조 때문에
-        p.goldMul 에 얹으면 실수령 골드가 (1.45)² ≈ 2.1배로 증폭되므로 의도한 정확히 ×1.45 가 되도록 원천 값에 적용 */
+     ※ 골드는 tempoGoldK(D) 로 골드 원천 값(몹·보스·분해)에 1회만 곱한다 — PATCH 47: 코인 줍기(updateCoins)의 p.goldMul 재곱셈을 제거해
+        p.goldMul(map.goldMul 포함)이 원천 값(killEnemy·cowKill·분해·보너스)에서 정확히 1회만 적용된다 (오만의 탑 ×4.5 → 4.5²=20.25 가 아닌 ×4.5)
+        → tempoGoldK(×1.45)도 원천 값에 1회만 얹는다 */
   if (!run.isRift && !run.isSandbox) { p.xpMul *= 1.45; }
   if (run.prologueAwakeT && run.prologueAwakeT > 0) {
     p.atk *= 2.4; p.atkSpeed *= 1.85; p.critChance = Math.max(p.critChance, 0.55); p.speed *= 1.22;
@@ -6995,11 +7009,17 @@ function recalc(run) {
   /* 33.3차: 기사 가시 갑옷 — 장착 중 받는 피해 추가 감소 Lv당 +2%p (상한 36%까지 안전 확장) */
   const thLv33 = (run && run.lv && run.lv.thornsArmor) ? (run.lv.thornsArmor | 0) : 0;
   if (thLv33 > 0 && p) p.dmgReduce = Math.min(0.36, (p.dmgReduce || 0) + 0.02 * thLv33);
-  /* PATCH 44: ⑧ ☀️ 태양 성역 — 일식 면역 + 공속 +35% · 쿨감 가속(cdrMul ×0.80, 하한 0.35) */
+  /* PATCH 44: ⑧ ☀️ 태양 성역 — 일식 면역 + 공속 +35% · 쿨감 가속(cdrMul ×0.80)
+     PATCH 47: 하드코어 원칙 — 일시 버프도 예외 없이 최종 상한(공속 직업 기본×2.3 · 쿨감 하한 0.50 · 이속 기본×1.45)에 묶는다 */
   if (run && (run._sunSanctuaryT || 0) > 0) {
     p.atkSpeed *= RAID8_LIMITS.sunAtkSpeed;
-    p.cdrMul = Math.max(0.35, (p.cdrMul || 1) * RAID8_LIMITS.sunCdrMul);
+    p.cdrMul = Math.max(CDR_FLOOR, (p.cdrMul || 1) * RAID8_LIMITS.sunCdrMul);
   }
+  /* PATCH 47: 공속·쿨감·이속 최종 상한 — 장비·깃털·펫·도감·요정 패시브·질풍 스택·패러곤 가속·질주·신화 2세트·태양 성역·각성 프롤로그까지
+     모든 곱연산 적용 직후 최종점에서 클램프 (공속 ≤ 직업 기본 공속×2.3 · cdrMul ≥ 0.50 · 이속 ≤ 직업 기본 이속×1.45) */
+  p.atkSpeed = Math.min(h.atkSpeed * STAT_CAPS.atkSpeedMul, p.atkSpeed);
+  p.cdrMul = Math.max(CDR_FLOOR, p.cdrMul);
+  p.speed = Math.min(h.speed * STAT_CAPS.speedMul, p.speed);
   return p;
 }
 
@@ -7135,7 +7155,7 @@ function updatePlayer(run, dt) {
   if (dg.iframe > 0) dg.iframe = Math.max(0, dg.iframe - dt);
   if (dg.justT > 0) dg.justT = Math.max(0, dg.justT - dt);
   if (dg.flash > 0) dg.flash = Math.max(0, dg.flash - dt);
-  // 12차: 회복 예산 버킷 리필 — 초당 최대 체력 6% (최대 1초분 적립) · 41차: 불지옥은 3.5%/s
+  // 12차: 회복 예산 버킷 리필 — 초당 최대 체력 2% (최대 1초분 적립) · 47차 하드코어: 6%/s → 2%/s · 불지옥 3.5% 예외 폐지(전 난이도 2%/s 통일)
   const hcCap = p.maxHp * healOnHitCapPct(run);
   run.healCapPool = Math.min(hcCap, (run.healCapPool || 0) + hcCap * dt);
   let ix = run.input.x, iy = run.input.y;
@@ -7167,8 +7187,8 @@ function updatePlayer(run, dt) {
   } else if (p.elfStacks) { p.elfStacks = 0; }
   const blessMul = p.blessingT > 0 ? (1 + blessingBuffPct(p.blessLv || 1)) : 1;
   const natureMul = p.natureT > 0 ? (1 + naturesBlessingMove(p.natureLv || 1)) : 1;
-  if (p.speedBase != null) p.speed = p.speedBase * elfMul * blessMul * natureMul * (1 - (p.raidSlowF || 0));
-  if (p.atkSpeedBase != null) p.atkSpeed = p.atkSpeedBase * elfMul * blessMul;
+  if (p.speedBase != null) p.speed = Math.min((run.hero ? run.hero.speed : p.speedBase) * STAT_CAPS.speedMul, p.speedBase * elfMul * blessMul * natureMul * (1 - (p.raidSlowF || 0)));   // 47차: 요정 질풍·블레싱·자연의 축복 동적 곱연산도 이동속도 상한(기본×1.45) 클램프
+  if (p.atkSpeedBase != null) p.atkSpeed = Math.min((run.hero ? run.hero.atkSpeed : p.atkSpeedBase) * STAT_CAPS.atkSpeedMul, p.atkSpeedBase * elfMul * blessMul);   // 47차: 요정 질풍 스택·블레싱 동적 곱연산도 공속 상한(직업 기본×2.3) 클램프
   if (dg.t > 0) {
     // 22차: 회피 구르기 — 입력을 무시하고 정한 방향으로 빠르게 대시 + 잔상
     const ddt = Math.min(dt, dg.t);
@@ -7261,10 +7281,10 @@ function triggerPerfectDodge(run) {
 }
 
 /* 12차 하드코어 — 회복 예산 버킷(HSO Survivor lsCap 공식 이식):
-   초당 최대 체력의 6%만 적립되고, 적중 시 회복(hurtEnemy)·피해 비례 흡혈류가 이 예산을 함께 쓴다.
-   → 초당 수십~수백 타를 때려도 초당 회복은 최대 체력 6%를 넘지 못한다 (무한 좀이 방지). */
-/* 41차 스윗스팟: 불지옥(inferno) 일반 런은 적중 시 회복 초당 상한 6% → 3.5% (적립·소비 양쪽 공통) */
-function healOnHitCapPct(run) { return isInfernoRun(run) ? 0.035 : CFG.HEAL_ON_HIT_CAP_PCT; }
+   초당 최대 체력의 2%만 적립되고, 적중 시 회복(hurtEnemy)·피해 비례 흡혈류가 이 예산을 함께 쓴다.
+   → 초당 수십~수백 타를 때려도 초당 회복은 최대 체력 2%를 넘지 못한다 (무한 좀이 방지).
+   41차 스윗스팟: 불지옥 3.5%/s 예외를 두었으나 47차 하드코어에서 폐지 — 전 난이도 CFG.HEAL_ON_HIT_CAP_PCT(0.02) 2%/s 통일 (적립·소비 양쪽 공통) */
+function healOnHitCapPct(run) { return CFG.HEAL_ON_HIT_CAP_PCT; }
 function healPoolCap(run) { return Math.max(0, (run && run.player && run.player.maxHp) || 0) * healOnHitCapPct(run); }
 function spendHealPool(run, amt) {
   const p = run && run.player;
@@ -7292,6 +7312,10 @@ function damagePlayer(run, raw, hurtOverride, opts) {
   if (p.blessingT > 0) dmg *= ap(1 - blessingBuffPct(p.blessLv || 1));   // 블레싱: 공속·이속·방어 +12~28% 성장형
   if (p.immuneT > 0) dmg *= ap(1 - (p.immuneDr || 0));  // 이뮨 투 함: 받는 피해 감소
   if (opts && opts.trueHpPct > 0) { const fl = p.maxHp * opts.trueHpPct; if (dmg < fl) dmg = fl; }   // 22차: 최대 체력 하한(관통)
+  /* PATCH 47: 한 방 즉사 방지 — 단발 피해 상한. 일반 몹·투사체 maxHp×0.32 · 중보/보스(일반·강공격·레이드 필살기) maxHp×0.45.
+     raidMinPct 최소 관통 하한(보통 0.08 · 지옥 0.20 · 불지옥 0.32)은 항상 이 상한보다 낮아 충돌 없음 → 풀피 기준 1타 즉사 0건 */
+  const hitCap = p.maxHp * ((opts && (opts.raid || opts.boss)) ? 0.45 : 0.32);
+  if (dmg > hitCap) dmg = hitCap;
   if (dmg < 1) dmg = 1;
   p.hp -= dmg; p.hurtCd = hurtOverride != null ? hurtOverride : CFG.PLAYER_HURT_CD; run.hitFlash = 0.2;
   sylOnPlayerHit(run);   // 42차: 실바나스 난입 조건 — 보스전 중 피격 기록(노히트 스트릭 리셋)
@@ -7375,7 +7399,7 @@ function hardcoreCurve(t) {
   return P * 1.2 + (t - 480) * CFG.HC_POST;                                 // 8분+ 완만한 선형 증가
 }
 /* 22차: 난이도 배율(D = 난이도 id/객체/run, 없으면 'normal') — 기존 호출부(1인자)는 보통 ×1.0 그대로
-   29차: 맵 배율(엘프의 정원 ×1.0 · 저주받은 성터 몹 HP×2.2/공×1.6/보스 HP×2.5 · 오만의 탑 몹 HP×4.5/공×2.3/보스 HP×5.0)과 곱연산 */
+   29차: 맵 배율(엘프의 정원 ×1.0 · 저주받은 성터 몹 HP×1.7/공×1.30/보스 HP×1.9 · 오만의 탑 몹 HP×4.0/공×1.60/보스 HP×5.0)과 곱연산 — 47차 하드코어로 오만의 탑 HP 상향 */
 function mapOf(o) {
   if (!o) return MAPS.normal;
   if (typeof o === 'string') return MAPS[o] || MAPS.normal;
@@ -7748,7 +7772,8 @@ function cowKill(run, e) {
   addParticlesBurst(run, e.x, e.y, 9, '#ffb347', 170);
   if (e.xp > 0) addOrb(run, e.x, e.y, e.xp);
   const gv = COW_ROOM.coinMin + r() * (COW_ROOM.coinMax - COW_ROOM.coinMin);
-  addCoin(run, e.x, e.y, gv * 0.6); addCoin(run, e.x, e.y, gv * 0.4);
+  const gMul = (run.player && run.player.goldMul) || 1;   // PATCH 47: 코인 줍기 재곱셈 제거에 맞춰 젖소방 코인도 p.goldMul 을 원천에서 1회만 적용
+  addCoin(run, e.x, e.y, gv * 0.6 * gMul); addCoin(run, e.x, e.y, gv * 0.4 * gMul);
   if (r() < COW_ROOM.scrollChance) spawnGround(run, e.x + (r() - 0.5) * 22, e.y + (r() - 0.5) * 22, 'scroll');
   if (r() < COW_ROOM.blessedChance) spawnGround(run, e.x + (r() - 0.5) * 22, e.y + (r() - 0.5) * 22, 'blessed');
   run.loot.dust += COW_ROOM.dustMin + Math.floor(r() * (COW_ROOM.dustMax - COW_ROOM.dustMin + 1));
@@ -8069,7 +8094,7 @@ function updateSylvanas(run, e, dt) {
   if (e.contactCd > 0) e.contactCd -= dt;
   const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
   e.aim = Math.atan2(dy, dx); e.face = Math.cos(e.aim) < 0 ? -1 : 1;
-  if (d < e.r + p.r + 2 && e.contactCd <= 0) { damagePlayer(run, e.atk * SYL.contactMul); e.contactCd = 0.9; }
+  if (d < e.r + p.r + 2 && e.contactCd <= 0) { damagePlayer(run, e.atk * SYL.contactMul, null, { boss: true }); e.contactCd = 0.9; }
   /* 고속 그림자 이동 — 그림자 질주(블링크 대시) */
   if (e.blinkT > 0) {
     e.blinkT -= dt;
@@ -8110,7 +8135,7 @@ function updateSylvanas(run, e, dt) {
 function sylOnKilled(run, e) {
   if (!run || !e) return null;
   const r = run.lootRng || run.rng || Math.random;
-  for (let i = 0; i < 8; i++) { const a = r() * TAU; addCoin(run, e.x + Math.cos(a) * 26, e.y + Math.sin(a) * 26, SYL.goldBase / 8); }
+  for (let i = 0; i < 8; i++) { const a = r() * TAU; addCoin(run, e.x + Math.cos(a) * 26, e.y + Math.sin(a) * 26, (SYL.goldBase / 8) * ((run.player && run.player.goldMul) || 1)); }   // PATCH 47: 실바나스 골드도 p.goldMul 원천 1회 적용
   run.loot.dust += SYL.dust;
   const grade = sylRollGrade(r);
   const slot = SLOT_IDS[Math.floor(r() * SLOT_IDS.length) % SLOT_IDS.length];
@@ -8429,7 +8454,7 @@ function updateBossSpawns(run) {
   }
   run.nextBossIdx++;
   if (run.nextBossIdx < BOSS_SCHEDULE.length) run.nextBossAt = BOSS_SCHEDULE[run.nextBossIdx].t;
-  else run.nextBossAt = run.time + 82;   // 34.2차: 15분 템포 — 무한 순환 간격도 120 → 82초(×900/1320)
+  else { const gap = Math.max(15, 45 - (run.endlessBossKills || 0)); run.nextBossAt = run.time + gap; }   // PATCH 47: 최종 보스 이후 무한 순환 — 시작 45초 · 순환 보스 1마리 처치마다 -1초 · 하한 15초 (34.2차 82초 간격에서 가속)
   /* 38차: 살아 있는 주 보스가 있으면 그 정반대(180° ± 25°) 샌드위치 스폰 + 초기 공격 타이머 1.2~1.8초 엇박자
      41차: 3마리 이상(이미 2마리 이상 생존)은 최대 최소각 원형 분산(spreadBossSpawnAngle) + 같은 엇박자 */
   let opts = null;
@@ -8464,7 +8489,7 @@ function updateMidBoss(run, m, dt) {
     const k = 1 - 0.35 * (c.t / c.dur);
     m.x += Math.cos(c.angle) * c.speed * k * dt; m.y += Math.sin(c.angle) * c.speed * k * dt;
     c.hitCd -= dt;
-    if (c.hitCd <= 0) { const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < m.r + p.r + 6) { damagePlayer(run, c.dmg); c.hitCd = 0.45; } }
+    if (c.hitCd <= 0) { const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < m.r + p.r + 6) { damagePlayer(run, c.dmg, null, { boss: true }); c.hitCd = 0.45; } }
     if (c.t >= c.dur) { m.cast = null; m.attackCd = 1.5; }
     return;
   }
@@ -8479,7 +8504,7 @@ function updateMidBoss(run, m, dt) {
   }
   const dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy) || 1;
   m.aim = Math.atan2(dy, dx); m.face = Math.cos(m.aim) < 0 ? -1 : 1;
-  if (d < m.r + p.r + 2 && m.contactCd <= 0) { damagePlayer(run, m.atk * 0.7); m.contactCd = 0.9; }
+  if (d < m.r + p.r + 2 && m.contactCd <= 0) { damagePlayer(run, m.atk * 0.7, null, { boss: true }); m.contactCd = 0.9; }
   if (m.winding) return;
   if (d > m.r + 36) { const ps = 1 - ((p.petSlowPct || 0) / 100); m.x += dx / d * m.speed * ps * dt; m.y += dy / d * m.speed * ps * dt; }
   m.attackCd -= dt;
@@ -8608,7 +8633,7 @@ function updateHalpas(run, b, dt) {
   else if (d < want - 55) { b.x -= dx / d * sp * 0.9 * dt; b.y -= dy / d * sp * 0.9 * dt; }
   const orb = Math.sin(run.time * 0.45) * sp * 0.4 * dt;
   b.x += -dy / d * orb; b.y += dx / d * orb;
-  if (d < b.r + p.r + 2 && b.contactCd <= 0) { damagePlayer(run, b.atk * 0.8); b.contactCd = 0.9; }
+  if (d < b.r + p.r + 2 && b.contactCd <= 0) { damagePlayer(run, b.atk * 0.8, null, { boss: true }); b.contactCd = 0.9; }
   // 예약 발사 큐 (2연속 부채꼴 · 2단 링)
   for (let i = h.queue.length - 1; i >= 0; i--) {
     const q = h.queue[i];
@@ -9388,7 +9413,7 @@ function updateBoss(run, b, dt) {
     const k = 1 - 0.35 * (c.t / c.dur);
     b.x += Math.cos(c.angle) * c.speed * k * dt; b.y += Math.sin(c.angle) * c.speed * k * dt;
     c.hitCd -= dt;
-    if (c.hitCd <= 0) { const d = Math.hypot(p.x - b.x, p.y - b.y); if (d < b.r + p.r + 6) { damagePlayer(run, c.dmg); c.hitCd = 0.45; } }
+    if (c.hitCd <= 0) { const d = Math.hypot(p.x - b.x, p.y - b.y); if (d < b.r + p.r + 6) { damagePlayer(run, c.dmg, null, { boss: true }); c.hitCd = 0.45; } }
     if (run.rng() < 0.7) addParticle(run, b.x + (run.rng() - 0.5) * 40, b.y + (run.rng() - 0.5) * 40, (run.rng() - 0.5) * 40, (run.rng() - 0.5) * 40, 0.32, 9 + run.rng() * 10, b.aura);
     if (c.t >= c.dur) { b.cast = null; b.attackCd = 1.5; }
     return;
@@ -9408,7 +9433,7 @@ function updateBoss(run, b, dt) {
   }
   const dx = p.x - b.x, dy = p.y - b.y, d = Math.hypot(dx, dy) || 1;
   b.aim = Math.atan2(dy, dx); b.face = Math.cos(b.aim) < 0 ? -1 : 1;
-  if (d < b.r + p.r + 2 && b.contactCd <= 0) { damagePlayer(run, b.atk * 0.75); b.contactCd = 0.9; }
+  if (d < b.r + p.r + 2 && b.contactCd <= 0) { damagePlayer(run, b.atk * 0.75, null, { boss: true }); b.contactCd = 0.9; }
   if (b.winding) return; // 예고 중 — 정지
   if (d > b.r + 34) { const ps = 1 - ((p.petSlowPct || 0) / 100); const spd = b.speed * ps * (b.shielded ? 0.55 : 1); b.x += dx / d * spd * dt; b.y += dy / d * spd * dt; }
   b.attackCd -= dt * (b.shielded ? 0.6 : 1);
@@ -10896,7 +10921,7 @@ function hurtEnemy(run, e, dmg, ang, kb, tag, special) {
   if (justBuff || critRoll < ccNow) { crit = true; dmg *= (pl.critMult != null ? pl.critMult : CFG.CRIT_MULT); }
   if (mirrorBack44 && !crit) { crit = true; dmg *= (pl.critMult != null ? pl.critMult : CFG.CRIT_MULT); }   // PATCH 44: 배후 BACK 확정 치명타
   if (justBuff) dmg *= 1 + CFG.DODGE_PERFECT_ATK;
-  if ((e.isBoss || e.elite) && pl.bossDmg && pl.bossDmg !== 1) dmg *= pl.bossDmg;   // 서큐버스 펫: 보스/정예 추가 피해
+  if ((e.isBoss || e.isMidBoss || e.elite) && pl.bossDmg && pl.bossDmg !== 1) dmg *= pl.bossDmg;   // 서큐버스 펫: 보스/정예 추가 피해 · PATCH 47: paragon_boss(처단) 보스·중보 피해 +5%/중첩
   /* 32.2차 카본: 디크레피파이(curseAmp) + 저주 증폭/전투의 함성(vulnAmp) 감쇠 합연산 (상한 +65%) */
   const cAmp = (e.curseT > 0 ? (e.curseAmp || 0) : 0) + (e.vulnT > 0 ? (e.vulnAmp || 0) * 0.65 : 0);
   if (cAmp > 0) dmg *= (1 + Math.min(0.65, cAmp));
@@ -10990,7 +11015,7 @@ function dropHalpasReward(run, e) {
   spawnGround(run, e.x - 70, e.y - 46, 'blessed');
   spawnGround(run, e.x + 4, e.y + 64, 'scroll');
   const bonusGold = 3000;
-  addCoin(run, e.x, e.y, bonusGold * tempoGoldK(run));   // 34.2차: 일반 런의 클리어 보너스 골드도 15분 템포 ×1.45
+  addCoin(run, e.x, e.y, bonusGold * tempoGoldK(run) * goldMulOf(run));   // 34.2차: 일반 런의 클리어 보너스 골드도 15분 템포 ×1.45 · PATCH 47: p.goldMul 원천 1회 적용
 
   run.fx.push({ type: 'goldBurst', x: e.x, y: e.y, r: 340, t: 0, dur: 1.15, color: '#ffe27a' });
   addParticlesBurst(run, e.x, e.y, 36, '#ffe27a', 420);
@@ -11096,6 +11121,8 @@ function killEnemy(run, e) {
       run.boss = nextB;
     }
     run.bossKills++;
+    /* PATCH 47: 무한 순환 구간(nextBossIdx >= BOSS_SCHEDULE.length)에서 주 보스를 처치할 때마다 다음 스폰 간격 -1초 (부활체·실바나스 제외) */
+    if (!e.isAdd && !e.isSyl && run.nextBossIdx >= BOSS_SCHEDULE.length) run.endlessBossKills = (run.endlessBossKills || 0) + 1;
     if (e.cloning > 0) collapseClones(run, e);   // 17차: 분신술 분신 정리
     if (e.totems) { for (let ti = 0; ti < e.totems.length; ti++) { const tt = e.totems[ti]; if (tt && !tt.dead) tt.dead = true; } e.totems = null; e.shielded = false; }   // 17차: 수호 토템 정리
     run.camShake = Math.max(run.camShake || 0, def.final ? 16 : 10);
@@ -12954,7 +12981,7 @@ function updateCoins(run, dt) {
     if (c.mag) {
       const sp = Math.min(CFG.PICKUP_SPEED, 280 + c.age * 60);
       c.x += dx / d * sp * dt; c.y += dy / d * sp * dt;
-      if (d < 16) { run.goldEarned += c.val * ((p && p.goldMul) || 1); arr.splice(i, 1); addText(run, c.x, c.y - 14, '+' + (c.val >= 1 ? Math.floor(c.val) : 1) + 'G', '#ffe27a', 11, false); }
+      if (d < 16) { run.goldEarned += c.val; arr.splice(i, 1); addText(run, c.x, c.y - 14, '+' + (c.val >= 1 ? Math.floor(c.val) : 1) + 'G', '#ffe27a', 11, false); }   // PATCH 47: 코인 val 에는 이미 원천에서 p.goldMul 이 1회 적용됨 → 줍기에서 재곱셈 제거(goldMul² 버그 수정 · 플로팅 텍스트 = 적립액)
     }
   }
 }
@@ -13759,19 +13786,45 @@ const PARAGON_CHOICES = [
   { id: 'paragon_crit',  name: '초월 · 치명의 각인', glyph: '💥', color: '#ffd166', badge: '무한 성장', badgeCls: '', desc: '치명타 피해 +12% (이번 판 누적)', gain: '치명타 피해 +12%' },
   { id: 'paragon_vital', name: '초월 · 생명의 각인', glyph: '❤️', color: '#8fffb0', badge: '무한 성장', badgeCls: '', desc: '최대 체력 +25 · 즉시 체력 40% 회복', gain: '최대체력 +25 · 회복 40%' },
   { id: 'paragon_greed', name: '초월 · 탐욕의 각인', glyph: '💰', color: '#ffe27a', badge: '무한 성장', badgeCls: '', desc: '골드 · 경험치 획득 +10% (이번 판 누적)', gain: '골드·경험치 +10%' },
+  /* PATCH 47: 전투형 초월 각인 3종 — 처단(보스·중보 피해) · 불굴(방어력, 상한 180) · 질주(이동속도, 상한 기본×1.45) */
+  { id: 'paragon_boss', name: '초월 · 처단의 각인', glyph: '☠️', color: '#ff8c66', badge: '무한 성장', badgeCls: '', desc: '보스 · 중보 피해 +5% (이번 판 누적)', gain: '보스·중보 피해 +5%' },
+  { id: 'paragon_def',  name: '초월 · 불굴의 각인', glyph: '🛡️', color: '#93c5fd', badge: '무한 성장', badgeCls: '', desc: '방어력 +6 (이번 판 누적 · 상한 180)', gain: '방어력 +6' },
+  { id: 'paragon_move', name: '초월 · 질주의 각인', glyph: '💨', color: '#6ee7b7', badge: '무한 성장', badgeCls: '', desc: '이동 속도 +3% (이번 판 누적 · 상한 ×1.45)', gain: '이동 속도 +3%' },
 ];
 const PARAGON_BY_ID = {}; for (let _pi = 0; _pi < PARAGON_CHOICES.length; _pi++) PARAGON_BY_ID[PARAGON_CHOICES[_pi].id] = PARAGON_CHOICES[_pi];
 function paragonCount(run, id) { return (run && run.paragon && run.paragon[id]) ? run.paragon[id] : 0; }
 function isParagonId(id) { return !!PARAGON_BY_ID[id]; }
 function paragonChoice(run) {
-  const pool = PARAGON_CHOICES.slice();
+  /* PATCH 47: 상한 도달 시 해당 초월 각인을 선택지 풀에서 자동 제외
+     · paragon_haste (질풍): 공속 상한(직업 기본×2.3) + 쿨감 하한(0.50) 둘 다 도달 시 제외 · 한쪽만 도달 시 남은 효과만 정확히 표기
+     · paragon_def (불굴): 방어력 상한 180 도달 시 제외
+     · paragon_move (질주): 이동속도 상한(기본×1.45) 도달 시 제외
+     · 상시 보장 5종(파괴·치명·생명·탐욕·처단)이 남아 항상 3장 이상 선택지가 채워진다 */
+  const pl = run.player || null;
+  const asCap = run.hero ? run.hero.atkSpeed * STAT_CAPS.atkSpeedMul : Infinity;
+  const spCap = run.hero ? run.hero.speed * STAT_CAPS.speedMul : Infinity;
+  const speedCapped = !!(pl && pl.atkSpeed >= asCap - 1e-4);
+  const cdrCapped = !!(pl && pl.cdrMul <= CDR_FLOOR + 1e-4);
+  const defCapped = !!(pl && pl.def >= STAT_CAPS.defCap - 1e-4);
+  const moveCapped = !!(pl && pl.speed >= spCap - 1e-4);
+  const pool = PARAGON_CHOICES.filter(function (c) {
+    if (c.id === 'paragon_haste') return !(speedCapped && cdrCapped);
+    if (c.id === 'paragon_def') return !defCapped;
+    if (c.id === 'paragon_move') return !moveCapped;
+    return true;
+  });
   const out = [];
   for (let i = 0; i < 3 && pool.length; i++) {
     const k = Math.floor(run.rng() * pool.length) % pool.length;
     const base = pool.splice(k, 1)[0];
     const n = paragonCount(run, base.id);
+    let desc = base.desc, gain = base.gain;
+    if (base.id === 'paragon_haste') {
+      if (speedCapped && !cdrCapped) { desc = '쿨타임 감소 +4% (공속 상한 도달)'; gain = '쿨감 +4% (공속 상한)'; }
+      else if (!speedCapped && cdrCapped) { desc = '공격 속도 +4% (쿨감 상한 도달)'; gain = '공속 +4% (쿨감 상한)'; }
+    }
     out.push(Object.assign({}, base, { cur: n, next: n + 1, isNew: n === 0, paragon: true,
-      desc: base.desc + (n ? ' · 현재 ' + n + '중첩' : ''), evo: null, evoReady: false, fusion: false, hint: null, hintHot: false,
+      desc: desc + (n ? ' · 현재 ' + n + '중첩' : ''), gain: gain, evo: null, evoReady: false, fusion: false, hint: null, hintHot: false,
       grade: 0, gradeName: '', gradeColor: base.color, gradeMult: 1, jackpot: '', gradeUp: false }));
   }
   return out;
