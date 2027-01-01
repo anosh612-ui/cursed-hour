@@ -120,7 +120,7 @@ button{font-family:inherit;color:inherit}
   display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;padding:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #potionBtn:active{transform:scale(.94)}
 /* 14차: ‘물약’ 글자 대신 둥근 빨간 HP 물약 아이콘 (초록 크로마 누끼 128×128 · 초록 fringe 0) */
-.picon{width:56px;height:56px;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none;user-select:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+.picon{width:58px;height:58px;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none;user-select:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}   /* 53차: 한정선 과일모찌 금장 엠블럼이 버튼 안쪽(58px)을 가득 채움 */
 #potionCount{position:absolute;right:-3px;top:-3px;min-width:22px;height:22px;border-radius:11px;background:#0a1410;border:1.5px solid #6b9a5a;color:#d7ffd0;font:700 13px/19px var(--font-num);text-align:center;padding:0 4px}
 #potionCool{position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(rgba(2,6,4,.8) var(--cd,0%), transparent 0);pointer-events:none}
 #potionNum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 22px/1 var(--font-num);font-style:normal;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
@@ -2196,7 +2196,7 @@ button{font-family:inherit;color:inherit}
     </div>
     <div id="banner"></div>
     <div id="toast"></div>
-    <button id="potionBtn" type="button" aria-label="체력 물약 사용">
+    <button id="potionBtn" type="button" aria-label="한정선 과일모찌 사용" title="한정선 과일모찌 (체력 회복)">
       <img class="picon" src="assets/icon_potion.png" alt="" draggable="false">
       <b id="potionCount">1</b>
       <i id="potionCool"></i>
@@ -3922,11 +3922,11 @@ const MAPS = {
     unlockText: '엘프의 정원 1회 클리어 또는 300초 생존',
   },
   tower: {
-    id: 'tower', name: '오만의 탑', short: '오만의 탑', role: '장비·엔드게임 결전 성지!', tint: null, shade: 0.22,
+    id: 'tower', name: '오만의 탑', short: '오만의 탑', role: '장비·엔드게임 3분 결전 성지!', tint: null, shade: 0.22,
     goldMul: 4.5, scrollMul: 1.8, itemMul: 2.0, blessedMul: 2.0, eggMul: 1.0, dustMul: 2.0, mythicMul: 2.0, coopBossDmgMul: 2.5,
     mobHpMul: 8.0, mobAtkMul: 1.60, bossHpMul: 10.0, defReduce: 0.16, highGrade: 1.0,   // 49차: 오만의 탑 전체 몹·보스 피통 2배 (몹 4.0→8.0 · 보스 5.0→10.0)
     particle: 'rune', color: '#ffe08a',
-    desc: '몹 HP×8.0·공×1.60·보스 HP×10.0·방어 +16% | 골드×4.5·주문서×1.8·장비×2.0·신화/유일×2.0·협동 보스 딜×2.5',
+    desc: '3분 결전(180초) · 몹 HP×8.0·공×1.60·보스 HP×10.0·방어 +16% | 골드×4.5·주문서×1.8·장비×2.0·신화/유일×2.0·협동 보스 딜×2.5',
     unlockText: '저주받은 성터 클리어 또는 총 클리어 3회',
   },
 };
@@ -4465,6 +4465,23 @@ const SWARM_SCHEDULE = [31, 61, 102, 143, 184, 225, 266, 307, 348, 389, 430, 470
 /* 33차 심연의 균열(5분 모드)은 기존 45초~ 시간표 그대로 — 34.2차에서도 불변 */
 const SWARM_SCHEDULE_RIFT = [45, 90, 150, 210, 270, 330, 390, 450, 510, 570, 630, 690, 750, 810, 870, 930, 990, 1050, 1110, 1170, 1230];
 function swarmTimeAt(i, rift) { const A = rift ? SWARM_SCHEDULE_RIFT : SWARM_SCHEDULE; const L = A.length; return i < L ? A[i] : A[L - 1] + (i - L + 1) * (rift ? 60 : 42); }
+/* =========================================================================
+   PATCH 53: 🗼 오만의 탑 3분 결전 — MAPS.tower 만 정규 목표 시간 15분(900초) → 3분(180초)
+   · TOWER_TIME_K = 180/900 = 0.2 : 보스 18연전(0:40~13:00)·중간 보스·무리 습격 시각을 ×0.2 압축
+     → 첫 보스 0:08 · 최종 6대장 1:49~2:26 · 살게라스 2:36 · 생존 클리어 안전장치 3:00
+   · TOWER_TEMPO_K = 900/180 = 5 : tempoRef 기준 시간 ×5 — 3분 t초가 15분 템포의 5t초와 같은 위상
+     (몹·보스 체력/공격 커브 · 스폰 간격/물량 · 몹 풀 전환 · 골드/드랍 커브 · 중간 보스 체력 커브를 5배속 압축)
+   · 47차 무한 순환 보스 가속 · 49차 오만의 탑 피통(8.0/10.0) · 보상 배율(4.5/2.0/2.0) · 48차 전리품 회수/정산은 그대로
+   · 저주받은 성터(normal) · 엘프의 정원(island) · 심연의 균열(rift) · 수련장(isSandbox)은 100%% 불변 (mapTimeK=1 · tempoRef 그대로)
+   ========================================================================= */
+const TOWER_CLEAR_TIME = 180;
+const TOWER_TIME_K = 180 / 900;      // 0.2 — 보스·중간보스·무리 습격 등장 시각 압축 배율
+const TOWER_TEMPO_K = 900 / 180;     // 5 — 3분이 15분 템포의 같은 지점을 가리키도록 시간 참조 ×5
+function isTowerRun(o) { return !!(o && typeof o === 'object' && o.mapId === 'tower' && !o.isRift && !o.isSandbox); }
+function clearTimeOf(D) { return isTowerRun(D) ? TOWER_CLEAR_TIME : CFG.CLEAR_TIME; }
+function mapTimeK(D) { return isTowerRun(D) ? TOWER_TIME_K : 1; }
+function bossTimeAt(idx, D) { return BOSS_SCHEDULE[idx].t * mapTimeK(D); }
+function swarmTimeAtFor(run, i) { return swarmTimeAt(i, !!(run && run.isRift)) * mapTimeK(run); }
 
 /* =========================================================================
    전리품 아이템 계산 (장비 스탯 · 옵션 · 분해 가치)
@@ -6134,6 +6151,7 @@ function createRun(heroId, opts) {
   const eqPet = sandbox ? null : ((opts && opts.pet !== undefined) ? opts.pet : getEquippedPet(save));
   const wantDiffId = (opts && opts.difficulty) ? opts.difficulty : ((save && save.difficulty) || 'normal');
   const diffSel = sandbox ? difficultyOf({ difficulty: wantDiffId, isSandbox: true }) : difficultyOf(wantDiffId);   // 32.2차: 수련장은 난이도 잠금 무시(항상 자유 입장)
+  const towerInitK = (mapId === 'tower' && !sandbox && !isRiftModeOn()) ? TOWER_TIME_K : 1;   // 53차: 오만의 탑 3분 결전 — 첫 보스·중보·무리 습격 시각 ×0.2 (다른 맵·균열·수련장 1)
   const run = {
     heroId: heroId, hero: hero, mapId: mapId, map: MAPS[mapId],
     isSandbox: sandbox, sbRefTime: 0, sbView: (opts && opts.sbView) || null,   // 32차: 수련장 판 여부 · 기준 시간(0초) · 수련장 전용 장비 뷰
@@ -6174,14 +6192,14 @@ function createRun(heroId, opts) {
     hash: new Map(),
     potions: { count: CFG.POTION_MAX, cd: 0 },
     healCapPool: 0,          // 12차: 적중 시 회복·흡혈류가 공유하는 초당 회복 예산 버킷 (47차 하드코어: 최대 체력 2%/s)
-    boss: null, nextBossIdx: 0, nextBossAt: BOSS_SCHEDULE[0].t, bossLog: [], endlessBossKills: 0,   // PATCH 47: 무한 순환 보스 처치 수(간격 가속용)
+    boss: null, nextBossIdx: 0, nextBossAt: BOSS_SCHEDULE[0].t * towerInitK, bossLog: [], endlessBossKills: 0,   // PATCH 47: 무한 순환 보스 처치 수(간격 가속용) · 53차: 오만의 탑 첫 보스 ×0.2
     /* 7차 대격변: 중간 보스 · 거대 보스 컷인 · 할파스 특수기 · 새 스킬 오브젝트 */
-    nextMidAt: (diffSel.midFirst != null ? diffSel.midFirst : CFG.MIDBOSS_FIRST), midIdx: 0,
+    nextMidAt: (diffSel.midFirst != null ? diffSel.midFirst : CFG.MIDBOSS_FIRST) * towerInitK, midIdx: 0,   // 53차: 오만의 탑 첫 중간 보스 ×0.2
     cutin: null, halFlash: 0, halpasKilled: false,
     beams: [], corpseMarks: [], golem: null,
     raid: [],   // 17차: 레이드 15대 기믹 활성 오브젝트 (장판·빔·감옥·폭탄·분신·구슬·블랙홀·피자)
     spawnTimer: 0.5,
-    swarmIdx: 0, swarmAt: SWARM_SCHEDULE[0], swarmSpawned: 0,
+    swarmIdx: 0, swarmAt: SWARM_SCHEDULE[0] * towerInitK, swarmSpawned: 0,   // 53차: 오만의 탑 첫 무리 습격 ×0.2
     input: { x: 0, y: 0 },
     subCd: { fireball: 0.5, lightning: 0.8, tripleArrow: 0.6, earthquake: 1.2, blizzard: 1.0, chainLightning: 1.0, holyWeapon: 1.0, reaperScythe: 0.8, fireWall: 1.2,
       shockStun: 0.7, counterBarrier: 1.4, whirlwind: 0.8, hammerdin: 0.9, chargeWave: 0.7, blessing: 1.6,
@@ -7463,7 +7481,7 @@ function usePotion(run) {
 const TEMPO_REF_K = 1320 / 900;
 function tempoRef(t, D) {
   if (D && typeof D === 'object' && (D.isRift || D.isSandbox)) return t;
-  return (t || 0) * TEMPO_REF_K;
+  return (t || 0) * TEMPO_REF_K * (isTowerRun(D) ? TOWER_TEMPO_K : 1);   // 53차: 오만의 탑 3분 결전 — 15분 템포를 5배속으로 압축 (다른 맵 ×1)
 }
 /* 34.2차 15분 템포: 일반 런 골드 획득 ×1.45 (골드 원천 값에 1회만 · 균열·수련장 ×1 불변) */
 const TEMPO_GOLD_K = 1.45;
@@ -7645,9 +7663,9 @@ function updateSpawning(run, dt) {
     return;
   }
   // 34.2차: 정기 무리 습격 — 엘프의 정원 0:31~ 매 42초(압축) · 균열은 기존 45초~ 매 60초 그대로 (보스전 중에는 보류)
-  if (run.swarmAt == null) { run.swarmIdx = 0; run.swarmAt = run.isRift ? SWARM_SCHEDULE_RIFT[0] : SWARM_SCHEDULE[0]; }
+  if (run.swarmAt == null) { run.swarmIdx = 0; run.swarmAt = swarmTimeAtFor(run, 0); }
   if (!run.boss && run.time >= run.swarmAt) {
-    while (run.swarmAt <= run.time) { run.swarmIdx++; run.swarmAt = swarmTimeAt(run.swarmIdx, run.isRift); }
+    while (run.swarmAt <= run.time) { run.swarmIdx++; run.swarmAt = swarmTimeAtFor(run, run.swarmIdx); }   // 53차: 오만의 탑은 무리 습격도 ×0.2 압축
     swarmRush(run);
   }
   run.spawnTimer -= dt;
@@ -7701,10 +7719,10 @@ function spawnMidBoss(run, id, x, y) {
 function updateMidBossSpawns(run) {
   if (run.isSandbox) return;   // 32차: 수련장은 중간보스 자동 스폰 없음
   const Dm = difficultyOf(run);
-  if (run.nextMidAt == null) { run.nextMidAt = (Dm.midFirst != null ? Dm.midFirst : CFG.MIDBOSS_FIRST); run.midIdx = 0; }
+  if (run.nextMidAt == null) { run.nextMidAt = (Dm.midFirst != null ? Dm.midFirst : CFG.MIDBOSS_FIRST) * mapTimeK(run); run.midIdx = 0; }
   if (run.time + 1e-9 < run.nextMidAt) return;
   // 최종 보스 살게라스전(3막 소환 포함)에는 중간 보스가 끼어들지 않는다 (38차: 듀얼 보스 중 한 마리라도 최종 보스면 동일)
-  { const lbM = liveBossesOf(run); for (let i = 0; i < lbM.length; i++) if (lbM[i].id === CFG.CLEAR_BOSS || lbM[i].final) { run.nextMidAt = run.time + 15; return; } }
+  { const lbM = liveBossesOf(run); for (let i = 0; i < lbM.length; i++) if (lbM[i].id === CFG.CLEAR_BOSS || lbM[i].final) { run.nextMidAt = run.time + 15 * mapTimeK(run); return; } }   // 53차: 오만의 탑은 15초→3초
   let alive = 0; for (let i = 0; i < run.enemies.length; i++) if (run.enemies[i].isMidBoss && !run.enemies[i].dead) alive++;
   const n = ((run.midIdx % 3 === 1) && Dm.midPair !== false) ? 2 : 1;    // 1~2마리씩 (31.2차: 보통은 1마리씩)
   const midMax = (Dm.midMax != null) ? Dm.midMax : CFG.MIDBOSS_MAX;
@@ -7716,7 +7734,7 @@ function updateMidBossSpawns(run) {
     run.midSpawned++; made++;
   }
   run.midIdx++;
-  run.nextMidAt = run.time + (CFG.MIDBOSS_EVERY_MIN + run.rng() * (CFG.MIDBOSS_EVERY_MAX - CFG.MIDBOSS_EVERY_MIN)) * ((Dm.midGapMul != null) ? Dm.midGapMul : 1);
+  run.nextMidAt = run.time + (CFG.MIDBOSS_EVERY_MIN + run.rng() * (CFG.MIDBOSS_EVERY_MAX - CFG.MIDBOSS_EVERY_MIN)) * ((Dm.midGapMul != null) ? Dm.midGapMul : 1) * mapTimeK(run);   // 53차: 오만의 탑 중간 보스 간격 ×0.2
 }
 
 /* =========================================================================
@@ -8537,7 +8555,7 @@ function updateBossSpawns(run) {
     hpMul = 1 + 0.25 * Math.floor(k / INFINITE_CYCLE.length);
   }
   run.nextBossIdx++;
-  if (run.nextBossIdx < BOSS_SCHEDULE.length) run.nextBossAt = BOSS_SCHEDULE[run.nextBossIdx].t;
+  if (run.nextBossIdx < BOSS_SCHEDULE.length) run.nextBossAt = bossTimeAt(run.nextBossIdx, run);   // 53차: 오만의 탑 보스 18연전 시각 ×0.2 (다른 맵 그대로)
   else { const gap = Math.max(15, 45 - (run.endlessBossKills || 0)); run.nextBossAt = run.time + gap; }   // PATCH 47: 최종 보스 이후 무한 순환 — 시작 45초 · 순환 보스 1마리 처치마다 -1초 · 하한 15초 (34.2차 82초 간격에서 가속)
   /* 38차: 살아 있는 주 보스가 있으면 그 정반대(180° ± 25°) 샌드위치 스폰 + 초기 공격 타이머 1.2~1.8초 엇박자
      41차: 3마리 이상(이미 2마리 이상 생존)은 최대 최소각 원형 분산(spreadBossSpawnAngle) + 같은 엇박자 */
@@ -11154,14 +11172,14 @@ function grantPotionDrop(run, e) {
     if (p && p.hp > 0) {
       const heal = Math.round(p.maxHp * 0.20);
       p.hp = Math.min(p.maxHp, p.hp + heal);
-      if (!sleepState.active) addText(run, p.x, p.y - 40, '물약 가득! HP +' + heal, '#8dffb0', 14, true);
+      if (!sleepState.active) addText(run, p.x, p.y - 40, '과일모찌 가득! HP +' + heal, '#8dffb0', 14, true);
     }
     return 0;
   }
   run.potions.count = (run.potions.count || 0) + 1;
   if (!sleepState.active) {
     const p = run.player;
-    addText(run, p.x, p.y - 54, '물약 +1', '#ff9aa8', 15, false);
+    addText(run, p.x, p.y - 54, '과일모찌 +1', '#ff9aa8', 15, false);
     addParticlesBurst(run, p.x, p.y - 10, 8, '#ff6a7a', 110);
   }
   return 1;
@@ -14118,7 +14136,7 @@ function checkClear(run) {
   if (run.isSandbox) return false;   // 32차: 수련장은 클리어/페이즈 전환 없음
   if (run.cleared) return false;
   // 34.2차 15분 템포: 13:00 최종 끝판왕 `살게라스` 격파 = 완전 클리어 (생존 클리어는 15:00 안전장치)
-  if (run.time >= CFG.CLEAR_TIME || run.halpasKilled) {
+  if (run.time >= clearTimeOf(run) || run.halpasKilled) {   // 53차: 오만의 탑 180초(3분 결전) · 다른 맵 900초 그대로
     run.cleared = true; run.clearedAt = run.time;
     run.clearReason = run.halpasKilled ? CFG.CLEAR_BOSS : 'survive';
     run.phase = 'clear';
@@ -19631,6 +19649,18 @@ function drawGroundScroll(c, g, q) {
 
 function drawGroundMeringue(c, g, q) {
   const bob = Math.sin(g.t * 3 + g.gid) * 1.2;
+  /* 53차: 바닥 HP 회복 드롭 → 한정선 과일모찌 (인라인 WebP · 미로드/실패 시에만 기존 머랭롤 벡터 폴백) */
+  const mochiIm = mochiArtOf('drop');
+  if (mochiIm) {
+    c.save(); c.translate(g.x, g.y - 9 + bob);
+    const mg = c.createRadialGradient(0, 0, 3, 0, 0, 25);
+    mg.addColorStop(0, 'rgba(255,226,176,.38)'); mg.addColorStop(1, 'rgba(255,226,176,0)');
+    c.fillStyle = mg; c.beginPath(); c.arc(0, 0, 25, 0, TAU); c.fill();
+    c.rotate(Math.sin(g.t * 1.9 + g.gid) * 0.07);
+    const ms = 34 + (g.mag ? 3 : 0);   // 월드 34px(줌 0.78 → 화면 약 27px) · 기존 벡터보다 한눈에 잘 보이게
+    c.drawImage(mochiIm, -ms / 2, -ms / 2, ms, ms);
+    c.restore();
+  } else {
   c.save(); c.translate(g.x, g.y - 7 + bob);
   const gl = c.createRadialGradient(0, 0, 4, 0, 0, 26);
   gl.addColorStop(0, 'rgba(255,226,176,.45)'); gl.addColorStop(1, 'rgba(255,226,176,0)');
@@ -19660,6 +19690,7 @@ function drawGroundMeringue(c, g, q) {
     c.restore();
   }
   c.restore();
+  }
   if ((g.stack || 1) > 1) {
     const bx = g.x + 13, by = g.y - 20 + bob;
     c.fillStyle = '#17120e'; c.beginPath(); c.arc(bx, by, 8, 0, TAU); c.fill();
@@ -23071,7 +23102,7 @@ const DIFF_HINT_LEAD = { normal: '입문 추천', hell: '상급 도전', inferno
 const MAP_HINT_SHORT = {
   normal: '기본 사냥터 · 표준 난이도 및 보상',
   island: '중급 사냥터 · 골드·주문서·장비 보상 UP',
-  tower: '최상급 사냥터 · 골드×4.5 · 신화·유일 드랍 UP',
+  tower: '최상급 3분 결전 · 골드×4.5 · 신화·유일 드랍 UP',
 };
 
 /* 22차: 타이틀 난이도 알약 3종(보통/지옥/불지옥) 선택 표시 + 보상 배율 힌트 */
@@ -25578,7 +25609,7 @@ function startRun(heroId) {
   _skillBarSig = '';   // 27.2차: 새 판 시작 시 9칸 미니바 강제 갱신
   _resHudSig = '';     // PATCH 48: 새 판 시작 시 재화 HUD 강제 갱신
   updateSpeedBtn(); updateHud();
-  showBanner('저주의 시간이 시작된다', (run.diff && run.diff.id !== 'normal' ? '[' + run.diff.name + '] ' : '') + '0:40~12:08 보스 18연전 강림 → 13:00 최종 끝판왕 살게라스 격파!', 2.4);
+  showBanner('저주의 시간이 시작된다', (run.diff && run.diff.id !== 'normal' ? '[' + run.diff.name + '] ' : '') + (isTowerRun(run) ? '3분 결전 · 0:08~2:26 보스 18연전 강림 → 2:36 최종 끝판왕 살게라스 격파!' : '0:40~12:08 보스 18연전 강림 → 13:00 최종 끝판왕 살게라스 격파!'), 2.4);
 }
 
 function goTitle() {
@@ -25701,7 +25732,7 @@ function openSummaryScreen(r, src) {
   summaryOpen = true;
   hideEl('clearScreen'); hideEl('deadScreen'); hideEl('pauseScreen');
   const isBossClear = (r.halpasKilled || r.clearReason === CFG.CLEAR_BOSS || r.clearReason === 'halpas');
-  const head = src === 'clear' ? (isBossClear ? '살게라스 격파 — 완전 클리어' : '15분 생존 — 클리어') : (src === 'dead' ? '쓰러졌다' : '모험 종료');
+  const head = src === 'clear' ? (isBossClear ? '살게라스 격파 — 완전 클리어' : (isTowerRun(r) ? '3분 생존 — 클리어' : '15분 생존 — 클리어')) : (src === 'dead' ? '쓰러졌다' : '모험 종료');
   const st = $('sumTitle'); if (st) st.textContent = '📦 전리품 정산';
   const sub = $('sumSub'); if (sub) sub.textContent = head + ' · ' + fmtTime(d.time) + ' · Lv.' + d.level + ' · ' + fmtNum(d.kills) + '킬';
   $('sumGold').textContent = fmtNum(d.gold) + ' G';
@@ -25778,7 +25809,7 @@ function openClearScreen() {
   collectAllGroundLoot(run);   // PATCH 48: 할파스/살게라스 격파·생존 클리어 — 바닥 전리품·코인 100% 자동 회수(중복 0)
   commitRun(run, { end: true });
   onlineOnRunEnd(run);   // 27차: 보스 딜 합산 · 랭킹 동기화
-  $('clearSub').textContent = (run.clearReason === 'halpas' || run.clearReason === 'sargeras') ? '살게라스 격파 — 완전 클리어!' : '15분 생존 — 클리어!';
+  $('clearSub').textContent = (run.clearReason === 'halpas' || run.clearReason === 'sargeras') ? '살게라스 격파 — 완전 클리어!' : (isTowerRun(run) ? '3분 생존 — 클리어!' : '15분 생존 — 클리어!');
   $('clearTime').textContent = fmtTime(run.clearedAt || run.time);
   $('clearLv').textContent = 'Lv.' + run.level;
   $('clearKills').textContent = fmtNum(run.kills);
@@ -25945,10 +25976,10 @@ function usePotionRun() {
   if (!run || run.phase || run.paused || mode !== 'game') return;
   const res = usePotion(run);
   if (!res.ok) {
-    if (res.reason === 'cooldown') showToast('물약 재사용까지 ' + Math.ceil(res.cd) + '초');
-    else if (res.reason === 'empty') showToast('남은 물약이 없습니다');
+    if (res.reason === 'cooldown') showToast('과일모찌 재사용까지 ' + Math.ceil(res.cd) + '초');
+    else if (res.reason === 'empty') showToast('남은 과일모찌가 없습니다');
     else if (res.reason === 'full') showToast('체력이 가득 차 있습니다');
-    else if (res.reason === 'silence') showToast('밴시의 비명 — 침묵 중에는 물약을 쓸 수 없습니다');   // 42차
+    else if (res.reason === 'silence') showToast('밴시의 비명 — 침묵 중에는 과일모찌를 쓸 수 없습니다');   // 42차 · 53차 표시 문구
     return;
   }
   updateHud();
@@ -26318,25 +26349,70 @@ function potionIconSrcFor(nowMs) {
   return isTteokgukSeason(nowMs) ? TTEOCKGUK_ICON_URI : POTION_ICON_SRC_DEFAULT;
 }
 function applyTteokgukSeasonIcon(nowMs) {
+  /* 53차: 물약 버튼은 한정선 과일모찌 아이콘으로 확정 — 신년 떡국 한정 아이콘은 더 이상 버튼을 덮어쓰지 않는다
+     (TTEOCKGUK_ICON_URI · isTteokgukSeason · potionIconSrcFor 와 이 함수의 API 노출은 호환용으로 보존) */
+  return applyMochiPotionIcon();
+}
+
+/* =========================================================================
+   PATCH 53: 🍡 한정선 과일모찌 v4(딸기·블루베리·샤인머스캣) — HP 회복 드롭 & 물약 버튼 아이콘
+   · 사용자 최종 확정 v4(블루베리) 2종을 144×144(드롭) · 160×160(버튼) 투명 WebP → data: URI 인라인 (추가 파일 0)
+   · MOCHI_DROP_URI : 바닥 HP 회복 드롭(drawGroundMeringue · 내부 키 meringue) 이미지 — 미로드 시에만 기존 벡터 폴백
+   · MOCHI_BTN_URI  : 우하단 #potionBtn 의 img.picon 아이콘 — 34.3차 떡국 시즌 아이콘보다 항상 우선
+   · 내부 변수·세이브 키·테스트 훅(potion · meringue)은 호환성 위해 무변
+   ========================================================================= */
+const MOCHI_DROP_URI = 'data:image/webp;base64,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';
+const MOCHI_BTN_URI = 'data:image/webp;base64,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';
+const MOCHI_DROP_PX = 144, MOCHI_BTN_PX = 160;
+const MOCHI_ART = {
+  drop: { key: 'drop', uri: MOCHI_DROP_URI, w: MOCHI_DROP_PX, h: MOCHI_DROP_PX, img: null, ok: false, fail: false },
+  btn:  { key: 'btn',  uri: MOCHI_BTN_URI,  w: MOCHI_BTN_PX,  h: MOCHI_BTN_PX,  img: null, ok: false, fail: false }
+};
+function mochiArtLoad(key) {
+  const a = MOCHI_ART[key]; if (!a) return null;
+  if (a.img) return a.img;
+  try {
+    if (typeof Image === 'undefined') { a.fail = true; return null; }
+    const im = new Image();
+    im.onload = function () { a.ok = (im.naturalWidth || im.width) > 0; };
+    im.onerror = function () { a.ok = false; a.fail = true; };
+    im.src = a.uri;
+    a.img = im;
+  } catch (e) { a.fail = true; }
+  return a.img;
+}
+function mochiArtOk(key) {
+  const a = MOCHI_ART[key]; if (!a || !a.img) return false;
+  return !!(a.ok && (a.img.naturalWidth || a.img.width) > 0 && !a.fail);
+}
+function mochiArtOf(key) {
+  const a = MOCHI_ART[key]; if (!a) return null;
+  if (!a.img) mochiArtLoad(key);
+  return mochiArtOk(key) ? a.img : null;
+}
+function mochiArtState() {
+  const out = {};
+  for (const k in MOCHI_ART) {
+    const a = MOCHI_ART[k]; const im = a.img;
+    out[k] = { loaded: mochiArtOk(k), w: im ? (im.naturalWidth || im.width || 0) : 0, h: im ? (im.naturalHeight || im.height || 0) : 0,
+      px: a.w, uriLen: a.uri.length, isWebp: a.uri.indexOf('data:image/webp;base64,') === 0, fail: !!a.fail };
+  }
+  return out;
+}
+function applyMochiPotionIcon() {
   const btn = (typeof document !== 'undefined' && document) ? document.getElementById('potionBtn') : null;
   const img = btn && btn.querySelector ? btn.querySelector('img.picon') : null;
-  const tteok = isTteokgukSeason(nowMs);
   if (img) {
-    const src = tteok ? TTEOCKGUK_ICON_URI : POTION_ICON_SRC_DEFAULT;
-    if (img.getAttribute && img.getAttribute('src') !== src) img.setAttribute('src', src);
-    if (img.src !== src) img.src = src;
+    if (img.getAttribute && img.getAttribute('src') !== MOCHI_BTN_URI) img.setAttribute('src', MOCHI_BTN_URI);
+    if (img.src !== MOCHI_BTN_URI) img.src = MOCHI_BTN_URI;
   }
   if (btn) {
-    if (tteok) {
-      btn.setAttribute('title', '새해 떡국 (체력 회복)');
-      btn.setAttribute('aria-label', '새해 떡국 (체력 회복)');
-    } else {
-      if (btn.removeAttribute) btn.removeAttribute('title');
-      btn.setAttribute('aria-label', '체력 물약 사용');
-    }
+    btn.setAttribute('title', '한정선 과일모찌 (체력 회복)');
+    btn.setAttribute('aria-label', '한정선 과일모찌 사용');
   }
-  return tteok;
+  return true;
 }
+mochiArtLoad('drop'); mochiArtLoad('btn');
 
 /* =========================================================================
    35.3차: 회피 버튼 전용 아이콘 스킨 (추가 파일 0개 — 128×128 WebP 2종을 data URI 로 인라인)
@@ -26399,7 +26475,7 @@ function initUI() {
   }
   if (ld.source === 'default') { save.createdAt = Date.now(); persistSave(); }
   loadAssets();
-  applyTteokgukSeasonIcon();   // 34.3차: 신년 떡국 버튼 — KST 2027-01-01~01-03 만 떡국 아이콘(그 외엔 기존 icon_potion.png)
+  applyMochiPotionIcon();   // 53차: 물약 버튼 아이콘 → 한정선 과일모찌 v4 (34.3차 떡국 한정 아이콘보다 우선 · applyTteokgukSeasonIcon 은 호환용 래퍼)
   applyDodgeSkin();   // 35.3차: 회피 버튼 전용 아이콘 — ?d=2 비밀 스킨(기기 로컬) · 기본 스킨
   if (HERO_SPRITE_VER) {   // 31.1차: 타이틀 4직업 카드 이미지도 같은 ?v=311 로 캐시 무효화
     const him = document.querySelectorAll('#heroGrid .hstage img');
@@ -31870,6 +31946,14 @@ Object.assign(API, {
 Object.assign(API, {
   isTteokgukSeason: isTteokgukSeason, potionIconSrcFor: potionIconSrcFor, applyTteokgukSeasonIcon: applyTteokgukSeasonIcon,
   TTEOCKGUK_ICON_URI: TTEOCKGUK_ICON_URI, POTION_ICON_SRC_DEFAULT: POTION_ICON_SRC_DEFAULT,
+});
+/* PATCH 53 API: 🍡 한정선 과일모찌 인라인 WebP(드롭·버튼) + 🗼 오만의 탑 3분 결전 */
+Object.assign(API, {
+  MOCHI_DROP_URI: MOCHI_DROP_URI, MOCHI_BTN_URI: MOCHI_BTN_URI, MOCHI_ART: MOCHI_ART, MOCHI_DROP_PX: MOCHI_DROP_PX, MOCHI_BTN_PX: MOCHI_BTN_PX,
+  mochiArtLoad: mochiArtLoad, mochiArtOk: mochiArtOk, mochiArtOf: mochiArtOf, mochiArtState: mochiArtState, applyMochiPotionIcon: applyMochiPotionIcon,
+  drawGroundMeringue: drawGroundMeringue,
+  TOWER_CLEAR_TIME: TOWER_CLEAR_TIME, TOWER_TIME_K: TOWER_TIME_K, TOWER_TEMPO_K: TOWER_TEMPO_K,
+  isTowerRun: isTowerRun, clearTimeOf: clearTimeOf, mapTimeK: mapTimeK, bossTimeAt: bossTimeAt, swarmTimeAtFor: swarmTimeAtFor,
 });
 /* 35.3차 API: 회피 버튼 전용 아이콘 스킨 */
 Object.assign(API, {
