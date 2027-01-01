@@ -30655,6 +30655,7 @@ const GF = {
   drag: null, dial: null, keys: [], keyBound: false, _hud: {}
 };
 function gfIsTest() { try { return sbGateOn(); } catch (e) { return false; } }
+function gfIsOpen() { return true; }   // 62차: 💜 땅따먹기 《봉인 해금》 실서버 정식 오픈 — 실서버·?test=1 모두 플레이 가능 (🏟️ 콜로세움 티저는 colIsTest 그대로)
 function gfStageOf(i) { return GF_STAGES[Math.max(0, Math.min(GF_STAGES.length - 1, i | 0))]; }
 function gfUnlocked(i) { i = i | 0; return i === 0 || !!GF.cleared[i - 1]; }
 function gfRng() { GF.rngSeed = (GF.rngSeed * 1664525 + 1013904223) >>> 0; return GF.rngSeed / 4294967296; }
@@ -30790,7 +30791,7 @@ function gfBgmAllowed() {
   return true;
 }
 function gfBgmStart() {
-  if (!gfIsTest()) return false;
+  if (!gfIsOpen()) return false;
   if (!gfBgmAllowed()) { GF.bgmStarted = false; return false; }
   const el = gfBgmEl(); if (!el) return false;
   /* 기존 게임 BGM(또는 자장가 합성) 잠시 정지 — 겹침 0 */
@@ -30867,6 +30868,7 @@ function gfResetGrid() {
   GF.px = 1; GF.py = 0; GF.safeX = 1; GF.safeY = 0;
   GF.dirX = 0; GF.dirY = 0; GF.moveAcc = 0; GF.faceAng = 0;
   gfSyncMask(); gfCountPct();
+  gfSnapToBorder();   // 62차: 스테이지 초기화 직후 비-경계 칸이면 가장 가까운 경계선으로 자동 스냅 (안전장치)
 }
 function gfSyncMask() {
   if (!GF.maskCtx || !GF.maskData || !GF.grid) return;
@@ -30962,7 +30964,7 @@ function gfSyncDom() {
 
 /* ─────────── 시작 · 스킬 · 피격 · 클리어 ─────────── */
 function gfStartStage(i) {
-  if (!gfIsTest()) return false;
+  if (!gfIsOpen()) return false;
   i = Math.max(0, Math.min(GF_STAGES.length - 1, i | 0));
   if (!gfUnlocked(i)) return false;
   gfStop();
@@ -31015,18 +31017,51 @@ function gfSetDir(dx, dy, src) {
   gfBgmKick();
   return true;
 }
+/* 62차: 경계선(테두리) 레일 — 봉인(v===1) 칸 중 열린 공간(v===0)과 8방향으로 맞닿은 '빛나는 경계선' 칸만 이동 허용 */
+function gfIsBorderCell(x, y) {
+  const W = GF.W, H = GF.H, g = GF.grid;
+  if (x < 0 || x >= W || y < 0 || y >= H) return false;
+  if (g[y * W + x] !== 1) return false;
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue;
+      const nx = x + dx, ny = y + dy;
+      if (nx >= 0 && nx < W && ny >= 0 && ny < H && g[ny * W + nx] === 0) return true;
+    }
+  }
+  return false;
+}
+/* 62차: 안전장치 — 혹시 v===1 내부(비-경계)에 놓이면 가장 가까운 경계 칸으로 자동 스냅 (갇힘 0%) */
+function gfSnapToBorder() {
+  const g = GF.grid; if (!g) return false;
+  if (gfIsBorderCell(GF.px, GF.py)) return false;
+  const W = GF.W, H = GF.H;
+  let best = -1, bd = 1e18;
+  for (let i = 0; i < GF.N; i++) {
+    if (g[i] !== 1) continue;
+    const x = i % W, y = (i - x) / W;
+    if (!gfIsBorderCell(x, y)) continue;
+    const ddx = x - GF.px, ddy = y - GF.py;
+    const d = ddx * ddx + ddy * ddy;
+    if (d < bd) { bd = d; best = i; }
+  }
+  if (best < 0) return false;
+  GF.px = best % W; GF.py = (best - GF.px) / W; GF.safeX = GF.px; GF.safeY = GF.py;
+  return true;
+}
 /* 한 칸 이동 (stepMs 마다 gfTick 이 호출 · 경량 검증에서도 직접 호출) */
 function gfStepOnce() {
   if (GF.state !== 'playing') return false;
   const dx = GF.dirX, dy = GF.dirY;
   if (!dx && !dy) return false;
+  if (!GF.drawing) gfSnapToBorder();   // 62차: 비-경계 칸에 있으면 가장 가까운 경계선으로 자동 스냅 (갇힘 0%)
   const W = GF.W, H = GF.H, g = GF.grid;
   const nx = GF.px + dx, ny = GF.py + dy;
   if (nx < 0 || nx >= W || ny < 0 || ny >= H) return false;
   const idx = ny * W + nx;
   const v = g[idx];
   if (!GF.drawing) {
-    if (v === 1) { GF.px = nx; GF.py = ny; GF.safeX = nx; GF.safeY = ny; GF.idleT = 0; return true; }
+    if (v === 1 && gfIsBorderCell(nx, ny)) { GF.px = nx; GF.py = ny; GF.safeX = nx; GF.safeY = ny; GF.idleT = 0; return true; }
     if (v === 0) {
       GF.px = nx; GF.py = ny; GF.drawing = true; GF.trail = [idx]; g[idx] = 2;
       GF.idleT = 0; GF.fuseOn = false; GF.fusePos = 0; GF.fuseTickAcc = 0;
@@ -31115,6 +31150,7 @@ function gfCompleteCut() {
   }
   GF.captures++;
   GF.pct = cap / N * 100;
+  gfSnapToBorder();   // 62차: 절단 완료 직후 비-경계(v===1 내부)에 놓이면 가장 가까운 빛나는 경계선으로 자동 스냅
   GF.safeX = GF.px; GF.safeY = GF.py;
   const cutPct = Math.max(0, GF.pct - prevPct);
   GF.lastCutPct = cutPct;
@@ -31720,7 +31756,7 @@ function gfDraw() {
 }
 function gfFrame(ts) {
   GF.rafId = 0;
-  if (!marketOpen || prSubMode !== 'gf' || !gfIsTest()) return;
+  if (!marketOpen || prSubMode !== 'gf' || !gfIsOpen()) return;
   if (!(GF.state === 'playing' || GF.state === 'clear' || GF.state === 'cleared')) return;
   const now = (typeof ts === 'number' && ts > 0) ? ts : ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now());
   let dt = GF.lastTs ? (now - GF.lastTs) / 1000 : 0.016;
@@ -31866,7 +31902,7 @@ function gfBindInput(cv) {
 }
 function gfAfterRender() {
   if (!marketOpen || prSubMode !== 'gf') return;
-  if (!gfIsTest()) return;   // 실서버는 티저만 — 캔버스·스킬·BGM 미노출
+  if (!gfIsOpen()) return;   // 62차: 땅따먹기 정식 오픈 — 실서버에서도 캔버스·스킬·BGM 노출
   if (!GF.grid) { if (!GF.enemies) GF.enemies = []; if (!GF.chasers) GF.chasers = []; gfResetGrid(); }
   if (GF.imgStage !== GF.stageIdx || !GF.img) gfLoadStageImg(GF.stageIdx);
   const cv = document.getElementById('gfCanvas');
@@ -31891,7 +31927,7 @@ function gfTeaserHtml() {
     '</div></div>';
 }
 function gfForgeHtml() {
-  if (!gfIsTest()) return gfTeaserHtml();
+  if (!gfIsOpen()) return gfTeaserHtml();
   if (!GF.grid) { if (!GF.enemies) GF.enemies = []; if (!GF.chasers) GF.chasers = []; gfResetGrid(); }
   if (GF.stageIdx < 0 || GF.stageIdx >= GF_STAGES.length) GF.stageIdx = 0;
   const st = GF_STAGES[GF.stageIdx];
@@ -31899,7 +31935,7 @@ function gfForgeHtml() {
   const tgt = GF.targetPct || st.targetPct || GF_CFG.targetPct;
   const shownTime = (state === 'idle') ? gfFmtSec(st.timerSec != null ? st.timerSec : 90) : gfTimeText();
   const barW = Math.max(0, Math.min(100, GF.pct / tgt * 100)).toFixed(1);
-  let h = '<div class="gf-wrap" id="gfWrap" data-mode="test" data-state="' + state + '">';
+  let h = '<div class="gf-wrap" id="gfWrap" data-mode="' + (gfIsTest() ? 'test' : 'open') + '" data-state="' + state + '">';
   /* 상단 홀로그램 HUD */
   h += '<div class="gf-hud" id="gfHud">' +
     '<div class="gf-hud-r1">' +
@@ -31966,7 +32002,7 @@ function gfGetState() {
   const el = (typeof document !== 'undefined') ? document.getElementById('gfBgm') : null;
   const a = GF.bgmEl || el;
   return {
-    mode: gfIsTest() ? 'test' : 'locked', stageIdx: GF.stageIdx, state: GF.state, pct: +GF.pct.toFixed(2), targetPct: GF.targetPct,
+    mode: gfIsOpen() ? (gfIsTest() ? 'test' : 'open') : 'locked', stageIdx: GF.stageIdx, state: GF.state, pct: +GF.pct.toFixed(2), targetPct: GF.targetPct,
     lives: GF.lives, shields: GF.lives, drawing: !!GF.drawing, trailLen: GF.trail.length, px: GF.px, py: GF.py, dirX: GF.dirX, dirY: GF.dirY, faceAng: +(GF.faceAng || 0).toFixed(3),
     enemies: GF.enemies.map(function (e) { return { x: +e.x.toFixed(2), y: +e.y.toFixed(2), vx: +e.vx.toFixed(2), vy: +e.vy.toFixed(2) }; }),
     chasers: GF.chasers.map(function (c) { return { x: +c.x.toFixed(2), y: +c.y.toFixed(2), cx: c.cx, cy: c.cy, tx: c.tx, ty: c.ty, spd: c.spd }; }),
@@ -35260,7 +35296,8 @@ Object.assign(API, {
 });
 /* PATCH 56 API: 💜 땅따먹기 《봉인 해금》 보라빛 EMP 브리치 완성형 (?test=1 전용) · 🌀 균열 보스 컷인/배너 칭호(55차) */
 Object.assign(API, {
-  GF: GF, GF_STAGES: GF_STAGES, GF_CFG: GF_CFG, GF_VIS: GF_VIS, GfSfx: GfSfx, gfIsTest: gfIsTest, gfUnlocked: gfUnlocked, gfStartStage: gfStartStage, gfStop: gfStop,
+  GF: GF, GF_STAGES: GF_STAGES, GF_CFG: GF_CFG, GF_VIS: GF_VIS, GfSfx: GfSfx, gfIsTest: gfIsTest, gfIsOpen: gfIsOpen, gfUnlocked: gfUnlocked, gfStartStage: gfStartStage, gfStop: gfStop,
+  gfIsBorderCell: gfIsBorderCell, gfSnapToBorder: gfSnapToBorder, gfCompleteCut: gfCompleteCut,   // 62차 API: 경계선 레일 잠금 검증용
   gfSetDir: gfSetDir, gfStepOnce: gfStepOnce, gfTick: gfTick, gfGetState: gfGetState, gfForgeHtml: gfForgeHtml, gfOnAction: gfOnAction, gfAfterRender: gfAfterRender, gfDraw: gfDraw,
   gfDragMove: gfDragMove, gfDragEnd: gfDragEnd, gfDialApply: gfDialApply, gfDialEnd: gfDialEnd,   // 58차 API: 컨트롤 검증용
   gfBoost: gfBoost, gfEmp: gfEmp, gfToggleMute: gfToggleMute, gfBgmStart: gfBgmStart, gfBgmStop: gfBgmStop, gfBgmAllowed: gfBgmAllowed,
