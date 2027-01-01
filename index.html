@@ -3185,12 +3185,12 @@ function arrowCount(lv) { return 2 + Math.floor((lv - 1) / 2); }
 function arrowMul(lv) { return 0.95 + 0.07 * (lv - 1); }
 function fireballCount(lv) { return lv >= 4 ? 2 : 1; }
 function fireballMul(lv) { return 1.1 + 0.2 * (lv - 1); }
-function lightningMul(lv) { return 1.4 + 0.25 * (lv - 1); }
+function lightningMul(lv) { return 1.05 + 0.15 * (lv - 1); }   // 69차: Lv.5 2.40 → 1.65 (오버밸런스 정규화)
 function lightningCount(lv) { return 1 + (lv - 1); }
 function shieldCount(lv) { return 1 + Math.floor(lv / 2); }
 function shieldMul(lv) { return 0.8 + 0.12 * (lv - 1); }
 function fireballCd(lv) { return Math.max(1.4, 2.4 - 0.08 * (lv - 1)); }
-function lightningCd(lv) { return Math.max(1.6, 3.0 - 0.12 * (lv - 1)); }
+function lightningCd(lv) { return Math.max(2.4, 3.4 - 0.25 * (lv - 1)); }   // 69차: 3.0→1.6초 → 3.4→2.4초
 /* 2단계 직업: 마법사(파이어볼 → 메테오) · 네크로맨서(해골 병사 → 본 스피릿 군단) */
 function mageBoltMul(lv) { return 1.25 + 0.26 * (lv - 1); }
 function mageBoltCd(lv) { return Math.max(0.72, 0.95 - 0.04 * (lv - 1)); }
@@ -3296,8 +3296,8 @@ const DISINT_VIS_SLIM = 0.55;                                                   
 const DISINT_VIS_ALPHA = 0.55;                                                       // 32.1차: 순백 코어·아우라·나선 알파 ×0.55 (밤에도 눈 편한 은은·고급스러운 광선)
 const DISINT_CIRCLE_SCALE = 0.62;                                                    // 32.1차: 시전 마법진(6각 별 회전 링) 추가 축소 — 영웅 발밑(스프라이트 뒤) 레이어로 이동
 const CRATER_VIS_SCALE = 0.55;                                                       // 32.1차: 메테오 용암 크레이터 렌더 지름/반경 ×0.55 축소(화면 70% 덮던 문제 해결)
-function hellfireNovaCd(lv) { return Math.max(3.0, 4.4 - 0.3 * (lv - 1)); }
-function hellfireNovaMul(lv) { return [0.95, 1.36, 1.75, 2.13, 2.51][Math.max(0, Math.min(4, lv - 1))]; }   // 34차: 4~8발 굵직하게 — 발당 비례 상향 (총 DPS 유지)
+function hellfireNovaCd(lv) { return Math.max(3.4, 4.6 - 0.3 * (lv - 1)); }   // 69차: Lv.5 3.2 → 3.4초
+function hellfireNovaMul(lv) { return [0.95, 1.25, 1.50, 1.75, 1.95][Math.max(0, Math.min(4, lv - 1))]; }   // 69차: Lv.5 2.51 → 1.95 (8발 × 195% / 3.4초 ≈ 459%/s)
 function hellfireNovaCount(lv) { return [4, 5, 6, 7, 8][Math.max(0, Math.min(4, lv - 1))]; }   // 34차: 4·5·6·7·8발 (기존 4~12발)
 function immuneToHarmCd(lv) { return Math.max(12.8, 16.0 - 0.8 * (lv - 1)); }
 function immuneToHarmDur(lv) { return 3.0 + 0.4 * (lv - 1); }
@@ -3362,7 +3362,7 @@ const UPGRADES = {
   },
   evo_arrowrain: {
     id: 'evo_arrowrain', name: '은빛 화살비', kind: 'evo', hero: 'elf', maxLv: 1, glyph: '🌧️', color: '#9db8aa',
-    desc() { return '하늘에서 수직 강철 화살비가 쏟아지는 광역 룬 마법진(반경 134) · 공격력 115% + 8 · 둔화 35% 장판 1.6초'; },
+    desc() { return '하늘에서 수직 강철 화살비가 쏟아지는 광역 룬 마법진(반경 134) · 공격력 72% + 6 · 둔화 35% 장판 1.6초'; },
   },
   hero_mage: {
     id: 'hero_mage', name: '파이어볼', kind: 'hero', hero: 'mage', maxLv: 5, glyph: '🔥', color: '#ff9a3c',
@@ -11887,16 +11887,16 @@ function updateHeroSkill(run, dt) {
     p.aim = ang; p.facing = Math.cos(ang) < 0 ? -1 : 1;
     if (isEvo) {
       // 49차: 은빛 화살비 — 가장 가까운 적(없으면 전방 110px) 중심 룬 마법진 → 수직 강철 화살비 4틱 AoE + 둔화 35%(slowF 0.35) 1.6초
-      //       피해 계수는 기존과 동일(공격력 115% + 8) · 4틱 합계 = 기존 5발 중 4발 적중과 같은 총 피해(약화/과잉폭주 방지)
+      // 69차: 압도적 오버밸런스(기본 쿨 0.53초 · ~870%/s) 정규화 — 틱당 (공격력 72% + 6) × 4틱 = 288%/시전 · 재사용 1.35/atkSpeed(기본 1.08초 ≈ 지속 1.06초)
       const tx = near ? near.x : p.x + Math.cos(ang) * 110;
       const ty = near ? near.y : p.y + Math.sin(ang) * 110;
-      const dmg = (p.atk * 1.15 + 8) * hgm;
+      const dmg = (p.atk * 0.72 + 6) * hgm;
       for (let k = 0; k < EVO_RAIN.ticks; k++) {
         run.scheduled.push({ at: run.time + EVO_RAIN.first + k * EVO_RAIN.step, kind: 'p10sagerain', x: tx, y: ty, r: EVO_RAIN.rad, dmg: dmg, slowF: EVO_RAIN.slowF, slowT: EVO_RAIN.slowT });
       }
       run.fx.push({ type: 'arrowrain', p10: 1, style: 'sage', x: tx, y: ty, r: EVO_RAIN.rad, n: EVO_RAIN.arrows, t: 0, dur: EVO_RAIN.dur, color: '#c8dad0', seed: hash01(tx * 0.013 + ty * 0.017 + run.time) * 5 });
       sfx('skArrow');   // 49차: 은빛 화살비 — 강철 화살이 빗발치는 활시위
-      p.heroCd = 0.66 / p.atkSpeed * p.cdrMul;
+      p.heroCd = 1.35 / p.atkSpeed * p.cdrMul;   // 69차: 0.66 → 1.35 (기본 0.53초 → 1.08초 · 지속 1.06초와 1:1)
     } else {
       const cnt = arrowCount(lv);
       for (let i = 0; i < cnt; i++) {
@@ -14611,8 +14611,8 @@ const PASSIVE_SLOT_CAP = 4;    // 27.2차: 패시브 4칸 — 가득 차면 보�
 
 /* ---------- 10차 신규 액티브 수치 공식 (13차: Lv.1→Lv.5 단계 성장 개편) ---------- */
 /* ⚔️ 기사 신규 6 */
-function swordRainCd(lv) { return Math.max(2.4, 3.6 - 0.22 * (lv - 1)); }
-function swordRainMul(lv) { return [1.25, 3.00, 2.62, 4.00, 4.50][Math.max(0, Math.min(4, lv - 1))]; }   // 34차: 1·1·2·2·3자루 — 1자루 피해 비례 상향 (총 DPS 유지)
+function swordRainCd(lv) { return Math.max(3.0, 4.0 - 0.25 * (lv - 1)); }   // 69차: 3.6→2.4초 → 4.0→3.0초
+function swordRainMul(lv) { return [1.25, 2.10, 2.10, 2.75, 3.10][Math.max(0, Math.min(4, lv - 1))]; }   // 69차: Lv.5 4.50 → 3.10 (3자루 × 310% / 3.0초 ≈ 310%/s)
 function swordRainCount(lv) { return [1, 1, 2, 2, 3][Math.max(0, Math.min(4, lv - 1))]; }   // 34차: 1·1·2·2·3자루 (기존 1·2·3·4·6자루)
 function swordRainRad(lv) { return 50 + 4 * lv; }                       // 54 → 70
 function swordRainEcho(lv) { return lv >= 5 ? 0.5 : 0; }               // Lv.5: 대검 착탄 충격파 (50%)
@@ -14622,7 +14622,7 @@ function battleCryAmp(lv) { return 0.15 + 0.05 * ((lv || 1) - 1); }     // 받�
 function battleCryRad(lv) { return 165 + 6 * lv; }
 function battleCryMul(lv) { return 0.80 + 0.20 * (lv - 1); }
 function holyCrossCd(lv) { return Math.max(2.3, 2.8 - 0.125 * (lv - 1)); }   // 2.8 → 2.3초
-function holyCrossMul(lv) { return 1.15 + 0.10 * (lv - 1); }
+function holyCrossMul(lv) { return 1.35 + 0.15 * (lv - 1); }   // 69차: 최하위권 보강 (Lv.5 155% → 195%)
 function holyCrossCount(lv) { return lv >= 3 ? 3 : 1; }                 // Lv.3+: 양옆 보조 십자가 2발
 function holyCrossSideMul() { return 0.5; }
 function holyCrossEcho(lv) { return lv >= 5 ? 0.4 : 0; }                // Lv.5: 후속 거대 십자가 (40%)
@@ -14735,7 +14735,7 @@ function hydraSpawnSpots(run, cnt, minGap) {
 }
 function arcaneMissileCd(lv) { return Math.max(1.8, 2.4 - 0.15 * (lv - 1)); }   // 2.4 → 1.8초
 function arcaneMissileCount(lv) { return [3, 3, 4, 5, 6][Math.max(0, Math.min(4, lv - 1))]; }   // 3·3·4·5·6발
-function arcaneMissileMul(lv) { return 0.24 + 0.02 * (lv - 1); }
+function arcaneMissileMul(lv) { return 0.34 + 0.05 * (lv - 1); }   // 69차: 최하위권 보강 (Lv.5 32% → 54% · 6발 × 54% / 1.8초 = 180%/s)
 function frostNovaCd(lv) { return Math.max(2.4, 3.6 - 0.2 * (lv - 1)); }
 function frostNovaMul(lv) { return (0.95 + 0.22 * (lv - 1)) * (lv >= 5 ? 1.5 : 1); }   // 34차: Lv.5 2차 냉기 파동(50%) → 단일 묵직 폭발 +50% 통합
 function frostNovaRad(lv) { return 130 + 8 * lv; }
@@ -14864,7 +14864,7 @@ function soulHarvestMul(lv) { return 0.70 + 0.10 * (lv - 1); }
 function soulHarvestRad(lv) { return 170 + 8 * lv; }
 function soulHarvestCount(lv) { return [3, 4, 5, 6, 7][Math.max(0, Math.min(4, lv - 1))]; }   // 3 → 7명
 function deathCoilCd(lv) { return Math.max(1.8, 2.4 - 0.15 * (lv - 1)); }
-function deathCoilMul(lv) { return 0.92 + 0.16 * (lv - 1); }
+function deathCoilMul(lv) { return 1.05 + 0.20 * (lv - 1); }   // 69차: 최하위권 보강 (Lv.5 156% → 185% · 왕복 2타 = 206%/s)
 function curseAmplifyCd(lv) { return Math.max(4.9, 6.5 - 0.4 * (lv - 1)); }
 function curseAmplifyDur(lv) { return 4.0 + 0.4 * (lv - 1); }
 function curseAmplifyAmp(lv) { return 0.20 + 0.05 * ((lv || 1) - 1); }   // 받는 피해 +20 → 40%
@@ -14945,7 +14945,7 @@ const FUSIONS = [
   { id: 'f_volcano', hero: 'knight', a: 'earthquake', b: 'flameWave', name: '용암 대지 붕괴', glyph: '🌋', color: '#ff8a3c', cd: 4.4,
     desc: '불꽃 균열 연속 지진 + 용암 대지 + 넓은 화염 검기 파동' },
   /* 🏹 요정 3 */
-  { id: 'f_heavenRain', hero: 'elf', a: 'tripleArrow', b: 'guidedArrow', name: '천벌의 화살비', glyph: '🌠', color: '#b6ffb0', cd: 2.5,
+  { id: 'f_heavenRain', hero: 'elf', a: 'tripleArrow', b: 'guidedArrow', name: '천벌의 화살비', glyph: '🌠', color: '#b6ffb0', cd: 3.4,
     desc: '전방위 유도 화살 연사 + 고속 관통 화살 폭격' },
   { id: 'f_venomStorm', hero: 'elf', a: 'poisonArrow', b: 'arrowRain', name: '맹독의 화살 폭풍', glyph: '☠', color: '#7dff5a', cd: 3.5,
     desc: '독 구름이 쏟아지는 화살 폭풍 + 맹독 안개 장판' },
@@ -16319,13 +16319,14 @@ function castFusionSkill(run, f, gAB) {
       const ang = Math.atan2(near.y - p.y, near.x - p.x);
       p.aim = ang; p.facing = Math.cos(ang) < 0 ? -1 : 1;
       // 19차: 관통 화살 4→7 · 유도 화살 4→7 · 크기/궤적 ×1.30
+      // 69차: 쿨 2.5→3.4(FUSION_P19 ×0.82 → 기본 2.79초 · 49차 공통 ×1.4286 포함 3.98초) · 발당 관통 85%→60% / 유도 110%→78% (14발 수량 보존)
       for (let i = 0; i < 7; i++) {
         const a = ang + (i - 3) * 0.11;
-        run.pProj.push({ type: 'arrow', x: p.x + Math.cos(a) * 16, y: p.y + Math.sin(a) * 16, vx: Math.cos(a) * 680, vy: Math.sin(a) * 680, r: 8 * sz, dmg: (base * 0.85 + 4) * gAB * fm, pierce: 4, life: 1.05, hit: new Set(), slow: null, color: '#b6ffb0', ang: a, big: true });
+        run.pProj.push({ type: 'arrow', x: p.x + Math.cos(a) * 16, y: p.y + Math.sin(a) * 16, vx: Math.cos(a) * 680, vy: Math.sin(a) * 680, r: 8 * sz, dmg: (base * 0.60 + 4) * gAB * fm, pierce: 4, life: 1.05, hit: new Set(), slow: null, color: '#b6ffb0', ang: a, big: true });
       }
       for (let i = 0; i < 7; i++) {
         const a = ang + (i - 3) * 0.5;
-        run.pProj.push({ type: 'guided', x: p.x + Math.cos(a) * 18, y: p.y + Math.sin(a) * 18, vx: Math.cos(a) * 470, vy: Math.sin(a) * 470, r: 9 * sz, dmg: (base * 1.1 + 6) * gAB * fm, pierce: 2, life: 2.4, hit: new Set(), color: '#7dffd0', color2: '#ffe27a', ang: a, turn: 8.5 });
+        run.pProj.push({ type: 'guided', x: p.x + Math.cos(a) * 18, y: p.y + Math.sin(a) * 18, vx: Math.cos(a) * 470, vy: Math.sin(a) * 470, r: 9 * sz, dmg: (base * 0.78 + 6) * gAB * fm, pierce: 2, life: 2.4, hit: new Set(), color: '#7dffd0', color2: '#ffe27a', ang: a, turn: 8.5 });
       }
       run.fx.push({ type: 'slash', x: p.x, y: p.y, ang: ang, half: 0.8, r: 130 * sz, t: 0, dur: 0.2, color: '#b6ffb0' });
       sfx('evoArrow'); ok = true;
@@ -35971,6 +35972,17 @@ Object.assign(API, {
   WALK_TILT_BASE: WALK_TILT_BASE, WALK_SQ_X: WALK_SQ_X, WALK_SQ_Y: WALK_SQ_Y, WALK_ST_X: WALK_ST_X, WALK_ST_Y: WALK_ST_Y, WALK_LIFT_BASE: WALK_LIFT_BASE,
   walkPose: walkPose, enemyWalkMotion: enemyWalkMotion, applyWalkTransform: applyWalkTransform, colDrawUnit: colDrawUnit,
 });
+/* PATCH 69 API: ⚖️ 전 직업 스킬 밸런스 정규화 상수 (검증용) */
+Object.assign(API, { BALANCE69: {
+  evoArrowRainCdK: 1.35, evoArrowRainMul: 0.72, evoArrowRainFlat: 6,
+  lightningCdFloor: 2.4, lightningCdBase: 3.4, lightningMulBase: 1.05, lightningMulStep: 0.15,
+  heavenRainCd: 3.4, heavenRainPierceMul: 0.60, heavenRainGuidedMul: 0.78,
+  swordRainMul: [1.25, 2.10, 2.10, 2.75, 3.10], swordRainCdFloor: 3.0,
+  hellfireNovaMul: [0.95, 1.25, 1.50, 1.75, 1.95], hellfireNovaCdFloor: 3.4,
+  arcaneMissileMul: [0.34, 0.39, 0.44, 0.49, 0.54],
+  holyCrossMul: [1.35, 1.50, 1.65, 1.80, 1.95],
+  deathCoilMul: [1.05, 1.25, 1.45, 1.65, 1.85],
+} });
 if (typeof window !== 'undefined') window.__CH = API;
 
 if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
