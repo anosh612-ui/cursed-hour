@@ -2104,6 +2104,49 @@ button{font-family:inherit;color:inherit}
 .smug-buy:disabled,.smug-buy.off{opacity:.42;filter:grayscale(.5);cursor:default}
 .smug-last{flex:0 0 auto;padding:8px 10px;border-radius:11px;border:1px solid var(--lc,rgba(230,194,122,.5));background:rgba(14,11,6,.9);color:var(--lc,#ffe2a0);font-size:11.5px;font-weight:800;line-height:1.4;word-break:keep-all}
 .smug-last.warn{border-color:rgba(160,70,60,.55);color:#ffb0a4}
+/* ================= 48차: 인게임 실시간 재화 HUD · 판 종료 정산 팝업 ================= */
+#resHud{position:absolute;left:calc(var(--safe-l) + var(--hud-pad));bottom:calc(var(--safe-b) + var(--hud-pad));z-index:8;
+  display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:9px;border:1px solid rgba(85,120,102,.44);background:rgba(4,10,8,.62);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);pointer-events:none;white-space:nowrap;overflow:hidden;
+  max-width:calc(100vw - var(--safe-l) - var(--safe-r) - var(--hud-pad)*2 - var(--dodge) - var(--dodge-right) - 10px)}
+#resHud .rh-chip{display:inline-flex;align-items:center;gap:2px;min-width:0;flex:0 1 auto;font:800 11px/1 var(--font-num);letter-spacing:.01em}
+#resHud .rh-chip i{flex:0 0 auto;font-style:normal;font-size:11px;line-height:1;opacity:.95}
+#resHud .rh-chip b{font-weight:800;overflow:hidden;text-overflow:ellipsis}
+#resHud .rh-chip[data-k="gold"]{color:#ffe6a8}
+#resHud .rh-chip[data-k="normal"]{color:#9ecbff}
+#resHud .rh-chip[data-k="blessed"]{color:#ffd76a}
+#resHud .rh-chip[data-k="dust"]{color:#c4b5fd}
+#resHud .rh-chip[data-k="shards"]{color:#7fe6d8}
+#resHud .rh-chip.zero{opacity:.42;filter:saturate(.35)}
+@media (max-width:360px){ #resHud{gap:4px;padding:2px 6px} #resHud .rh-chip{font-size:10px;gap:1px} #resHud .rh-chip i{font-size:10px} }
+#summaryScreen{background:rgba(3,7,5,.9);z-index:28}
+.sum-panel{max-width:400px;max-height:100%;gap:8px;padding:14px 12px 12px}
+.sum-curr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.sum-ss{min-width:0;padding:5px 7px 4px;border-radius:10px;border:1px solid rgba(85,120,102,.42);background:rgba(0,0,0,.3)}
+.sum-ss span{display:block;font-size:9.5px;line-height:1.2;color:var(--dim);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sum-ss b{display:block;margin-top:1px;font:700 16px/1.15 var(--font-num);color:var(--gold);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sum-ss.zero b{color:#7f9386}
+.sum-ss.gold{border-color:rgba(230,194,122,.5);background:rgba(44,32,12,.4)}
+.sum-ss.gold b{color:#ffe6a8}
+.sum-sec{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;font-weight:900;color:#ffe2a0;letter-spacing:.03em;margin:0}
+.sum-sec small{font:800 10px/1 var(--font-num);color:#9db3a2;letter-spacing:.01em}
+.sum-grade{display:flex;flex-wrap:wrap;gap:4px}
+.sum-gchip{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:999px;border:1px solid currentColor;background:rgba(0,0,0,.28);font-size:9.5px;font-weight:900;line-height:1.5;white-space:nowrap}
+.sum-gchip b{font:800 10.5px/1 var(--font-num);margin-left:1px}
+.sum-list{display:flex;flex-direction:column;gap:3px;max-height:min(32vh,210px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px;overscroll-behavior:contain}
+.sum-it{display:flex;align-items:center;gap:6px;min-width:0;padding:3px 7px;border-radius:8px;border:1px solid rgba(85,120,102,.35);border-left:3px solid var(--gc,#5a7a6a);background:rgba(0,0,0,.24)}
+.sum-it .sum-gb{flex:0 0 auto;width:26px;font-size:9.5px;font-weight:900;letter-spacing:-.01em;white-space:nowrap}
+.sum-it .sum-sl{flex:0 0 auto;font-size:10px;color:#9db3a2}
+.sum-it .sum-nm{flex:1 1 auto;min-width:0;font-size:11px;font-weight:800;color:#eef2e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sum-it .sum-tag{flex:0 0 auto;font-size:8.5px;font-weight:800;color:#b9a37a;border:1px solid rgba(160,140,100,.4);border-radius:5px;padding:0 4px;line-height:1.5}
+.sum-it.dis{opacity:.62}
+.sum-empty{padding:8px 0;text-align:center;font-size:10.5px;color:#8aa295}
+.sum-more{padding:2px 0;text-align:center;font-size:10px;color:#9db3a2}
+.sum-pets{display:flex;flex-wrap:wrap;gap:4px}
+.sum-pet{padding:2px 7px;border-radius:999px;border:1px solid currentColor;background:rgba(0,0,0,.3);font-size:10px;font-weight:800;white-space:nowrap}
+.sum-note{margin:0;text-align:center;font-size:10px;line-height:1.4;color:#93a899;word-break:keep-all}
+.sum-note:empty{display:none}
+.sum-ok{min-height:46px}
 </style>
 </head>
 <body>
@@ -2165,6 +2208,14 @@ button{font-family:inherit;color:inherit}
       <em id="dodgeNum"></em>
     </button>
     <button id="hudSleepBtn" class="hbtn" type="button" aria-label="절전 자동사냥">🌙</button>
+    <!-- PATCH 48: 인게임 실시간 재화 HUD — 이번 판 획득 재화 1줄 반투명 칩 (pointer-events: none) -->
+    <div id="resHud" aria-label="이번 판 획득 재화">
+      <span class="rh-chip zero" data-k="gold"><i>🪙</i><b id="rhGold">0</b></span>
+      <span class="rh-chip zero" data-k="normal"><i>📜</i><b id="rhNormal">0</b></span>
+      <span class="rh-chip zero" data-k="blessed"><i>✨</i><b id="rhBlessed">0</b></span>
+      <span class="rh-chip zero" data-k="dust"><i>🔮</i><b id="rhDust">0</b></span>
+      <span class="rh-chip zero" data-k="shards"><i>💎</i><b id="rhShards">0</b></span>
+    </div>
   </div>
 
   <!-- 27차: 전 서버 실시간 알림 띠 (리니지 감성 상단 티커) -->
@@ -2325,6 +2376,30 @@ button{font-family:inherit;color:inherit}
         <button class="pbtn primary" id="retryBtn" type="button">다시 도전</button>
         <button class="pbtn" id="deadHomeBtn" type="button">마을로</button>
       </div>
+    </div>
+  </section>
+
+  <!-- PATCH 48: 판 종료 정산 팝업 — 메인 복귀 직전 이번 판 획득 재화·장비·마법인형 1회 요약 -->
+  <section id="summaryScreen" class="screen hidden" aria-live="polite">
+    <div class="panel sum-panel">
+      <h2 class="ptitle" id="sumTitle">📦 전리품 정산</h2>
+      <p class="psub" id="sumSub"></p>
+      <div class="sum-curr">
+        <div class="sum-ss gold" id="sumSsGold"><span>🪙 골드</span><b id="sumGold">0</b></div>
+        <div class="sum-ss" id="sumSsNormal"><span>📜 일반 주문서</span><b id="sumNormal">0</b></div>
+        <div class="sum-ss" id="sumSsBlessed"><span>✨ 축복 주문서</span><b id="sumBlessed">0</b></div>
+        <div class="sum-ss" id="sumSsDust"><span>🔮 마력 가루</span><b id="sumDust">0</b></div>
+        <div class="sum-ss" id="sumSsShards"><span>💎 조각</span><b id="sumShards">0</b></div>
+      </div>
+      <div class="sum-sec"><span>획득 장비</span><small id="sumItemCnt">0개</small></div>
+      <div class="sum-grade" id="sumGrade"></div>
+      <div class="sum-list" id="sumItems"></div>
+      <div id="sumPetsWrap" class="hidden">
+        <div class="sum-sec"><span>🐾 획득 마법인형</span><small id="sumPetCnt">0마리</small></div>
+        <div class="sum-pets" id="sumPets"></div>
+      </div>
+      <p class="sum-note" id="sumNote"></p>
+      <button class="pbtn primary sum-ok" id="sumOkBtn" type="button">확인 (메인으로)</button>
     </div>
   </section>
 
@@ -6084,6 +6159,9 @@ function createRun(heroId, opts) {
     burnZones: [], minions: [], minionSpawnCd: 0, bonusMaxHp: 0, necroKills: 0, necroExtraSpawned: 0,
     ground: [], groundUid: 1,
     loot: { items: [], scrolls: { normal: 0, blessed: 0, shards: 0 }, dust: 0, pets: [] },
+    /* PATCH 48: 이번 판 누적 정산 원장(commitLoot 가산) + 바닥 전리품 전량 회수 중복 방지 플래그 */
+    tally: { items: [], byGrade: [0, 0, 0, 0, 0, 0, 0], scrolls: { normal: 0, blessed: 0, shards: 0 }, dust: 0, pets: [], goldExtra: 0 },
+    _allLootCollected: false,
     lootRng: mulberry32((seed ^ 0x5bd1e995) >>> 0),
     weaponRng: mulberry32((seed ^ 0x9e3779b9) >>> 0),   // 9차: 무기 직업 추첨 전용 난수 — lootRng(정예 스폰·드랍·펫 알) 스트림을 건드리지 않는다
     autoDismantle: (save && save.settings && isFiniteNum(save.settings.autoDismantle)) ? save.settings.autoDismantle : -1,
@@ -13148,8 +13226,30 @@ function applyMeringue(run, n, x, y) {
   return { healed: healed, maxHpGain: grew };
 }
 
+/* PATCH 48: 정산 원장 확보 — 이번 판 누적 획득(재화·장비·펫)을 커밋 경계를 넘어 누적한다 */
+function ensureTally(r) {
+  if (!r) return null;
+  if (!r.tally) r.tally = { items: [], byGrade: [0, 0, 0, 0, 0, 0, 0], scrolls: { normal: 0, blessed: 0, shards: 0 }, dust: 0, pets: [], goldExtra: 0 };
+  const t = r.tally;
+  if (!t.items) t.items = [];
+  if (!t.byGrade) t.byGrade = [0, 0, 0, 0, 0, 0, 0];
+  if (!t.scrolls) t.scrolls = { normal: 0, blessed: 0, shards: 0 };
+  if (!t.pets) t.pets = [];
+  if (t.goldExtra == null) t.goldExtra = 0;
+  return t;
+}
+/* PATCH 48: 정산 원장에 획득 장비 1건 기록 (분해된 장비 포함) */
+function tallyRecordItem(run, it, dis) {
+  if (!run || !it) return;
+  const t = ensureTally(run); if (!t) return;
+  const g = clamp(it.grade | 0, 0, 6);
+  t.items.push({ name: itemDisplayName(it), grade: g, slot: it.slot || 'weapon', enh: it.enh | 0, dis: !!dis });
+  t.byGrade[g] = (t.byGrade[g] || 0) + 1;
+}
+
 function collectGround(run, g) {
   const p = run.player;
+  const bulk = !!run._bulkCollect;   // PATCH 48: 종료 시 일괄 회수 중에는 표시 텍스트·효과음·펫 연출 생략
   if (g.kind === 'item') {
     const it = g.item;
     const auto = run.autoDismantle != null ? run.autoDismantle : -1;
@@ -13160,30 +13260,27 @@ function collectGround(run, g) {
       run.goldEarned += gold;
       const dmul = (run.map && run.map.dustMul) || 1;   // 29차: 저주받은 성터 가루/조각 ×5.0
       run.loot.dust += Math.round(d.dust * dmul); run.loot.scrolls.shards += Math.round(d.shards * dmul);
+      tallyRecordItem(run, it, true);   // PATCH 48: 분해된 장비도 획득 목록에 기록
       if (sleepState.active && it.grade > auto) sleepOnItem(it, true);   // 절전 중 가방 가득으로 분해된 장비도 획득으로 집계
-      addText(run, g.x, g.y - 16, '분해 +' + gold + 'G', '#c9b38a', 11, false);
-      sfx('loot');
+      if (!bulk) { addText(run, g.x, g.y - 16, '분해 +' + gold + 'G', '#c9b38a', 11, false); sfx('loot'); }
       return;
     }
     run.loot.items.push(it);
+    tallyRecordItem(run, it, false);   // PATCH 48
     if (sleepState.active) sleepOnItem(it);
     const gr = GRADES[it.grade];
-    addText(run, g.x, g.y - 18, itemDisplayName(it), gr.color, it.grade >= 4 ? 14 : 12, it.grade >= 4);
-    sfx(it.grade >= 4 ? 'ding' : 'loot');
+    if (!bulk) { addText(run, g.x, g.y - 18, itemDisplayName(it), gr.color, it.grade >= 4 ? 14 : 12, it.grade >= 4); sfx(it.grade >= 4 ? 'ding' : 'loot'); }
   } else if (g.kind === 'scroll') {
     run.loot.scrolls.normal += 1;
-    addText(run, g.x, g.y - 18, '강화 주문서 +1', '#9ecbff', 12, false);
-    sfx('loot');
+    if (!bulk) { addText(run, g.x, g.y - 18, '강화 주문서 +1', '#9ecbff', 12, false); sfx('loot'); }
   } else if (g.kind === 'blessed') {
     run.loot.scrolls.blessed += 1;
-    addText(run, g.x, g.y - 18, '축복받은 주문서 +1!', '#ffd76a', 14, true);
-    sfx('bless');
+    if (!bulk) { addText(run, g.x, g.y - 18, '축복받은 주문서 +1!', '#ffd76a', 14, true); sfx('bless'); }
   } else if (g.kind === 'meringue') {
     applyMeringue(run, g.stack || 1, g.x, g.y);
   } else if (g.kind === 'magnet') {
     pullAll(run);
-    addText(run, g.x, g.y - 18, '작은 말굽 자석!', '#ff8a8a', 13, true);
-    sfx('magnet');
+    if (!bulk) { addText(run, g.x, g.y - 18, '작은 말굽 자석!', '#ff8a8a', 13, true); sfx('magnet'); }
   } else if (g.kind === 'petegg') {
     // 16차: 보스 펫 알 — 소환과 같은 확률(45차 리니지 하드: 희귀 82.89 · 영웅 14.5 · 전설 2.5 · 신화 0.1 · 유일 0.01)로 등급을 롤 → 그 등급의 종 중 랜덤
     let sp, grade;
@@ -13193,15 +13290,62 @@ function collectGround(run, g) {
     run.loot.pets.push({ id: sp, grade: grade });
     const gd = PET_GRADES[grade];
     const big = grade >= 3;
-    addText(run, g.x, g.y - 20, '펫 알! [' + gd.name + '] ' + PETS[sp].name + ' · ' + (grade + 1) + '성', gd.color, big ? 18 : (grade === 2 ? 16 : 14), true);
-    addParticlesBurst(run, g.x, g.y, 12, big ? gd.color : '#ffd76a', big ? 220 : 150);
-    if (big) run.fx.push({ type: 'petsummonbeam', x: g.x, y: g.y, r: 130, t: 0, dur: 0.95, color: gd.color, big: true });
-    sfx(grade >= 4 ? 'petUnique' : (grade >= 3 ? 'petMythic' : (grade >= 2 ? 'petLegend' : 'bless')));
-    // 26차: 보스 알에서도 전설/신화/유일 등장 시 #enhFx 전용 번쩍임·빛기둥·번개/무지개 연출 (절전 자동사냥 중에는 방해하지 않음)
-    if (grade >= 2 && typeof showPetSummonDrama === 'function' && !(typeof sleepState !== 'undefined' && sleepState && sleepState.active)) {
-      showPetSummonDrama({ ok: true, pet: { id: sp, grade: grade }, isNew: false });
+    if (!bulk) {
+      addText(run, g.x, g.y - 20, '펫 알! [' + gd.name + '] ' + PETS[sp].name + ' · ' + (grade + 1) + '성', gd.color, big ? 18 : (grade === 2 ? 16 : 14), true);
+      addParticlesBurst(run, g.x, g.y, 12, big ? gd.color : '#ffd76a', big ? 220 : 150);
+      if (big) run.fx.push({ type: 'petsummonbeam', x: g.x, y: g.y, r: 130, t: 0, dur: 0.95, color: gd.color, big: true });
+      sfx(grade >= 4 ? 'petUnique' : (grade >= 3 ? 'petMythic' : (grade >= 2 ? 'petLegend' : 'bless')));
+      // 26차: 보스 알에서도 전설/신화/유일 등장 시 #enhFx 전용 번쩍임·빛기둥·번개/무지개 연출 (절전 자동사냥 중에는 방해하지 않음)
+      if (grade >= 2 && typeof showPetSummonDrama === 'function' && !(typeof sleepState !== 'undefined' && sleepState && sleepState.active)) {
+        showPetSummonDrama({ ok: true, pet: { id: sp, grade: grade }, isNew: false });
+      }
     }
   }
+}
+
+/* =========================================================================
+   PATCH 48: 판 종료 바닥 전리품 100% 자동 회수 · 이번 판 재화 집계
+   · collectAllGroundLoot(run): 남은 코인(run.coins) 전부 goldEarned 에 1회 가산(c.val 그대로 — p.goldMul 재곱셈 0)
+     + 바닥(run.ground)의 장비·주문서·축복·펫알을 collectGround 로 전부 회수(인벤토리/전리품).
+   · _allLootCollected 플래그로 중복 회수 0 — continueRun(무한 모드 재개)에서 해제.
+   ========================================================================= */
+function collectAllGroundLoot(run) {
+  if (!run) return { coins: 0, coinCount: 0, ground: 0, already: true };
+  if (run._allLootCollected) return { coins: 0, coinCount: 0, ground: 0, already: true };
+  run._allLootCollected = true;
+  let coinSum = 0, coinCount = 0;
+  if (run.coins && run.coins.length) {
+    for (let i = 0; i < run.coins.length; i++) {
+      const c = run.coins[i];
+      if (c && c.val > 0) { run.goldEarned += c.val; coinSum += c.val; coinCount++; }   // PATCH 47 규칙 유지: c.val 1회만 적립(재곱셈 0)
+    }
+    run.coins.length = 0;
+  }
+  let groundN = 0;
+  if (run.ground && run.ground.length) {
+    const gs = run.ground.splice(0, run.ground.length);
+    run._bulkCollect = true;
+    try {
+      for (let i = 0; i < gs.length; i++) {
+        try { collectGround(run, gs[i]); groundN++; } catch (eC) {}
+      }
+    } finally { run._bulkCollect = false; }
+  }
+  return { coins: coinSum, coinCount: coinCount, ground: groundN, already: false };
+}
+/* 이번 판 동안 획득한 재화(정산 원장 tally + 아직 정산 전인 pending loot) — HUD · 정산 팝업 공용 */
+function runCurrency(r) {
+  if (!r) return { gold: 0, normal: 0, blessed: 0, dust: 0, shards: 0 };
+  const t = r.tally || {};
+  const sc = (r.loot && r.loot.scrolls) || {};
+  const ts = t.scrolls || {};
+  return {
+    gold: Math.floor(Math.max(0, r.goldEarned || 0)) + (t.goldExtra || 0),
+    normal: (sc.normal || 0) + (ts.normal || 0),
+    blessed: (sc.blessed || 0) + (ts.blessed || 0),
+    dust: ((r.loot && r.loot.dust) || 0) + (t.dust || 0),
+    shards: (sc.shards || 0) + (ts.shards || 0)
+  };
 }
 
 function updateGround(run, dt) {
@@ -13972,7 +14116,7 @@ function checkClear(run) {
   return false;
 }
 function continueRun(run) {
-  if (run.phase === 'clear') { run.phase = null; run.acc = 0; run.runCommitted = false; return true; }
+  if (run.phase === 'clear') { run.phase = null; run.acc = 0; run.runCommitted = false; run._allLootCollected = false; return true; }   // PATCH 48: 무한 모드 재개 시 종료 자동 회수 재무장
   return false;
 }
 
@@ -14740,6 +14884,7 @@ function skillBarSignature(run) {
   return s;
 }
 let _skillBarSig = '';
+let _resHudSig = '';   // PATCH 48: 인게임 재화 HUD 변경 감지 시그니처
 /* updateHud 가 매 프레임 호출 — 시그니처가 바뀔 때만 innerHTML 갱신(저비용) */
 function renderSkillMiniBar(run) {
   const bar = $('skillMiniBar'); if (!bar) return false;
@@ -22892,6 +23037,7 @@ function updateSpeedBtn() {
 function commitLoot(r) {
   if (r && r.isSandbox) return 0;   // 32차: 수련장 전리품은 실제 저장소로 절대 이동하지 않는다
   if (!r || !r.loot || !save) return 0;
+  const tl = ensureTally(r);   // PATCH 48: 판 누적 정산 원장
   let moved = 0;
   if (r.loot.items && r.loot.items.length) {
     const arr = r.loot.items.splice(0, r.loot.items.length);
@@ -22903,17 +23049,18 @@ function commitLoot(r) {
       } else {
         const d = dismantleValues(it); const dmul = (r.map && r.map.dustMul) || 1;
         save.gold += d.gold; save.dust += Math.round(d.dust * dmul); save.scrolls.shards += Math.round(d.shards * dmul);
+        if (tl) { tl.goldExtra += d.gold; tl.dust += Math.round(d.dust * dmul); tl.scrolls.shards += Math.round(d.shards * dmul); }
       }
     }
   }
   if (moved > 0) genesisCheckHintUnlock('loot');   // 34.1차: 드랍 장비에 +9 유일이 있으면 히든 예언 체크
   const sc = r.loot.scrolls;
   if (sc) {
-    if (sc.normal) { save.scrolls.normal += sc.normal; sc.normal = 0; }
-    if (sc.blessed) { save.scrolls.blessed += sc.blessed; sc.blessed = 0; }
-    if (sc.shards) { save.scrolls.shards += sc.shards; sc.shards = 0; }
+    if (sc.normal) { save.scrolls.normal += sc.normal; if (tl) tl.scrolls.normal += sc.normal; sc.normal = 0; }
+    if (sc.blessed) { save.scrolls.blessed += sc.blessed; if (tl) tl.scrolls.blessed += sc.blessed; sc.blessed = 0; }
+    if (sc.shards) { save.scrolls.shards += sc.shards; if (tl) tl.scrolls.shards += sc.shards; sc.shards = 0; }
   }
-  if (r.loot.dust) { save.dust += r.loot.dust; r.loot.dust = 0; }
+  if (r.loot.dust) { save.dust += r.loot.dust; if (tl) tl.dust += r.loot.dust; r.loot.dust = 0; }
   // 3단계: 펫 알에서 깬 펫을 영구 보관함으로 옮긴다
   if (r.loot.pets && r.loot.pets.length) {
     const pp = r.loot.pets.splice(0, r.loot.pets.length);
@@ -22921,6 +23068,7 @@ function commitLoot(r) {
     for (let i = 0; i < pp.length; i++) {
       const src = pp[i]; if (!PETS[src.id]) continue;
       save.pets.push({ uid: save.nextUid++, id: src.id, grade: clamp(src.grade | 0, 0, CFG.PET_MAX_GRADE) });
+      if (tl) tl.pets.push({ id: src.id, grade: clamp(src.grade | 0, 0, CFG.PET_MAX_GRADE) });   // PATCH 48: 정산 원장 기록
       recordPetDex(save, src.id, src.grade);   // 20차: 펫 알에서 깬 펫도 도감 최고 성급 영구 기록
       onlineAfterPet(save.pets[save.pets.length - 1]);   // 27차: 알 부화 펫도 강림 알림 · 랭킹 동기화
       moved++;
@@ -25058,6 +25206,7 @@ function sleepStep(dt) {
   if (run.phase === 'clear') {
     // 최종 클리어(살게라스 격파) → 자동 정산 후 무한 모드로 계속
     sleepState.clears++;
+    collectAllGroundLoot(run);   // PATCH 48: 절전 클리어도 바닥 전리품·코인 자동 회수
     commitRun(run, { bankOnly: true });
     continueRun(run);
   }
@@ -25071,6 +25220,7 @@ function sleepStep(dt) {
   run.camShake = 0; run.hitFlash = 0;
   if (run.phase === 'clear') {
     sleepState.clears++;
+    collectAllGroundLoot(run);   // PATCH 48: 절전 클리어도 바닥 전리품·코인 자동 회수
     commitRun(run, { bankOnly: true });
     continueRun(run);
   } else if (!run.alive || run.phase === 'dead') {
@@ -25205,7 +25355,7 @@ function enterSleep() {
   if (run.beams) run.beams.length = 0;
   joy.active = false; joy.id = null; joy.inertT = 0; joy.ivx = 0; joy.ivy = 0; run.input.x = 0; run.input.y = 0; keys = {};
   run.hitstop = 0; run.punchT = 0;
-  hideEl('hud'); hideEl('pauseScreen'); hideEl('levelScreen'); hideEl('clearScreen'); hideEl('deadScreen'); hideEl('codeScreen'); hideEl('forgeScreen'); hideEl('marketScreen'); hideEl('synthScreen'); hideEl('itemScreen'); hideEl('recipeScreen');
+  hideEl('hud'); hideEl('pauseScreen'); hideEl('levelScreen'); hideEl('clearScreen'); hideEl('deadScreen'); hideEl('summaryScreen'); hideEl('codeScreen'); hideEl('forgeScreen'); hideEl('marketScreen'); hideEl('synthScreen'); hideEl('itemScreen'); hideEl('recipeScreen');
   const cv = $('game'); if (cv && cv.classList) cv.classList.add('hidden');
   ['vignette', 'hurtFlash', 'lowHpVignette'].forEach(function (id) { const e = $(id); if (e && e.classList) e.classList.add('hidden'); });
   // 2) OLED 검정 오버레이
@@ -25262,10 +25412,11 @@ function startRun(heroId) {
   clearShown = deadShown = levelShown = false;
   mode = 'game'; resetConfirm();
   joy.active = false; joy.id = null; joy.inertT = 0; joy.ivx = 0; joy.ivy = 0; run.input.x = 0; run.input.y = 0; keys = {};
-  hideEl('titleScreen'); hideEl('levelScreen'); hideEl('pauseScreen'); hideEl('clearScreen'); hideEl('deadScreen'); hideEl('codeScreen'); hideEl('forgeScreen'); hideEl('marketScreen'); hideEl('synthScreen'); hideEl('recipeScreen');
+  hideEl('titleScreen'); hideEl('levelScreen'); hideEl('pauseScreen'); hideEl('clearScreen'); hideEl('deadScreen'); hideEl('summaryScreen'); hideEl('codeScreen'); hideEl('forgeScreen'); hideEl('marketScreen'); hideEl('synthScreen'); hideEl('recipeScreen');
   if (typeof layoutWorldTicker === 'function') layoutWorldTicker();   // 35.5차: 타이틀 이탈 시 전투용 위치로 복귀
   showEl('hud');
   _skillBarSig = '';   // 27.2차: 새 판 시작 시 9칸 미니바 강제 갱신
+  _resHudSig = '';     // PATCH 48: 새 판 시작 시 재화 HUD 강제 갱신
   updateSpeedBtn(); updateHud();
   showBanner('저주의 시간이 시작된다', (run.diff && run.diff.id !== 'normal' ? '[' + run.diff.name + '] ' : '') + '0:40~12:08 보스 18연전 강림 → 13:00 최종 끝판왕 살게라스 격파!', 2.4);
 }
@@ -25278,9 +25429,9 @@ function goTitle() {
   if (sleepState.active) exitSleep();
   if (run) { commitRun(run); onlineOnRunEnd(run); }   // 27차: 중도 이탈도 딜 합산
   run = null; mode = 'title'; resetConfirm(); synthResult = null;
-  hideEl('hud'); hideEl('levelScreen'); hideEl('pauseScreen'); hideEl('clearScreen'); hideEl('deadScreen'); hideEl('codeScreen'); hideEl('forgeScreen'); hideEl('marketScreen'); hideEl('synthScreen'); hideEl('recipeScreen');
+  hideEl('hud'); hideEl('levelScreen'); hideEl('pauseScreen'); hideEl('clearScreen'); hideEl('deadScreen'); hideEl('summaryScreen'); hideEl('codeScreen'); hideEl('forgeScreen'); hideEl('marketScreen'); hideEl('synthScreen'); hideEl('recipeScreen');
   showEl('titleScreen'); refreshTitle();
-  clearShown = deadShown = levelShown = false;
+  clearShown = deadShown = levelShown = false; summaryOpen = false;
   const hf = $('hurtFlash'); if (hf) { hf.classList.remove('low'); hf.style.opacity = '0'; }
   const lvh = $('lowHpVignette'); if (lvh && lvh.classList) { lvh.classList.remove('warn'); lvh.classList.remove('danger'); lvh.classList.remove('on'); }
 }
@@ -25363,9 +25514,108 @@ function onPickCard(idx) {
   updateHud();
 }
 
+/* =========================================================================
+   PATCH 48: 판 종료 정산 팝업 — 이번 판에 획득한 재화·장비·마법인형을 1회 요약
+   · clear(할파스/살게라스·생존) → 마을로 / dead → 마을로 / 일시정지 → 타이틀로 직전에 표시
+   · 확인(메인으로) → goTitle(). 정산·저장은 팝업 전에 이미 완료(중복 지급 0).
+   ========================================================================= */
+let summaryOpen = false;
+function runSummaryData(r) {
+  if (!r) return null;
+  const t = ensureTally(r);
+  const cur = runCurrency(r);
+  let remainCoin = 0; const cs = r.coins || [];
+  for (let i = 0; i < cs.length; i++) remainCoin += (cs[i] && cs[i].val) || 0;
+  return {
+    gold: cur.gold, normal: cur.normal, blessed: cur.blessed, dust: cur.dust, shards: cur.shards,
+    items: t.items.slice(), byGrade: t.byGrade.slice(), pets: t.pets.slice(),
+    remainGround: (r.ground || []).length, remainCoin: Math.floor(remainCoin),
+    time: r.time || 0, level: r.level || 1, kills: r.kills || 0,
+    halpasKilled: !!r.halpasKilled, cleared: !!r.cleared, clearReason: r.clearReason || ''
+  };
+}
+function setSumZero(id, zero) { const el = $(id); if (el && el.classList) el.classList.toggle('zero', !!zero); }
+function openSummaryScreen(r, src) {
+  if (!r || r.isSandbox) { goTitle(); return false; }
+  const d = runSummaryData(r);
+  summaryOpen = true;
+  hideEl('clearScreen'); hideEl('deadScreen'); hideEl('pauseScreen');
+  const isBossClear = (r.halpasKilled || r.clearReason === CFG.CLEAR_BOSS || r.clearReason === 'halpas');
+  const head = src === 'clear' ? (isBossClear ? '살게라스 격파 — 완전 클리어' : '15분 생존 — 클리어') : (src === 'dead' ? '쓰러졌다' : '모험 종료');
+  const st = $('sumTitle'); if (st) st.textContent = '📦 전리품 정산';
+  const sub = $('sumSub'); if (sub) sub.textContent = head + ' · ' + fmtTime(d.time) + ' · Lv.' + d.level + ' · ' + fmtNum(d.kills) + '킬';
+  $('sumGold').textContent = fmtNum(d.gold) + ' G';
+  $('sumNormal').textContent = fmtNum(d.normal) + '장';
+  $('sumBlessed').textContent = fmtNum(d.blessed) + '장';
+  $('sumDust').textContent = fmtNum(d.dust);
+  $('sumShards').textContent = fmtNum(d.shards);
+  setSumZero('sumSsNormal', d.normal === 0); setSumZero('sumSsBlessed', d.blessed === 0); setSumZero('sumSsDust', d.dust === 0); setSumZero('sumSsShards', d.shards === 0);
+  const cnt = d.items.length;
+  const ic = $('sumItemCnt'); if (ic) ic.textContent = fmtNum(cnt) + '개';
+  let gh = '';
+  for (let g = 6; g >= 0; g--) {
+    const n = d.byGrade[g] || 0; if (!n) continue;
+    gh += '<span class="sum-gchip" style="color:' + GRADES[g].color + '">' + escHtml(GRADES[g].name) + '<b>' + fmtNum(n) + '</b></span>';
+  }
+  const gel = $('sumGrade'); if (gel) gel.innerHTML = gh || '<span class="sum-empty">획득 장비 없음</span>';
+  const list = $('sumItems');
+  if (list) {
+    if (!cnt) list.innerHTML = '';
+    else {
+      const sorted = d.items.slice().sort(function (a, b) { return (b.grade - a.grade) || ((b.enh || 0) - (a.enh || 0)) || String(a.name).localeCompare(String(b.name)); });
+      const cap = 150; let h = '';
+      for (let i = 0; i < sorted.length && i < cap; i++) {
+        const it = sorted[i]; const gr = GRADES[it.grade] || GRADES[0];
+        h += '<div class="sum-it' + (it.dis ? ' dis' : '') + '" data-grade="' + it.grade + '" style="--gc:' + gr.color + '">' +
+          '<span class="sum-gb" style="color:' + gr.color + '">' + escHtml(gr.name) + '</span>' +
+          '<span class="sum-sl">' + (SLOT_GLYPH[it.slot] || '') + '</span>' +
+          '<span class="sum-nm">' + escHtml(it.name) + '</span>' +
+          (it.dis ? '<span class="sum-tag">분해</span>' : '') + '</div>';
+      }
+      if (sorted.length > cap) h += '<div class="sum-more">…외 ' + fmtNum(sorted.length - cap) + '개 장비</div>';
+      list.innerHTML = h;
+    }
+  }
+  const pw = $('sumPetsWrap'), pl = $('sumPets');
+  if (pw && pl) {
+    if (d.pets.length) {
+      pw.classList.remove('hidden');
+      let ph = '';
+      for (let i = 0; i < d.pets.length; i++) {
+        const p = d.pets[i]; const sp = PETS[p.id]; const gd = PET_GRADES[p.grade] || PET_GRADES[0];
+        if (!sp) continue;
+        ph += '<span class="sum-pet" style="color:' + gd.color + '">' + escHtml(gd.name) + ' · ' + escHtml(sp.name) + ' · ' + ((p.grade | 0) + 1) + '성</span>';
+      }
+      pl.innerHTML = ph;
+      const pc = $('sumPetCnt'); if (pc) pc.textContent = fmtNum(d.pets.length) + '마리';
+    } else pw.classList.add('hidden');
+  }
+  let note = '';
+  if (src === 'clear') note = '바닥 전리품·코인 100% 자동 회수 완료 — 저장되었습니다';
+  else if (d.remainGround || d.remainCoin) note = '바닥에 남은 전리품 ' + fmtNum(d.remainGround) + '개 · 코인 ' + fmtNum(d.remainCoin) + ' G는 회수되지 않았습니다';
+  const ne = $('sumNote'); if (ne) ne.textContent = note;
+  showEl('summaryScreen');
+  try { sfx('clear'); } catch (eS) {}
+  return true;
+}
+function closeSummaryToTitle() {
+  summaryOpen = false;
+  hideEl('summaryScreen');
+  sfx('click');
+  goTitle();
+}
+/* 메인 화면 복귀 직전 — 정산 저장 1회 보장 후 정산 팝업 표시 */
+function requestRunEndSummary(src) {
+  if (!run || run.isSandbox) { goTitle(); return false; }
+  if (src === 'clear') collectAllGroundLoot(run);   // 중복 방지 플래그로 1회만
+  if (!run.runCommitted) commitRun(run, { end: true });
+  return openSummaryScreen(run, src);
+}
+
 function openClearScreen() {
   if (run && run.isSandbox) return;   // 32차: 수련장은 클리어 정산 없음
   clearShown = true;
+  collectAllGroundLoot(run);   // PATCH 48: 할파스/살게라스 격파·생존 클리어 — 바닥 전리품·코인 100% 자동 회수(중복 0)
   commitRun(run, { end: true });
   onlineOnRunEnd(run);   // 27차: 보스 딜 합산 · 랭킹 동기화
   $('clearSub').textContent = (run.clearReason === 'halpas' || run.clearReason === 'sargeras') ? '살게라스 격파 — 완전 클리어!' : '15분 생존 — 클리어!';
@@ -25504,6 +25754,22 @@ function updateHud() {
   renderSkillMiniBar(run);
   const sb = $('skillMiniBar');
   if (sb) sb.classList.toggle('hidden', (typeof sleepState !== 'undefined' && sleepState && sleepState.active) || (typeof bgmMode === 'function' && bgmMode() === 'lullaby'));
+  /* PATCH 48: 인게임 실시간 재화 HUD — 이번 판 획득 재화(골드·일반·축복·가루·조각) 1줄 칩, 값이 바뀔 때만 DOM 갱신 */
+  const cur48 = runCurrency(run);
+  const rSig48 = cur48.gold + '|' + cur48.normal + '|' + cur48.blessed + '|' + cur48.dust + '|' + cur48.shards;
+  if (rSig48 !== _resHudSig) {
+    _resHudSig = rSig48;
+    const setRh = function (id, key, v) {
+      const el = $(id); if (el) el.textContent = fmtNum(v);
+      const chip = document.querySelector('#resHud .rh-chip[data-k="' + key + '"]');
+      if (chip && chip.classList) chip.classList.toggle('zero', !(v > 0));
+    };
+    setRh('rhGold', 'gold', cur48.gold);
+    setRh('rhNormal', 'normal', cur48.normal);
+    setRh('rhBlessed', 'blessed', cur48.blessed);
+    setRh('rhDust', 'dust', cur48.dust);
+    setRh('rhShards', 'shards', cur48.shards);
+  }
   if (run.banner) { const b = run.banner; run.banner = null; showBanner(b.text, b.sub || '', b.dur || 1.8, b.icon || null); }
 }
 
@@ -25667,15 +25933,16 @@ function wireScreens() {
     armConfirm($('restartBtn'), '다시 누르면 새로 시작 · 골드 저장', function () { const hid = run.heroId; commitRun(run); hideEl('pauseScreen'); startRun(hid); });
   });
   $('quitBtn').addEventListener('click', function () {
-    armConfirm($('quitBtn'), '다시 누르면 타이틀로 · 골드 저장', function () { goTitle(); });
+    armConfirm($('quitBtn'), '다시 누르면 타이틀로 · 골드 저장', function () { requestRunEndSummary('quit'); });   // PATCH 48: 정산 팝업 경유
   });
   $('continueBtn').addEventListener('click', function () {
     if (!run) return;
-    hideEl('clearScreen'); clearShown = false; continueRun(run); sfx('click');
+    hideEl('clearScreen'); clearShown = false; continueRun(run); sfx('click');   // PATCH 48: 더 하기(무한)는 팝업 없이 계속 — 이후 종료 때 정산 팝업
   });
-  $('clearHomeBtn').addEventListener('click', function () { sfx('click'); goTitle(); });
+  $('clearHomeBtn').addEventListener('click', function () { sfx('click'); requestRunEndSummary('clear'); });   // PATCH 48: 그만하기 → 정산 팝업 → 확인(메인으로)
   $('retryBtn').addEventListener('click', function () { const hid = run.heroId; sfx('start'); startRun(hid); });
-  $('deadHomeBtn').addEventListener('click', function () { sfx('click'); goTitle(); });
+  $('deadHomeBtn').addEventListener('click', function () { sfx('click'); requestRunEndSummary('dead'); });   // PATCH 48: 사망 후 마을로 → 정산 팝업
+  const sumOkBtn48 = $('sumOkBtn'); if (sumOkBtn48) sumOkBtn48.addEventListener('click', closeSummaryToTitle);   // PATCH 48: 확인 (메인으로)
   $('codeCopyBtn').addEventListener('click', function () {
     const ta = $('codeOut'); const text = ta.value; let done = false;
     try {
@@ -26409,7 +26676,7 @@ function onlinePollFeed() {
 
 /* ---------- 전 서버 알림 띠 (상단 토스트/티커) ---------- */
 function onlineAnyModalOpen() {
-  const ids = ['levelScreen', 'pauseScreen', 'clearScreen', 'deadScreen', 'forgeScreen', 'marketScreen', 'serverScreen', 'nickScreen', 'recipeScreen', 'codeScreen'];
+  const ids = ['levelScreen', 'pauseScreen', 'clearScreen', 'deadScreen', 'summaryScreen', 'forgeScreen', 'marketScreen', 'serverScreen', 'nickScreen', 'recipeScreen', 'codeScreen'];
   for (let i = 0; i < ids.length; i++) { const el = $(ids[i]); if (el && el.classList && !el.classList.contains('hidden')) return true; }
   return false;
 }
@@ -27245,7 +27512,7 @@ function sbExit() {
   SB.active = false; SB.panelOpen = false;
   run = null; mode = 'title'; resetConfirm(); synthResult = null;
   const root = document.getElementById('sbRoot'); if (root && root.classList) root.classList.add('hidden');
-  hideEl('hud'); hideEl('levelScreen'); hideEl('pauseScreen'); hideEl('clearScreen'); hideEl('deadScreen'); hideEl('codeScreen');
+  hideEl('hud'); hideEl('levelScreen'); hideEl('pauseScreen'); hideEl('clearScreen'); hideEl('deadScreen'); hideEl('summaryScreen'); hideEl('codeScreen');
   hideEl('forgeScreen'); hideEl('marketScreen'); hideEl('synthScreen'); hideEl('recipeScreen'); hideEl('itemScreen'); hideEl('sleepOverlay');
   showEl('titleScreen');
   clearShown = deadShown = levelShown = false;
@@ -27269,9 +27536,10 @@ function sbStartRun(heroId) {
   SB.hero = heroId;
   r.god = !!SB.god;
   resetConfirm();
-  ['titleScreen', 'levelScreen', 'pauseScreen', 'clearScreen', 'deadScreen', 'codeScreen', 'forgeScreen', 'marketScreen', 'synthScreen', 'recipeScreen', 'itemScreen', 'serverScreen', 'nickScreen', 'sleepOverlay'].forEach(function (id) { hideEl(id); });
+  ['titleScreen', 'levelScreen', 'pauseScreen', 'clearScreen', 'deadScreen', 'summaryScreen', 'codeScreen', 'forgeScreen', 'marketScreen', 'synthScreen', 'recipeScreen', 'itemScreen', 'serverScreen', 'nickScreen', 'sleepOverlay'].forEach(function (id) { hideEl(id); });
   showEl('hud');
   _skillBarSig = '';
+  _resHudSig = '';   // PATCH 48: 수련장 새 판 재화 HUD 갱신
   updateSpeedBtn(); updateHud();
   sbResetDps();
   return r;
@@ -31266,6 +31534,9 @@ const API = {
   setSave: function (s) { save = s; settings = s.settings; },
   setMode: function (m, r) { mode = m; run = r; },
   commitRun: commitRun, startRun: startRun, goTitle: goTitle, viewRadius: viewRadius, drawFloor: drawFloor,
+  /* PATCH 48 API: 바닥 전리품 자동 회수 · 이번 판 재화 집계 · 종료 정산 팝업 */
+  collectAllGroundLoot: collectAllGroundLoot, runCurrency: runCurrency, runSummaryData: runSummaryData, ensureTally: ensureTally, tallyRecordItem: tallyRecordItem,
+  openClearScreen: openClearScreen, openDeadScreen: openDeadScreen, openSummaryScreen: openSummaryScreen, requestRunEndSummary: requestRunEndSummary, closeSummaryToTitle: closeSummaryToTitle, isSummaryOpen: function () { return summaryOpen; },
   /* 6차 패치 API: 장비 아이콘 · 부위 필터 · 상세 비교 모달 · 강화 연출 · 등급 오라 · 절전 자동사냥 */
   /* 9차 패치 API: 4직업 전용 무기 — 직업별 아이콘·이름·직업 일치 공격력 +15% */
   WEAPON_CLASSES: WEAPON_CLASSES, WEAPON_CLASS_NAME: WEAPON_CLASS_NAME, WEAPON_CLASS_ICON: WEAPON_CLASS_ICON, WEAPON_NAMES: WEAPON_NAMES,
