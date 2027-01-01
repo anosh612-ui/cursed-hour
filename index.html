@@ -55,6 +55,7 @@ button{font-family:inherit;color:inherit}
 #app{position:fixed;inset:0;overflow:hidden}
 #game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #vignette{position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse 80% 72% at 50% 46%, transparent 54%, rgba(0,0,0,.52) 100%)}
+#vignette.tower{background:radial-gradient(ellipse 80% 72% at 50% 46%, transparent 56%, rgba(0,0,0,.40) 100%)}   /* 54차: 최후의 성채만 비네트 가장자리 0.52→0.40 (은은한 가독성 +23%) */
 #hurtFlash{position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center, transparent 42%, rgba(170,20,20,.6) 100%);opacity:0;transition:opacity .14s}
 #hurtFlash.low{animation:lowhp 1.05s ease-in-out infinite}
 @keyframes lowhp{0%,100%{opacity:.18}50%{opacity:.6}}
@@ -2285,8 +2286,8 @@ button{font-family:inherit;color:inherit}
       <div class="maps" id="mapRow" role="radiogroup" aria-label="사냥터·모드 선택">
         <button class="mpill sel" type="button" data-map="normal">엘프의 정원</button>
         <button class="mpill locked" type="button" data-map="island">🔒 저주받은 성터</button>
-        <button class="mpill locked" type="button" data-map="tower">🔒 오만의 탑</button>
-        <button class="mpill riftpill" id="riftToggleBtn" type="button" aria-pressed="false" hidden style="display:none" title="심연의 균열 — 5분 속전속결">🌀 심연의 균열 1단</button>
+        <button class="mpill locked" type="button" data-map="tower">🔒 최후의 성채</button>
+        <button class="mpill riftpill" id="riftToggleBtn" type="button" aria-pressed="false" hidden style="display:none" title="심연의 균열 — 3분 속전속결">🌀 심연의 균열 1단</button>
       </div>
       <p class="maphint" id="mapHint">기본 사냥터 · 표준 난이도 및 보상</p>
       <div class="diffs" id="diffRow" role="radiogroup" aria-label="난이도 선택">
@@ -2579,7 +2580,7 @@ const CFG = {
   POTION_CARRY_CAP: 6,       // 32.4차: 물약 최대 보유 상한 6개 신설 (무한 적체 방지 · 초과 획득 시 즉시 HP 20% 회복)
   PICKUP_BASE: 80,
   PICKUP_SPEED: 430,
-  /* 34.2차 15분 템포: 13:00 최종 끝판왕 살게라스(4막 탄막) 격파 = 완전 클리어 (생존 클리어는 15:00 안전장치) */
+  /* 34.2차 15분 템포 기준값 → PATCH 54: 정규 3맵은 STAGE_CLEAR_TIME 600초(10분) · CLEAR_TIME 900은 균열/기준 호환값(균열 자체 제한 RIFT_TIME_LIMIT 180초) */
   CLEAR_TIME: 900,
   CLEAR_BOSS: 'sargeras',
   /* 7차 대격변: 4계급 피라미드 — 중간 보스·거대 보스 컷인·최종 보스 4막 탄막 */
@@ -2605,7 +2606,7 @@ const CFG = {
   FLOOR_TILE: 512,        // 바닥 타일 1장의 월드 크기(px) — assets/floor_tile.jpg 512px
   FLOOR_SHADE: 0.30,      // 바닥 타일 위에 깔는 어두운 오버레이 알파 (스킬·보석·예고 장판이 더 돋보이게)
   /* --- 2단계: 전리품 · 강화 · 합성 --- */
-  INV_MAX: 60,            // 32.2차: 40 → 60칸 (오만의 탑 대량 드랍 유실 방지)
+  INV_MAX: 60,            // 32.2차: 40 → 60칸 (최후의 성채 대량 드랍 유실 방지)
   MERINGUE_CAP: 30,       // 바닥에 동시에 놓이는 머랭롤 상한 (초과 시 ×N 병합)
   MERINGUE_HEAL: 0.35,    // 비만피 머랭롤 회복 = 최대 체력의 35%
   MERINGUE_MAXHP: 5,      // 만피 머랭롤 = 이번 판 최대 체력 +5 (상한 없음)
@@ -3897,8 +3898,8 @@ function getEquippedPet(saveObj) {
 function petBaseGradeOf(p) { const d = p && PETS[migratePetId(p.id)]; const g = (d && d.baseGrade != null) ? d.baseGrade : ((p && p.grade) | 0); return PET_GRADES[clamp(g | 0, 0, PET_GRADES.length - 1)] || PET_GRADES[0]; }
 function petDisplayName(p) { const d = PETS[migratePetId(p.id)]; const bg = petBaseGradeOf(p); return '[' + bg.name + '] ' + d.name + ' · ' + petStars(p) + '성'; }
 
-/* ---------- 29차: 3대 맵 압축 — 엘프의 정원 · 저주받은 성터 · 오만의 탑 (글루디오 던전·용의 계곡 제거) ----------
-   · 엘프의 정원 = 기본/필수 파밍 구간(이전 기본 'island' 자리) · 저주받은 성터 = 재화 도파민 · 오만의 탑 = 장비·엔드게임
+/* ---------- 29차: 3대 맵 압축 — 엘프의 정원 · 저주받은 성터 · 최후의 성채 (글루디오 던전·용의 계곡 제거) ----------
+   · 엘프의 정원 = 기본/필수 파밍 구간(이전 기본 'island' 자리) · 저주받은 성터 = 재화 도파민 · 최후의 성채 = 장비·엔드게임
    · 맵마다 몹 HP·공격·보스 HP·방어(받피감) 배율이 있고, 난이도(보통/지옥/불지옥) 배율과 곱연산된다
    · 보상 배율(골드·주문서·장비·축복·펫알·가루/조각·신화/유일 가중치·협동 보스 딜)도 맵별로 곱해진다 */
 const MAP_ORDER = ['normal', 'island', 'tower'];
@@ -3922,11 +3923,11 @@ const MAPS = {
     unlockText: '엘프의 정원 1회 클리어 또는 300초 생존',
   },
   tower: {
-    id: 'tower', name: '오만의 탑', short: '오만의 탑', role: '장비·엔드게임 3분 결전 성지!', tint: null, shade: 0.22,
+    id: 'tower', name: '최후의 성채', short: '최후의 성채', role: '장비·엔드게임 10분 결전 성지!', tint: null, shade: 0.17,   // 54차: 최후의 성채 바닥 베일 0.22 → 0.17 (다른 맵 0.24 그대로)
     goldMul: 4.5, scrollMul: 1.8, itemMul: 2.0, blessedMul: 2.0, eggMul: 1.0, dustMul: 2.0, mythicMul: 2.0, coopBossDmgMul: 2.5,
-    mobHpMul: 8.0, mobAtkMul: 1.60, bossHpMul: 10.0, defReduce: 0.16, highGrade: 1.0,   // 49차: 오만의 탑 전체 몹·보스 피통 2배 (몹 4.0→8.0 · 보스 5.0→10.0)
+    mobHpMul: 8.0, mobAtkMul: 1.60, bossHpMul: 10.0, defReduce: 0.16, highGrade: 1.0,   // 49차: 최후의 성채 전체 몹·보스 피통 2배 (몹 4.0→8.0 · 보스 5.0→10.0)
     particle: 'rune', color: '#ffe08a',
-    desc: '3분 결전(180초) · 몹 HP×8.0·공×1.60·보스 HP×10.0·방어 +16% | 골드×4.5·주문서×1.8·장비×2.0·신화/유일×2.0·협동 보스 딜×2.5',
+    desc: '10분 결전(600초) · 몹 HP×8.0·공×1.60·보스 HP×10.0·방어 +16% | 골드×4.5·주문서×1.8·장비×2.0·신화/유일×2.0·협동 보스 딜×2.5',
     unlockText: '저주받은 성터 클리어 또는 총 클리어 3회',
   },
 };
@@ -3947,7 +3948,7 @@ function selectedMapId(saveObj) {
   const id = s && s.settings && s.settings.map;
   return (id && MAPS[id] && mapUnlocked(s, id)) ? id : 'normal';
 }
-/* 29차: 구 4맵(저주받은 성터 기본·글루디오·용의 계곡·오만의 탑) 세이브/CH2 안전 마이그레이션 — 클리어 횟수·기록 보존(합산) */
+/* 29차: 구 4맵(저주받은 성터 기본·글루디오·용의 계곡·최후의 성채) 세이브/CH2 안전 마이그레이션 — 클리어 횟수·기록 보존(합산) */
 function legacyMapClearsMerge(mc) {
   const out = { normal: 0, island: 0, tower: 0 };
   if (!mc || typeof mc !== 'object') return out;
@@ -4435,7 +4436,7 @@ const BOSSES = {
   deathknight: { id: 'deathknight', name: '데스나이트',     title: 'STAGE 7 · 죽음의 기수',     sprite: 'assets/boss_deathknight.png', hp: 13000, atk: 46, speed: 88, r: 30, size: 115, xp: 600,  gold: 680,  aura: '#ff6a2a', aura2: '#ffd08a', patterns: ['orbit_saws', 'drift_rush', 'flame_totem'],     tier: 7 },
   duriel:      { id: 'duriel',      name: '듀리엘',         title: 'STAGE 8 · 고통의 군주',     sprite: 'assets/boss_duriel.png',      hp: 16000, atk: 50, speed: 84, r: 30, size: 115, xp: 660,  gold: 740,  aura: '#ffb347', aura2: '#ff6a2a', patterns: ['pinball_orb', 'void_zone', 'dash'],     tier: 8 },
   ragnaros:    { id: 'ragnaros',    name: '라그나로스',     title: 'STAGE 9 · 불의 군주',       sprite: 'assets/boss_ragnaros.png',    hp: 19500, atk: 54, speed: 72, r: 40, size: 135, xp: 720,  gold: 800,  aura: '#ff7a2a', aura2: '#ffe08a', patterns: ['lava_wave', 'rhythm_quake', 'time_bomb'],    tier: 9 },
-  grimreaper:  { id: 'grimreaper',  name: '그림 리퍼',      title: 'STAGE 10 · 오만의 탑 사신', sprite: 'assets/boss_grimreaper.png',  hp: 23500, atk: 58, speed: 82, r: 34, size: 122, xp: 780,  gold: 860,  aura: '#8fd8ff', aura2: '#e0f4ff', patterns: ['grid_bomb', 'defile', 'bomb_orbs'],   tier: 10 },
+  grimreaper:  { id: 'grimreaper',  name: '그림 리퍼',      title: 'STAGE 10 · 최후의 성채 사신', sprite: 'assets/boss_grimreaper.png',  hp: 23500, atk: 58, speed: 82, r: 34, size: 122, xp: 780,  gold: 860,  aura: '#8fd8ff', aura2: '#e0f4ff', patterns: ['grid_bomb', 'defile', 'bomb_orbs'],   tier: 10 },
   izual:       { id: 'izual',       name: '이즈알',         title: 'STAGE 11 · 타락한 천사',    sprite: 'assets/boss_izual.png',       hp: 28000, atk: 62, speed: 86, r: 30, size: 118, xp: 840,  gold: 920,  aura: '#ff5a5a', aura2: '#ffe0c0', patterns: ['cross_blaster', 'deep_breath', 'rhythm_quake'],    tier: 11 },
   oldgod:      { id: 'oldgod',      name: '고대 신',        title: 'STAGE 12 · 심연의 부름',    sprite: 'assets/boss_oldgod.png',      hp: 33000, atk: 66, speed: 70, r: 44, size: 150, xp: 900,  gold: 980,  aura: '#b05aff', aura2: '#ffb84a', patterns: ['blackhole', 'pinball_orb', 'spiral_blade'], tier: 12 },
   /* ── 최종 6대장 (FINAL 1/6 ~ 5/6) → 최종 끝판왕 살게라스 ── */
@@ -4447,9 +4448,9 @@ const BOSSES = {
   sargeras:    { id: 'sargeras',    name: '살게라스',       title: 'FINAL · 최종 보스',         sprite: 'assets/boss_sargeras.png',    hp: 90000, atk: 80, speed: 72, r: 64, size: 240, xp: 3200, gold: 3500, aura: '#ff3a1f', aura2: '#ffb04a', patterns: ['halpas', 'rhythm_quake', 'cross_blaster', 'meteor_dive'],                  tier: 18, final: true },
 };
 
-/* 34.2차 15분 템포 타임라인: 18보스 전원 유지 · 약 42~46초 간격(1:1:1 교차)
-   스테이지 보스 12종 0:40~8:22 (40·82·124·166·208·250·292·334·376·418·460·502)
-   최종 6대장 9:04~12:08 (544·590·636·682·728·780) → 13:00 최종 끝판왕 `살게라스` 격파 = 클리어 (15:00 생존 안전장치) */
+/* 34.2차 15분 템포 타임라인(원본 데이터 무변) — PATCH 54: 정규 3맵 보스 시각은 bossTimeAt() 으로 ×2/3 환산
+   스테이지 보스 12종 0:40~8:22 (40·82·124·166·208·250·292·334·376·418·460·502) → 10분 결전 0:27~5:35
+   최종 6대장 9:04~12:08 (544·590·636·682·728·780) → 10분 결전 6:03~8:40 (할파스 454.7s · 살게라스 520s) → 10:00 생존 안전장치 */
 const BOSS_SCHEDULE = [
   { t: 40, id: 'baphomet' }, { t: 82, id: 'butcher' }, { t: 124, id: 'lichking' },
   { t: 166, id: 'kurtz' }, { t: 208, id: 'andariel' }, { t: 250, id: 'illidan' },
@@ -4460,26 +4461,36 @@ const BOSS_SCHEDULE = [
 ];
 /* 클리어 후 계속 도전(무한 순환) — 리니지 → 디아 → 와우 1:1:1, 최종 보스 살게라스 재등장 */
 const INFINITE_CYCLE = ['halpas', 'diablo', 'sargeras'];
-/* 34.2차 15분 템포: 정기 무리 습격(Swarm Rush) — 기존 22분 시간표에 ×(900/1320) 압축(최소 25초) → 0:31, 1:01, 1:42, 2:23 … 이후 매 42초 */
+/* 34.2차 15분 템포: 정기 무리 습격(Swarm Rush) — 기존 22분 시간표에 ×(900/1320) 압축(최소 25초) → 0:31, 1:01, 1:42, 2:23 … 이후 매 42초
+   PATCH 54: 정규 3맵 10분 결전은 swarmTimeAtFor() 로 ×2/3 → 0:21, 0:41, 1:08, 1:35, 2:03 … 9:19 까지 (매 28초) */
 const SWARM_SCHEDULE = [31, 61, 102, 143, 184, 225, 266, 307, 348, 389, 430, 470, 511, 552, 593, 634, 675, 716, 757, 798, 839];
-/* 33차 심연의 균열(5분 모드)은 기존 45초~ 시간표 그대로 — 34.2차에서도 불변 */
+/* 33차 심연의 균열 시간표(45초~ 매 60초)는 그대로 — PATCH 54: 3분 제한 안에 0:45, 1:30, 2:30 3회 */
 const SWARM_SCHEDULE_RIFT = [45, 90, 150, 210, 270, 330, 390, 450, 510, 570, 630, 690, 750, 810, 870, 930, 990, 1050, 1110, 1170, 1230];
 function swarmTimeAt(i, rift) { const A = rift ? SWARM_SCHEDULE_RIFT : SWARM_SCHEDULE; const L = A.length; return i < L ? A[i] : A[L - 1] + (i - L + 1) * (rift ? 60 : 42); }
 /* =========================================================================
-   PATCH 53: 🗼 오만의 탑 3분 결전 — MAPS.tower 만 정규 목표 시간 15분(900초) → 3분(180초)
-   · TOWER_TIME_K = 180/900 = 0.2 : 보스 18연전(0:40~13:00)·중간 보스·무리 습격 시각을 ×0.2 압축
-     → 첫 보스 0:08 · 최종 6대장 1:49~2:26 · 살게라스 2:36 · 생존 클리어 안전장치 3:00
-   · TOWER_TEMPO_K = 900/180 = 5 : tempoRef 기준 시간 ×5 — 3분 t초가 15분 템포의 5t초와 같은 위상
-     (몹·보스 체력/공격 커브 · 스폰 간격/물량 · 몹 풀 전환 · 골드/드랍 커브 · 중간 보스 체력 커브를 5배속 압축)
-   · 47차 무한 순환 보스 가속 · 49차 오만의 탑 피통(8.0/10.0) · 보상 배율(4.5/2.0/2.0) · 48차 전리품 회수/정산은 그대로
-   · 저주받은 성터(normal) · 엘프의 정원(island) · 심연의 균열(rift) · 수련장(isSandbox)은 100%% 불변 (mapTimeK=1 · tempoRef 그대로)
+   PATCH 54: ⚔️ 정규 3맵 10분(600초) 통일 — 엘프의 정원 · 저주받은 성터 · 최후의 성채
+   · STAGE_CLEAR_TIME = 600 : 정규 3맵 전부 10분 결전 (checkClear → clearTimeOf)
+   · STAGE_TIME_K = 600/900 = 2/3 : 보스 18연전(0:40~13:00)·중간 보스·무리 습격 시각을 ×2/3 압축
+     → 첫 보스 26.7초 · 할파스 454.7초(7:35) · 살게라스 520초(8:40) · 생존 클리어 안전장치 10:00
+   · STAGE_TEMPO_K = 900/600 = 1.5 : tempoRef 기준 시간 ×1.5 (TEMPO_REF_K×1.5 = ×2.2)
+     → tempoRef(600) = 1320 = 기존 15분 런 종점(900×1320/900) — 10분에 15분 곡선을 동일 체험
+     (몹·보스 체력/공격 커브 · 스폰 간격/물량 · 몹 풀 전환 · 골드/드랍 커브 · 중간 보스 체력 커브를 1.5배속 압축)
+   · 49차 최후의 성채 피통(8.0/10.0) · 보상 배율(4.5/2.0/2.0) · 47차 무한 순환 보스 가속 · 48차 전리품 회수/정산 · 53차 한정선 과일모찌는 그대로
+   · 수련장(isSandbox)은 100% 불변 · 심연의 균열(isRift)은 자체 3분(RIFT_TIME_LIMIT 180초) 타이머로 완전 분리 (mapTimeK=1 · tempoRef=t 그대로)
    ========================================================================= */
-const TOWER_CLEAR_TIME = 180;
-const TOWER_TIME_K = 180 / 900;      // 0.2 — 보스·중간보스·무리 습격 등장 시각 압축 배율
-const TOWER_TEMPO_K = 900 / 180;     // 5 — 3분이 15분 템포의 같은 지점을 가리키도록 시간 참조 ×5
-function isTowerRun(o) { return !!(o && typeof o === 'object' && o.mapId === 'tower' && !o.isRift && !o.isSandbox); }
-function clearTimeOf(D) { return isTowerRun(D) ? TOWER_CLEAR_TIME : CFG.CLEAR_TIME; }
-function mapTimeK(D) { return isTowerRun(D) ? TOWER_TIME_K : 1; }
+const STAGE_CLEAR_TIME = 600;
+const STAGE_TIME_K = 600 / 900;      // 2/3 — 보스·중간보스·무리 습격 등장 시각 압축 배율
+const STAGE_TEMPO_K = 900 / 600;     // 1.5 — 10분이 15분 템포의 같은 지점을 가리키도록 시간 참조 ×1.5 (TEMPO_REF_K 와 곱해 ×2.2)
+/* PATCH 54: 🌀 심연의 균열 1단당 3분(180초) 압축 — 보스 5연속 스폰 시각·간격도 300초→180초 비율(×0.6) */
+const RIFT_TIME_LIMIT = 180;         // 1단 제한시간 3분
+const RIFT_BOSS_FIRST = 30;          // 첫 보스 30초 (50 × 0.6)
+const RIFT_BOSS_SPAWN_GAP = 33;      // 보스 스폰 후 기준 간격 33초 (55 × 0.6)
+const RIFT_BOSS_KILL_GAP = 29;       // 보스 격파 후 다음 보스 29초 (48 × 0.6)
+const RIFT_BOSS_LAST_CAP = 171;      // 마지막 보스 스폰 상한 171초 (285 × 0.6 · 제한시간 180초 안)
+function isStageRun(o) { return !!(o && typeof o === 'object' && !o.isRift && !o.isSandbox && (o.mapId || o.map)); }
+function isTowerRun(o) { return !!(o && typeof o === 'object' && o.mapId === 'tower' && !o.isRift && !o.isSandbox); }   // 53차 호환 헬퍼(표시·판정에는 isStageRun 사용)
+function clearTimeOf(D) { return isStageRun(D) ? STAGE_CLEAR_TIME : CFG.CLEAR_TIME; }
+function mapTimeK(D) { return isStageRun(D) ? STAGE_TIME_K : 1; }
 function bossTimeAt(idx, D) { return BOSS_SCHEDULE[idx].t * mapTimeK(D); }
 function swarmTimeAtFor(run, i) { return swarmTimeAt(i, !!(run && run.isRift)) * mapTimeK(run); }
 
@@ -4824,7 +4835,7 @@ function calcSetResonance(saveObj, hc) {
   return out;
 }
 
-/* 33차: 5분 속전속결 '심연의 균열 (1~100단)' — 타이틀 모드 선택 행 인라인 토글 (fixed floating 금지) */
+/* 33차 → PATCH 54: 3분 속전속결 '심연의 균열 (1~100단)' — 타이틀 모드 선택 행 인라인 토글 (fixed floating 금지) */
 const RIFT_BOSS_POOL = ['kurtz', 'illidan', 'ragnaros', 'grimreaper', 'radahn', 'diablo', 'deathwing', 'halpas', 'baal', 'sargeras'];
 function currentRiftTier(s) {
   const sv = s || (typeof save !== 'undefined' ? save : null);
@@ -4856,7 +4867,7 @@ function syncRiftToggleUi() {
   if (btn.classList) btn.classList.toggle('sel', on);
   btn.textContent = '🌀 심연의 균열 ' + tier + '단';
   btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-  btn.setAttribute('title', on ? ('심연의 균열 ' + tier + '단 ON — 다음 출격부터 5분 속전속결 보스 5연속 토벌') : ('심연의 균열 ' + tier + '단 — 5분 속전속결 모드로 전환'));
+  btn.setAttribute('title', on ? ('심연의 균열 ' + tier + '단 ON — 다음 출격부터 3분 속전속결 보스 5연속 토벌') : ('심연의 균열 ' + tier + '단 — 3분 속전속결 모드로 전환'));
 }
 function toggleRiftMode() {
   if (!save) return false;
@@ -4869,7 +4880,7 @@ function toggleRiftMode() {
   persistSave();
   syncRiftToggleUi();
   const tier = currentRiftTier(save);
-  pushWorldTicker(save.riftMode ? ('🌀 심연의 균열 ' + tier + '단 ON') : '⚔️ 정규 15분 모드', save.riftMode ? '#c084fc' : '#8fd6a8');
+  pushWorldTicker(save.riftMode ? ('🌀 심연의 균열 ' + tier + '단 ON') : '⚔️ 정규 10분 모드', save.riftMode ? '#c084fc' : '#8fd6a8');
   return true;
 }
 
@@ -5421,7 +5432,7 @@ function defaultSave() {
     emblemPity: { atk: 0, def: 0, hp: 0, crit: 0, greed: 0 },    // 25차: 각성 관문 축복 게이지(실패 누적 0~3 · 3이면 다음 100% 천장)
     nextUid: 1,
     bestTime: 0, runs: 0, clears: 0,
-    mapClears: { normal: 0, island: 0, tower: 0 },   // 29차: 3대 맵 압축(엘프의 정원·저주받은 성터·오만의 탑)
+    mapClears: { normal: 0, island: 0, tower: 0 },   // 29차: 3대 맵 압축(엘프의 정원·저주받은 성터·최후의 성채)
     diffClears: { normal: 0, hell: 0, inferno: 0 }, hellClears: 0,   // 32.2차: 난이도별 클리어 횟수(순차 해금 게이트용 · 지옥 클리어는 hellClears 에도 누적)
     difficulty: 'normal',   // 22차: 'normal' | 'hell' | 'inferno' (구세이브에는 없음 → normalizeSave 가 'normal' 로 채운다)
     settings: { sound: true, bgm: true, quality: 'high', hero: 'knight', autoDismantle: -1, map: 'normal', pet: 0 },   // 29차: 기본 맵 = 엘프의 정원
@@ -5431,7 +5442,7 @@ function defaultSave() {
     genesis: { owned: false, equipped: false },   // 29차: 👑 태초 · 창세의 신검(계정 공용 — 4직업 전용 무기 전부 +9 유일 달성 시 해금)
     genesisHintUnlocked: false,   // 34.1차: 👑 창세의 신검 히든 예언 해금(첫 불지옥 클리어 또는 아무 직업 +9 유일 최초 달성 — 해금 전 장비창 비노출)
     transcendPity: {},   // 33차: +11/+12 초월 연성 실패 누적 천장 (uid_next → 횟수)
-    riftTier: 1, riftMode: false,   // 33차: 심연의 균열 최고 해금 단수(1~100) · 5분 속전속결 모드 토글
+    riftTier: 1, riftMode: false,   // 33차: 심연의 균열 최고 해금 단수(1~100) · PATCH 54: 3분 속전속결 모드 토글
     _prologueDone: false,   // 33.3차: 첫 판 30초 각성 프롤로그 계정당 최초 1회 잠금(구세이브 호환 — 없으면 normalizeSave 가 false)
     petRace: { races: 0, wins: 0, bestWin: 0 },   // 36차: 🏇 지하 펫 경주장 전적(선택 필드)
     prDayKey: '', prDayProfit: 0,   // 39.3차: 🏇 경주장 KST 일일 순이익 상한 추적(선택 필드 — 구세이브 호환 0)
@@ -6151,7 +6162,7 @@ function createRun(heroId, opts) {
   const eqPet = sandbox ? null : ((opts && opts.pet !== undefined) ? opts.pet : getEquippedPet(save));
   const wantDiffId = (opts && opts.difficulty) ? opts.difficulty : ((save && save.difficulty) || 'normal');
   const diffSel = sandbox ? difficultyOf({ difficulty: wantDiffId, isSandbox: true }) : difficultyOf(wantDiffId);   // 32.2차: 수련장은 난이도 잠금 무시(항상 자유 입장)
-  const towerInitK = (mapId === 'tower' && !sandbox && !isRiftModeOn()) ? TOWER_TIME_K : 1;   // 53차: 오만의 탑 3분 결전 — 첫 보스·중보·무리 습격 시각 ×0.2 (다른 맵·균열·수련장 1)
+  const stageInitK = (sandbox || isRiftModeOn()) ? 1 : STAGE_TIME_K;   // 54차: 정규 3맵 10분 결전 — 첫 보스·중보·무리 습격 시각 ×2/3 (균열·수련장 1)
   const run = {
     heroId: heroId, hero: hero, mapId: mapId, map: MAPS[mapId],
     isSandbox: sandbox, sbRefTime: 0, sbView: (opts && opts.sbView) || null,   // 32차: 수련장 판 여부 · 기준 시간(0초) · 수련장 전용 장비 뷰
@@ -6192,14 +6203,14 @@ function createRun(heroId, opts) {
     hash: new Map(),
     potions: { count: CFG.POTION_MAX, cd: 0 },
     healCapPool: 0,          // 12차: 적중 시 회복·흡혈류가 공유하는 초당 회복 예산 버킷 (47차 하드코어: 최대 체력 2%/s)
-    boss: null, nextBossIdx: 0, nextBossAt: BOSS_SCHEDULE[0].t * towerInitK, bossLog: [], endlessBossKills: 0,   // PATCH 47: 무한 순환 보스 처치 수(간격 가속용) · 53차: 오만의 탑 첫 보스 ×0.2
+    boss: null, nextBossIdx: 0, nextBossAt: BOSS_SCHEDULE[0].t * stageInitK, bossLog: [], endlessBossKills: 0,   // PATCH 47: 무한 순환 보스 처치 수(간격 가속용) · 54차: 정규 3맵 첫 보스 ×2/3
     /* 7차 대격변: 중간 보스 · 거대 보스 컷인 · 할파스 특수기 · 새 스킬 오브젝트 */
-    nextMidAt: (diffSel.midFirst != null ? diffSel.midFirst : CFG.MIDBOSS_FIRST) * towerInitK, midIdx: 0,   // 53차: 오만의 탑 첫 중간 보스 ×0.2
+    nextMidAt: (diffSel.midFirst != null ? diffSel.midFirst : CFG.MIDBOSS_FIRST) * stageInitK, midIdx: 0,   // 54차: 정규 3맵 첫 중간 보스 ×2/3
     cutin: null, halFlash: 0, halpasKilled: false,
     beams: [], corpseMarks: [], golem: null,
     raid: [],   // 17차: 레이드 15대 기믹 활성 오브젝트 (장판·빔·감옥·폭탄·분신·구슬·블랙홀·피자)
     spawnTimer: 0.5,
-    swarmIdx: 0, swarmAt: SWARM_SCHEDULE[0] * towerInitK, swarmSpawned: 0,   // 53차: 오만의 탑 첫 무리 습격 ×0.2
+    swarmIdx: 0, swarmAt: SWARM_SCHEDULE[0] * stageInitK, swarmSpawned: 0,   // 54차: 정규 3맵 첫 무리 습격 ×2/3
     input: { x: 0, y: 0 },
     subCd: { fireball: 0.5, lightning: 0.8, tripleArrow: 0.6, earthquake: 1.2, blizzard: 1.0, chainLightning: 1.0, holyWeapon: 1.0, reaperScythe: 0.8, fireWall: 1.2,
       shockStun: 0.7, counterBarrier: 1.4, whirlwind: 0.8, hammerdin: 0.9, chargeWave: 0.7, blessing: 1.6,
@@ -6995,9 +7006,9 @@ function recalc(run) {
       run.isRift = true;
       run.riftTier = currentRiftTier(save);
       run.riftBossCount = 0;
-      run.nextBossAt = 50;
-      run.swarmAt = SWARM_SCHEDULE_RIFT[0]; run.swarmIdx = 0;   // 34.2차: 균열 5분 모드는 기존 무리 습격 시간표(45초~) 그대로
-      run.banner = { text: '🌀 심연의 균열 ' + run.riftTier + '단 개방!', sub: '제한시간 5:00 · 보스 5연속 토벌 시 다음 단수 해금!', kind: 'boss', dur: 2.8 };
+      run.nextBossAt = RIFT_BOSS_FIRST;
+      run.swarmAt = SWARM_SCHEDULE_RIFT[0]; run.swarmIdx = 0;   // 54차: 균열 3분 모드 — 무리 습격 시간표(45초~)는 그대로
+      run.banner = { text: '🌀 심연의 균열 ' + run.riftTier + '단 개방!', sub: '제한시간 3:00 · 보스 5연속 토벌 시 다음 단수 해금!', kind: 'boss', dur: 2.8 };
     } else if (typeof save !== 'undefined' && save && !save._prologueDone && (save.clears || 0) === 0 && (run.time || 0) < 2) {
       run.prologueAwakeT = 30.0;
       save._prologueDone = true;   // 33.3차: 계정당 최초 1회만 — 재도전 시 다시 켜지지 않게 영구 잠금
@@ -7099,10 +7110,10 @@ function recalc(run) {
     p.goldMul *= rMul33;
     p.lootMul = (p.lootMul || 1) * Math.min(3.5, 1.25 + 0.02 * (run.riftTier || 1));
   }
-  /* 34.2차 15분 템포 성장 동기화: 일반 런 한정 XP ×1.45 — 15분(900초) 동안 22분(1320초) 수준의 레벨·골드 (1/0.6818 ≈ 1.45 배속)
+  /* 34.2차 15분 템포 성장 동기화 → PATCH 54: 정규 3맵 한정 XP ×1.45 — 10분(600초) 동안 15분(900초)·1.5배속 템포 수준의 레벨·골드 (1/0.6818 ≈ 1.45 배속)
      ※ 심연의 균열(isRift)·수련장(isSandbox)은 제외 · XP 는 이 한 곳(p.xpMul)에서만 정확히 1회 적용
      ※ 골드는 tempoGoldK(D) 로 골드 원천 값(몹·보스·분해)에 1회만 곱한다 — PATCH 47: 코인 줍기(updateCoins)의 p.goldMul 재곱셈을 제거해
-        p.goldMul(map.goldMul 포함)이 원천 값(killEnemy·cowKill·분해·보너스)에서 정확히 1회만 적용된다 (오만의 탑 ×4.5 → 4.5²=20.25 가 아닌 ×4.5)
+        p.goldMul(map.goldMul 포함)이 원천 값(killEnemy·cowKill·분해·보너스)에서 정확히 1회만 적용된다 (최후의 성채 ×4.5 → 4.5²=20.25 가 아닌 ×4.5)
         → tempoGoldK(×1.45)도 원천 값에 1회만 얹는다 */
   if (!run.isRift && !run.isSandbox) { p.xpMul *= 1.45; }
   if (run.prologueAwakeT && run.prologueAwakeT > 0) {
@@ -7474,14 +7485,15 @@ function usePotion(run) {
 }
 
 /* ---------- 시간대별 스폰 ---------- */
-/* 34.2차 15분 템포 압축 — 엘프의 정원·상시 3대 맵의 시간 참조 t를 기존 22분(1320초) 기준 시간으로 환산한다.
-   · tempoRef(t, D) = t × (1320 / 900) ≈ t × 1.4667 → 15분 t초의 몹 압박·강도·보상 커브가 기존 22분의 t×1.4667초 시점과 일치
-     (예: 13:00 살게라스 = 780초 → 1144초 기준 곡선 ≈ 기존 19:00 1140초 / 4:30 무리 정점 → 기존 6:36 정점)
-   · 심연의 균열(isRift, 5분 모드)·수련장(isSandbox)은 원래 시간 t 그대로 — 34.2차에서도 절대 불변 */
+/* 34.2차 15분 템포 압축 → PATCH 54: 정규 3맵 10분(600초) 템포 — 시간 참조 t를 기존 22분(1320초) 기준 시간으로 환산한다.
+   · tempoRef(t, D) = t × (1320 / 900) × (정규 3맵 ? 900/600 : 1) = t × 1.4667 × 1.5 = t × 2.2
+     → 10분 t초가 기존 15분 런의 1.5t초와 같은 위상 (10분 종점 600s → 1320 = 기존 15분 런 종점 900s×1.4667)
+     (예: 8:40 살게라스 = 520초 → 1144초 기준 곡선 = 기존 15분 런 13:00 780초와 동일 위상 / 3:25 난이도 정점 → 기존 15분 런 5:07 정점)
+   · 심연의 균열(isRift, 1단 3분)·수련장(isSandbox)은 원래 시간 t 그대로 — 정규 3맵 타이머와 완전 분리 */
 const TEMPO_REF_K = 1320 / 900;
 function tempoRef(t, D) {
   if (D && typeof D === 'object' && (D.isRift || D.isSandbox)) return t;
-  return (t || 0) * TEMPO_REF_K * (isTowerRun(D) ? TOWER_TEMPO_K : 1);   // 53차: 오만의 탑 3분 결전 — 15분 템포를 5배속으로 압축 (다른 맵 ×1)
+  return (t || 0) * TEMPO_REF_K * (isStageRun(D) ? STAGE_TEMPO_K : 1);   // 54차: 정규 3맵 10분 결전 — 15분 템포의 1.5배속(×2.2) · 균열·수련장 ×1
 }
 /* 34.2차 15분 템포: 일반 런 골드 획득 ×1.45 (골드 원천 값에 1회만 · 균열·수련장 ×1 불변) */
 const TEMPO_GOLD_K = 1.45;
@@ -7501,7 +7513,7 @@ function hardcoreCurve(t) {
   return P * 1.2 + (t - 480) * CFG.HC_POST;                                 // 8분+ 완만한 선형 증가
 }
 /* 22차: 난이도 배율(D = 난이도 id/객체/run, 없으면 'normal') — 기존 호출부(1인자)는 보통 ×1.0 그대로
-   29차: 맵 배율(엘프의 정원 ×1.0 · 저주받은 성터 몹 HP×1.7/공×1.30/보스 HP×1.9 · 오만의 탑 몹 HP×4.0/공×1.60/보스 HP×5.0)과 곱연산 — 47차 하드코어로 오만의 탑 HP 상향 */
+   29차: 맵 배율(엘프의 정원 ×1.0 · 저주받은 성터 몹 HP×1.7/공×1.30/보스 HP×1.9 · 최후의 성채 몹 HP×4.0/공×1.60/보스 HP×5.0)과 곱연산 — 47차 하드코어로 최후의 성채 HP 상향 */
 function mapOf(o) {
   if (!o) return MAPS.normal;
   if (typeof o === 'string') return MAPS[o] || MAPS.normal;
@@ -7514,12 +7526,12 @@ function mobAtkScale(t, D) { if (D && typeof D === 'object' && D.isRift) return 
 function bossAtkScale(t, D) { if (D && typeof D === 'object' && D.isRift) return 1.65 * Math.pow(1.016, (D.riftTier || 1) - 1); const rt = tempoRef(sbRefOf(t, D), D); return (1 + (hardcoreCurve(rt) - 1) * CFG.BOSS_ATK_CURVE) * difficultyOf(D).bossAtk * mapOf(D).mobAtkMul; }
 function mobHpScale(t, D) { if (D && typeof D === 'object' && D.isRift) return CFG.MOB_HP_MUL * 3.4 * Math.pow(1.052, (D.riftTier || 1) - 1); const rt = tempoRef(sbRefOf(t, D), D); return CFG.MOB_HP_MUL * (1 + (hardcoreCurve(rt) - 1) * CFG.MOB_HP_CURVE) * difficultyOf(D).mobHp * mapOf(D).mobHpMul; }
 /* 27.4차: 극악 헬지옥 — 적이 받는 피해 감소(불지옥 0.45 → ×0.55). 일반·정예·중보·보스 공통 단일 배율
-   29차: 맵 방어(저주받은 성터 +15% · 오만의 탑 +25%)와 곱연산 — 예: 불지옥×오만의 탑 = 0.55 × 0.75 = 0.4125 */
+   29차: 맵 방어(저주받은 성터 +15% · 최후의 성채 +25%)와 곱연산 — 예: 불지옥×최후의 성채 = 0.55 × 0.75 = 0.4125 */
 function enemyDamageMul(run) { const dr = difficultyOf(run).mobDmgReduce || 0; const mr = mapOf(run).defReduce || 0; return Math.max(0, (1 - dr) * (1 - mr)); }
 function bossHpScale(t, D) { if (D && typeof D === 'object' && D.isRift) return 9.5 * Math.pow(1.056, (D.riftTier || 1) - 1); const rt = tempoRef(sbRefOf(t, D), D); return (1 + (hardcoreCurve(rt) - 1) * CFG.BOSS_HP_CURVE) * difficultyOf(D).bossHp * mapOf(D).bossHpMul; }
 /* 매운맛 물량 보정: 초반은 정상 성장(1.0), 중반부터 서서히 낮춰 12분 Lv 45~52·골드 10,000~20,000G 유지 */
 function mobKillCurve(t, baseCurveOnly) {
-  /* 33.3차: 5분 심연의 균열은 골드·드랍 커브를 바닥값 0.62 로 고정 — 시간 경과에 따른 수입 저하 제거
+  /* 33.3차: PATCH 54 3분 심연의 균열은 골드·드랍 커브를 바닥값 0.62 로 고정 — 시간 경과에 따른 수입 저하 제거
      (XP 는 baseCurveOnly=true 로 시간 커브를 그대로 사용해 기존 33차 '균열 XP ×3.6' 배율을 보존) */
   if (!baseCurveOnly && typeof run !== 'undefined' && run && run.isRift) return 0.62;
   if (t < 60) return 0.82;
@@ -7580,7 +7592,7 @@ function pickWeighted(run, pool) {
 const RIFT_EARLY_WEAK_MOBS = { goblin: 1, murloc: 1, fallen: 1, skeleton: 1, orc: 1, kobold: 1, spatoi: 1 };
 const RIFT_DEMON_POOL = ['cowwarrior', 'infernal', 'burningsoul', 'lycan', 'darkelf', 'troll'];
 function spawnMob(run, id, x, y, opts) {
-  /* 33.3차: 5분 심연의 균열 5단 이상 — 초반 약체 몹은 정예 지옥 악마 풀로 승격 */
+  /* 33.3차: PATCH 54 3분 심연의 균열 5단 이상 — 초반 약체 몹은 정예 지옥 악마 풀로 승격 */
   if (run && run.isRift && (run.riftTier || 1) >= 5 && RIFT_EARLY_WEAK_MOBS[id]) {
     const rr = run.rng ? run.rng() : Math.random();
     id = RIFT_DEMON_POOL[Math.floor(rr * RIFT_DEMON_POOL.length) % RIFT_DEMON_POOL.length];
@@ -7656,16 +7668,16 @@ function updateSpawning(run, dt) {
       run.banner = { text: '⚠ 저주의 봉인이 발동했습니다!', sub: '전리품과 성장을 모아 잃어버린 신격의 힘을 되찾으십시오', kind: 'swarm', dur: 2.6 };
     }
   }
-  /* 33차: 심연의 균열 — 5분(300초) 타임어택 초과 시 패배 처리 */
-  if (run.isRift && run.alive && !run.halpasKilled && run.time >= 300) {
+  /* 33차: 심연의 균열 — PATCH 54: 1단당 3분(180초) 타임어택 초과 시 패배 처리 */
+  if (run.isRift && run.alive && !run.halpasKilled && run.time >= RIFT_TIME_LIMIT) {
     run.player.hp = 0; run.alive = false; run.phase = 'dead'; sfx('dead');
     pushWorldTicker('⏳ 심연의 균열 ' + (run.riftTier || 1) + '단 시간 초과! 장비를 더 단련해 재도전하세요.', '#fca5a5');
     return;
   }
-  // 34.2차: 정기 무리 습격 — 엘프의 정원 0:31~ 매 42초(압축) · 균열은 기존 45초~ 매 60초 그대로 (보스전 중에는 보류)
+  // 34.2차 → PATCH 54: 정기 무리 습격 — 정규 3맵 ×2/3 압축(0:21~ 매 28초) · 균열은 45초~ 매 60초 그대로(3분 안에 3회) (보스전 중에는 보류)
   if (run.swarmAt == null) { run.swarmIdx = 0; run.swarmAt = swarmTimeAtFor(run, 0); }
   if (!run.boss && run.time >= run.swarmAt) {
-    while (run.swarmAt <= run.time) { run.swarmIdx++; run.swarmAt = swarmTimeAtFor(run, run.swarmIdx); }   // 53차: 오만의 탑은 무리 습격도 ×0.2 압축
+    while (run.swarmAt <= run.time) { run.swarmIdx++; run.swarmAt = swarmTimeAtFor(run, run.swarmIdx); }   // 54차: 정규 3맵은 무리 습격도 ×2/3 압축
     swarmRush(run);
   }
   run.spawnTimer -= dt;
@@ -7722,7 +7734,7 @@ function updateMidBossSpawns(run) {
   if (run.nextMidAt == null) { run.nextMidAt = (Dm.midFirst != null ? Dm.midFirst : CFG.MIDBOSS_FIRST) * mapTimeK(run); run.midIdx = 0; }
   if (run.time + 1e-9 < run.nextMidAt) return;
   // 최종 보스 살게라스전(3막 소환 포함)에는 중간 보스가 끼어들지 않는다 (38차: 듀얼 보스 중 한 마리라도 최종 보스면 동일)
-  { const lbM = liveBossesOf(run); for (let i = 0; i < lbM.length; i++) if (lbM[i].id === CFG.CLEAR_BOSS || lbM[i].final) { run.nextMidAt = run.time + 15 * mapTimeK(run); return; } }   // 53차: 오만의 탑은 15초→3초
+  { const lbM = liveBossesOf(run); for (let i = 0; i < lbM.length; i++) if (lbM[i].id === CFG.CLEAR_BOSS || lbM[i].final) { run.nextMidAt = run.time + 15 * mapTimeK(run); return; } }   // 54차: 정규 3맵 최종 보스전 중간 보스 유예 15초→10초
   let alive = 0; for (let i = 0; i < run.enemies.length; i++) if (run.enemies[i].isMidBoss && !run.enemies[i].dead) alive++;
   const n = ((run.midIdx % 3 === 1) && Dm.midPair !== false) ? 2 : 1;    // 1~2마리씩 (31.2차: 보통은 1마리씩)
   const midMax = (Dm.midMax != null) ? Dm.midMax : CFG.MIDBOSS_MAX;
@@ -7734,7 +7746,7 @@ function updateMidBossSpawns(run) {
     run.midSpawned++; made++;
   }
   run.midIdx++;
-  run.nextMidAt = run.time + (CFG.MIDBOSS_EVERY_MIN + run.rng() * (CFG.MIDBOSS_EVERY_MAX - CFG.MIDBOSS_EVERY_MIN)) * ((Dm.midGapMul != null) ? Dm.midGapMul : 1) * mapTimeK(run);   // 53차: 오만의 탑 중간 보스 간격 ×0.2
+  run.nextMidAt = run.time + (CFG.MIDBOSS_EVERY_MIN + run.rng() * (CFG.MIDBOSS_EVERY_MAX - CFG.MIDBOSS_EVERY_MIN)) * ((Dm.midGapMul != null) ? Dm.midGapMul : 1) * mapTimeK(run);   // 54차: 정규 3맵 중간 보스 간격 ×2/3
 }
 
 /* =========================================================================
@@ -8528,13 +8540,13 @@ function separateDualBosses(run, dt) {
 
 function updateBossSpawns(run) {
   if (run.isSandbox) return;   // 32차: 수련장은 보스 타임라인 자동 스폰 없음
-  /* 33차: 심연의 균열 — 50초 첫 보스, 격파 후 48초 간격으로 보스 5연속 (5번째는 살게라스) */
+  /* 33차: 심연의 균열 — PATCH 54: 1단 3분(180초) — 30초 첫 보스, 스폰 간격 33초·격파 후 29초로 보스 5연속 (5번째는 살게라스) */
   if (run.isRift) {
     if (run.boss || run.halpasKilled) return;
-    if (run.time + 1e-9 < (run.nextBossAt || 50)) return;
+    if (run.time + 1e-9 < (run.nextBossAt || RIFT_BOSS_FIRST)) return;
     const idx = run.riftBossCount || 0;
     const bossId = idx >= 4 ? 'sargeras' : RIFT_BOSS_POOL[((run.riftTier || 1) + idx * 2) % (RIFT_BOSS_POOL.length - 1)];
-    run.nextBossAt = run.time + 55;
+    run.nextBossAt = run.time + RIFT_BOSS_SPAWN_GAP;
     spawnBoss(run, bossId, 1);
     return;
   }
@@ -8555,7 +8567,7 @@ function updateBossSpawns(run) {
     hpMul = 1 + 0.25 * Math.floor(k / INFINITE_CYCLE.length);
   }
   run.nextBossIdx++;
-  if (run.nextBossIdx < BOSS_SCHEDULE.length) run.nextBossAt = bossTimeAt(run.nextBossIdx, run);   // 53차: 오만의 탑 보스 18연전 시각 ×0.2 (다른 맵 그대로)
+  if (run.nextBossIdx < BOSS_SCHEDULE.length) run.nextBossAt = bossTimeAt(run.nextBossIdx, run);   // 54차: 정규 3맵 보스 18연전 시각 ×2/3
   else { const gap = Math.max(15, 45 - (run.endlessBossKills || 0)); run.nextBossAt = run.time + gap; }   // PATCH 47: 최종 보스 이후 무한 순환 — 시작 45초 · 순환 보스 1마리 처치마다 -1초 · 하한 15초 (34.2차 82초 간격에서 가속)
   /* 38차: 살아 있는 주 보스가 있으면 그 정반대(180° ± 25°) 샌드위치 스폰 + 초기 공격 타이머 1.2~1.8초 엇박자
      41차: 3마리 이상(이미 2마리 이상 생존)은 최대 최소각 원형 분산(spreadBossSpawnAngle) + 같은 엇박자 */
@@ -11293,7 +11305,7 @@ function killEnemy(run, e) {
       } finally { run._inUniq4Chain = false; }
     }
   }
-  /* 33차: 심연의 균열 — 보스 5연속 격파 시 즉시 단수 돌파 클리어 & 다음 단수 해금 (300초 제한) */
+  /* 33차: 심연의 균열 — 보스 5연속 격파 시 즉시 단수 돌파 클리어 & 다음 단수 해금 (PATCH 54: 180초 제한) */
   if (wasBoss && run.isRift && !run.isSandbox) {   // 35.2차: 수련장 균열은 저장값(riftTier·persistSave) 무변
     run.riftBossCount = (run.riftBossCount || 0) + 1;
     if (run.riftBossCount >= 5) {
@@ -11309,8 +11321,8 @@ function killEnemy(run, e) {
       }
       pushWorldTicker('🌀 균열 ' + clearedTier + '단 돌파! → ' + Math.min(100, clearedTier + 1) + '단 해금', '#c084fc');   // 35.6차: 짧은 전광판 문구
     } else {
-      run.nextBossAt = Math.min(285, (run.time || 0) + 48);
-      run.banner = { text: '🌀 균열 보스 (' + run.riftBossCount + '/5) 격파!', sub: '남은 시간 ' + Math.max(0, Math.round(300 - run.time)) + '초', kind: 'bossdown', dur: 1.6 };
+      run.nextBossAt = Math.min(RIFT_BOSS_LAST_CAP, (run.time || 0) + RIFT_BOSS_KILL_GAP);
+      run.banner = { text: '🌀 균열 보스 (' + run.riftBossCount + '/5) 격파!', sub: '남은 시간 ' + Math.max(0, Math.round(RIFT_TIME_LIMIT - run.time)) + '초', kind: 'bossdown', dur: 1.6 };
     }
   }
 }
@@ -13136,7 +13148,7 @@ function spawnGround(run, x, y, kind, data) {
 }
 
 function mapDropWeights(W, map) {
-  /* 29차: 오만의 탑 — 신화(5)·유일(6) 가중치 ×6.0 */
+  /* 29차: 최후의 성채 — 신화(5)·유일(6) 가중치 ×6.0 */
   const mm = (map && map.mythicMul > 1) ? map.mythicMul : 1;
   if (mm <= 1) return W;
   const out = W.slice();
@@ -14135,8 +14147,8 @@ function applyUpgrade(run, id) {
 function checkClear(run) {
   if (run.isSandbox) return false;   // 32차: 수련장은 클리어/페이즈 전환 없음
   if (run.cleared) return false;
-  // 34.2차 15분 템포: 13:00 최종 끝판왕 `살게라스` 격파 = 완전 클리어 (생존 클리어는 15:00 안전장치)
-  if (run.time >= clearTimeOf(run) || run.halpasKilled) {   // 53차: 오만의 탑 180초(3분 결전) · 다른 맵 900초 그대로
+  // 34.2차 15분 템포 → PATCH 54: 정규 3맵 10분 결전 — 8:40 최종 끝판왕 `살게라스` 격파 = 완전 클리어 (생존 클리어는 10:00 안전장치)
+  if (run.time >= clearTimeOf(run) || run.halpasKilled) {   // 54차: 정규 3맵 600초(10분 결전) · 균열은 자체 180초 타임아웃(RIFT_TIME_LIMIT)
     run.cleared = true; run.clearedAt = run.time;
     run.clearReason = run.halpasKilled ? CFG.CLEAR_BOSS : 'survive';
     run.phase = 'clear';
@@ -18100,12 +18112,12 @@ const BgmSynth = (function () {
 })();
 /* =========================================================================
    2026-12-27: 맵 전용 MP3 BGM 매니저 (〈audio〉 루프 · 크로스페이드 · 자장가 모드)
-   · 타이틀에서 고른 맵(저주받은 성터·글루디오·용의 계곡·오만의 탑)마다 전용 MP3 를 부드럽게 전환
+   · 타이틀에서 고른 맵(저주받은 성터·글루디오·용의 계곡·최후의 성채)마다 전용 MP3 를 부드럽게 전환
    · 배경음 3단계 순환: ON(맵별 4곡) → 자장가(bgm_lullaby.mp3 만 재생 · 볼륨 ×0.65) → OFF
    · 보스전에서도 선택한 맵의 트랙을 끊기지 않고 유지, 일시정지·결과 화면에서도 이어서 재생
    · MP3 로드 실패 · Audio 미지원(샌드박스 dom_smoke 등) 환경에서는 위의 Web Audio 합성 BGM(BgmSynth) 으로 안전하게 폴백
    ========================================================================= */
-/* 35차: 새 맵별 BGM 4곡(96k) — 엘프의 정원=bgm_island · 저주받은 성터=bgm_gludio · 오만의 탑=bgm_tower · 심연의 균열=bgm_dragon (?v=35 캐시 버스팅)
+/* 35차: 새 맵별 BGM 4곡(96k) — 엘프의 정원=bgm_island · 저주받은 성터=bgm_gludio · 최후의 성채=bgm_tower · 심연의 균열=bgm_dragon (?v=35 캐시 버스팅)
    · 자장가(bgm_lullaby.mp3)는 절대 건드리지 않는다 (?v 없음 · 원본 그대로) */
 const BGM_VER = '?v=35';
 const BGM_TRACKS = {
@@ -18438,9 +18450,10 @@ const FLOOR_ATLAS = { cell: 512, cols: 5, rows: 2, w: 2560, h: 1024 };
 const FLOOR_CELLS = {
   normal: { normal: { col: 0, row: 0, shade: 0.24 }, hell: { col: 1, row: 0, shade: 0.26 }, inferno: { col: 2, row: 0, shade: 0.45 } },
   island: { normal: { col: 3, row: 0, shade: 0.24 }, hell: { col: 4, row: 0, shade: 0.45 }, inferno: { col: 0, row: 1, shade: 0.45 } },
-  tower:  { normal: { col: 1, row: 1, shade: 0.22 }, hell: { col: 2, row: 1, shade: 0.26 }, inferno: { col: 3, row: 1, shade: 0.45 } },
+  tower:  { normal: { col: 1, row: 1, shade: 0.17 }, hell: { col: 2, row: 1, shade: 0.20 }, inferno: { col: 3, row: 1, shade: 0.38 } },   // 54차: 최후의 성채만 어두운 베일 완화(0.22/0.26/0.45 → 0.17/0.20/0.38)
   rift:   { normal: { col: 4, row: 1, shade: 0.28 } },
 };
+const TOWER_FLOOR_LIGHT_K = 1.16;   // 54차: 최후의 성채 바닥 타일 자체 밝기 ×1.16 (다른 맵 1.0 · 몬스터 윤곽·예고선 가독성)
 const _floorCellCache = {};   // key -> { canvas, pattern }
 function floorAtlasReady() {
   return !!(floorImg && (floorImg.naturalWidth || floorImg.width || 0) >= FLOOR_ATLAS.w && (floorImg.naturalHeight || floorImg.height || 0) >= FLOOR_ATLAS.h);
@@ -18468,7 +18481,11 @@ function floorCellTile(key, col, row, ctxForPattern) {
   try {
     const cv = document.createElement('canvas'); cv.width = FLOOR_ATLAS.cell; cv.height = FLOOR_ATLAS.cell;
     const g = cv.getContext('2d'); if (!g) return null;
+    /* 54차: 최후의 성채(tower_*) 셀만 밝기 ×TOWER_FLOOR_LIGHT_K — 다른 맵(normal/island/rift)은 필터 없이 원본 그대로 */
+    const towerLight = key.indexOf('tower_') === 0 && TOWER_FLOOR_LIGHT_K !== 1;
+    if (towerLight && typeof g.filter === 'string') g.filter = 'brightness(' + TOWER_FLOOR_LIGHT_K + ')';
     g.drawImage(floorImg, col * FLOOR_ATLAS.cell, row * FLOOR_ATLAS.cell, FLOOR_ATLAS.cell, FLOOR_ATLAS.cell, 0, 0, FLOOR_ATLAS.cell, FLOOR_ATLAS.cell);
+    if (towerLight) g.filter = 'none';
     let pat = null;
     try { if (ctxForPattern) pat = ctxForPattern.createPattern(cv, 'repeat'); } catch (e2) { pat = null; }
     hit = { canvas: cv, pattern: pat };
@@ -22963,7 +22980,7 @@ function renderGame() {
   drawJoystick(c);
 }
 
-/* 맵별 분위기 입자 — 용의 계곡: 떠다니는 불씨 / 오만의 탑: 륜 입자 / 글루디오: 보랏빛 횃불 불티 / 섬: 초록 포자 */
+/* 맵별 분위기 입자 — 용의 계곡: 떠다니는 불씨 / 최후의 성채: 륜 입자 / 글루디오: 보랏빛 횃불 불티 / 섬: 초록 포자 */
 function drawMapAmbient(c, run) {
   const map = (run && run.map) || MAPS.normal; const kind = map.particle; const t = run.time || 0;
   const n = kind === 'spore' ? 14 : 26;
@@ -22972,7 +22989,7 @@ function drawMapAmbient(c, run) {
     let x, y, a, r;
     if (kind === 'ember') { x = ((h1 * VW + Math.sin(t * 0.5 + i) * 30) % VW + VW) % VW; y = ((h2 * VH - t * (26 + (i % 5) * 6)) % VH + VH) % VH; a = 0.3 + 0.4 * (0.5 + 0.5 * Math.sin(t * 3 + i * 1.7)); r = 1.4 + (i % 3) * 0.8; c.fillStyle = 'rgba(255,130,60,' + a.toFixed(3) + ')'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
     else if (kind === 'rune') {
-      // 23차: 오만의 탑 — 유리창에 붙어 따라오던 회전 네모 제거 → 월드 좌표에 고정된 은은한 금빛 먼지/빛가루(작은 점)
+      // 23차: 최후의 성채 — 유리창에 붙어 따라오던 회전 네모 제거 → 월드 좌표에 고정된 은은한 금빛 먼지/빛가루(작은 점)
       const Zz = CFG.WORLD_ZOOM, cmx = (run.camera && run.camera.x) || 0, cmy = (run.camera && run.camera.y) || 0;
       const spanX = VW / Zz + 80, spanY = VH / Zz + 80;
       let wx = h1 * spanX + Math.sin(t * 0.3 + i * 1.3) * 10 + t * (2 + (i % 3));
@@ -23102,7 +23119,7 @@ const DIFF_HINT_LEAD = { normal: '입문 추천', hell: '상급 도전', inferno
 const MAP_HINT_SHORT = {
   normal: '기본 사냥터 · 표준 난이도 및 보상',
   island: '중급 사냥터 · 골드·주문서·장비 보상 UP',
-  tower: '최상급 3분 결전 · 골드×4.5 · 신화·유일 드랍 UP',
+  tower: '최상급 10분 결전 · 골드×4.5 · 신화·유일 드랍 UP',
 };
 
 /* 22차: 타이틀 난이도 알약 3종(보통/지옥/불지옥) 선택 표시 + 보상 배율 힌트 */
@@ -25609,7 +25626,7 @@ function startRun(heroId) {
   _skillBarSig = '';   // 27.2차: 새 판 시작 시 9칸 미니바 강제 갱신
   _resHudSig = '';     // PATCH 48: 새 판 시작 시 재화 HUD 강제 갱신
   updateSpeedBtn(); updateHud();
-  showBanner('저주의 시간이 시작된다', (run.diff && run.diff.id !== 'normal' ? '[' + run.diff.name + '] ' : '') + (isTowerRun(run) ? '3분 결전 · 0:08~2:26 보스 18연전 강림 → 2:36 최종 끝판왕 살게라스 격파!' : '0:40~12:08 보스 18연전 강림 → 13:00 최종 끝판왕 살게라스 격파!'), 2.4);
+  showBanner('저주의 시간이 시작된다', (run.diff && run.diff.id !== 'normal' ? '[' + run.diff.name + '] ' : '') + ((run.isRift || isRiftModeOn()) ? '3분 결전 · 0:30~2:26 보스 5연속 토벌 → 5번째 살게라스 격파!' : '10분 결전 · 0:27~7:35 보스 18연전 강림 → 8:40 최종 끝판왕 살게라스 격파!'), 2.4);
 }
 
 function goTitle() {
@@ -25625,6 +25642,7 @@ function goTitle() {
   clearShown = deadShown = levelShown = false; summaryOpen = false;
   const hf = $('hurtFlash'); if (hf) { hf.classList.remove('low'); hf.style.opacity = '0'; }
   const lvh = $('lowHpVignette'); if (lvh && lvh.classList) { lvh.classList.remove('warn'); lvh.classList.remove('danger'); lvh.classList.remove('on'); }
+  const vgTitle = $('vignette'); if (vgTitle && vgTitle.classList) vgTitle.classList.remove('tower');
 }
 
 function togglePause() {
@@ -25732,7 +25750,7 @@ function openSummaryScreen(r, src) {
   summaryOpen = true;
   hideEl('clearScreen'); hideEl('deadScreen'); hideEl('pauseScreen');
   const isBossClear = (r.halpasKilled || r.clearReason === CFG.CLEAR_BOSS || r.clearReason === 'halpas');
-  const head = src === 'clear' ? (isBossClear ? '살게라스 격파 — 완전 클리어' : (isTowerRun(r) ? '3분 생존 — 클리어' : '15분 생존 — 클리어')) : (src === 'dead' ? '쓰러졌다' : '모험 종료');
+  const head = src === 'clear' ? (isBossClear ? '살게라스 격파 — 완전 클리어' : ((r && r.isRift) ? '3분 생존 — 클리어' : '10분 생존 — 클리어')) : (src === 'dead' ? '쓰러졌다' : '모험 종료');
   const st = $('sumTitle'); if (st) st.textContent = '📦 전리품 정산';
   const sub = $('sumSub'); if (sub) sub.textContent = head + ' · ' + fmtTime(d.time) + ' · Lv.' + d.level + ' · ' + fmtNum(d.kills) + '킬';
   $('sumGold').textContent = fmtNum(d.gold) + ' G';
@@ -25809,7 +25827,7 @@ function openClearScreen() {
   collectAllGroundLoot(run);   // PATCH 48: 할파스/살게라스 격파·생존 클리어 — 바닥 전리품·코인 100% 자동 회수(중복 0)
   commitRun(run, { end: true });
   onlineOnRunEnd(run);   // 27차: 보스 딜 합산 · 랭킹 동기화
-  $('clearSub').textContent = (run.clearReason === 'halpas' || run.clearReason === 'sargeras') ? '살게라스 격파 — 완전 클리어!' : (isTowerRun(run) ? '3분 생존 — 클리어!' : '15분 생존 — 클리어!');
+  $('clearSub').textContent = (run.clearReason === 'halpas' || run.clearReason === 'sargeras') ? '살게라스 격파 — 완전 클리어!' : (run.isRift ? '3분 생존 — 클리어!' : '10분 생존 — 클리어!');
   $('clearTime').textContent = fmtTime(run.clearedAt || run.time);
   $('clearLv').textContent = 'Lv.' + run.level;
   $('clearKills').textContent = fmtNum(run.kills);
@@ -25857,7 +25875,7 @@ function updateLowHpVignette(r) {
   return tier;
 }
 
-/* 35차: HUD 맵 배지 문구 — 엘프의 정원 · 불지옥 / 저주받은 성터 · 보통 / 오만의 탑 · 지옥 / 심연의 균열 · 12단 / 수련장 */
+/* 35차: HUD 맵 배지 문구 — 엘프의 정원 · 불지옥 / 저주받은 성터 · 보통 / 최후의 성채 · 지옥 / 심연의 균열 · 12단 / 수련장 */
 function mapBadgeText(r) {
   if (!r) return '엘프의 정원 · 보통';
   if (r.isSandbox) return '수련장';
@@ -25875,6 +25893,8 @@ function mapBadgeClass(r) {
 
 function updateHud() {
   if (!run) return;
+  /* 54차: 최후의 성채(균열 제외) 전투 중에만 #vignette.tower — 비네트 가장자리 완화, 다른 맵·타이틀은 기본값 */
+  { const vg = $('vignette'); if (vg && vg.classList) vg.classList.toggle('tower', !!(run.mapId === 'tower' && !run.isRift)); }
   const p = run.player;
   $('lvText').textContent = 'Lv.' + run.level;
   /* 41차: 요정 질풍 스택 배지 잘림 수정 — ' · 질풍 ×N' → ' 🌪×N' · 질풍 스택이 있으면 진화 표식도 짧은 '✦'로 */
@@ -27092,7 +27112,7 @@ function onlineFetchRaid() {
 function onlineBankRunDamage(r) {
   if (!r || !isFiniteNum(r.damageDealt)) return 0;
   const done = isFiniteNum(r.raidBanked) ? r.raidBanked : 0;
-  const coopMul = (r.map && r.map.coopBossDmgMul) || 1;   // 29차: 오만의 탑 협동 보스 딜 ×2.5
+  const coopMul = (r.map && r.map.coopBossDmgMul) || 1;   // 29차: 최후의 성채 협동 보스 딜 ×2.5
   const delta = Math.floor((r.damageDealt - done) * coopMul);
   if (delta <= 0) return 0;
   r.raidBanked = r.damageDealt;
@@ -27755,6 +27775,7 @@ function sbExit() {
   joy.active = false; joy.id = null; joy.inertT = 0; joy.ivx = 0; joy.ivy = 0; keys = {};
   const hf = document.getElementById('hurtFlash'); if (hf && hf.classList) { hf.classList.remove('low'); hf.style.opacity = '0'; }
   const lvh = document.getElementById('lowHpVignette'); if (lvh && lvh.classList) { lvh.classList.remove('warn'); lvh.classList.remove('danger'); lvh.classList.remove('on'); }
+  const vgExit = document.getElementById('vignette'); if (vgExit && vgExit.classList) vgExit.classList.remove('tower');
   lastTs = 0;
   refreshTitle();
   return true;
@@ -28249,7 +28270,7 @@ function sbRender() {
   const rtRow = root.querySelector('#sbRiftRow');
   if (rtRow) rtRow.innerHTML = SB.rift ? ('<button class="sb-btn' + (sbRiftTier() < 25 ? ' sel' : '') + '" type="button" data-sbact="riftTier" data-tier="1">1단 · 지옥 테두리</button><button class="sb-btn' + (sbRiftTier() >= 25 ? ' sel' : '') + '" type="button" data-sbact="riftTier" data-tier="25">25단+ · 불지옥 테두리</button>') : '';
   const mh = root.querySelector('#sbMapHint');
-  if (mh) mh.innerHTML = SB.rift ? ('<b>심연의 균열 ' + sbRiftTier() + '단</b> — 5분 속전속결 · 보스 5연속 토벌 · 바닥·BGM·열기 테두리는 실제 게임과 동일 (' + (sbRiftTier() >= 25 ? '불지옥' : '지옥') + ' 테두리)') : ('<b>' + MAPS[SB.map].name + '</b> — ' + escHtml(MAPS[SB.map].desc));
+  if (mh) mh.innerHTML = SB.rift ? ('<b>심연의 균열 ' + sbRiftTier() + '단</b> — 3분 속전속결 · 보스 5연속 토벌 · 바닥·BGM·열기 테두리는 실제 게임과 동일 (' + (sbRiftTier() >= 25 ? '불지옥' : '지옥') + ' 테두리)') : ('<b>' + MAPS[SB.map].name + '</b> — ' + escHtml(MAPS[SB.map].desc));
   const st = root.querySelector('#sbStatLine');
   if (st && run.player) {
     const p = run.player;
@@ -31804,7 +31825,7 @@ const API = {
   GOLEM_SPRITE: GOLEM_SPRITE, sleepScoreChoice: sleepScoreChoice, drawGroundFx: drawGroundFx,
   /* 17차 패치 API: 레이드 15대 기믹 엔진 */
   raidPctOf: raidPctOf, raidDamage: raidDamage, raidDamagePct: raidDamagePct, raidEnrage: raidEnrage, makeRaidHazard: makeRaidHazard, updateRaid: updateRaid,
-  /* 23차: 체스판 5웨이브 판정 · 오만의 탑 월드 좌표 금빛 먼지 렌더 */
+  /* 23차: 체스판 5웨이브 판정 · 최후의 성채 월드 좌표 금빛 먼지 렌더 */
   gridDangerAt: gridDangerAt, drawMapAmbient: drawMapAmbient, resizeCanvas: resizeCanvas,
   /* 21차: 보스 패턴 대격변 — 콤보 · 와우 7대 패턴 · 신규 위협 기믹 */
   RAID_COMBO: RAID_COMBO, spawnElitePack: spawnElitePack, updateEliteBomb: updateEliteBomb, spawnFlameOrbs: spawnFlameOrbs, spawnFlameTotems: spawnFlameTotems, resolveHazard: resolveHazard,
@@ -31947,13 +31968,15 @@ Object.assign(API, {
   isTteokgukSeason: isTteokgukSeason, potionIconSrcFor: potionIconSrcFor, applyTteokgukSeasonIcon: applyTteokgukSeasonIcon,
   TTEOCKGUK_ICON_URI: TTEOCKGUK_ICON_URI, POTION_ICON_SRC_DEFAULT: POTION_ICON_SRC_DEFAULT,
 });
-/* PATCH 53 API: 🍡 한정선 과일모찌 인라인 WebP(드롭·버튼) + 🗼 오만의 탑 3분 결전 */
+/* PATCH 53 API: 🍡 한정선 과일모찌 인라인 WebP(드롭·버튼) — PATCH 54: ⚔️ 정규 3맵 10분(600초) · 🌀 균열 1단 3분(180초) · 최후의 성채 명도 */
 Object.assign(API, {
   MOCHI_DROP_URI: MOCHI_DROP_URI, MOCHI_BTN_URI: MOCHI_BTN_URI, MOCHI_ART: MOCHI_ART, MOCHI_DROP_PX: MOCHI_DROP_PX, MOCHI_BTN_PX: MOCHI_BTN_PX,
   mochiArtLoad: mochiArtLoad, mochiArtOk: mochiArtOk, mochiArtOf: mochiArtOf, mochiArtState: mochiArtState, applyMochiPotionIcon: applyMochiPotionIcon,
   drawGroundMeringue: drawGroundMeringue,
-  TOWER_CLEAR_TIME: TOWER_CLEAR_TIME, TOWER_TIME_K: TOWER_TIME_K, TOWER_TEMPO_K: TOWER_TEMPO_K,
-  isTowerRun: isTowerRun, clearTimeOf: clearTimeOf, mapTimeK: mapTimeK, bossTimeAt: bossTimeAt, swarmTimeAtFor: swarmTimeAtFor,
+  STAGE_CLEAR_TIME: STAGE_CLEAR_TIME, STAGE_TIME_K: STAGE_TIME_K, STAGE_TEMPO_K: STAGE_TEMPO_K, RIFT_TIME_LIMIT: RIFT_TIME_LIMIT,
+  RIFT_BOSS_FIRST: RIFT_BOSS_FIRST, RIFT_BOSS_SPAWN_GAP: RIFT_BOSS_SPAWN_GAP, RIFT_BOSS_KILL_GAP: RIFT_BOSS_KILL_GAP, RIFT_BOSS_LAST_CAP: RIFT_BOSS_LAST_CAP,
+  TOWER_FLOOR_LIGHT_K: TOWER_FLOOR_LIGHT_K,
+  isStageRun: isStageRun, isTowerRun: isTowerRun, clearTimeOf: clearTimeOf, mapTimeK: mapTimeK, bossTimeAt: bossTimeAt, swarmTimeAtFor: swarmTimeAtFor,
 });
 /* 35.3차 API: 회피 버튼 전용 아이콘 스킨 */
 Object.assign(API, {
@@ -32034,7 +32057,7 @@ Object.assign(API, {
   applyBossCounterHit: applyBossCounterHit, hitPlayerRaid8: hitPlayerRaid8,
   spawnRaid8Event: spawnRaid8Event, updateRaid8: updateRaid8, drawRaid8: drawRaid8,
 });
-/* PATCH 49 API: 🌧️ 요정 진화 은빛 화살비 · 오만의 탑 피통 2배 */
+/* PATCH 49 API: 🌧️ 요정 진화 은빛 화살비 · 최후의 성채 피통 2배 */
 Object.assign(API, { EVO_RAIN: EVO_RAIN, drawSageRuneGround: drawSageRuneGround, drawSageArrowFall: drawSageArrowFall, drawSageArrow: drawSageArrow, SKILL_CAST_SPEED_MUL: SKILL_CAST_SPEED_MUL, SKILL_CAST_CD_MUL: SKILL_CAST_CD_MUL });
 if (typeof window !== 'undefined') window.__CH = API;
 
