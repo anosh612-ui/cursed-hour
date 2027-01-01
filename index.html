@@ -3142,7 +3142,7 @@ const HERO_PASSIVES = {
     cdrMul: 0.85, areaMul: 1.12, resonanceCd: 1.2, resonanceRadius: 88, resonanceMul: 0.80,
   },
   necro: {
-    id: 'necro', name: '망자의 군주', harvestKills: 12, extraCap: 3, extraLife: 8, healOnKill: 1.5, healCd: 0.8,   // 32.1차: 영혼 수확 임시 해골 상한 5→3기
+    id: 'necro', name: '망자의 군주', harvestKills: 12, extraCap: 3, extraLife: 8, healOnKill: 0.8, healCd: 1.4,   // 32.1차: 영혼 수확 임시 해골 상한 5→3기 · 75차: 처치 흡혈 1.5→0.8 · 내부쿨 0.8→1.4초 (과다 중첩 흡혈 완화)
     summonMul: 1.08,
     /* 32.2차: 소환수 5종(블러드 골렘·해골 마법사·유령 기사·해골 군단 대장·망자의 황제)을 scytheIds에서 제거 —
        summonMul 1.08 × scytheMul 1.25 이중 곱연산 버그 차단 */
@@ -3332,7 +3332,7 @@ function decrepifySlow(lv) { return 0.25 + 0.05 * (lv - 1); }                   
 function vampiricTouchCd(lv) { return Math.max(2.6, 3.2 - 0.15 * (lv - 1)); }
 function vampiricTouchMul(lv) { return 0.70 + 0.08 * (lv - 1); }
 function vampiricTouchCount(lv) { return [2, 2, 3, 3, 4][Math.max(0, Math.min(4, lv - 1))]; }   // 2·2·3·3·4명
-function vampiricTouchHeal(lv) { return Math.min(0.45, 0.20 + 0.04 * lv); }
+function vampiricTouchHeal(lv) { return Math.min(0.20, 0.06 + 0.025 * lv); }   // 75차: 상한 0.45→0.20 · Lv.1 8.5% ~ Lv.5 18.5% (과다 흡혈 완화)
 
 const UPGRADE_ORDER = ['hero_knight', 'hero_elf', 'hero_mage', 'hero_necro',
   /* ⚔️ 기사 전용 7 */
@@ -3565,7 +3565,7 @@ const UPGRADES = {
   },
   evo_bloodmoon: {
     id: 'evo_bloodmoon', name: '혈월의 낫', kind: 'evo', maxLv: 1, glyph: '🌑', color: '#ff5a7a',
-    desc() { return '거대 쌍낫 회전 난무(반경 130) · 공격력 115% + 입힌 피해의 3% 흡혈!'; },
+    desc() { return '거대 쌍낫 회전 난무(반경 130) · 공격력 115% + 입힌 피해의 1.5% 흡혈!'; },
   },
 
   /* ================= 구버전 잔존 스킬 (드래프트 제외 · 저장 호환용) ================= */
@@ -4683,7 +4683,7 @@ function diffDropOf(diffId) {
 const DROP_RATES = {
   mob:   { item: 0.02, scroll: 0.003, blessed: 0, meringue: 0.01, magnet: 0.005 },   // 12차: 주문서 ×0.5 (0.006→0.003)
   elite: { item: 0.28, scroll: 0.03, blessed: 0, meringue: 0.15, magnet: 0 },        // 12차: 주문서 ×0.5 (0.06→0.03)
-  boss:  { scroll: 0.5, blessed: 0.12, items: 2 },                                    // 12차: 주문서 ×0.5 (1→0.5)
+  boss:  { scroll: 0.5, blessed: 0.03, items: 2 },                                    // 12차: 주문서 ×0.5 (1→0.5) · 75차: 축복 0.12→0.03 (1/4 · 리니지 감성)
 };
 const ELITE_CHANCE = 0.03;   // 12차 하드코어: 6% → 3% (한 판 정예 수백 마리 → 완화)
 const ENH_SUCCESS = [1.0, 0.92, 0.84, 0.76, 0.68, 0.58, 0.33, 0.15, 0.05, 0.02];   // +0→+1 … +9→+10  (42차 정통 리니지급: +6→+7 33% · +7→+8 15% · +8→+9 5% · +9→+10 2% · 실패 시 유지/하락뿐 파괴 없음)
@@ -4811,8 +4811,11 @@ const BOSS_SCHEDULE = [
   { t: 544, id: 'radahn' }, { t: 590, id: 'diablo' }, { t: 636, id: 'deathwing' },
   { t: 682, id: 'halpas' }, { t: 728, id: 'baal' }, { t: 780, id: 'sargeras' },
 ];
-/* 클리어 후 계속 도전(무한 순환) — 리니지 → 디아 → 와우 1:1:1, 최종 보스 살게라스 재등장 */
-const INFINITE_CYCLE = ['halpas', 'diablo', 'sargeras'];
+/* 클리어 후 계속 도전(무한 순환) — 75차: 3종(할파스·디아블로·살게라스) → BOSS_SCHEDULE 정규 보스 18종 전체 순환
+   · 순서는 정규 타임라인과 다르게 섞어 지루하지 않게(리니지·디아·와우 6:6:6 유지) · 마지막은 최종 보스 살게라스
+   · 47차 간격 가속(처치당 -1초 · 최소 15초)과 체력 램프(3킬당 +25%)는 INFINITE_HP_RAMP_STEP 로 그대로 유지 */
+const INFINITE_CYCLE = ['diablo', 'andariel', 'ragnaros', 'duriel', 'radahn', 'grimreaper', 'deathwing', 'kurtz', 'izual', 'lichking', 'oldgod', 'deathknight', 'baal', 'butcher', 'illidan', 'halpas', 'baphomet', 'sargeras'];
+const INFINITE_HP_RAMP_STEP = 3;   // 47차 3종 순환 시절 '3킬마다 +25%' 체력 램프를 18종 순환에서도 유지
 /* 34.2차 15분 템포: 정기 무리 습격(Swarm Rush) — 기존 22분 시간표에 ×(900/1320) 압축(최소 25초) → 0:31, 1:01, 1:42, 2:23 … 이후 매 42초
    PATCH 54: 정규 3맵 10분 결전은 swarmTimeAtFor() 로 ×2/3 → 0:21, 0:41, 1:08, 1:35, 2:03 … 9:19 까지 (매 28초) */
 const SWARM_SCHEDULE = [31, 61, 102, 143, 184, 225, 266, 307, 348, 389, 430, 470, 511, 552, 593, 634, 675, 716, 757, 798, 839];
@@ -8138,7 +8141,7 @@ const COW_ROOM = {
   dur: 20, banner: '🐄 비밀의 젖소 방 오픈! (20초)',
   spawnEvery: 0.28, spawnPer: 3, cap: 72,
   cowHp: 60, cowAtk: 0.4, cowXp: 3,
-  coinMin: 480, coinMax: 880, scrollChance: 0.5, blessedChance: 0.04,
+  coinMin: 480, coinMax: 880, scrollChance: 0.5, blessedChance: 0.01,   // 75차: 축복 0.04→0.01 (1/4 · 리니지 감성)
   dustMin: 2, dustMax: 7, shardMin: 1, shardMax: 2
 };
 function cowState(run) {
@@ -8769,7 +8772,7 @@ function sylOnKilled(run, e) {
   const slot = SLOT_IDS[Math.floor(r() * SLOT_IDS.length) % SLOT_IDS.length];
   const item = makeItem(r, slot, grade, slot === 'weapon' ? rollWeaponClass(run.weaponRng || r, run.heroId) : undefined);
   spawnGround(run, e.x + 18, e.y + 4, 'item', { item: item });
-  spawnGround(run, e.x + 44, e.y - 14, 'blessed');
+  if (r() < 0.25) spawnGround(run, e.x + 44, e.y - 14, 'blessed');   // 75차: 축복 확정 1장 → 25% (1/4 · 리니지 감성)
   spawnGround(run, e.x - 40, e.y + 16, 'scroll');
   addOrb(run, e.x, e.y, SYL.xp);
   addParticlesBurst(run, e.x, e.y, 42, '#c084fc', 360);
@@ -9092,7 +9095,7 @@ function updateBossSpawns(run) {
   } else {
     const k = run.nextBossIdx - BOSS_SCHEDULE.length;
     id = INFINITE_CYCLE[k % INFINITE_CYCLE.length];
-    hpMul = 1 + 0.25 * Math.floor(k / INFINITE_CYCLE.length);
+    hpMul = 1 + 0.25 * Math.floor(k / INFINITE_HP_RAMP_STEP);   // 75차: 18종 순환 확장 후에도 47차 체력 램프(3킬당 +25%) 유지
   }
   run.nextBossIdx++;
   if (run.nextBossIdx < BOSS_SCHEDULE.length) run.nextBossAt = bossTimeAt(run.nextBossIdx, run);   // 54차: 정규 3맵 보스 18연전 시각 ×2/3
@@ -11666,18 +11669,46 @@ function applyBurn(e, dps, dur) {
   e.slowT = Math.max(e.slowT || 0, dur); e.slowF = Math.max(e.slowF || 0, 0.2);
 }
 
-/* 7차 대격변: 암흑룡 할파스 격파 보상 — 신화/유일 포함 대박 보상 */
+/* 75차: 최종 보스(할파스·살게라스) 격파 대박 보상 등급 확률표 — 아이템 1개 기준
+   · normal : 유일 0%(잠금) · 신화 7% · 전설 17%  → 25분 장기전 5회 격파(15개) 기대 전설 ~2.6 · 신화 ~1.05 (4회면 ~2.0 · ~0.84)
+   · hell   : 유일 0%(잠금) · 신화 11% · 전설 27% → 같은 25분 기대 전설 ~4.1 · 신화 ~1.65
+   · inferno: 유일 0.025%(기존 불지옥 보스 아이템 유일 0.024% 수준의 극희귀) · 신화 16% · 전설 32%
+   나머지 일반/고급/희귀/영웅은 GRADE_WEIGHTS.boss 비율 그대로, 맵(신화·유일 가중치)·탐욕의 문양 각성은 기존 규칙대로 반영 */
+const FINAL_BOSS_REWARD = {
+  normal:  { unique: 0,       mythic: 0.07, legendary: 0.17 },
+  hell:    { unique: 0,       mythic: 0.11, legendary: 0.27 },
+  inferno: { unique: 0.00025, mythic: 0.16, legendary: 0.32 },
+};
+function finalBossRewardWeights(diffId, mapId, emblemHigh) {
+  const id = (diffId && typeof diffId === 'object') ? (diffId.id || 'normal') : (diffId || 'normal');
+  const T = FINAL_BOSS_REWARD[id] || FINAL_BOSS_REWARD.normal;
+  const low = GRADE_WEIGHTS.boss;
+  const lowSum = low[0] + low[1] + low[2] + low[3];
+  const rest = Math.max(0, 1 - T.legendary - T.mythic - T.unique);
+  let W = [low[0] / lowSum * rest, low[1] / lowSum * rest, low[2] / lowSum * rest, low[3] / lowSum * rest, T.legendary, T.mythic, T.unique];
+  if (mapId && MAPS[mapId]) W = mapDropWeights(W, MAPS[mapId]);
+  if (emblemHigh && emblemHigh > 1) W = emblemDropWeights(W, emblemHigh);
+  return W;
+}
+/* 7차 대격변: 암흑룡 할파스·살게라스 격파 보상.
+   75차: 기존 하드코딩 `[rng()<0.30?6:5, 5, 4+(rng()<0.45?1:0)]`은 DIFF_DROP 난이도 잠금을 무시하고 매 격파마다 확정 신화 2~3개를 뿌려
+   보통 난이도에서도 '신화 20 > 전설 7' 역전을 만들었다 → 난이도별 정상 확률(FINAL_BOSS_REWARD)로 교체 */
 function dropHalpasReward(run, e) {
   const rng = run.lootRng;
-  const grades = [rng() < 0.30 ? 6 : 5, 5, 4 + (rng() < 0.45 ? 1 : 0)];
+  const map = run.map || MAPS.normal;
+  const diffD = run.isRift ? DIFFICULTIES.inferno : difficultyOf(run);
+  const emblemHG = (run.player && run.player.emblemHighGrade) || 1;
+  const dropDiffId = run.isRift ? ((run.riftTier >= 25) ? 'inferno' : 'hell') : diffD.id;
+  const W = finalBossRewardWeights(dropDiffId, map.id, emblemHG);
   for (let i = 0; i < 3; i++) {
-    const slot = SLOT_IDS[Math.floor(rng() * 4) % 4];
-    const it = makeItem(rng, slot, Math.min(6, grades[i]), slot === 'weapon' ? rollWeaponClass(run.weaponRng, run.heroId) : undefined);
+    const slot = SLOT_IDS[Math.floor(rng() * SLOT_IDS.length) % SLOT_IDS.length];
+    const grade = rollGrade(rng, W);
+    const it = makeItem(rng, slot, grade, slot === 'weapon' ? rollWeaponClass(run.weaponRng, run.heroId) : undefined);
     const a = rng() * TAU, d = 46 + rng() * 74;
     spawnGround(run, e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, 'item', { item: it });
+    if (grade >= 6) pushWorldTicker('👑 유일 [' + (slot === 'weapon' ? weaponNameOf(it) : ('유일 ' + SLOT_DEFS[slot].name)) + ']', '#fde047');   // 35.6차: 짧은 전광판 문구
   }
-  spawnGround(run, e.x + 66, e.y - 54, 'blessed');
-  spawnGround(run, e.x - 70, e.y - 46, 'blessed');
+  if (rng() < 0.50) spawnGround(run, e.x + 66, e.y - 54, 'blessed');   // 75차: 축복 주문서 확정 2장 → 50% 1회 (기대 0.5장 = 기존의 1/4 · 리니지 감성)
   spawnGround(run, e.x + 4, e.y + 64, 'scroll');
   const bonusGold = 3000;
   addCoin(run, e.x, e.y, bonusGold * tempoGoldK(run) * goldMulOf(run));   // 34.2차: 일반 런의 클리어 보너스 골드도 15분 템포 ×1.45 · PATCH 47: p.goldMul 원천 1회 적용
@@ -11813,6 +11844,8 @@ function killEnemy(run, e) {
       // 군주의 부름으로 소환된 부활체도 함께 소멸
       for (let i = 0; i < run.enemies.length; i++) { const ad = run.enemies[i]; if (ad && !ad.dead && ad.isAdd) { ad.dead = true; addParticlesBurst(run, ad.x, ad.y, 18, '#ff8a5a', 220); } }
     }
+    /* 75차: 암흑룡 할파스(정규 16번째 · 무한 순환)도 최종 보스와 같은 대박 보상 — 위 살게라스 분기와 else if 로 배타(보스 1마리당 1회) */
+    else if (e.id === 'halpas') { dropHalpasReward(run, e); }
     /* 42차: 불지옥 일반 런 — 보스 처치 시 🐄 비밀의 젖소 방 차원문(3%) · 👻 실바나스 노히트 3연속 판정 */
     if (!run.isSandbox && !sleepState.active) { cowOnBossKilled(run, e); sylOnBossKilled(run, e); }
     sfx('bossKill');   // 18차: 보스 격파 — 강렬한 폭발 저음 + 영웅적 황금 화음
@@ -12379,7 +12412,7 @@ function updateSubSkills(run, dt) {
       if (run.enemies.length) {
         const dmg = (p.atk * 1.15 + 8) * gm('reaperScythe') * heroSkillMul(run, 'evo_bloodmoon');
         const a0 = run.rng() * TAU;
-        for (let k = 0; k < 2; k++) run.scythes.push({ ang0: a0 + k * Math.PI, spin: 9.5, t: 0, dur: 0.95, dist: 130, r: 32, dmg: dmg, color: '#ff5a7a', heal: 0.03 });
+        for (let k = 0; k < 2; k++) run.scythes.push({ ang0: a0 + k * Math.PI, spin: 9.5, t: 0, dur: 0.95, dist: 130, r: 32, dmg: dmg, color: '#ff5a7a', heal: 0.015 });
         sfx('evoSlash');
         sc.reaperScythe = 2.8 * p.cdrMul;
       } else sc.reaperScythe = 0.15;
@@ -15034,7 +15067,7 @@ const P10_ACTIVES = [
   { id: 'soulHarvest', name: '영혼 수확', kind: 'sub', cls: 'necro', maxLv: 5, glyph: '👻', color: '#7dffd0',
     desc(lv) { return '주변 적 ' + soulHarvestCount(lv) + '명의 영혼(청록 불꽃)을 거두며 공격력 ' + Math.round(soulHarvestMul(lv) * 100) + '% + HP·경험치 회복 · 재사용 ' + soulHarvestCd(lv).toFixed(1) + '초'; } },
   { id: 'deathCoil', name: '데스 코일', kind: 'sub', cls: 'necro', maxLv: 5, glyph: '☠', color: '#b06bff',
-    desc(lv) { return '어두운 보라 해골 탄이 적을 뚫고 돌아오며 흡혈 · 왕복 공격력 ' + Math.round(deathCoilMul(lv) * 100) + '% + ' + (4 * lv) + ' + 가한 피해의 15% 회복 · 재사용 ' + deathCoilCd(lv).toFixed(1) + '초'; } },
+    desc(lv) { return '어두운 보라 해골 탄이 적을 뚫고 돌아오며 흡혈 · 왕복 공격력 ' + Math.round(deathCoilMul(lv) * 100) + '% + ' + (4 * lv) + ' + 가한 피해의 7% 회복 · 재사용 ' + deathCoilCd(lv).toFixed(1) + '초'; } },
   { id: 'curseAmplify', name: '증폭 저주', kind: 'sub', cls: 'necro', maxLv: 5, glyph: '💀', color: '#ff4a5a',
     desc(lv) { return '적 ' + curseAmplifyCount(lv) + '명 머리 위 붉은 해골 표식 · ' + curseAmplifyDur(lv).toFixed(1) + '초 받는 피해 +' + Math.round(curseAmplifyAmp(lv) * 100) + '% · 재사용 ' + curseAmplifyCd(lv).toFixed(1) + '초'; } },
   { id: 'bloodMist', name: '피의 안개', kind: 'sub', cls: 'necro', maxLv: 5, glyph: '🩸', color: '#b0182a',
@@ -15100,6 +15133,21 @@ for (let fi = 0; fi < FUSIONS.length; fi++) {
 function fusionOfId(id) { return FUSION_BY_ID[id] || null; }
 function fusionActive(run, fid) { return !!(run && run.fusions && run.fusions[fid]); }
 function materialFused(run, id) { return !!(run && run.fusedA && run.fusedA[id]); }
+/* 75차: 일반 융합 동시 보유 상한 — 한 판당 2개 (2차 최종 합체 tier 2 승급 f_undeadEmperor 는 예외 허용)
+   · 융합은 재료 2칸 → 초월 슬롯 1칸(빈 슬롯 +1)이라 상한이 없으면 무한 연쇄 가능했음 */
+const FUSION_TIER1_CAP = 2;
+function fusionTier1Count(run) {
+  if (!run || !run.fusions) return 0;
+  let n = 0;
+  for (const id in run.fusions) {
+    const f = FUSION_BY_ID[id];
+    if (!f || (f.tier || 1) >= 2) continue;
+    if (materialFused(run, id)) continue;   // 2차 합체로 흡수된 1차 융합은 동시 보유에서 제외
+    n++;
+  }
+  return n;
+}
+function fusionTier1CapReached(run) { return fusionTier1Count(run) >= FUSION_TIER1_CAP; }
 /* 현재 직업의 융합 레시피 목록 */
 function heroFusions(heroId) { const out = []; for (let i = 0; i < FUSIONS.length; i++) if (FUSIONS[i].hero === heroId) out.push(FUSIONS[i]); return out; }
 /* ---------- 30차: 2단계 소환 합체 트리 지원 — 재료 조건을 스킬 maxLv(3/5) · 1차 융합 보유로 일반화 ---------- */
@@ -15145,6 +15193,7 @@ function fusionOptionsOfMat(run, id) {
     const f = FUSIONS[i];
     if (f.hero !== run.hero.id) continue;
     if (fusionActive(run, f.id)) continue;
+    if ((f.tier || 1) < 2 && fusionTier1CapReached(run)) continue;   // 75차: 일반 융합 상한(2개) 도달 시 추가 일반 융합 안내·배지 제외
     if (f.tier >= 2 && !fusionActive(run, f.a)) continue;   // 2차 최종 합체는 1차 융합을 확보했을 때만 안내
     const cs = fusionCombosOf(f);
     for (let j = 0; j < cs.length; j++) {
@@ -15657,8 +15706,10 @@ function fusionChoiceOf(run, f, pair) {
 }
 function p10ProduceFusionPicks(run) {
   const out = []; const fs = heroFusions(run.hero.id);
+  const tier1Full = fusionTier1CapReached(run);   // 75차: 일반 융합 상한 2개
   for (let i = 0; i < fs.length; i++) {
     const f = fs[i];
+    if ((f.tier || 1) < 2 && tier1Full) continue;   // 상한 도달 시 추가 일반 융합 카드 미등장 (2차 최종 합체 f_undeadEmperor 승급은 허용)
     const pair = fusionReadyPairOf(run, f);
     if (pair) out.push(fusionChoiceOf(run, f, pair));
   }
@@ -15859,7 +15910,7 @@ function updatePatch10(run, dt) {
       const lv = L.bloodMist;
       run.mistCd = bloodMistCd(lv) * p.cdrMul;
       const dmg = (p.atk * bloodMistMul(lv) + 2 * lv) * skillGradeMul(run, 'bloodMist') * heroSkillMul(run, 'bloodMist');
-      p10Zone(run, p.x, p.y, { r: bloodMistRad(lv), dur: bloodMistDur(lv), tick: 0.5, dps: dmg, kind: 'bloodmist', color: '#b0182a', healRate: 0.006 });
+      p10Zone(run, p.x, p.y, { r: bloodMistRad(lv), dur: bloodMistDur(lv), tick: 0.5, dps: dmg, kind: 'bloodmist', color: '#b0182a', healRate: 0.003 });
       sfx('skCurse');   // 18차: 피의 안개 발동
     }
   }
@@ -16257,7 +16308,7 @@ function updatePatch10Skills(run, dt) {
           const e = tg[i]; pts.push({ x: e.x, y: e.y - e.r * 0.4 });
           dealt += hurtEnemy(run, e, dmg, Math.atan2(p.y - e.y, p.x - e.x), 20, 'bloodfire');
         }
-        p10Heal(run, Math.min(p.maxHp * 0.06 + 2 * lv, dealt * 0.12 + 2));
+        p10Heal(run, Math.min(p.maxHp * 0.036 + 1.2 * lv, dealt * 0.072 + 1.2));   // 75차: 영혼 수확 회복량 40% 축소
         addXp(run, 1.2 * lv + tg.length * 0.3);
         run.fx.push({ type: 'souls', p10: 1, pts: pts, x: p.x, y: p.y - 8, t: 0, dur: 0.5, color: '#7dffd0' });
         sfx('skSoul');   // 18차: 영혼 수확 — 영혼
@@ -16274,7 +16325,7 @@ function updatePatch10Skills(run, dt) {
         const ang = Math.atan2(near.y - p.y, near.x - p.x);
         p.aim = ang; p.facing = Math.cos(ang) < 0 ? -1 : 1;
         const dmg = (p.atk * deathCoilMul(lv) + 4 * lv) * gm('deathCoil') * heroSkillMul(run, 'deathCoil');
-        run.pProj.push({ p10: 1, type: 'deathcoil', x: p.x + Math.cos(ang) * 16, y: p.y + Math.sin(ang) * 16 - 4, vx: Math.cos(ang) * 430, vy: Math.sin(ang) * 430, r: 13, dmg: dmg, pierce: 3, life: 0.55, hit: new Set(), hitB: new Set(), color: '#b06bff', ang: ang, phase: 0, heal: 0.15, spd: 430, spdBack: 560 });
+        run.pProj.push({ p10: 1, type: 'deathcoil', x: p.x + Math.cos(ang) * 16, y: p.y + Math.sin(ang) * 16 - 4, vx: Math.cos(ang) * 430, vy: Math.sin(ang) * 430, r: 13, dmg: dmg, pierce: 3, life: 0.55, hit: new Set(), hitB: new Set(), color: '#b06bff', ang: ang, phase: 0, heal: 0.07, spd: 430, spdBack: 560 });
         sfx('skSoul');   // 18차: 데스 코일 — 저주받은 영혼
         sc.deathCoil = deathCoilCd(lv) * p.cdrMul;
       } else sc.deathCoil = 0.15;
@@ -16746,7 +16797,7 @@ function updatePatch10Projectiles(run, dt) {
         if (dx * dx + dy * dy > rr * rr) continue;
         hset.add(e.uid);
         const dealt = hurtEnemy(run, e, pr.dmg, Math.atan2(pr.vy, pr.vx), 30, 'bloodfire');
-        if (dealt > 0) p10Heal(run, dealt * (pr.heal || 0.15));
+        if (dealt > 0) p10Heal(run, dealt * (pr.heal || 0.07));
         run.fx.push({ type: 'deathcoilhit', p10: 1, x: pr.x, y: pr.y, r: 30, t: 0, dur: 0.28, color: pr.phase === 0 ? '#c85aff' : '#ff5ad0', seed: hash01(e.uid * 1.13 + run.time) * 6 });   // 30.1차: 데스 코일 타격 섬광
         if (pr.phase === 0) { pr.pierce--; if (pr.pierce <= 0) { pr.phase = 1; pr.life = 1.1; } }
       }
@@ -23266,45 +23317,100 @@ function drawFxLayer(c, run, q) {
       c.restore();
     }
   }
-  // 사신의 낫 / 혈월의 낫 — 휘어진 초승달 낫날 + 긴 궤적 잔상 (혈월은 붉은 달 잔상)
+  // 75차: 사신의 낫 / 혈월의 낫 — 다크판타지 발광 에너지 낫 아크 (가산 블렌드 lighter 글로우 · 테이퍼드 잔상 · 소량 스파크)
+  //   · 옛 단색 초승달 다각형 + t*14 자전 잔상 제거 · shadowBlur 0 (굵은 저알파 스트로크 2겹으로 소프트 글로우 대체)
+  //   · reaperScythe = 보라·진홍 사령 낫빛 / evo_bloodmoon = 짙은 혈월 진홍 아크 / 요정 wind·icewind 는 기존 색조 유지
   const scy = run.scythes || [];
   const pSc = run.player;
-  const drawScytheBlade = function (x, y, a, t, alpha, scale, col, blood, rr) {
-    c.save(); c.translate(x, y); c.rotate(a + Math.PI / 2 + t * 14); c.scale(scale, scale);
+  const scyPalette = function (s, blood) {
+    if (blood) return { glow: '#8f0f24', edge: '#ff233f', core: '#ffd0d8' };
+    if (s.kind === 'wind' || s.kind === 'icewind') return { glow: s.color, edge: s.color, core: '#f2fffb' };
+    return { glow: '#7a4bff', edge: '#ff4a6a', core: '#ffe6ef' };   // 사신의 낫: 보라·진홍
+  };
+  const drawScytheBlade = function (x, y, a, t, alpha, scale, pal, rr, trailK) {
+    if (alpha <= 0.004) return;
+    const tk = trailK || 0;                       // 0 = 본체 · 1에 가까울수록 잔상 꼬리
+    const span = 1.22 * (1 - 0.62 * tk);          // 잔상은 꼬리로 갈수록 짧게 — 테이퍼드
+    const a0 = -span, a1 = span;
+    const rOut = rr * (1.18 - 0.26 * tk);
+    const rIn = rr * (0.60 + 0.20 * tk);
+    const taperAt = function (u) { return 1 - 0.58 * Math.pow(Math.abs(u - 0.5) * 2, 1.6); };   // 양끝 뾰족
+    c.save(); c.translate(x, y); c.rotate(a + Math.PI / 2); c.scale(scale, scale);
+    c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.lineJoin = 'round';
+    // 1) 외곽 소프트 글로우 2겹 (굵은 저알파 스트로크 — shadowBlur 0)
+    for (let g = 0; g < 2; g++) {
+      c.beginPath();
+      for (let k = 0; k <= 12; k++) {
+        const u = k / 12, ang = a0 + (a1 - a0) * u, tp = taperAt(u);
+        const ro = rOut * (0.86 + 0.14 * tp);
+        if (k === 0) c.moveTo(Math.cos(ang) * ro, Math.sin(ang) * ro); else c.lineTo(Math.cos(ang) * ro, Math.sin(ang) * ro);
+      }
+      c.strokeStyle = hexA(pal.glow, (g === 0 ? 0.09 : 0.18) * alpha);
+      c.lineWidth = rr * (g === 0 ? 0.56 : 0.28) * (1 - 0.42 * tk);
+      c.stroke();
+    }
+    // 2) 에너지 낫날 — 안쪽 투명 → 바깥 진홍/보라 그라디언트 초승달
+    const cg = c.createRadialGradient(0, 0, rIn * 0.72, 0, 0, rOut * 1.04);
+    cg.addColorStop(0, hexA(pal.glow, 0));
+    cg.addColorStop(0.58, hexA(pal.glow, 0.24 * alpha));
+    cg.addColorStop(0.86, hexA(pal.edge, 0.56 * alpha));
+    cg.addColorStop(1, hexA(pal.core, 0.82 * alpha));
     c.beginPath();
-    const a0 = -1.35, a1 = 1.35;
-    for (let k = 0; k <= 12; k++) { const u = k / 12, ang = a0 + (a1 - a0) * u; const ro = rr * (1.12 - 0.2 * Math.pow(Math.abs(u - 0.5) * 2, 2)); c.lineTo(Math.cos(ang) * ro, Math.sin(ang) * ro); }
-    for (let k = 12; k >= 0; k--) { const u = k / 12, ang = a0 + (a1 - a0) * u; const ri = rr * (0.5 + 0.3 * Math.pow(Math.abs(u - 0.5) * 2, 2)); c.lineTo(Math.cos(ang) * ri, Math.sin(ang) * ri); }
-    c.closePath();
-    c.fillStyle = hexA(col, 0.9 * alpha); c.fill();
-    c.strokeStyle = hexA(blood ? '#ffd0d8' : '#ffffff', 0.95 * alpha); c.lineWidth = 2.4;
-    c.beginPath();
-    for (let k = 0; k <= 12; k++) { const u = k / 12, ang = a0 + (a1 - a0) * u; const ro = rr * (1.12 - 0.2 * Math.pow(Math.abs(u - 0.5) * 2, 2)); if (k === 0) c.moveTo(Math.cos(ang) * ro, Math.sin(ang) * ro); else c.lineTo(Math.cos(ang) * ro, Math.sin(ang) * ro); }
-    c.stroke();
-    c.strokeStyle = hexA('#3a2030', 0.9 * alpha); c.lineWidth = 3.5; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(rr * 0.12, -rr * 0.55); c.lineTo(-rr * 0.32, rr * 0.35); c.stroke();
+    for (let k = 0; k <= 12; k++) {
+      const u = k / 12, ang = a0 + (a1 - a0) * u, tp = taperAt(u);
+      const ro = rOut * (0.86 + 0.14 * tp);
+      if (k === 0) c.moveTo(Math.cos(ang) * ro, Math.sin(ang) * ro); else c.lineTo(Math.cos(ang) * ro, Math.sin(ang) * ro);
+    }
+    for (let k = 12; k >= 0; k--) {
+      const u = k / 12, ang = a0 + (a1 - a0) * u, tp = taperAt(u);
+      const ri = rIn + (rOut - rIn) * 0.46 * tp;
+      c.lineTo(Math.cos(ang) * ri, Math.sin(ang) * ri);
+    }
+    c.closePath(); c.fillStyle = cg; c.fill();
+    // 3) 날카로운 코어 라인 — 바깥 호를 따라 얇게 (본체만)
+    if (tk < 0.35) {
+      c.beginPath();
+      for (let k = 0; k <= 12; k++) {
+        const u = k / 12, ang = a0 + (a1 - a0) * u, tp = taperAt(u);
+        const ro = rOut * (0.86 + 0.14 * tp);
+        if (k === 0) c.moveTo(Math.cos(ang) * ro, Math.sin(ang) * ro); else c.lineTo(Math.cos(ang) * ro, Math.sin(ang) * ro);
+      }
+      c.strokeStyle = hexA(pal.core, 0.72 * alpha); c.lineWidth = 1.5 * (1 - 0.3 * tk); c.stroke();
+    }
+    // 4) 소량 스파크 — 낫날 궤적 뒤쪽에만 3~5점 (과도한 파티클 금지)
+    if (tk < 0.2) {
+      const sparkN = 5, life = clamp((t || 0) / 0.95, 0, 1);
+      for (let si = 0; si < sparkN; si++) {
+        const h1 = hash01(si * 3.71 + rr * 0.37), h2 = hash01(si * 5.13 + 1.9);
+        const ang = a0 + (a1 - a0) * (0.10 + 0.80 * h1) - life * 0.25;
+        const rad = rOut * (0.82 + 0.30 * h2) - life * 6;
+        c.fillStyle = hexA(si % 2 ? pal.core : pal.edge, alpha * (0.30 + 0.40 * h2) * (1 - life * 0.7));
+        c.beginPath(); c.arc(Math.cos(ang) * rad, Math.sin(ang) * rad, 0.9 + h2 * 1.2, 0, TAU); c.fill();
+      }
+    }
     c.restore();
   };
   for (let i = 0; i < scy.length; i++) {
     const s = scy[i]; if (s.x == null) continue;
     const blood = s.heal > 0;
-    const ghostN = blood ? 4 : 2;
+    const pal = scyPalette(s, blood);
+    const ghostN = blood ? 5 : 3;
     if (blood) {
-      c.save(); c.translate(s.x, s.y);
-      const bg = c.createRadialGradient(0, 0, 0, 0, 0, s.r * 1.8);
-      bg.addColorStop(0, hexA('#ff2a4a', 0.28)); bg.addColorStop(0.5, hexA('#ff2a4a', 0.1)); bg.addColorStop(1, hexA('#ff2a4a', 0));
-      c.fillStyle = bg; c.beginPath(); c.arc(0, 0, s.r * 1.8, 0, TAU); c.fill();
-      c.strokeStyle = hexA('#ffcfd6', 0.55); c.lineWidth = 2.2; c.lineCap = 'round'; c.beginPath(); c.arc(0, 0, s.r * 1.45, s.t * 5, s.t * 5 + 1.9); c.stroke(); c.lineCap = 'butt';
+      c.save(); c.translate(s.x, s.y); c.globalCompositeOperation = 'lighter';
+      const bg = c.createRadialGradient(0, 0, 0, 0, 0, s.r * 1.85);
+      bg.addColorStop(0, hexA('#ff1e3c', 0.20)); bg.addColorStop(0.5, hexA('#8f0f24', 0.09)); bg.addColorStop(1, hexA('#8f0f24', 0));
+      c.fillStyle = bg; c.beginPath(); c.arc(0, 0, s.r * 1.85, 0, TAU); c.fill();
       c.restore();
     }
     for (let gk = ghostN; gk >= 1; gk--) {
-      const tt = s.t - gk * 0.045;
+      const tt = s.t - gk * 0.042;
       if (tt < 0) continue;
       const aa = s.ang0 + s.spin * tt;
       const rad = s.dist * Math.sin(Math.PI * clamp(tt / s.dur, 0, 1));
-      drawScytheBlade(pSc.x + Math.cos(aa) * rad, pSc.y + Math.sin(aa) * rad, aa, tt, 0.16 * (1 - gk / (ghostN + 1)) * (blood ? 1.5 : 1), 0.86, s.color, blood, s.r);
+      const tk = gk / (ghostN + 1);
+      drawScytheBlade(pSc.x + Math.cos(aa) * rad, pSc.y + Math.sin(aa) * rad, aa, tt, (blood ? 0.30 : 0.22) * (1 - tk * 0.72), 1 - tk * 0.14, pal, s.r, tk);
     }
-    drawScytheBlade(s.x, s.y, s.a, s.t, 1, 1, s.color, blood, s.r);
+    drawScytheBlade(s.x, s.y, s.a, s.t, blood ? 0.95 : 0.86, 1, pal, s.r, 0);
   }
   // 회전 방패
   const sh = run.lv.shield || 0;
@@ -36496,6 +36602,12 @@ Object.assign(API, {
 });
 /* PATCH 71 API: 🌿 엘프의 정원 한정 보스 자힐(blood_orbs) 비활성 판정 */
 Object.assign(API, { isElfGardenBossHealBlocked: isElfGardenBossHealBlocked, raidPatternPool: raidPatternPool });
+/* PATCH 75 API: ⚔️ 최종 보스 보상 확률표 · 융합 상한 · 무한 순환 18종 · 체력 램프 (검증용) */
+Object.assign(API, {
+  FINAL_BOSS_REWARD: FINAL_BOSS_REWARD, finalBossRewardWeights: finalBossRewardWeights,
+  FUSION_TIER1_CAP: FUSION_TIER1_CAP, fusionTier1Count: fusionTier1Count, fusionTier1CapReached: fusionTier1CapReached,
+  INFINITE_HP_RAMP_STEP: INFINITE_HP_RAMP_STEP,
+});
 if (typeof window !== 'undefined') window.__CH = API;
 
 if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
