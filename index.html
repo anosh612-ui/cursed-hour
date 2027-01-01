@@ -1524,17 +1524,7 @@ button{font-family:inherit;color:inherit}
 .pr-modebtn.on{color:#1b1206;background:linear-gradient(180deg,#f0d08a,#a8823f);border-color:#a4823f;box-shadow:0 0 10px rgba(240,208,138,.22)}
 .pr-modebtn:active{transform:scale(.97)}
 
-/* 티저 (비-?test=1) */
-.bn-teaser{border-radius:14px;padding:1px;background:linear-gradient(135deg,#8a6a33,#2a1a08 38%,#d4ad63 58%,#3a2a12);box-shadow:0 0 22px rgba(255,200,100,.12)}
-.bn-teaser-in{border-radius:13px;padding:20px 12px 18px;background:radial-gradient(120% 100% at 50% 0%,rgba(22,70,54,.9),rgba(5,12,10,.99) 72%);display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
-.bn-teaser-ic{font-size:42px;line-height:1;filter:drop-shadow(0 0 14px rgba(255,210,110,.55))}
-.bn-teaser-t{font-size:17px;font-weight:900;color:#ffe2a0;letter-spacing:.02em}
-.bn-teaser-s{font-size:12px;line-height:1.45;color:#c3d8c9;word-break:keep-all}
-.bn-teaser-chips{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:2px}
-.bn-teaser-chips span{font:800 9.5px/1 var(--font-num);color:#dcc48f;padding:4px 8px;border-radius:999px;border:1px solid rgba(230,194,122,.35);background:rgba(10,8,4,.65);letter-spacing:.02em}
-.bn-teaser-note{font-size:9.5px;color:#86a091;word-break:keep-all}
-
-/* 바카라 테이블 (?test=1) */
+/* 바카라 테이블 (46차: 실모드·?test=1 공통) */
 .bn-wrap{--bncw:clamp(38px,12.4vw,52px);--bnch:calc(var(--bncw) * 1.4);display:flex;flex-direction:column;gap:5px;min-width:0}
 .bn-top{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
 .bn-gold{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;border:1px solid rgba(222,184,102,.55);background:linear-gradient(180deg,rgba(46,34,13,.94),rgba(18,13,5,.95));color:#ffe2a0;font-size:10px;line-height:1.25;white-space:nowrap;flex:0 0 auto}
@@ -1647,8 +1637,6 @@ button{font-family:inherit;color:inherit}
   .bn-rc{width:12px;height:12px}
   .bn-felt{padding:5px 5px 5px;gap:4px}
   .bn-hand{padding:3px 3px 2px;gap:2px}
-  .bn-teaser-in{padding:14px 10px 13px}
-  .bn-teaser-ic{font-size:36px}
   .bn-bet{min-height:46px}
   .bn-abtn,.bn-deal{min-height:36px}
   .bn-chip{min-height:30px}
@@ -1713,11 +1701,6 @@ button{font-family:inherit;color:inherit}
 .market-body .bn-actrow{gap:5px}
 .market-body .bn-abtn{min-height:44px;font-size:11.5px}
 .market-body .bn-deal{min-height:44px;font-size:14.5px}
-.market-body .bn-teaser{margin:auto 0}
-.market-body .bn-teaser-in{padding:28px 14px 26px;gap:9px}
-.market-body .bn-teaser-ic{font-size:48px}
-.market-body .bn-teaser-t{font-size:19px}
-.market-body .bn-teaser-s{font-size:13px}
 /* 38.1차: 360×740 등 짧은 화면 — 풀스크린 암시장 안에서도 한 화면에 모든 조작이 들어오게 압축 */
 @media (max-height: 800px){
   .market-body .bn-wrap{gap:4px}
@@ -29805,7 +29788,7 @@ function smugForgeHtml() {
 }
 function prForgeHtml() {
   const pill = prModePillHtml();
-  if (prSubMode === 'bacc') return pill + bnForgeHtml();   // 37차: 🃏 어둠의 바카라 (?test=1 테이블 / 일반 🔜 오픈 예정 티저)
+  if (prSubMode === 'bacc') return pill + bnForgeHtml();   // 37차: 🃏 어둠의 바카라 (46차: 실모드 정식 오픈 — 실골드 테이블)
   if (prSubMode === 'smug') return pill + smugForgeHtml();   // 42차: 📦 밀수 상점 (리니지급 골드 소모처)
   return pill + prRaceForgeHtml();
 }
@@ -30002,8 +29985,8 @@ function prGetState() {
 /* =========================================================================
    37차: 🃏 《어둠의 바카라》 — 마카오 정통 8덱(416장) · 손가락 스퀴즈(위/아래 자유) · 빅 로드
    · 입구: ⚒️ 장비·강화 → 경주장 탭 상단 2분할 [🏇 경주장 | 🃏 바카라] (6탭 무변경 · 추가 파일 0개)
-   · 일반/친구 화면: 🔜 곧 오픈 예정 티저 카드 (입장·베팅 불가)
-   · ?test=1 수련장: 즉시 입장 · 🧪 체험 골드 1,000,000 G (메모리 전용 — save.gold · 기기 저장 절대 무변)
+   · 46차 실전 정식 오픈: 일반/친구 화면도 실제 테이블 — 실모드는 save.gold + persistSave() (베팅 즉시 차감·정산 즉시 지급 · 무제한 · +100만 버튼 없음)
+   · ?test=1 수련장: 즉시 입장 · 🧪 체험 골드 1,000,000 G + [+100만] 버튼 (메모리 전용 — save.gold · 기기 저장 절대 무변)
    · ?d=2 (ch_dodge_skin === '2'): 비밀 VIP 딜러 — 6111 대기/스퀴즈/패배/푸시 ↔ 6113 승리(net>0)만(기존 PR_VIP_ELF_URI 재사용 · 추가 바이트 0 · 39.1차 내추럴 패배 대사 분리)
    · 정통 룰: A=1 · 2~9=액면 · 10/J/Q/K=0 · 합 %10 · 내추럴 8/9 · 공식 Punto Banco 3번째 카드 드로우 테이블
    · 배당: PLAYER 2.0× · BANKER 1.95×(5% 커미션) · TIE 9.0× (타이 시 플/뱅 베팅은 원금 반환 push)
@@ -30040,10 +30023,25 @@ let bnWinListenersOn = false;
 function bnIsSandbox() { try { return prIsSandbox(); } catch (e) { return false; } }
 function bnVipActive() { try { return prVipActive(); } catch (e) { return false; } }
 function bnVipLineNow() { return BN.vipLine || BN_VIP_LINES.idle; }
-function bnGold() {
-  if (!bnIsSandbox()) return 0;
-  if (!isFiniteNum(BN.sandboxGold)) BN.sandboxGold = BN_SANDBOX_GOLD;
-  return Math.max(0, Math.floor(BN.sandboxGold));
+function bnGold() {   // 46차 실전 오픈: 실모드 = save.gold · ?test=1 = 체험 가상 골드(메모리 전용)
+  if (bnIsSandbox()) {
+    if (!isFiniteNum(BN.sandboxGold)) BN.sandboxGold = BN_SANDBOX_GOLD;
+    return Math.max(0, Math.floor(BN.sandboxGold));
+  }
+  const g = (typeof save !== 'undefined' && save) ? save.gold : 0;
+  return Math.max(0, Math.floor(isFiniteNum(g) ? g : 0));
+}
+function bnGoldNoun() { return bnIsSandbox() ? '체험 골드' : '보유 골드'; }
+/* 46차: 골드 반영 단일 창구 — 실모드는 save.gold + persistSave() + 상단 골드 HUD, ?test=1 은 BN.sandboxGold만 */
+function bnSetGold(v) {
+  const n = Math.max(0, Math.floor(isFiniteNum(v) ? v : 0));
+  if (bnIsSandbox()) { BN.sandboxGold = n; return n; }
+  if (typeof save === 'undefined' || !save) return 0;
+  save.gold = n;
+  if (typeof persistSave === 'function') persistSave();
+  const tg = (typeof document !== 'undefined') ? document.getElementById('tGold') : null;
+  if (tg) tg.textContent = fmtNum(n);
+  return n;
 }
 function bnCardVal(r) { return r >= 10 ? 0 : (r === 1 ? 1 : r); }
 function bnCard(r, s) { return { r: r, s: s, v: bnCardVal(r) }; }
@@ -30591,7 +30589,7 @@ function bnCtaHtml() {
   } else if (total > 0 && total <= gold) {
     main = '딜 시작! (' + fmtNum(total) + ' G)'; act = 'bndeal'; enabled = true;
   } else if (total > 0) {
-    main = '딜 시작! (' + fmtNum(total) + ' G)'; sub = '체험 골드가 부족합니다';
+    main = '딜 시작! (' + fmtNum(total) + ' G)'; sub = bnGoldNoun() + '가 부족합니다';
   } else {
     main = '딜 시작!'; sub = '칩을 선택하고 구역을 탭하세요';
   }
@@ -30639,30 +30637,19 @@ function bnSqModalHtml() {
     '</div></div>';
 }
 
-/* ── 비-?test=1: 🔜 곧 오픈 예정 티저 (입장·베팅 불가) ──────────────────── */
-function bnTeaserHtml() {
-  return '<div class="bn-teaser" id="bnTeaser"><div class="bn-teaser-in">' +
-    '<div class="bn-teaser-ic">🃏</div>' +
-    '<div class="bn-teaser-t">🔜 곧 오픈 예정</div>' +
-    '<div class="bn-teaser-s">✨ 곧 지하 VIP 바카라 테이블이 개방됩니다…</div>' +
-    '<div class="bn-teaser-chips"><span>PLAYER 2.0×</span><span>TIE 9.0×</span><span>BANKER 1.95×</span></div>' +
-    '<div class="bn-teaser-note">8덱 416장 정통 룰 · 손가락 스퀴즈 · 빅 로드 출목표</div>' +
-    '</div></div>';
-}
-
-/* ── ?test=1: 플레이 가능한 테이블 ──────────────────────────────────────── */
+/* ── 46차: 실모드·?test=1 공통 플레이 테이블 (실전 정식 오픈) ──────────────────── */
 function bnForgeHtml() {
-  if (!bnIsSandbox()) return bnTeaserHtml();
+  const sbx = bnIsSandbox();
   bnEnsureChipSel();
   bnSyncBet();
   const gold = bnGold();
   const phase = BN.phase;
   const total = bnTotal();
-  let h = '<div class="bn-wrap" id="bnWrap" data-phase="' + phase + '" data-vip="' + (bnVipActive() ? '1' : '0') + '" data-sandbox="1">';
+  let h = '<div class="bn-wrap" id="bnWrap" data-phase="' + phase + '" data-vip="' + (bnVipActive() ? '1' : '0') + '" data-sandbox="' + (sbx ? '1' : '0') + '">';
   h += '<div class="bn-top" id="bnTop">' +
        '<span class="bn-gold" id="bnGoldPill">' + bnChipSvg('gold', 16, 'bn-cd-gold') + '잔고 <b id="bnGold">' + fmtNum(gold) + '</b> G</span>' +
        '<span class="bn-total" id="bnTotalPill">' + bnChipSvg(bnTotalTier(total), 14, 'bn-cd-total') + '총 베팅 <b id="bnTotalBet">' + fmtNum(total) + '</b> G</span>' +
-       '<button class="bn-sbbtn" id="bnSandboxBtn" type="button" data-act="bnsandboxgold" aria-label="체험 골드 100만 충전">+100만</button></div>';
+       (sbx ? '<button class="bn-sbbtn" id="bnSandboxBtn" type="button" data-act="bnsandboxgold" aria-label="체험 골드 100만 충전">+100만</button>' : '') + '</div>';
   if (BN.cutNotice) h += '<div class="bn-cut" id="bnCutNotice">🂠 컷 카드 · 셔플 — 새 8덱(416장) 슈를 열었습니다</div>';
   h += bnRoadBoxHtml();
   h += '<div class="bn-felt' + (bnVipActive() ? ' vip-studio' : '') + '" id="bnFelt">' + bnDealerHtml() +
@@ -30690,7 +30677,7 @@ function bnCanBet() { return BN.phase !== 'squeeze'; }
 
 /* 39차: 구역 탭 = 선택한 칩을 즉시 스태킹 (PLAYER ↔ BANKER 배타 이동 · TIE 동시 허용) */
 function bnSpotTap(side) {
-  if (!bnCanBet() || !bnIsSandbox()) return false;
+  if (!bnCanBet()) return false;
   if (side !== 'P' && side !== 'B' && side !== 'T') return false;
   const wasRes = (BN.phase === 'result');
   bnResetForAction();
@@ -30707,8 +30694,8 @@ function bnSpotTap(side) {
     bnRerender(); return true;
   }
   const chip = bnSelChipAmt();
-  if (!(chip > 0)) { BN.hint = '체험 골드가 부족합니다'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
-  if (total + chip > gold) { BN.hint = '체험 골드가 부족합니다'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
+  if (!(chip > 0)) { BN.hint = bnGoldNoun() + '가 부족합니다'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
+  if (total + chip > gold) { BN.hint = bnGoldNoun() + '가 부족합니다'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
   bnPushUndo();
   b[side] = (b[side] || 0) + chip;
   BN.hint = ''; bnSyncBet();
@@ -30717,7 +30704,7 @@ function bnSpotTap(side) {
 }
 function bnPickSide(side) { return bnSpotTap(side); }   // 37차 API 호환 별칭
 function bnSelectChip(amt) {
-  if (BN.phase === 'squeeze' || !bnIsSandbox()) return false;
+  if (BN.phase === 'squeeze') return false;
   if (amt !== 'all') { const v = Number(amt); if (!(v > 0)) return false; }
   BN.chipSel = (amt === 'all') ? 'all' : Number(amt);
   bnEnsureChipSel();
@@ -30727,7 +30714,7 @@ function bnSelectChip(amt) {
 }
 function bnAddChip(amt) { return bnSelectChip(amt); }   // 37차 API 호환 별칭
 function bnUndo() {
-  if (!bnCanBet() || !bnIsSandbox()) return false;
+  if (!bnCanBet()) return false;
   bnResetForAction();
   if (!BN.undo || !BN.undo.length) { BN.hint = '되돌릴 칩이 없습니다'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
   BN.bets = bnBetsCopy(BN.undo.pop());
@@ -30736,7 +30723,7 @@ function bnUndo() {
   bnRerender(); return true;
 }
 function bnClear() {
-  if (!bnCanBet() || !bnIsSandbox()) return false;
+  if (!bnCanBet()) return false;
   bnResetForAction();
   BN.bets = { P: 0, B: 0, T: 0 }; BN.undo = []; BN.hint = ''; BN.fresh = false;
   bnSyncBet();
@@ -30744,12 +30731,12 @@ function bnClear() {
   bnRerender(); return true;
 }
 function bnDouble() {
-  if (!bnCanBet() || !bnIsSandbox()) return false;
+  if (!bnCanBet()) return false;
   bnResetForAction();
   const gold = bnGold();
   const total = bnTotal();
   if (!(total > 0)) { BN.hint = '2×: 먼저 베팅 금액을 올려 주세요'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
-  if (total * 2 > gold) { BN.hint = '2배 불가 — 체험 골드가 부족합니다'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
+  if (total * 2 > gold) { BN.hint = '2배 불가 — ' + bnGoldNoun() + '가 부족합니다'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
   bnPushUndo();
   BN.bets = { P: BN.bets.P * 2, B: BN.bets.B * 2, T: BN.bets.T * 2 };
   BN.hint = ''; bnSyncBet();
@@ -30757,13 +30744,13 @@ function bnDouble() {
   bnRerender(); return true;
 }
 function bnRebet() {
-  if (!bnCanBet() || !bnIsSandbox()) return false;
+  if (!bnCanBet()) return false;
   bnResetForAction();
   const lb = BN.lastBets ? bnBetsCopy(BN.lastBets) : null;
   const lt = lb ? bnBetsTotal(lb) : 0;
   if (!lt) { BN.hint = '재베팅: 아직 기록이 없습니다'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
   const gold = bnGold();
-  if (lt > gold) { BN.hint = '재베팅 불가 — 체험 골드가 부족합니다'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
+  if (lt > gold) { BN.hint = '재베팅 불가 — ' + bnGoldNoun() + '가 부족합니다'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
   bnPushUndo();
   BN.bets = lb;
   BN.hint = ''; bnSyncBet();
@@ -30771,16 +30758,16 @@ function bnRebet() {
   bnRerender(); return true;
 }
 function bnRebetDeal() {
-  if (!bnCanBet() || !bnIsSandbox()) return false;
+  if (!bnCanBet()) return false;
   const lb = BN.lastBets ? bnBetsCopy(BN.lastBets) : bnBetsCopy();
   const lt = bnBetsTotal(lb);
-  if (!(lt > 0) || lt > bnGold()) { BN.hint = '재베팅 불가 — 체험 골드가 부족합니다'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
+  if (!(lt > 0) || lt > bnGold()) { BN.hint = '재베팅 불가 — ' + bnGoldNoun() + '가 부족합니다'; if (typeof sfx === 'function') sfx('bnDeny'); bnRerender(); return false; }
   bnCancelAuto();
   BN.bets = lb; bnSyncBet();
   return bnDeal();
 }
 function bnNewBet() {
-  if (!bnCanBet() || !bnIsSandbox()) return false;
+  if (!bnCanBet()) return false;
   bnCancelAuto();
   bnClearRound();
   BN.bets = { P: 0, B: 0, T: 0 }; BN.undo = []; BN.hint = ''; BN.fresh = true;
@@ -30789,7 +30776,6 @@ function bnNewBet() {
   bnRerender(); return true;
 }
 function bnDeal() {
-  if (!bnIsSandbox()) return false;
   if (BN.phase === 'squeeze') return false;
   bnCancelAuto();
   BN.fx = null; bnClearSettleFx();   // 39.1차: 새 판 시작 시 이전 정산 리액션 정리
@@ -30802,7 +30788,7 @@ function bnDeal() {
   if (!h) return false;
   BN.pos = h.pos;
   h.side = bnMainSide(); h.stake = total; h.bets = bets;
-  BN.sandboxGold = gold - total;          // 가상 골드만 차감 — save.gold · 기기 저장 절대 미접촉
+  bnSetGold(gold - total);   // 46차: 실모드는 save.gold 즉시 차감 + persistSave() (?test=1 은 가상 골드만) — 새로고침 꼼수 방지
   BN.hand = h; BN.result = null;
   BN.phase = 'squeeze';
   BN.sq = 0; BN.sqDrag = false; BN.sqPass = false; BN.lastRelease = null;
@@ -30818,7 +30804,6 @@ function bnDeal() {
 }
 function bnOpenCard() {
   if (BN.phase !== 'squeeze' || !BN.hand) return false;
-  if (!bnIsSandbox()) return false;
   const h = BN.hand;
   const bets = h.bets ? bnBetsCopy(h.bets) : bnBetsCopy();
   let ret = 0, staked = 0, lines = [];
@@ -30831,7 +30816,7 @@ function bnOpenCard() {
     lines.push({ side: sd, stake: st, ret: rr.ret, net: rr.net, kind: rr.kind });
   }
   const net = ret - staked;
-  BN.sandboxGold = bnGold() + ret;         // 가상 골드만 가산 — save.gold · 기기 저장 절대 미접촉
+  bnSetGold(bnGold() + ret);   // 46차: 실모드는 정산 즉시 save.gold 지급 + persistSave() (?test=1 은 가상 골드만)
   BN.result = {
     winner: h.winner, side: h.side, stake: staked, ret: ret, net: net,
     kind: net > 0 ? 'win' : (net === 0 ? 'push' : 'lose'),
@@ -31044,7 +31029,7 @@ function bnGetState() {
   const hasDoc = (typeof document !== 'undefined');
   const ctaEl = hasDoc ? document.getElementById('bnDealBtn') : null;
   return {
-    phase: BN.phase, sandbox: bnIsSandbox(), sandboxGold: bnGold(), gold: (typeof save !== 'undefined' && save) ? save.gold : 0,
+    phase: BN.phase, sandbox: bnIsSandbox(), sandboxGold: bnIsSandbox() ? bnGold() : null, gold: (typeof save !== 'undefined' && save) ? save.gold : 0, goldNow: bnGold(),
     side: BN.side, bet: BN.bet, total: bnTotal(), bets: bnBetsCopy(), chipSel: BN.chipSel, undoLen: BN.undo ? BN.undo.length : 0,
     lastSide: BN.lastSide, lastBet: BN.lastBet, lastBets: BN.lastBets ? bnBetsCopy(BN.lastBets) : null, hint: BN.hint || '',
     autoPending: !!BN.autoT, autoMs: BN_AUTO_CLEAR_MS, fxKind: BN.fx ? BN.fx.kind : null, fxShown: BN.fx ? BN.fx.shown : 0,
@@ -31441,7 +31426,8 @@ Object.assign(API, {
   bnFaceHtml: bnFaceHtml, bnCardHtml: bnCardHtml, bnSqCardHtml: bnSqCardHtml, bnCardDefsSvg: bnCardDefsSvg, bnEnsureCardDefs: bnEnsureCardDefs, bnPipUse: bnPipUse,
   bnShuffleNew: bnShuffleNew, bnEvalPunto: bnEvalPunto, bnSettle: bnSettle, bnPushRoad: bnPushRoad, bnRemaining: bnRemaining,
   bnIsSandbox: bnIsSandbox, bnVipActive: bnVipActive, bnVipLineNow: bnVipLineNow, bnGold: bnGold,
-  bnForgeHtml: bnForgeHtml, bnTeaserHtml: bnTeaserHtml, bnOnAction: bnOnAction,
+  bnGoldNoun: bnGoldNoun, bnSetGold: bnSetGold,
+  bnForgeHtml: bnForgeHtml, bnOnAction: bnOnAction,
   bnDeal: bnDeal, bnPickSide: bnPickSide, bnAddChip: bnAddChip, bnRebet: bnRebet, bnDouble: bnDouble, bnClear: bnClear,
   bnOpenCard: bnOpenCard, bnApplySq: bnApplySq, bnSqDown: bnSqDown, bnSqMove: bnSqMove, bnSqUp: bnSqUp, bnStop: bnStop, bnAfterRender: bnAfterRender, bnGetState: bnGetState,
   /* 39차 API: 칩-퍼스트 멀티 베팅 · 되돌리기 · 자동 정리 · 대형 스퀴즈 오버레이 */
