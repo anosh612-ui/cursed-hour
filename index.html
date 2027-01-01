@@ -2111,7 +2111,7 @@ button{font-family:inherit;color:inherit}
 .gf-stg.done{color:#9fe8b0;border-color:rgba(110,200,130,.55)}
 .gf-stg.done.on{color:#0a1a10;background:linear-gradient(180deg,#c9f5d4,#5fc47e);border-color:#5fc47e}
 .gf-stg:disabled{opacity:.4;cursor:default}
-.gf-board{position:relative;flex:1 1 auto;min-height:230px;min-width:0;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid rgba(168,85,247,.5);background:#0a0814;overflow:hidden;box-shadow:0 0 18px rgba(168,85,247,.18),inset 0 0 22px rgba(0,0,0,.8)}
+.gf-board{position:relative;flex:1 1 auto;min-height:230px;min-width:0;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid rgba(168,85,247,.5);background:#0a0814;overflow:hidden;box-shadow:0 0 18px rgba(168,85,247,.18),inset 0 0 22px rgba(0,0,0,.8);touch-action:none}   /* 58차: 보드 터치 스크롤 차단 */
 .gf-canvas{width:100%;height:100%;display:block;object-fit:contain;touch-action:none;user-select:none;-webkit-user-select:none}
 .gf-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;background:radial-gradient(80% 60% at 50% 40%,rgba(40,16,74,.86),rgba(6,4,12,.92));-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);text-align:center}
 .gf-ov-title{font-family:var(--font-display);font-weight:900;font-size:18px;color:#f5f3ff;letter-spacing:.03em;text-shadow:0 0 14px rgba(192,132,252,.7)}
@@ -31150,6 +31150,8 @@ function gfUpdateHud(force) {
 }
 
 /* ─────────── 렌더 (보라빛 EMP 브리치 캔버스) ─────────── */
+/* PATCH 58: 🔍 시인성 확대 배수 — 시각 크기만 키우고 피격 판정(GF_CFG.hitDist·arcHitDist·chaserHitDist)은 그대로 */
+const GF_VIS = { cutter: 2.1, ghost: 2.1, drone: 2.0, chaser: 2.0, fuse: 1.9, line: 1.5 };
 function gfDrawCutterShape(c, r, mode) {
   c.beginPath();
   c.moveTo(r * 1.15, 0);
@@ -31161,13 +31163,18 @@ function gfDrawCutterShape(c, r, mode) {
   c.lineTo(-r * 0.42, -r * 0.72);
   c.lineTo(r * 0.32, -r * 0.52);
   c.closePath();
-  if (mode === 'ghost') { c.fillStyle = 'rgba(192,132,252,.85)'; c.fill(); c.strokeStyle = 'rgba(245,243,255,.9)'; c.lineWidth = r * 0.10; c.stroke(); return; }
+  if (mode === 'ghost') { c.fillStyle = 'rgba(192,132,252,.85)'; c.fill(); c.strokeStyle = 'rgba(245,243,255,.95)'; c.lineWidth = r * 0.12; c.stroke(); return; }
   const g = c.createLinearGradient(-r * 0.8, 0, r * 1.1, 0);
   g.addColorStop(0, '#141024'); g.addColorStop(0.55, '#3a2f66'); g.addColorStop(1, '#cfc3ff');
   c.fillStyle = g; c.fill();
-  c.strokeStyle = '#c084fc'; c.lineWidth = r * 0.13; c.lineJoin = 'round'; c.stroke();
-  c.beginPath(); c.moveTo(r * 0.62, 0); c.lineTo(r * 0.16, r * 0.20); c.lineTo(r * 0.05, 0); c.lineTo(r * 0.16, -r * 0.20); c.closePath();
-  c.fillStyle = 'rgba(245,243,255,.92)'; c.fill();
+  /* 58차: 강한 바이올렛 네온 글로우 + 아이스 화이트(#f5f3ff) 핵심 아웃라인 */
+  c.save(); c.globalCompositeOperation = 'lighter'; c.lineJoin = 'round';
+  c.strokeStyle = 'rgba(168,85,247,.55)'; c.lineWidth = r * 0.44; c.stroke();
+  c.strokeStyle = 'rgba(192,132,252,.88)'; c.lineWidth = r * 0.26; c.stroke();
+  c.restore();
+  c.strokeStyle = '#f5f3ff'; c.lineWidth = r * 0.14; c.lineJoin = 'round'; c.stroke();
+  c.beginPath(); c.moveTo(r * 0.68, 0); c.lineTo(r * 0.18, r * 0.24); c.lineTo(r * 0.05, 0); c.lineTo(r * 0.18, -r * 0.24); c.closePath();
+  c.fillStyle = 'rgba(255,255,255,.97)'; c.fill();
 }
 function gfDrawArc(c, ax, ay, bx, by, sx, tt, seed) {
   const seg = 10, pts = [];
@@ -31183,10 +31190,11 @@ function gfDrawArc(c, ax, ay, bx, by, sx, tt, seed) {
   pts.push([bx, by]);
   function stroke(w, col) { c.beginPath(); for (let k = 0; k < pts.length; k++) { if (k === 0) c.moveTo(pts[k][0], pts[k][1]); else c.lineTo(pts[k][0], pts[k][1]); } c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); }
   c.save(); c.globalCompositeOperation = 'lighter';
-  stroke(sx * 1.5, 'rgba(168,85,247,.28)'); stroke(sx * 0.7, 'rgba(192,132,252,.62)'); stroke(sx * 0.24, 'rgba(245,243,255,.98)');
+  /* 58차: EMP 번개 아크 두께·발광 코어 확대 */
+  stroke(sx * 3.4, 'rgba(168,85,247,.16)'); stroke(sx * 2.4, 'rgba(168,85,247,.34)'); stroke(sx * 1.12, 'rgba(192,132,252,.78)'); stroke(sx * 0.42, 'rgba(255,255,255,.99)');
   c.beginPath();
   for (let b = 0; b < 2; b++) { const p = pts[2 + b * 3]; if (!p) continue; const dir = (b ? 1 : -1) * sx * 1.6; c.moveTo(p[0], p[1]); c.lineTo(p[0] + nx * dir + dx / len * sx * 0.6, p[1] + ny * dir + dy / len * sx * 0.6); }
-  stroke(sx * 0.3, 'rgba(192,132,252,.7)');
+  stroke(sx * 0.5, 'rgba(192,132,252,.8)');
   c.restore();
 }
 function gfDraw() {
@@ -31236,9 +31244,10 @@ function gfDraw() {
     c.beginPath();
     for (let k = 0; k < tr.length; k++) { const i = tr[k]; const x = ((i % W) + 0.5) * sx, y = (((i / W) | 0) + 0.5) * sy; if (k === 0) c.moveTo(x, y); else c.lineTo(x, y); }
     c.lineTo(px0, py0);
-    c.strokeStyle = 'rgba(168,85,247,.34)'; c.lineWidth = sx * 1.15; c.stroke();
-    c.strokeStyle = 'rgba(192,132,252,.78)'; c.lineWidth = sx * 0.52; c.stroke();
-    c.strokeStyle = 'rgba(245,243,255,.98)'; c.lineWidth = sx * 0.20; c.stroke();
+    /* 58차: 그리는 플라즈마 선 두께 ×1.5 + 화이트 코어 강화 */
+    c.strokeStyle = 'rgba(168,85,247,.40)'; c.lineWidth = sx * 1.15 * GF_VIS.line; c.stroke();
+    c.strokeStyle = 'rgba(192,132,252,.86)'; c.lineWidth = sx * 0.52 * GF_VIS.line; c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.99)'; c.lineWidth = sx * 0.20 * GF_VIS.line; c.stroke();
     if (GF.fuseOn) {
       const fi = Math.max(0, Math.min(tr.length - 1, Math.floor(GF.fusePos)));
       const a = tr[fi], b = tr[Math.min(tr.length - 1, fi + 1)];
@@ -31246,10 +31255,13 @@ function gfDraw() {
       const ft = Math.max(0, Math.min(1, GF.fusePos - fi));
       const fx0 = ax + (bx - ax) * ft, fy0 = ay + (by - ay) * ft;
       const blink = 0.62 + 0.38 * Math.sin(tt * 26);
-      c.strokeStyle = 'rgba(255,42,133,' + (0.35 + 0.35 * blink).toFixed(2) + ')'; c.lineWidth = sx * 0.34; c.beginPath(); c.moveTo(fx0, fy0); c.lineTo(px0, py0); c.stroke();
-      const fg = c.createRadialGradient(fx0, fy0, 1, fx0, fy0, sx * 2.4);
-      fg.addColorStop(0, 'rgba(245,243,255,' + blink.toFixed(2) + ')'); fg.addColorStop(0.3, 'rgba(251,113,133,' + (0.9 * blink).toFixed(2) + ')'); fg.addColorStop(0.65, 'rgba(255,42,133,' + (0.55 * blink).toFixed(2) + ')'); fg.addColorStop(1, 'rgba(255,42,133,0)');
-      c.fillStyle = fg; c.beginPath(); c.arc(fx0, fy0, sx * 2.4, 0, Math.PI * 2); c.fill();
+      /* 58차: 퓨즈 불꽃 코어 ×1.9 — #fff1f2 코어 + #ff2a85 후광 */
+      const fzR = sx * 2.4 * GF_VIS.fuse;
+      c.strokeStyle = 'rgba(255,42,133,' + (0.42 + 0.42 * blink).toFixed(2) + ')'; c.lineWidth = sx * 0.34 * GF_VIS.line; c.beginPath(); c.moveTo(fx0, fy0); c.lineTo(px0, py0); c.stroke();
+      const fg = c.createRadialGradient(fx0, fy0, 1, fx0, fy0, fzR);
+      fg.addColorStop(0, 'rgba(255,241,242,.98)'); fg.addColorStop(0.24, 'rgba(255,241,242,' + (0.75 + 0.25 * blink).toFixed(2) + ')'); fg.addColorStop(0.42, 'rgba(251,113,133,' + (0.9 * blink).toFixed(2) + ')'); fg.addColorStop(0.7, 'rgba(255,42,133,' + (0.55 * blink).toFixed(2) + ')'); fg.addColorStop(1, 'rgba(255,42,133,0)');
+      c.fillStyle = fg; c.beginPath(); c.arc(fx0, fy0, fzR, 0, Math.PI * 2); c.fill();
+      c.fillStyle = 'rgba(255,241,242,' + (0.7 + 0.3 * blink).toFixed(2) + ')'; c.beginPath(); c.arc(fx0, fy0, sx * 0.62 * GF_VIS.fuse, 0, Math.PI * 2); c.fill();
     }
     c.globalCompositeOperation = 'source-over';
   }
@@ -31258,7 +31270,7 @@ function gfDraw() {
     const g = GF.ghosts[k]; if (g.life <= 0) continue;
     const a = Math.max(0, Math.min(1, g.life / g.maxLife));
     c.save(); c.globalAlpha = a * 0.55; c.translate((g.x + 0.5) * sx, (g.y + 0.5) * sy); c.rotate(g.ang);
-    gfDrawCutterShape(c, sx * 0.82, 'ghost');
+    gfDrawCutterShape(c, sx * 0.82 * GF_VIS.ghost, 'ghost');   // 58차: BOOST 잔상도 본체와 같은 배수
     c.restore();
   }
   /* 5) 테두리 추적 스파크 */
@@ -31266,19 +31278,26 @@ function gfDraw() {
     const ch = GF.chasers[k]; const x = ch.x * sx, y = ch.y * sy;
     const cfrozen = GF.empT > 0;
     const pulse = 0.5 + 0.5 * Math.sin(tt * 11 + k * 2.3);
+    const ck = GF_VIS.chaser;
+    const gr = sx * (2.0 + 0.4 * pulse) * ck;   // 58차: 테두리 스파크 후광 시각 크기 ×2.0
     c.save(); c.globalCompositeOperation = 'lighter';
-    const rg = c.createRadialGradient(x, y, 1, x, y, sx * (2.0 + 0.4 * pulse));
+    const rg = c.createRadialGradient(x, y, 1, x, y, gr);
     if (cfrozen) { rg.addColorStop(0, 'rgba(245,243,255,.95)'); rg.addColorStop(0.4, 'rgba(192,132,252,.75)'); rg.addColorStop(1, 'rgba(168,85,247,0)'); }
-    else { rg.addColorStop(0, 'rgba(245,243,255,.98)'); rg.addColorStop(0.28, 'rgba(251,113,133,.95)'); rg.addColorStop(0.62, 'rgba(168,85,247,.55)'); rg.addColorStop(1, 'rgba(168,85,247,0)'); }
-    c.fillStyle = rg; c.beginPath(); c.arc(x, y, sx * (2.0 + 0.4 * pulse), 0, Math.PI * 2); c.fill();
+    else { rg.addColorStop(0, 'rgba(255,241,242,.99)'); rg.addColorStop(0.22, 'rgba(251,113,133,.96)'); rg.addColorStop(0.55, 'rgba(168,85,247,.62)'); rg.addColorStop(1, 'rgba(168,85,247,0)'); }
+    c.fillStyle = rg; c.beginPath(); c.arc(x, y, gr, 0, Math.PI * 2); c.fill();
     for (let s = 1; s <= 3; s++) {
-      const tx = x - (ch.tx - ch.cx) * sx * 0.22 * s, ty = y - (ch.ty - ch.cy) * sy * 0.22 * s;
-      c.fillStyle = 'rgba(251,113,133,' + Math.max(0, 0.5 - s * 0.13).toFixed(2) + ')';
-      c.beginPath(); c.arc(tx, ty, sx * (0.36 - s * 0.07), 0, Math.PI * 2); c.fill();
+      const tx = x - (ch.tx - ch.cx) * sx * 0.30 * s, ty = y - (ch.ty - ch.cy) * sy * 0.30 * s;
+      c.fillStyle = 'rgba(251,113,133,' + Math.max(0, 0.55 - s * 0.14).toFixed(2) + ')';
+      c.beginPath(); c.arc(tx, ty, sx * (0.72 - s * 0.14), 0, Math.PI * 2); c.fill();
     }
+    /* 58차: 핑크-화이트 중심 코어 */
+    c.fillStyle = cfrozen ? 'rgba(245,243,255,.99)' : 'rgba(255,241,242,.99)';
+    c.beginPath(); c.arc(x, y, sx * 0.52 * ck, 0, Math.PI * 2); c.fill();
+    c.fillStyle = cfrozen ? 'rgba(192,132,252,.95)' : 'rgba(251,113,133,.96)';
+    c.beginPath(); c.arc(x, y, sx * 0.25 * ck, 0, Math.PI * 2); c.fill();
     c.restore();
-    c.strokeStyle = cfrozen ? 'rgba(245,243,255,.85)' : 'rgba(192,132,252,.9)'; c.lineWidth = sx * 0.12;
-    c.beginPath(); c.arc(x, y, sx * 0.78, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = cfrozen ? 'rgba(245,243,255,.95)' : 'rgba(255,241,242,.95)'; c.lineWidth = sx * 0.12 * ck;
+    c.beginPath(); c.arc(x, y, sx * 0.78 * ck, 0, Math.PI * 2); c.stroke();
   }
   /* 6) EMP 번개 아크 */
   const arc = GF.arc;
@@ -31291,19 +31310,21 @@ function gfDraw() {
     const en = GF.enemies[k]; const ex = en.x * sx, ey = en.y * sy;
     const dfrozen = GF.empT > 0;
     const pulse = 0.5 + 0.5 * Math.sin(tt * 7 + k * 2.1);
-    const R = sx * 1.34;
+    const R = sx * 1.34 * GF_VIS.drone;   // 58차: 드론 시각 반지름 ×2.0 (피격 판정은 그대로)
     c.save(); c.globalCompositeOperation = 'lighter';
     for (let r = 0; r < 3; r++) {
       const ph = ((tt * 0.55 + r / 3 + k * 0.23) % 1);
       const rr = R * (1.25 + ph * 1.9);
-      c.strokeStyle = 'rgba(168,85,247,' + (0.42 * (1 - ph)).toFixed(3) + ')'; c.lineWidth = sx * 0.13;
+      c.strokeStyle = 'rgba(168,85,247,' + (0.5 * (1 - ph)).toFixed(3) + ')'; c.lineWidth = sx * 0.26;   // 58차: 중력 왜곡 파동 링 두께 ×2
       c.beginPath(); c.ellipse(ex, ey, rr, rr * (0.62 + 0.1 * Math.sin(tt * 2 + r)), tt * 0.6 + r, 0, Math.PI * 2); c.stroke();
     }
     c.restore();
     const bg = c.createRadialGradient(ex - R * 0.34, ey - R * 0.38, R * 0.1, ex, ey, R);
     bg.addColorStop(0, '#4a4560'); bg.addColorStop(0.42, '#1b1729'); bg.addColorStop(1, '#04030a');
     c.fillStyle = bg; c.beginPath(); c.arc(ex, ey, R, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = 'rgba(192,132,252,.7)'; c.lineWidth = sx * 0.10; c.beginPath(); c.arc(ex, ey, R, -2.5, -0.5); c.stroke();
+    /* 58차: 선명한 아이스-바이올렛 림 (전체 얇은 링 + 밝은 아이스 하이라이트 아크) */
+    c.strokeStyle = 'rgba(192,132,252,.55)'; c.lineWidth = R * 0.055; c.beginPath(); c.arc(ex, ey, R * 0.96, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = 'rgba(245,243,255,.95)'; c.lineWidth = R * 0.08; c.beginPath(); c.arc(ex, ey, R * 0.96, -2.5, -0.5); c.stroke();
     c.fillStyle = '#15101f';
     c.beginPath(); c.moveTo(ex - R * 0.62, ey - R * 0.56); c.lineTo(ex - R * 0.95, ey - R * 1.18); c.lineTo(ex - R * 0.28, ey - R * 0.86); c.closePath(); c.fill();
     c.beginPath(); c.moveTo(ex + R * 0.62, ey - R * 0.56); c.lineTo(ex + R * 0.95, ey - R * 1.18); c.lineTo(ex + R * 0.28, ey - R * 0.86); c.closePath(); c.fill();
@@ -31315,7 +31336,7 @@ function gfDraw() {
     c.fillStyle = cg; c.beginPath(); c.arc(ex, ey, cr * 1.9, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#f5f3ff'; c.beginPath(); c.arc(ex, ey, cr * 0.42, 0, Math.PI * 2); c.fill();
     c.restore();
-    if (dfrozen) { c.strokeStyle = 'rgba(245,243,255,.75)'; c.lineWidth = sx * 0.12; c.beginPath(); c.arc(ex, ey, R * 0.72, 0, Math.PI * 2); c.stroke(); }
+    if (dfrozen) { c.strokeStyle = 'rgba(245,243,255,.8)'; c.lineWidth = sx * 0.24; c.beginPath(); c.arc(ex, ey, R * 0.78, 0, Math.PI * 2); c.stroke(); }   // 58차: 동결 링 두께↑
   }
   /* 8) EMP PULSE 보라 충격파 링 */
   for (let k = 0; k < GF.shockwaves.length; k++) {
@@ -31352,20 +31373,21 @@ function gfDraw() {
       const px = (GF.px + 0.5) * sx, py = (GF.py + 0.5) * sy;
       const ang = (typeof GF.faceAng === 'number') ? GF.faceAng : 0;
       const moving = (GF.dirX || GF.dirY);
+      const ck = GF_VIS.cutter;   // 58차: 내 캐릭터 시각 크기 ×2.1
       const fl = (GF.boostT > 0 ? 2.0 : (moving ? 1.0 : 0.45)) * (0.85 + 0.25 * Math.sin(tt * 32));
       if (GF.boostT > 0) {
         c.save(); c.globalCompositeOperation = 'lighter';
-        const rg = c.createRadialGradient(px, py, sx * 0.3, px, py, sx * 2.6);
-        rg.addColorStop(0, 'rgba(192,132,252,.28)'); rg.addColorStop(1, 'rgba(168,85,247,0)');
-        c.fillStyle = rg; c.beginPath(); c.arc(px, py, sx * 2.6, 0, Math.PI * 2); c.fill(); c.restore();
+        const rg = c.createRadialGradient(px, py, sx * 0.3 * ck, px, py, sx * 2.6 * ck);
+        rg.addColorStop(0, 'rgba(192,132,252,.30)'); rg.addColorStop(1, 'rgba(168,85,247,0)');
+        c.fillStyle = rg; c.beginPath(); c.arc(px, py, sx * 2.6 * ck, 0, Math.PI * 2); c.fill(); c.restore();
       }
       c.save(); c.translate(px, py); c.rotate(ang);
       c.globalCompositeOperation = 'lighter';
-      const fgr = c.createLinearGradient(-sx * 0.2, 0, -sx * (1.3 + fl), 0);
+      const fgr = c.createLinearGradient(-sx * 0.2 * ck, 0, -sx * (1.3 + fl) * ck, 0);
       fgr.addColorStop(0, 'rgba(245,243,255,.95)'); fgr.addColorStop(0.3, 'rgba(192,132,252,.85)'); fgr.addColorStop(0.65, 'rgba(251,113,133,.5)'); fgr.addColorStop(1, 'rgba(255,42,133,0)');
-      c.fillStyle = fgr; c.beginPath(); c.moveTo(-sx * 0.35, -sx * 0.34); c.lineTo(-sx * (1.05 + fl), 0); c.lineTo(-sx * 0.35, sx * 0.34); c.closePath(); c.fill();
+      c.fillStyle = fgr; c.beginPath(); c.moveTo(-sx * 0.35 * ck, -sx * 0.34 * ck); c.lineTo(-sx * (1.05 + fl) * ck, 0); c.lineTo(-sx * 0.35 * ck, sx * 0.34 * ck); c.closePath(); c.fill();
       c.globalCompositeOperation = 'source-over';
-      gfDrawCutterShape(c, sx * 0.82, 'body');
+      gfDrawCutterShape(c, sx * 0.82 * ck, 'body');
       c.restore();
     }
   }
@@ -31415,9 +31437,21 @@ function gfFrame(ts) {
 function gfDragMove(ev) {
   const d = GF.drag; if (!d || ev.pointerId !== d.id) return;
   const dx = ev.clientX - d.x, dy = ev.clientY - d.y;
-  if (Math.sqrt(dx * dx + dy * dy) < 14) return;
-  if (Math.abs(dx) >= Math.abs(dy)) gfSetDir(dx > 0 ? 1 : -1, 0, 'drag');
-  else gfSetDir(0, dy > 0 ? 1 : -1, 'drag');
+  const dist = Math.hypot(dx, dy);
+  if (dist < 10) return;   // 58차: 민감도 ↑ (14 → 10)
+  const adx = Math.abs(dx), ady = Math.abs(dy);
+  const curX = d.dirX || 0, curY = d.dirY || 0;
+  let wx = 0, wy = 0;
+  if (curX !== 0) {        // 58차: 수평 진행 중 → 수직 전환은 1.15배 넘을 때만 (히스테리시스)
+    if (ady > adx * 1.15) wy = dy > 0 ? 1 : -1; else wx = dx > 0 ? 1 : -1;
+  } else if (curY !== 0) { // 수직 진행 중 → 수평 전환은 1.15배 넘을 때만
+    if (adx > ady * 1.15) wx = dx > 0 ? 1 : -1; else wy = dy > 0 ? 1 : -1;
+  } else if (adx >= ady) { wx = dx > 0 ? 1 : -1; } else { wy = dy > 0 ? 1 : -1; }
+  const changed = (wx !== curX || wy !== curY);
+  gfSetDir(wx, wy, 'drag');
+  d.dirX = wx; d.dirY = wy;
+  /* 58차: 슬라이딩 기준점 — 방향 전환 즉시 또는 16px 이상 밀면 기준점을 현재 포인터로 이동 (ㄱ자·ㄴ자 칼회전) */
+  if (changed || dist >= 16) { d.x = ev.clientX; d.y = ev.clientY; }
 }
 function gfDragEnd(ev) {
   const d = GF.drag; if (!d || (ev && ev.pointerId != null && ev.pointerId !== d.id)) return;
@@ -31466,13 +31500,20 @@ function gfDialApply(ev, el, isDown) {
   const dx = ev.clientX - cx, dy = ev.clientY - cy;
   const rad = Math.min(r.width, r.height) / 2;
   const len = Math.hypot(dx, dy);
-  const dead = rad * 0.20;
+  const dead = rad * 0.12;   // 58차: 데드존 0.20 → 0.12 (살짝만 밀어도 즉각 반응)
   const mx = Math.max(-1, Math.min(1, dx / (rad * 0.72))), my = Math.max(-1, Math.min(1, dy / (rad * 0.72)));
   const knob = document.getElementById('gfDialKnob');
   if (knob) knob.style.transform = 'translate(' + (mx * rad * 0.36).toFixed(1) + 'px,' + (my * rad * 0.36).toFixed(1) + 'px)';
   if (len >= dead) {
-    if (Math.abs(dx) >= Math.abs(dy)) gfSetDir(dx > 0 ? 1 : -1, 0, 'dial');
-    else gfSetDir(0, dy > 0 ? 1 : -1, 'dial');
+    const adx = Math.abs(dx), ady = Math.abs(dy);
+    const curX = (GF.inputSrc === 'dial') ? (GF.dirX || 0) : 0, curY = (GF.inputSrc === 'dial') ? (GF.dirY || 0) : 0;
+    let hx = 0, hy = 0;
+    if (curX !== 0) {        // 58차: 수평 유지 중 → 수직 전환은 1.22배 넘을 때만 (45° 떨림 제거)
+      if (ady > adx * 1.22) hy = dy > 0 ? 1 : -1; else hx = dx > 0 ? 1 : -1;
+    } else if (curY !== 0) { // 58차: 수직 유지 중 → 수평 전환은 1.22배 넘을 때만
+      if (adx > ady * 1.22) hx = dx > 0 ? 1 : -1; else hy = dy > 0 ? 1 : -1;
+    } else if (adx >= ady) { hx = dx > 0 ? 1 : -1; } else { hy = dy > 0 ? 1 : -1; }
+    gfSetDir(hx, hy, 'dial');
   } else if (isDown || GF.inputSrc === 'dial') {
     gfSetDir(0, 0, 'dial');
   }
@@ -31497,7 +31538,7 @@ function gfBindInput(cv) {
     cv.addEventListener('pointerdown', function (ev) {
       if (ev.preventDefault) ev.preventDefault();
       gfBgmKick();
-      GF.drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+      GF.drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, dirX: 0, dirY: 0 };   // 58차: 슬라이딩 기준점용 방향 기억
       try { if (cv.setPointerCapture) cv.setPointerCapture(ev.pointerId); } catch (e) {}
     });
     cv.addEventListener('pointermove', gfDragMove);
@@ -33253,8 +33294,9 @@ Object.assign(API, {
 });
 /* PATCH 56 API: 💜 땅따먹기 《봉인 해금》 보라빛 EMP 브리치 완성형 (?test=1 전용) · 🌀 균열 보스 컷인/배너 칭호(55차) */
 Object.assign(API, {
-  GF: GF, GF_STAGES: GF_STAGES, GF_CFG: GF_CFG, GfSfx: GfSfx, gfIsTest: gfIsTest, gfUnlocked: gfUnlocked, gfStartStage: gfStartStage, gfStop: gfStop,
+  GF: GF, GF_STAGES: GF_STAGES, GF_CFG: GF_CFG, GF_VIS: GF_VIS, GfSfx: GfSfx, gfIsTest: gfIsTest, gfUnlocked: gfUnlocked, gfStartStage: gfStartStage, gfStop: gfStop,
   gfSetDir: gfSetDir, gfStepOnce: gfStepOnce, gfTick: gfTick, gfGetState: gfGetState, gfForgeHtml: gfForgeHtml, gfOnAction: gfOnAction, gfAfterRender: gfAfterRender, gfDraw: gfDraw,
+  gfDragMove: gfDragMove, gfDragEnd: gfDragEnd, gfDialApply: gfDialApply, gfDialEnd: gfDialEnd,   // 58차 API: 컨트롤 검증용
   gfBoost: gfBoost, gfEmp: gfEmp, gfToggleMute: gfToggleMute, gfBgmStart: gfBgmStart, gfBgmStop: gfBgmStop, gfBgmAllowed: gfBgmAllowed,
   gfRiftBossTitle: gfRiftBossTitle,
 });
