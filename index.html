@@ -4260,9 +4260,9 @@ const MAPS = {
   normal: {
     id: 'normal', name: '엘프의 정원', short: '엘프의 정원', role: '기본 / 필수 파밍 구간', tint: null, shade: 0.24,
     goldMul: 1.0, scrollMul: 1.0, itemMul: 1.0, blessedMul: 1.0, eggMul: 1.0, dustMul: 1.0, mythicMul: 1.0, coopBossDmgMul: 1.0,
-    mobHpMul: 1.0, mobAtkMul: 1.0, bossHpMul: 1.0, defReduce: 0, highGrade: 1.0,
+    mobHpMul: 0.80, mobAtkMul: 0.82, bossHpMul: 0.80, defReduce: 0, highGrade: 1.0,   // 72차: 엘프의 정원 난이도 완화 (몹 HP ×0.80 · 몹 공 ×0.82 · 보스 HP ×0.80)
     particle: 'spore', color: '#8fd6a8',
-    desc: '몹 HP×1.0·공×1.0·방어 0% | 보상 골드·주문서·장비 ×1.0',
+    desc: '몹 HP×0.8·공×0.82·보스 HP×0.8·방어 0% | 보상 골드·주문서·장비 ×1.0',
     unlockText: '기본 오픈',
   },
   island: {
@@ -8088,7 +8088,9 @@ function spawnMidBoss(run, id, x, y) {
   if (x == null || y == null) { const a = run.rng() * TAU, R = 300 + run.rng() * 80; x = p.x + Math.cos(a) * R; y = p.y + Math.sin(a) * R; }
   const hpMul = 1 + Math.max(0, tempoRef(sbRefOf(run.time, run), run) - 300) * 0.0045;
   const Dm = difficultyOf(run);
-  const mapM = mapOf(run);
+  const mapM0 = mapOf(run);
+  /* 72차: 심연의 균열(isRift)이 normal 맵에서 돌 때는 엘프의 정원 완화 배율(0.80/0.82)을 받지 않고 기존 ×1.0 그대로 */
+  const mapM = (run && run.isRift && mapM0.id === 'normal') ? { bossHpMul: 1, mobAtkMul: 1, defReduce: 0 } : mapM0;
   const e = {
     uid: run.uid++, kind: 'midboss', isBoss: false, isMidBoss: true, id: id, name: m.name, x: x, y: y, r: m.r,
     hp: m.hp * hpMul * Dm.bossHp * mapM.bossHpMul, maxHp: m.hp * hpMul * Dm.bossHp * mapM.bossHpMul, atk: m.atk * CFG.MOB_ATK_MUL * hardcoreCurve(tempoRef(sbRefOf(run.time, run), run)) * Dm.bossAtk * mapM.mobAtkMul, speed: m.speed,
@@ -24529,21 +24531,38 @@ function unequipPet() {
   persistSave(); sfx('click'); if (typeof renderForge === 'function') renderForge();
   return { ok: true, unequipped: true };
 }
+/* =========================================================================
+   PATCH 72: 🐾 펫 합성 계승·보호
+   ① 보호 — 장착 중(eqUid) · 잠금(locked) · 콜로세움 출전 덱(colDeckUidList) 펫은 합성 재료에서 제외
+      (petFeedBlockReason 과 동일 기준 · petMergeReady / 상세 시트 카운트 / mergeAllPets 도 동일 적용)
+   ② 계승 — 합성 재료 3마리 중 가장 높은 (lv, exp) 쌍(레벨 우선 · 같으면 exp 큰 값)을 새 상급 성급 펫에 계승
+   ========================================================================= */
+function petMergeBlocked(p, eqUid) {
+  if (!p) return true;
+  if ((p.uid | 0) === (eqUid | 0)) return true;
+  if (p.locked === true) return true;
+  if (typeof colDeckUidList === 'function' && colDeckUidList().indexOf(p.uid | 0) >= 0) return true;
+  return false;
+}
 function mergePets(species, grade) {
   if (!save) return { ok: false, msg: '저장 데이터가 없습니다' };
   if (!PETS[species]) return { ok: false, msg: '알 수 없는 펫입니다' };
   if (grade < 0 || grade >= CFG.PET_MAX_GRADE) return { ok: false, msg: '5성(최고 성급) 펫은 더 높은 성급이 없습니다' };
   const eqUid = save.settings.pet | 0;
-  const cands = save.pets.filter(function (p) { return p.id === species && p.grade === grade && p.uid !== eqUid; });
-  if (cands.length < CFG.PET_MERGE_N) return { ok: false, msg: '같은 종·같은 성급 3마리가 필요합니다 (' + cands.length + '/3 · 장착 중 1마리 제외)' };
-  const use = cands.slice(0, CFG.PET_MERGE_N).map(function (p) { return p.uid; });
+  const cands = save.pets.filter(function (p) { return migratePetId(p.id) === species && (p.grade | 0) === (grade | 0) && !petMergeBlocked(p, eqUid); });
+  if (cands.length < CFG.PET_MERGE_N) return { ok: false, msg: '같은 종·같은 성급 3마리가 필요합니다 (' + cands.length + '/3 · 장착·잠금·출전 제외)' };
+  cands.sort(function (a, b) { return (petLvOf(b) - petLvOf(a)) || (petExpOf(b) - petExpOf(a)) || ((a.uid | 0) - (b.uid | 0)); });
+  const used = cands.slice(0, CFG.PET_MERGE_N);
+  const use = used.map(function (p) { return p.uid; });
+  const bestSrc = used[0], inheritLv = petLvOf(bestSrc), inheritExp = petExpOf(bestSrc);   // 72차: 최고 (lv, exp) 계승
   save.pets = save.pets.filter(function (p) { return use.indexOf(p.uid) < 0; });
   const out = addPetToSave(species, grade + 1);
+  if (out) { out.lv = inheritLv; out.exp = inheritLv >= 50 ? 0 : petNormExp(inheritExp, inheritLv); }
   persistSave();
   const ng = grade + 1;
   sfx(ng >= 4 ? 'petUnique' : (ng >= 3 ? 'petMythic' : (ng >= 2 ? 'petLegend' : 'petMerge')));
   if (typeof renderForge === 'function') renderForge(); refreshTitle();
-  return { ok: true, pet: out, from: grade, to: grade + 1, used: use };
+  return { ok: true, pet: out, from: grade, to: grade + 1, used: use, inheritedLv: out ? out.lv : 1, inheritedExp: out ? out.exp : 0 };
 }
 /* 20차: 잉여 펫 분해 — 장착 중이거나 그 종의 마지막 1마리는 보호, 분해해도 도감 최고 성급(petDex)은 영구 유지 */
 function dismantlePet(uid) {
@@ -25528,7 +25547,7 @@ function petMergeReady(id, eqUid) {
     let n = 0;
     for (let pi = 0; pi < save.pets.length; pi++) {
       const p = save.pets[pi];
-      if (p.uid !== eq && (p.grade | 0) === gi && migratePetId(p.id) === id) n++;
+      if (!petMergeBlocked(p, eq) && (p.grade | 0) === gi && migratePetId(p.id) === id) n++;   // 72차: 장착·잠금·콜로세움 출전 제외
     }
     if (n >= CFG.PET_MERGE_N) return true;
   }
@@ -25571,7 +25590,7 @@ function petDetailSheetHtml(id, pc, eqUid) {
   if (mine.length > 1 && spare.length) disT = spare[spare.length - 1];
   let mg = -1, freeAt = 0;
   for (let gi = 0; gi < CFG.PET_MAX_GRADE; gi++) {
-    const free = mine.filter(function (p) { return p.grade === gi && p.uid !== eqUid; }).length;
+    const free = mine.filter(function (p) { return p.grade === gi && !petMergeBlocked(p, eqUid); }).length;   // 72차: 장착·잠금·콜로세움 출전 제외
     if (free >= CFG.PET_MERGE_N) { mg = gi; freeAt = free; }
   }
   let btns = '';
@@ -25581,7 +25600,7 @@ function petDetailSheetHtml(id, pc, eqUid) {
     if (eqd) btns += '<button class="plx-btn gold on" data-act="punequip" type="button">소환 중 ✓</button>';
     else if (best) btns += '<button class="plx-btn gold" data-act="pequip" data-uid="' + best.uid + '" type="button">소환</button>';
     if (mg >= 0) btns += '<button class="plx-btn" data-act="pmerge" data-pet="' + id + '" data-grade="' + mg + '" type="button">합성 (' + freeAt + '/3)</button>';
-    else btns += '<button class="plx-btn" type="button" disabled title="같은 종·같은 성급 3마리가 필요합니다">합성</button>';
+    else btns += '<button class="plx-btn" type="button" disabled title="같은 종·같은 성급 3마리가 필요합니다 (장착·잠금·출전 제외)">합성</button>';
     btns += petFeedBtnHtml(id, best);   // 61차: 🍖 펫 먹이기 (장착·잠금·출전·마지막 1마리 제외)
     if (disT) {
       const dv = petDismantleValues(disT);
@@ -25625,7 +25644,7 @@ function mergeAllPets() {
     for (let i = 0; i < PET_ALL_ORDER.length && !did; i++) {
       const sp = PET_ALL_ORDER[i];
       for (let gi = 0; gi < CFG.PET_MAX_GRADE && !did; gi++) {
-        const free = save.pets.filter(function (p) { return migratePetId(p.id) === sp && p.grade === gi && p.uid !== eqUid; }).length;
+        const free = save.pets.filter(function (p) { return migratePetId(p.id) === sp && p.grade === gi && !petMergeBlocked(p, eqUid); }).length;   // 72차: 장착·잠금·출전 제외
         if (free >= CFG.PET_MERGE_N) { const r = mergePets(sp, gi); if (r && r.ok) { total++; did = true; } }
       }
     }
@@ -25900,7 +25919,7 @@ function forgeMsgFor(res) {
   if (res.blessed !== undefined && !res.pet) return '교환 완료: 축복받은 주문서 +1장';
   if (res.ten && res.counts) return '마법인형 10연 소환 완료 — ' + pet10TallyText(res.counts);
   if (res.cost !== undefined && res.pet) return '펫 소환! ' + petDisplayName(res.pet) + ' 획득' + (res.autoEquipped ? ' · 자동 장착' : '');
-  if (res.from !== undefined && res.to !== undefined && res.pet) return '펫 합성 성공! ' + (res.from + 1) + '성 → ' + (res.to + 1) + '성 ' + PETS[res.pet.id].name;
+  if (res.from !== undefined && res.to !== undefined && res.pet) return '펫 합성 성공! ' + (res.from + 1) + '성 → ' + (res.to + 1) + '성 ' + PETS[res.pet.id].name + ((res.inheritedLv > 1) ? ' · Lv.' + res.inheritedLv + ' 계승' : '');
   if (res.pet && res.cost) return '마법인형 소환! ' + petDisplayName(res.pet) + ((res.pet.grade >= 3) ? ' — 대박!!' : '');
   if (res.equipped !== undefined && res.pet) return '마법인형 소환: ' + petDisplayName(res.pet);
   if (res.unequipped) return '마법인형 소환 해제';
