@@ -2067,44 +2067,57 @@ button{font-family:inherit;color:inherit}
   .title-foot #codeBtn{padding:0 2px}
 }
 
-/* ============ 42차: 🐄 비밀의 젖소 방 톤 · 👻 실바나스 칭호 · 📦 암시장 밀수 상점 ============ */
+/* ============ 42차: 🐄 비밀의 젖소 방 톤 · 👻 실바나스 칭호 · PATCH 55: 🗺️ 땅따먹기 CSS (구 상점 제거) ============ */
 #cowRoomTint{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .35s ease;
   background:radial-gradient(95% 58% at 50% 0%,rgba(255,120,50,.30),rgba(160,36,12,0) 70%),linear-gradient(180deg,rgba(120,36,12,.08),rgba(70,14,6,.36))}
 #cowRoomTint.on{opacity:1}
 .tbadge{margin-top:2px;padding:5px 10px;border-radius:999px;border:1px solid rgba(168,85,247,.6);background:linear-gradient(180deg,rgba(40,16,64,.92),rgba(14,8,26,.94));color:#e9d5ff;font-size:11px;font-weight:900;letter-spacing:.02em;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.85);box-shadow:0 0 14px rgba(168,85,247,.22)}
 .pr-modepill.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.smug-wrap{display:flex;flex-direction:column;gap:7px;flex:1;min-height:0;padding-bottom:6px}
-.smug-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;line-height:1.3;color:#c9b38a;min-width:0}
-.smug-gold{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;border:1px solid rgba(230,194,122,.45);background:rgba(24,18,7,.85);white-space:nowrap;flex:0 0 auto}
-.smug-gold b{font-family:var(--font-num);color:#fff3c9}
-.smug-gold.sb{border-color:rgba(124,196,255,.55);background:rgba(10,20,34,.9);color:#bfe2ff}
-.smug-sbbtn{flex:0 0 auto;min-height:28px;padding:0 9px;border-radius:999px;border:1px solid rgba(124,196,255,.6);background:linear-gradient(180deg,rgba(20,40,62,.95),rgba(10,20,34,.95));color:#bfe2ff;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap}
-.smug-day{font-size:10px;color:#8f835f;white-space:nowrap}
-.smug-note{font-size:10px;line-height:1.45;color:#9c8d6c;word-break:keep-all;padding:6px 8px;border-radius:9px;border:1px dashed rgba(222,184,102,.26);background:rgba(10,8,4,.55);flex:0 0 auto}
-.smug-note b{color:#ffe2a0}
-.smug-card{position:relative;display:flex;flex-direction:column;gap:6px;padding:10px 11px 11px;border-radius:13px;border:1px solid rgba(230,194,122,.42);background:linear-gradient(180deg,rgba(30,23,10,.94),rgba(12,9,4,.96));box-shadow:inset 0 0 22px rgba(253,224,110,.06);flex:0 0 auto;min-width:0}
-.smug-card.box{border-color:rgba(124,196,255,.42);background:linear-gradient(180deg,rgba(14,20,30,.94),rgba(6,8,12,.96));box-shadow:inset 0 0 22px rgba(124,196,255,.08)}
-.smug-head{display:flex;align-items:center;gap:6px;min-width:0}
-.smug-ic{flex:0 0 auto;font-size:19px;line-height:1;filter:drop-shadow(0 0 7px rgba(253,224,110,.5))}
-.smug-nm{flex:1;min-width:0;font-family:var(--font-display);font-weight:900;font-size:14px;color:#ffe9a8;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.smug-card.box .smug-nm{color:#d8ecff}
-.smug-lim{flex:0 0 auto;font-family:var(--font-num);font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;border:1px solid rgba(230,194,122,.45);color:#ffe2a0;background:rgba(20,14,4,.8);white-space:nowrap}
-.smug-lim.out{border-color:rgba(160,70,60,.6);color:#ff9d8f;background:rgba(40,10,8,.8)}
-.smug-desc{font-size:10.5px;line-height:1.45;color:#b6a98a;word-break:keep-all}
-.smug-desc b{color:#ffe2a0}
-.smug-card.box .smug-desc b{color:#d8ecff}
-.smug-rate{display:flex;gap:4px;flex-wrap:wrap}
-.smug-rate span{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:7px;border:1px solid rgba(140,130,110,.3);background:rgba(8,10,14,.6);white-space:nowrap}
-.smug-rate .r-epic{color:#c084fc;border-color:rgba(192,132,252,.5)}
-.smug-rate .r-legend{color:#fb923c;border-color:rgba(251,146,60,.5)}
-.smug-rate .r-mythic{color:#f43f5e;border-color:rgba(244,63,94,.55)}
-.smug-rate .r-unique{color:#6f6a5c;border-color:rgba(110,100,80,.35);text-decoration:line-through}
-.smug-buy{min-height:42px;border-radius:11px;border:1px solid #a4823f;background:linear-gradient(180deg,#f0d08a,#a8823f);color:#1b1206;font:900 13px/1 var(--font-body);letter-spacing:.01em;cursor:pointer;padding:0 8px;white-space:nowrap}
-.smug-buy.box{border-color:#4f86b8;background:linear-gradient(180deg,#bfe2ff,#4f86b8);color:#08131f}
-.smug-buy:active{transform:scale(.98)}
-.smug-buy:disabled,.smug-buy.off{opacity:.42;filter:grayscale(.5);cursor:default}
-.smug-last{flex:0 0 auto;padding:8px 10px;border-radius:11px;border:1px solid var(--lc,rgba(230,194,122,.5));background:rgba(14,11,6,.9);color:var(--lc,#ffe2a0);font-size:11.5px;font-weight:800;line-height:1.4;word-break:keep-all}
-.smug-last.warn{border-color:rgba(160,70,60,.55);color:#ffb0a4}
+/* ============ PATCH 55: 🗺️ 암시장 땅따먹기 《봉인 해금》 — ?test=1 전용 · 실서버는 곧 오픈 예정 티저 ============ */
+.gf-wrap{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;min-width:0}
+.gf-wrap.locked{justify-content:center}
+.gf-teaser{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;flex:1;min-height:220px;padding:22px 18px;border-radius:14px;border:1px solid rgba(222,184,102,.34);background:radial-gradient(90% 60% at 50% 18%,rgba(112,84,40,.30),transparent 62%),linear-gradient(180deg,rgba(22,17,9,.95),rgba(8,6,4,.97));text-align:center}
+.gf-seal{font-size:34px;line-height:1;filter:drop-shadow(0 0 12px rgba(240,208,138,.35))}
+.gf-teaser-title{font-family:var(--font-display);font-weight:900;font-size:19px;letter-spacing:.05em;color:#ffe9b0}
+.gf-teaser-state{font-size:13px;font-weight:900;color:#ffd76a;padding:4px 12px;border-radius:999px;border:1px solid rgba(240,208,138,.5);background:rgba(30,22,8,.85)}
+.gf-teaser-desc{font-size:11.5px;line-height:1.55;color:#b6a98a;word-break:keep-all;max-width:300px}
+.gf-top{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;flex:0 0 auto}
+.gf-name{font-family:var(--font-display);font-weight:900;font-size:13px;color:#ffe9a8;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.gf-hearts{flex:0 0 auto;font-size:13px;letter-spacing:1px;white-space:nowrap}
+.gf-stages{display:flex;gap:4px;overflow-x:auto;flex:0 0 auto;min-width:0;padding-bottom:1px;scrollbar-width:none}
+.gf-stages::-webkit-scrollbar{display:none}
+.gf-stg{flex:0 0 auto;min-height:30px;padding:0 9px;border-radius:999px;border:1px solid rgba(222,184,102,.32);background:rgba(18,14,7,.9);color:#b6a483;font-size:10.5px;font-weight:800;font-family:inherit;white-space:nowrap;cursor:pointer}
+.gf-stg.on{color:#1b1206;background:linear-gradient(180deg,#f0d08a,#a8823f);border-color:#a4823f}
+.gf-stg.done{color:#9fe8b0;border-color:rgba(110,200,130,.5)}
+.gf-stg.done.on{color:#123018;background:linear-gradient(180deg,#a8e6b8,#4c9a62);border-color:#4c9a62}
+.gf-stg:disabled{opacity:.42;cursor:default}
+.gf-board{position:relative;flex:1;min-height:250px;min-width:0;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid rgba(222,184,102,.32);background:#07060a;overflow:hidden}
+.gf-canvas{width:100%;height:100%;display:block;object-fit:contain;touch-action:none;user-select:none;-webkit-user-select:none}
+.gf-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;background:rgba(6,4,8,.72);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);text-align:center}
+.gf-ov-title{font-family:var(--font-display);font-weight:900;font-size:18px;color:#ffe9a8;letter-spacing:.03em}
+.gf-overlay.win .gf-ov-title,.gf-overlay.lose .gf-ov-title{font-size:22px;text-shadow:0 0 16px rgba(255,206,110,.45)}
+.gf-overlay.lose .gf-ov-title{color:#ff9d8f}
+.gf-ov-sub{font-size:11.5px;line-height:1.5;color:#c9b990;word-break:keep-all}
+.gf-ov-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.gf-cta{min-height:44px;padding:0 18px;border-radius:11px;border:1px solid #a4823f;background:linear-gradient(180deg,#f4d795,#cfa64f 62%,#a8823f);color:#1b1206;font:900 14px/1.1 var(--font-body);cursor:pointer;white-space:nowrap}
+.gf-cta.ghost{border-color:rgba(222,184,102,.45);background:rgba(20,15,7,.92);color:#ffe2a0}
+.gf-cta:disabled{opacity:.45;filter:grayscale(.5);cursor:default}
+.gf-cta:active:not(:disabled){transform:scale(.98)}
+.gf-meter{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-width:0}
+.gf-bar{flex:1;height:9px;border-radius:999px;border:1px solid rgba(222,184,102,.36);background:rgba(10,8,4,.9);overflow:hidden}
+.gf-bar i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#8a6a2c,#f0d08a);transition:width .12s linear}
+.gf-pct{flex:0 0 auto;font-size:11px;font-weight:800;color:#c9b38a;white-space:nowrap}
+.gf-pct b{font-family:var(--font-num);color:#ffe9a8}
+.gf-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto;min-width:0}
+.gf-dpad{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:4px;grid-template-areas:'. u .' 'l d r';touch-action:none}
+.gf-dbtn{width:44px;height:44px;border-radius:11px;border:1px solid rgba(222,184,102,.42);background:linear-gradient(180deg,rgba(40,30,14,.95),rgba(14,10,5,.96));color:#ffe2a0;font-size:16px;font-weight:900;line-height:1;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;font-family:inherit;padding:0}
+.gf-dbtn.up{grid-area:u}.gf-dbtn.left{grid-area:l}.gf-dbtn.down{grid-area:d}.gf-dbtn.right{grid-area:r}
+.gf-dbtn.on,.gf-dbtn:active{background:linear-gradient(180deg,#f0d08a,#a8823f);color:#1b1206;border-color:#a4823f}
+.gf-side{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.gf-stop{min-height:32px;padding:0 12px;border-radius:9px;border:1px solid rgba(222,184,102,.36);background:rgba(16,12,6,.9);color:#d8c59a;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit}
+.gf-stop:active{transform:scale(.97)}
+.gf-hint{font-size:10px;line-height:1.35;color:#8f835f;text-align:right;word-break:keep-all}
+@media (max-height:800px){.gf-board{min-height:200px}.gf-dpad{grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,40px)}.gf-dbtn{width:40px;height:40px}.gf-stg{min-height:27px}}
 /* ================= 48차: 인게임 실시간 재화 HUD · 판 종료 정산 팝업 ================= */
 #resHud{position:absolute;left:calc(var(--safe-l) + var(--hud-pad));bottom:calc(var(--safe-b) + var(--hud-pad));z-index:8;
   display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:9px;border:1px solid rgba(85,120,102,.44);background:rgba(4,10,8,.62);
@@ -4591,7 +4604,7 @@ function enhJumpAwakeLine(it) {
    ========================================================================= */
 let lastWorldTicker = null;
 /* 35.1차: 타이틀에서는 상단 계정/서버 바(title-online) 아래로 — 겹침 0px. 전투 중에는 기존 top 6px 유지 */
-/* 43차: 🪙 암시장 모달(밀수 상점 등)이 열려 있는지 — 타이틀 화면이 아래에 그대로 떠 있어도 최우선으로 판단 */
+/* 43차: 🪙 암시장 모달(암시장 탭 등)이 열려 있는지 — 타이틀 화면이 아래에 그대로 떠 있어도 최우선으로 판단 */
 function marketScreenVisible() {
   try {
     if (typeof document === 'undefined' || !document || typeof document.getElementById !== 'function') return false;
@@ -5447,7 +5460,7 @@ function defaultSave() {
     petRace: { races: 0, wins: 0, bestWin: 0 },   // 36차: 🏇 지하 펫 경주장 전적(선택 필드)
     prDayKey: '', prDayProfit: 0,   // 39.3차: 🏇 경주장 KST 일일 순이익 상한 추적(선택 필드 — 구세이브 호환 0)
     sylTitle: '', sylKills: 0,   // 42차: 👻 히든 보스 실바나스 전용 칭호('어둠의 추격자') · 격파 횟수(선택 필드)
-    smugKey: '', smugBlessed: 0, smugBox: 0,   // 42차: 📦 밀수 상점 KST 일일 구매 한도(축복 2 · 상자 1 — 선택 필드)
+    smugKey: '', smugBlessed: 0, smugBox: 0,   // 42차(구 상점): KST 일일 구매 한도 세이브 호환 필드(축복 2 · 상자 1 — PATCH 55 UI 제거 · 필드 무변)
   };
 }
 
@@ -5560,7 +5573,7 @@ function validateSave(o) {
   /* 39.3차: 🏇 경주장 KST 일일 순이익 상한 추적(선택 필드 — 없으면 기본 0/'' , 순이익은 음수 가능) */
   if (o.prDayKey != null && typeof o.prDayKey !== 'string') return { ok: false, error: 'prDayKey 형식 오류' };
   if (o.prDayProfit != null && (!isFiniteNum(o.prDayProfit) || Math.floor(o.prDayProfit) !== o.prDayProfit)) return { ok: false, error: 'prDayProfit 값 오류' };
-  /* 42차: 👻 실바나스 칭호 · 📦 밀수 상점 일일 한도(선택 필드) */
+  /* 42차: 👻 실바나스 칭호 · 구 상점 일일 한도(세이브 호환 선택 필드) */
   if (o.sylTitle != null && typeof o.sylTitle !== 'string') return { ok: false, error: 'sylTitle 형식 오류' };
   if (o.sylKills != null && (!isFiniteNum(o.sylKills) || o.sylKills < 0)) return { ok: false, error: 'sylKills 값 오류' };
   if (o.smugKey != null && typeof o.smugKey !== 'string') return { ok: false, error: 'smugKey 형식 오류' };
@@ -5655,7 +5668,7 @@ function normalizeSave(o) {
     prDayProfit: (isFiniteNum(o.prDayProfit) && Math.floor(o.prDayProfit) === o.prDayProfit) ? o.prDayProfit : 0,
     sylTitle: (typeof o.sylTitle === 'string') ? o.sylTitle.slice(0, 24) : '',   // 42차: 👻 실바나스 칭호(선택)
     sylKills: (isFiniteNum(o.sylKills) && o.sylKills > 0) ? Math.floor(o.sylKills) : 0,
-    smugKey: (typeof o.smugKey === 'string') ? o.smugKey : '',   // 42차: 📦 밀수 상점 KST 일일 한도(선택)
+    smugKey: (typeof o.smugKey === 'string') ? o.smugKey : '',   // 42차(구 상점): KST 일일 한도 세이브 호환(선택)
     smugBlessed: (isFiniteNum(o.smugBlessed) && o.smugBlessed > 0) ? Math.floor(o.smugBlessed) : 0,
     smugBox: (isFiniteNum(o.smugBox) && o.smugBox > 0) ? Math.floor(o.smugBox) : 0,
   };
@@ -5812,7 +5825,7 @@ function compactSave(saveObj) {
     while (c.length < 27) c.push(0);
     c.push(1);
   }
-  // 42차: 📦 밀수 상점 일일 한도 · 👻 실바나스 칭호(칸 28 = [smugKey, smugBlessed, smugBox, sylTitle, sylKills]) — 기록이 없으면 예전과 바이트 동일
+  // 42차(구 상점): 일일 한도 · 👻 실바나스 칭호(칸 28 = [smugKey, smugBlessed, smugBox, sylTitle, sylKills]) — 기록이 없으면 예전과 바이트 동일(PATCH 55 UI 제거 · 세이브 호환 무변)
   if ((n.smugBlessed || 0) > 0 || (n.smugBox || 0) > 0 || (n.smugKey || '') || n.sylTitle) {
     while (c.length < 28) c.push(0);
     c.push([n.smugKey || '', n.smugBlessed | 0, n.smugBox | 0, n.sylTitle || '', n.sylKills | 0]);
@@ -5884,7 +5897,7 @@ function expandSave(text) {
   if (c.length > 26 && Array.isArray(c[26])) { diffClears.normal = c[26][0] | 0; diffClears.hell = c[26][1] | 0; diffClears.inferno = c[26][2] | 0; hellClears = c[26][3] | 0; }
   // 34.1차: 창세의 신검 히든 예언 해금(칸 27 = 1) — 구 코드에는 없어 false
   const genesisHintUnlocked = (c.length > 27 && c[27] === 1);
-  // 42차: 칸 28 — 📦 밀수 상점 일일 한도 · 👻 실바나스 칭호 (구 코드에는 없음)
+  // 42차: 칸 28 — 구 상점 일일 한도 · 👻 실바나스 칭호 (구 코드에는 없음 · PATCH 55 UI 제거 · 세이브 호환 무변)
   let smugKey = '', smugBlessed = 0, smugBox = 0, sylTitle = '', sylKills = 0;
   if (c.length > 28 && Array.isArray(c[28])) {
     const s28 = c[28];
@@ -8383,6 +8396,10 @@ function drawSylvanasMist(c, run) {
 }
 
 /* ---------- 보스 릴레이 ---------- */
+/* PATCH 55: 🌀 심연의 균열 보스 컷인·배너 — 정규 칭호 접두(STAGE N · / FINAL N/M · / FINAL ·)를 벗겨 핵심 칭호만 남긴다 */
+function gfRiftBossTitle(raw) {
+  return String(raw || '').replace(/^(?:STAGE\s*\d+\s*·\s*|FINAL(?:\s*\d+\s*\/\s*\d+)?\s*·\s*)/, '').trim();
+}
 function spawnBoss(run, id, hpMul, opts) {
   const b = BOSSES[id]; const p = run.player;
   /* 38차: 듀얼 보스 2번째는 주 보스 정반대 지정 각도(opts.angle)로 스폰 · 초기 공격 타이머 엇박자(opts.stagger) */
@@ -8416,13 +8433,23 @@ function spawnBoss(run, id, hpMul, opts) {
   run.fx.push({ type: 'bossroar', x: e.x, y: e.y, r: 470, t: 0, dur: 0.5, color: b.aura });
   // 7차 대격변: 스테이지 보스 8종 + 최종 대보스 4대장 등장 시 거대 반투명 컷인 1.6초 (절전 모드 중에는 생략!)
   // 41차: 불지옥 보스 무제한 — 이미 보스가 살아 있는 추가 스폰(secondary)은 컷인 1.6초 프리즈를 생략해 플레이를 끊지 않는다
+  /* PATCH 55: 🌀 심연의 균열 — 정규 보스 칭호 접두(STAGE N · / FINAL N/M ·)를 벗기고 균열 전용 컷인·배너로 표시 (정규 맵은 기존 그대로) */
+  const riftIdx55 = (run.riftBossCount || 0) + 1;
+  const riftTitle55 = run.isRift ? gfRiftBossTitle(b.title) : '';
+  const cutinTitle55 = run.isRift ? ('균열 ' + (run.riftTier || 1) + '단 · ' + riftIdx55 + '/5 · ' + riftTitle55) : (b.title || '');
   if (!sleepState.active && !(opts && opts.secondary)) {
-    run.cutin = { sprite: b.sprite, name: b.name, title: b.title || '', tier: b.tier, final: !!b.final, t: 0, dur: CFG.BOSS_CUTIN_SEC, color: b.aura, color2: b.aura2 };
+    run.cutin = { sprite: b.sprite, name: b.name, title: cutinTitle55, tier: b.tier, final: !!b.final, t: 0, dur: CFG.BOSS_CUTIN_SEC, color: b.aura, color2: b.aura2 };
     sfx('bossCutin');   // 18차: 보스 등장 컷인 — 묵직한 저음 브라스 혼 + 전쟁 북
   }
-  run.banner = b.final
-    ? { text: '👑 ' + b.name + ' 강림!', sub: b.title + ' — 최종 결전', kind: 'boss', dur: 2.2 }
-    : { text: '⚠️ ' + b.name + ' 등장!', sub: (b.title || '보스 경고') + ' — 예고 표시를 보고 피하라', kind: 'boss', dur: 2.0 };
+  if (run.isRift) {
+    run.banner = (riftIdx55 >= 5)
+      ? { text: '👑 ' + b.name + ' 강림!', sub: riftTitle55 + ' — 균열 최종 결전', kind: 'boss', dur: 2.2 }
+      : { text: '⚠️ ' + b.name + ' 등장!', sub: riftTitle55 + ' — 균열 보스 ' + riftIdx55 + '/5 · 예고 표시를 보고 피하라', kind: 'boss', dur: 2.0 };
+  } else {
+    run.banner = b.final
+      ? { text: '👑 ' + b.name + ' 강림!', sub: b.title + ' — 최종 결전', kind: 'boss', dur: 2.2 }
+      : { text: '⚠️ ' + b.name + ' 등장!', sub: (b.title || '보스 경고') + ' — 예고 표시를 보고 피하라', kind: 'boss', dur: 2.0 };
+  }
   /* 38차: 불지옥 듀얼 보스 2번째 — 정반대에서 덮쳐오는 양면 협공 배너 (41차: 짧게 표시해 플레이를 가리지 않는다) */
   if (opts && opts.dual) run.banner = { text: '⚠️ ' + b.name + ' 등장!', sub: '⚔️ 양면 협공 — 정반대에서 덮쳐오는 두 번째 보스!', kind: 'boss', dur: 1.4 };
   /* 41차: 3마리 이상 보스 러시 — 짧은 비차단 배너 */
@@ -29203,6 +29230,7 @@ function prStart() {
 }
 function prStop() {
   if (typeof bnStop === 'function') bnStop();   // 37차: 바카라 스퀴즈 드래그 정리
+  if (typeof gfStop === 'function') gfStop();   // PATCH 55: 🗺️ 땅따먹기 루프 정리
   PR.rafActive = false;
   if (PR.rafId) { try { cancelAnimationFrame(PR.rafId); } catch (e) {} PR.rafId = 0; }
   PR.lastTs = 0;
@@ -30241,141 +30269,586 @@ function prResultHtml() {
     '</div>';
 }
 /* =========================================================================
-   42차: 📦 암시장 — 밀수 상점 (리니지급 골드 소모처 · 인라인 3번째 탭)
-   · 💎 축복 주문서     500,000 G · KST 기준 하루 2장 제한
-   · 📦 밀수 비밀 상자 2,500,000 G · KST 기준 하루 1개 제한 (44차 개편)
-     (전설 70% / 신화 28% / 유일 2% — 영웅 제거 · 유일은 불지옥 사냥 0.004% · 실바나스 · 밀수 상자 2%)
-   · ?test=1 에서는 메모리 전용 체험 골드·체험 한도 — 실제 save/localStorage 무변
+   PATCH 55: 🗺️ 암시장 — 땅따먹기 《봉인 해금》 (Qix / 갈스패닉식 flood-fill 영역 캡처)
+   · ?test=1 (테스트 서버) 전용 — 실서버(비-?test=1)는 🔜 곧 오픈 예정 티저만 표시
+   · 실제 save.gold / 세이브 3키 / Firebase 쓰기 무관 (샌드박스 메모리 전용)
+   · 조작: 화면 가상 방향패드 · 캔버스 드래그/스와이프 · PC 방향키/WASD
    ========================================================================= */
-const SMUG = {
-  scrollCost: 500000, scrollDaily: 2,
-  boxCost: 2500000, boxDaily: 1,
-  boxRates: { legend: 0.70, mythic: 0.28, unique: 0.02 },   // 44차 개편 — 영웅 제거(0%) · 전설 70% / 신화 28% / 유일 2% (합 1.00)
-  sandboxStart: 10000000,
-  sandboxGold: 10000000,
-  sandboxDay: '', sandboxBlessed: 0, sandboxBox: 0,
-  msg: '', last: null
+/* 🖼️ 그림 변경 방법 — 3줄이면 끝!
+   ① 바꿀 그림을 cursed-hour/assets/ 폴더에 넣고 아래 src 경로만 고치면 자동 적용됩니다 (권장 비율 3:4 세로 · 정사각형도 OK).
+   ② 스테이지 추가는 아래 { id:'...', name:'...', src:'assets/...png', targetPct:85, foes:2 } 한 줄을 그대로 복사해 붙이고 값만 바꾸면 됩니다. */
+const GF_STAGES = [
+  { id: 'ragnaros',  name: '불의 군주',       src: 'assets/boss_ragnaros.png',  targetPct: 85, foes: 1 },
+  { id: 'radahn',    name: '별의 재앙 장군',  src: 'assets/boss_radahn.png',    targetPct: 85, foes: 2 },
+  { id: 'deathwing', name: '세계의 파괴자',   src: 'assets/boss_deathwing.png', targetPct: 85, foes: 2 },
+  { id: 'lichking',  name: '망자의 왕좌',     src: 'assets/boss_lichking.png',  targetPct: 85, foes: 2 },
+  { id: 'sargeras',  name: '최종 보스',       src: 'assets/boss_sargeras.png',  targetPct: 85, foes: 2 }
+];
+const GF_KEYMAP = { arrowup: [0, -1], arrowdown: [0, 1], arrowleft: [-1, 0], arrowright: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
+const GF = {
+  rafId: 0, lastTs: 0,
+  W: 84, H: 112, N: 84 * 112,
+  grid: null, noise: null, maskCv: null, maskCtx: null, maskData: null,
+  stageIdx: 0, state: 'idle',          // 'idle' | 'playing' | 'clear' | 'cleared' | 'fail'
+  cleared: {},                          // { stageIdx: true } — 샌드박스 메모리 전용(세이브 무관)
+  img: null, imgStage: -1, imgOk: false,
+  px: 1, py: 1, safeX: 1, safeY: 1,
+  drawing: false, trail: [],
+  dirX: 0, dirY: 0, inputSrc: '', moveAcc: 0, stepMs: 74,
+  lives: 3, invuln: 0, hitFlash: 0,
+  pct: 0, targetPct: 85,
+  enemies: [], sparkles: [], clearT: 0,
+  drag: null, keys: [], keyBound: false,
+  draws: 0, hits: 0, captures: 0, rngSeed: 20270101
 };
-function smugIsSandbox() { try { return sbGateOn(); } catch (e) { return false; } }
-function smugKstDayKey(nowMs) { return prKstDayKey(nowMs); }
-function smugDayState() {
-  const key = prKstDayKey();
-  if (smugIsSandbox()) {
-    if (SMUG.sandboxDay !== key) { SMUG.sandboxDay = key; SMUG.sandboxBlessed = 0; SMUG.sandboxBox = 0; }   // KST 00:00 자동 리셋(메모리)
-    return { key: key, blessed: SMUG.sandboxBlessed | 0, box: SMUG.sandboxBox | 0 };
+function gfIsTest() { try { return sbGateOn(); } catch (e) { return false; } }
+function gfStageOf(i) { return GF_STAGES[Math.max(0, Math.min(GF_STAGES.length - 1, i | 0))]; }
+function gfUnlocked(i) { i = i | 0; return i === 0 || !!GF.cleared[i - 1]; }
+function gfRng() { GF.rngSeed = (GF.rngSeed * 1664525 + 1013904223) >>> 0; return GF.rngSeed / 4294967296; }
+function gfHeartsText() { let s = ''; for (let k = 0; k < 3; k++) s += (k < GF.lives ? '❤️' : '🖤'); return s; }
+
+function gfSpawnFoes(i) {
+  const st = GF_STAGES[i] || {};
+  const n = Math.max(1, Math.min(2, st.foes != null ? st.foes : 2));
+  const spd = 8.6 + i * 0.8;   // 셀/초 — 플레이어(1셀/74ms ≈ 13.5셀/초)보다 느리다
+  const W = GF.W, H = GF.H;
+  const basePos = [[W * 0.50, H * 0.34], [W * 0.38, H * 0.66]];
+  const baseAng = [0.65, 2.35];
+  const out = [];
+  for (let k = 0; k < n; k++) {
+    const a = baseAng[k] + i * 0.85;
+    out.push({ x: Math.floor(basePos[k][0]) + 0.5, y: Math.floor(basePos[k][1]) + 0.5, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, phase: k * 1.7 });
   }
-  if (!save) return { key: key, blessed: 0, box: 0 };
-  if (save.smugKey !== key) { save.smugKey = key; save.smugBlessed = 0; save.smugBox = 0; }   // KST 00:00 자동 리셋(save)
-  return { key: key, blessed: save.smugBlessed | 0, box: save.smugBox | 0 };
+  return out;
 }
-function smugGold() {
-  if (smugIsSandbox()) return Math.max(0, Math.floor(isFiniteNum(SMUG.sandboxGold) ? SMUG.sandboxGold : SMUG.sandboxStart));
-  return save ? Math.max(0, Math.floor(save.gold || 0)) : 0;
-}
-function smugScrollLeft() { return Math.max(0, SMUG.scrollDaily - smugDayState().blessed); }
-function smugBoxLeft() { return Math.max(0, SMUG.boxDaily - smugDayState().box); }
-/* 상자 등급 추첨 (44차 개편) — 유일(6) 2% · 신화(5) 28% · 전설(4) 70% · 영웅(3) 0%(제거) */
-function smugRollGrade(rng) {
-  const r = ((typeof rng === 'function') ? rng() : Math.random());
-  if (r < SMUG.boxRates.unique) return 6;
-  if (r < SMUG.boxRates.unique + SMUG.boxRates.mythic - 1e-9) return 5;   // 0.02 + 0.28 부동소수점 경계 보정 — 정확히 0.30 이상은 전설
-  return 4;
-}
-function smugBuy(kind) {
-  const sbx = smugIsSandbox();
-  if (!save) return { ok: false, msg: '저장 데이터가 없습니다' };
-  const st = smugDayState();
-  if (kind === 'scroll') {
-    if (st.blessed >= SMUG.scrollDaily) {
-      SMUG.msg = '오늘의 축복 주문서 한도(2장)를 모두 사용했습니다'; SMUG.last = null;
-      if (typeof prNotice === 'function') prNotice('💎 축복 주문서 — 오늘 한도(2장) 소진!', 1.8);
-      sfx('bnDeny'); renderMarket();
-      return { ok: false, msg: SMUG.msg };
-    }
-    const g = smugGold();
-    if (g < SMUG.scrollCost) {
-      SMUG.msg = '골드가 부족합니다 (' + fmtNum(SMUG.scrollCost) + ' G 필요)'; SMUG.last = null;
-      sfx('bnDeny'); renderMarket();
-      return { ok: false, msg: SMUG.msg };
-    }
-    if (sbx) { SMUG.sandboxGold = g - SMUG.scrollCost; SMUG.sandboxBlessed = st.blessed + 1; }
-    else { save.gold = g - SMUG.scrollCost; save.smugKey = st.key; save.smugBlessed = st.blessed + 1; save.scrolls.blessed = (save.scrolls.blessed || 0) + 1; persistSave(); }
-    SMUG.msg = '💎 축복 주문서 1장 획득 — 오늘 ' + (SMUG.scrollDaily - (st.blessed + 1)) + '장 남음' + (sbx ? ' (체험 — 저장 안 함)' : '');
-    SMUG.last = { kind: 'scroll', name: '축복 주문서', color: '#ffd76a' };
-    sfx('bless'); renderMarket();
-    return { ok: true, left: SMUG.scrollDaily - (st.blessed + 1) };
+
+function gfResetGrid() {
+  const W = GF.W, H = GF.H, N = GF.N;
+  GF.grid = new Uint8Array(N);
+  for (let x = 0; x < W; x++) { GF.grid[x] = 1; GF.grid[(H - 1) * W + x] = 1; }
+  for (let y = 0; y < H; y++) { GF.grid[y * W] = 1; GF.grid[y * W + (W - 1)] = 1; }
+  if (!GF.noise) {
+    GF.noise = new Uint8Array(N);
+    for (let i = 0; i < N; i++) GF.noise[i] = Math.floor(gfRng() * 256);
   }
-  if (kind === 'box') {
-    if (st.box >= SMUG.boxDaily) {
-      SMUG.msg = '오늘의 밀수 상자 한도(1개)를 모두 사용했습니다'; SMUG.last = null;
-      if (typeof prNotice === 'function') prNotice('📦 밀수 상자 — 오늘 한도(1개) 소진!', 1.8);
-      sfx('bnDeny'); renderMarket();
-      return { ok: false, msg: SMUG.msg };
-    }
-    const g = smugGold();
-    if (g < SMUG.boxCost) {
-      SMUG.msg = '골드가 부족합니다 (' + fmtNum(SMUG.boxCost) + ' G 필요)'; SMUG.last = null;
-      sfx('bnDeny'); renderMarket();
-      return { ok: false, msg: SMUG.msg };
-    }
-    const rng = Math.random;
-    const grade = smugRollGrade(rng);   // 44차: 유일 2% · 신화 28% · 전설 70% (영웅 제거)
-    const slot = SLOT_IDS[Math.floor(rng() * SLOT_IDS.length) % SLOT_IDS.length];
-    const item = makeItem(rng, slot, grade, slot === 'weapon' ? rollWeaponClass(rng, heroClass()) : undefined);
-    if (sbx) { SMUG.sandboxGold = g - SMUG.boxCost; SMUG.sandboxBox = st.box + 1; }
-    else { save.gold = g - SMUG.boxCost; save.smugKey = st.key; save.smugBox = st.box + 1; }
-    let stored = false, dismantled = false;
-    if (!sbx) {
-      if (save.inventory.length < CFG.INV_MAX) { item.uid = save.nextUid++; save.inventory.push(item); stored = true; }
-      else { const d = dismantleValues(item); save.gold += d.gold; save.dust += d.dust; save.scrolls.shards += d.shards; dismantled = true; }
-      persistSave();
-    }
-    const gd = GRADES[grade];
-    SMUG.msg = '📦 밀수 비밀 상자 개봉! [' + gd.name + '] ' + itemDisplayName(item) + (sbx ? ' (체험 — 저장 안 함)' : (stored ? ' 획득' : (dismantled ? ' — 가방 가득으로 분해 정산' : '')));
-    SMUG.last = { kind: 'box', grade: grade, name: itemDisplayName(item), color: gd.color, sandbox: sbx, stored: stored };
-    sfx('ding');
-    if (typeof pushWorldTicker === 'function') pushWorldTicker('📦 밀수 상자 → [' + gd.name + '] ' + itemDisplayName(item), gd.color);
-    renderMarket();
-    return { ok: true, grade: grade, item: item, stored: stored, left: SMUG.boxDaily - (st.box + 1) };
+  if (!GF.maskCv && typeof document !== 'undefined') {
+    GF.maskCv = document.createElement('canvas'); GF.maskCv.width = W; GF.maskCv.height = H;
+    GF.maskCtx = GF.maskCv.getContext('2d');
+    GF.maskData = GF.maskCtx.createImageData(W, H);
   }
-  return { ok: false, msg: '알 수 없는 상품입니다' };
+  GF.trail = []; GF.drawing = false;
+  GF.px = 1; GF.py = 0; GF.safeX = 1; GF.safeY = 0;   // 시작 위치: 상단 테두리(해금된 석판 위)
+  GF.dirX = 0; GF.dirY = 0; GF.moveAcc = 0;
+  gfSyncMask();
+  gfCountPct();
 }
-function smugForgeHtml() {
-  const sbx = smugIsSandbox();
-  const st = smugDayState();
-  const gold = smugGold();
-  const sLeft = smugScrollLeft(), bLeft = smugBoxLeft();
-  const G = function (n) { return fmtNum(n); };
-  const canS = sLeft > 0 && gold >= SMUG.scrollCost, canB = bLeft > 0 && gold >= SMUG.boxCost;
-  let h = '<div class="smug-wrap" id="smugWrap" data-sandbox="' + (sbx ? '1' : '0') + '">';
-  h += '<div class="smug-top"><span class="smug-gold' + (sbx ? ' sb' : '') + '">' + (sbx ? '🧪 체험 골드 ' : '💰 보유 골드 ') + '<b id="smugGold">' + G(gold) + '</b> G</span>' +
-       (sbx ? '<button class="smug-sbbtn" id="smugSandboxBtn" type="button" data-act="prsmugsandboxgold">+체험 골드 충전</button>' : '<span class="smug-day">KST ' + escHtml(st.key) + ' 한도</span>') + '</div>';
-  const rateTxt44 = '전설 ' + Math.round(SMUG.boxRates.legend * 100) + '% · 신화 ' + Math.round(SMUG.boxRates.mythic * 100) + '% · 유일 ' + Math.round(SMUG.boxRates.unique * 100) + '%';
-  h += '<div class="smug-note">리니지급 희소성 — <b>유일</b>은 <b>불지옥 사냥(' + fmtRatePct(DIFF_DROP.inferno.topRate) + ')</b> · <b>실바나스</b> 히든 보스 · <b>밀수 상자 ' + Math.round(SMUG.boxRates.unique * 100) + '%</b>. 밀수 상자 등급: <b>' + rateTxt44 + '</b>.</div>';
-  h += '<div class="smug-card" id="smugCardScroll"><div class="smug-head"><span class="smug-ic" aria-hidden="true">💎</span><span class="smug-nm">축복 주문서</span><span class="smug-lim' + (sLeft > 0 ? '' : ' out') + '" id="smugScrollLeft">오늘 ' + sLeft + '/' + SMUG.scrollDaily + '</span></div>' +
-       '<div class="smug-desc">강화 성공률을 높이고 +1~+3 상승을 노리는 축복받은 주문서 1장. KST 기준 하루 2장까지.</div>' +
-       '<button class="smug-buy' + (canS ? '' : ' off') + '" id="smugBuyScroll" type="button" data-act="prsmugscroll"' + (canS ? '' : ' disabled') + '>💎 ' + G(SMUG.scrollCost) + ' G' + (sLeft > 0 ? '' : ' · 오늘 한도 소진') + '</button></div>';
-  h += '<div class="smug-card box" id="smugCardBox"><div class="smug-head"><span class="smug-ic" aria-hidden="true">📦</span><span class="smug-nm">밀수 비밀 상자</span><span class="smug-lim' + (bLeft > 0 ? '' : ' out') + '" id="smugBoxLeft">오늘 ' + bLeft + '/' + SMUG.boxDaily + '</span></div>' +
-       '<div class="smug-rate"><span class="r-legend">전설 ' + Math.round(SMUG.boxRates.legend * 100) + '%</span><span class="r-mythic">신화 ' + Math.round(SMUG.boxRates.mythic * 100) + '%</span><span class="r-unique">유일 ' + Math.round(SMUG.boxRates.unique * 100) + '%</span></div>' +
-       '<div class="smug-desc">봉인된 밀수품 상자 — 확정 <b>전설 이상</b> 장비 1개. KST 기준 하루 1개까지.</div>' +
-       '<button class="smug-buy box' + (canB ? '' : ' off') + '" id="smugBuyBox" type="button" data-act="prsmugbox"' + (canB ? '' : ' disabled') + '>📦 ' + G(SMUG.boxCost) + ' G' + (bLeft > 0 ? '' : ' · 오늘 한도 소진') + '</button></div>';
-  if (SMUG.last && SMUG.last.color) h += '<div class="smug-last" id="smugLast" style="--lc:' + SMUG.last.color + '">' + escHtml(SMUG.msg) + '</div>';
-  else if (SMUG.msg) h += '<div class="smug-last warn" id="smugLast">' + escHtml(SMUG.msg) + '</div>';
+function gfSyncMask() {
+  if (!GF.maskCtx || !GF.maskData || !GF.grid) return;
+  const d = GF.maskData.data, n = GF.noise, g = GF.grid, N = GF.N;
+  for (let i = 0; i < N; i++) {
+    const o = i * 4;
+    if (g[i] === 1) { d[o] = 0; d[o + 1] = 0; d[o + 2] = 0; d[o + 3] = 0; }
+    else { const nv = n[i]; d[o] = 15 + (nv & 15); d[o + 1] = 14 + ((nv >> 3) & 12); d[o + 2] = 21 + ((nv >> 2) & 16); d[o + 3] = 250; }
+  }
+  GF.maskCtx.putImageData(GF.maskData, 0, 0);
+}
+function gfCountPct() {
+  const g = GF.grid; let cap = 0;
+  for (let i = 0; i < GF.N; i++) if (g[i] === 1) cap++;
+  GF.pct = cap / GF.N * 100;
+  return GF.pct;
+}
+function gfLoadStageImg(i) {
+  const st = gfStageOf(i);
+  if (GF.imgStage === i && GF.img) return;
+  GF.imgStage = i; GF.imgOk = false;
+  if (typeof Image === 'undefined') return;
+  const im = new Image();
+  GF.img = im;
+  im.onload = function () { if (GF.imgStage === i) { GF.imgOk = true; gfDraw(); } };
+  im.onerror = function () { if (GF.imgStage === i) { GF.imgOk = false; gfDraw(); } };
+  im.src = st.src;
+}
+function gfStop() {
+  if (GF.rafId) { try { cancelAnimationFrame(GF.rafId); } catch (e) {} }
+  GF.rafId = 0; GF.lastTs = 0; GF.drag = null;
+}
+function gfEnsureLoop() {
+  if (GF.rafId) return;
+  GF.lastTs = 0;
+  GF.rafId = requestAnimationFrame(gfFrame);
+}
+function gfSyncDom() {
+  if (typeof marketOpen !== 'undefined' && marketOpen && prSubMode === 'gf' && typeof renderMarket === 'function') renderMarket();
+}
+function gfStartStage(i) {
+  if (!gfIsTest()) return false;
+  i = Math.max(0, Math.min(GF_STAGES.length - 1, i | 0));
+  if (!gfUnlocked(i)) return false;
+  gfStop();
+  GF.stageIdx = i;
+  const st = gfStageOf(i);
+  GF.targetPct = (st.targetPct != null) ? st.targetPct : 85;
+  GF.state = 'playing';
+  GF.lives = 3; GF.invuln = 0; GF.hitFlash = 0; GF.clearT = 0; GF.sparkles = [];
+  GF.trail = []; GF.drawing = false; GF.moveAcc = 0;
+  gfResetGrid();
+  GF.enemies = gfSpawnFoes(i);
+  GF.imgStage = -1; GF.img = null; GF.imgOk = false;
+  gfLoadStageImg(i);
+  if (typeof sfx === 'function') sfx('click');
+  gfSyncDom();
+  return true;
+}
+function gfSetDir(dx, dy, src) {
+  if (GF.state !== 'playing') return false;
+  dx = dx > 0 ? 1 : (dx < 0 ? -1 : 0); dy = dy > 0 ? 1 : (dy < 0 ? -1 : 0);
+  if (dx && dy) dy = 0;
+  GF.dirX = dx; GF.dirY = dy; GF.inputSrc = src || '';
+  return true;
+}
+/* 한 칸 이동 (74ms마다 gfTick 이 호출 · 경량 검증에서도 직접 호출) */
+function gfStepOnce() {
+  if (GF.state !== 'playing') return false;
+  const dx = GF.dirX, dy = GF.dirY;
+  if (!dx && !dy) return false;
+  const W = GF.W, H = GF.H, g = GF.grid;
+  const nx = GF.px + dx, ny = GF.py + dy;
+  if (nx < 0 || nx >= W || ny < 0 || ny >= H) return false;
+  const idx = ny * W + nx;
+  const v = g[idx];
+  if (!GF.drawing) {
+    if (v === 1) { GF.px = nx; GF.py = ny; GF.safeX = nx; GF.safeY = ny; return true; }
+    if (v === 0) { GF.px = nx; GF.py = ny; GF.drawing = true; GF.trail = [idx]; g[idx] = 2; return true; }
+    return false;
+  }
+  if (v === 0) { GF.px = nx; GF.py = ny; g[idx] = 2; GF.trail.push(idx); return true; }
+  if (v === 1) { GF.px = nx; GF.py = ny; gfCompleteCut(); return true; }
+  if (v === 2) {   // 그리는 선을 되짚어 후퇴(자기 선 교차는 불가)
+    const L = GF.trail.length;
+    if (L >= 2 && GF.trail[L - 2] === idx) { const cur = GF.trail.pop(); g[cur] = 0; GF.px = nx; GF.py = ny; return true; }
+    return false;
+  }
+  return false;
+}
+function gfEnemyTouchesTrail(en) {
+  const W = GF.W, g = GF.grid;
+  const cx = Math.floor(en.x), cy = Math.floor(en.y);
+  if (cx >= 0 && cx < W && cy >= 0 && cy < GF.H && g[cy * W + cx] === 2) return true;
+  const tr = GF.trail;
+  for (let k = 0; k < tr.length; k++) {
+    const i = tr[k]; const tx = (i % W) + 0.5, ty = ((i / W) | 0) + 0.5;
+    const ddx = en.x - tx, ddy = en.y - ty;
+    if (ddx * ddx + ddy * ddy < 0.5184) return true;   // 0.72셀
+  }
+  return false;
+}
+function gfCompleteCut() {
+  /* 자르기 직전에 적이 선·본체에 닿아 있으면 피격 처리(트레일 소멸) */
+  const pcx = GF.px + 0.5, pcy = GF.py + 0.5;
+  for (let k = 0; k < GF.enemies.length; k++) {
+    const en = GF.enemies[k]; const ddx = en.x - pcx, ddy = en.y - pcy;
+    if (ddx * ddx + ddy * ddy < 1.1025 || gfEnemyTouchesTrail(en)) { gfHit(); return; }
+  }
+  const g = GF.grid, W = GF.W, H = GF.H, N = GF.N;
+  for (let k = 0; k < GF.trail.length; k++) g[GF.trail[k]] = 1;
+  GF.trail = []; GF.drawing = false;
+  /* flood-fill: 적이 있는 영역만 남기고, 적이 없는(막힌) 영역을 해금한다 */
+  const seen = new Uint8Array(N);
+  const stack = [];
+  for (let k = 0; k < GF.enemies.length; k++) {
+    const en = GF.enemies[k];
+    let ex = Math.floor(en.x), ey = Math.floor(en.y);
+    if (ex < 0) ex = 0; else if (ex >= W) ex = W - 1;
+    if (ey < 0) ey = 0; else if (ey >= H) ey = H - 1;
+    const ei = ey * W + ex;
+    if (g[ei] === 0 && !seen[ei]) { seen[ei] = 1; stack.push(ei); }
+  }
+  while (stack.length) {
+    const c = stack.pop(); const cx = c % W, cy = (c - cx) / W;
+    if (cx > 0) { const n = c - 1; if (g[n] === 0 && !seen[n]) { seen[n] = 1; stack.push(n); } }
+    if (cx < W - 1) { const n = c + 1; if (g[n] === 0 && !seen[n]) { seen[n] = 1; stack.push(n); } }
+    if (cy > 0) { const n = c - W; if (g[n] === 0 && !seen[n]) { seen[n] = 1; stack.push(n); } }
+    if (cy < H - 1) { const n = c + W; if (g[n] === 0 && !seen[n]) { seen[n] = 1; stack.push(n); } }
+  }
+  let cap = 0;
+  for (let i = 0; i < N; i++) {
+    if (g[i] === 0 && !seen[i]) g[i] = 1;
+    if (g[i] === 1) cap++;
+  }
+  GF.captures++;
+  GF.pct = cap / N * 100;
+  GF.safeX = GF.px; GF.safeY = GF.py;
+  gfSyncMask();
+  gfUpdateHud();
+  if (typeof sfx === 'function') sfx('card');
+  if (GF.pct >= GF.targetPct) gfClearStage();
+}
+function gfHit() {
+  if (GF.state !== 'playing') return;
+  GF.hits++;
+  GF.lives = Math.max(0, GF.lives - 1);
+  GF.hitFlash = 0.45; GF.invuln = 1.5;
+  if (GF.drawing) for (let k = 0; k < GF.trail.length; k++) GF.grid[GF.trail[k]] = 0;
+  GF.trail = []; GF.drawing = false; GF.moveAcc = 0;
+  GF.px = GF.safeX; GF.py = GF.safeY;
+  GF.dirX = 0; GF.dirY = 0; GF.inputSrc = '';
+  gfSyncMask();
+  if (GF.lives <= 0) GF.state = 'fail';
+  if (typeof sfx === 'function') sfx(GF.state === 'fail' ? 'dead' : 'bnDeny');
+  gfUpdateHud();
+}
+function gfMakeSparkles() {
+  GF.sparkles = [];
+  for (let i = 0; i < 70; i++) {
+    const a = gfRng() * Math.PI * 2, sp = 0.12 + gfRng() * 0.5;
+    GF.sparkles.push({ x: 0.5 + (gfRng() - 0.5) * 0.5, y: 0.5 + (gfRng() - 0.5) * 0.5, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      r: 1.5 + gfRng() * 3.5, life: 0.7 + gfRng() * 0.8, maxLife: 1.5, c: (i % 3 === 0 ? '#fff4c2' : (i % 3 === 1 ? '#ffd76a' : '#ffe9a8')) });
+  }
+}
+function gfClearStage() {
+  if (GF.state === 'clear' || GF.state === 'cleared') return;
+  GF.state = 'clear'; GF.clearT = 0;
+  GF.cleared[GF.stageIdx] = true;   // 샌드박스 메모리 기록 (세이브 무관)
+  GF.dirX = 0; GF.dirY = 0; GF.inputSrc = '';
+  gfMakeSparkles();
+  if (typeof sfx === 'function') sfx('ding');
+}
+function gfEnemyBlocked(x, y) {
+  const cx = Math.floor(x), cy = Math.floor(y);
+  if (cx < 0 || cx >= GF.W || cy < 0 || cy >= GF.H) return true;
+  return GF.grid[cy * GF.W + cx] === 1;
+}
+function gfEnemyMove(en, dt) {
+  const nx = en.x + en.vx * dt;
+  if (gfEnemyBlocked(nx, en.y)) en.vx = -en.vx; else en.x = nx;
+  const ny = en.y + en.vy * dt;
+  if (gfEnemyBlocked(en.x, ny)) en.vy = -en.vy; else en.y = ny;
+  en.phase += dt * 7;
+}
+function gfTick(dt) {
+  if (!(dt > 0)) dt = 0;
+  if (dt > 0.08) dt = 0.08;
+  if (GF.state === 'clear' || GF.state === 'cleared') {
+    GF.clearT += dt;
+    for (let k = 0; k < GF.sparkles.length; k++) {
+      const sp = GF.sparkles[k]; if (sp.life <= 0) continue;
+      sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vy += 0.32 * dt; sp.life -= dt;
+    }
+    if (GF.state === 'clear' && GF.clearT >= 1.05) { GF.state = 'cleared'; gfSyncDom(); }
+    return;
+  }
+  if (GF.state !== 'playing') return;
+  GF.invuln = Math.max(0, GF.invuln - dt);
+  GF.hitFlash = Math.max(0, GF.hitFlash - dt);
+  const stepSec = GF.stepMs / 1000;
+  GF.moveAcc += dt;
+  let guard = 0;
+  while (GF.moveAcc >= stepSec && GF.state === 'playing' && guard++ < 6) {
+    GF.moveAcc -= stepSec;
+    if (!gfStepOnce()) { GF.moveAcc = Math.min(GF.moveAcc, stepSec * 0.5); break; }
+  }
+  if (GF.state !== 'playing') return;
+  for (let k = 0; k < GF.enemies.length; k++) gfEnemyMove(GF.enemies[k], dt);
+  if (GF.invuln <= 0 && GF.state === 'playing') {
+    const pcx = GF.px + 0.5, pcy = GF.py + 0.5;
+    for (let k = 0; k < GF.enemies.length; k++) {
+      const en = GF.enemies[k]; const ddx = en.x - pcx, ddy = en.y - pcy;
+      if (ddx * ddx + ddy * ddy < 1.1025) { gfHit(); break; }   // 1.05셀
+      if (GF.drawing && gfEnemyTouchesTrail(en)) { gfHit(); break; }
+    }
+  }
+  if (GF.state === 'fail') gfSyncDom();
+  gfUpdateHud();
+}
+function gfUpdateHud() {
+  if (typeof document === 'undefined') return;
+  const h = document.getElementById('gfHearts'); if (h) h.textContent = gfHeartsText();
+  const f = document.getElementById('gfBarFill'); const p = document.getElementById('gfPct');
+  const tgt = GF.targetPct || 85;
+  if (f) f.style.width = Math.max(0, Math.min(100, GF.pct / tgt * 100)).toFixed(1) + '%';
+  if (p) p.innerHTML = '해금 <b>' + GF.pct.toFixed(1) + '%</b> / ' + tgt + '%';
+}
+function gfDraw() {
+  if (typeof document === 'undefined') return;
+  const cv = document.getElementById('gfCanvas');
+  if (!cv) return;
+  const CW = 840, CH = 1120;
+  if (cv.width !== CW || cv.height !== CH) { cv.width = CW; cv.height = CH; }
+  const c = cv.getContext('2d'); if (!c) return;
+  const W = GF.W, H = GF.H, sx = CW / W, sy = CH / H;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  c.fillStyle = '#07060a'; c.fillRect(0, 0, CW, CH);
+  /* 1) 봉인된 원화 (cover-fit) */
+  if (GF.imgOk && GF.img && GF.imgStage === GF.stageIdx) {
+    const im = GF.img; const iw = im.naturalWidth || 1, ih = im.naturalHeight || 1;
+    const sc = Math.max(CW / iw, CH / ih); const dw = iw * sc, dh = ih * sc;
+    c.drawImage(im, (CW - dw) / 2, (CH - dh) / 2, dw, dh);
+    if (GF.state !== 'cleared') { c.fillStyle = 'rgba(4,3,8,.16)'; c.fillRect(0, 0, CW, CH); }
+  } else {
+    const g = c.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, '#1a1524'); g.addColorStop(1, '#07060a');
+    c.fillStyle = g; c.fillRect(0, 0, CW, CH);
+  }
+  /* 2) 어두운 석판 덮개 마스크 (해금 칸 = 투명) */
+  let maskAlpha = 1;
+  if (GF.state === 'cleared') maskAlpha = 0;
+  else if (GF.state === 'clear') maskAlpha = Math.max(0, 1 - GF.clearT / 0.9);
+  if (maskAlpha > 0 && GF.maskCv) {
+    c.globalAlpha = maskAlpha; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+    c.drawImage(GF.maskCv, 0, 0, CW, CH);
+    c.globalAlpha = 1;
+  }
+  if (maskAlpha > 0.02 && GF.grid) {
+    c.globalAlpha = 0.06 * maskAlpha; c.strokeStyle = '#d9c18a'; c.lineWidth = 1.2;
+    for (let x = 7; x < W; x += 7) { c.beginPath(); c.moveTo(x * sx, 0); c.lineTo(x * sx, CH); c.stroke(); }
+    for (let y = 7; y < H; y += 7) { c.beginPath(); c.moveTo(0, y * sy); c.lineTo(CW, y * sy); c.stroke(); }
+    c.globalAlpha = 1;
+  }
+  /* 3) 그리는 선 (trail) */
+  const tr = GF.trail;
+  if (tr.length) {
+    c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.lineJoin = 'round';
+    const px0 = (GF.px + 0.5) * sx, py0 = (GF.py + 0.5) * sy;
+    for (let pass = 0; pass < 2; pass++) {
+      c.beginPath();
+      for (let k = 0; k < tr.length; k++) { const i = tr[k]; const x = ((i % W) + 0.5) * sx, y = (((i / W) | 0) + 0.5) * sy; if (k === 0) c.moveTo(x, y); else c.lineTo(x, y); }
+      c.lineTo(px0, py0);
+      if (pass === 0) { c.strokeStyle = 'rgba(255,196,84,.42)'; c.lineWidth = sx * 0.95; }
+      else { c.strokeStyle = 'rgba(255,244,200,.96)'; c.lineWidth = sx * 0.34; }
+      c.stroke();
+    }
+    c.globalCompositeOperation = 'source-over';
+  }
+  /* 4) 적 (스파크 코어) */
+  const tt = (typeof performance !== 'undefined' && performance.now) ? performance.now() / 1000 : 0;
+  for (let k = 0; k < GF.enemies.length; k++) {
+    const en = GF.enemies[k];
+    const ex = en.x * sx, ey = en.y * sy;
+    const pulse = 0.5 + 0.5 * Math.sin(tt * 9 + k * 2.1);
+    const rad = sx * (1.05 + 0.18 * pulse);
+    const rg = c.createRadialGradient(ex, ey, rad * 0.12, ex, ey, rad * 2.1);
+    rg.addColorStop(0, 'rgba(255,244,214,.98)'); rg.addColorStop(0.28, 'rgba(255,138,62,.95)'); rg.addColorStop(0.62, 'rgba(214,42,42,.5)'); rg.addColorStop(1, 'rgba(120,10,20,0)');
+    c.fillStyle = rg; c.beginPath(); c.arc(ex, ey, rad * 2.1, 0, Math.PI * 2); c.fill();
+    c.save(); c.translate(ex, ey); c.rotate(tt * 2.4 + k);
+    c.strokeStyle = 'rgba(255,206,140,.85)'; c.lineWidth = sx * 0.14; c.lineCap = 'round';
+    for (let s = 0; s < 4; s++) { const a = s * Math.PI / 2; c.beginPath(); c.moveTo(Math.cos(a) * rad * 0.7, Math.sin(a) * rad * 0.7); c.lineTo(Math.cos(a) * rad * 1.45, Math.sin(a) * rad * 1.45); c.stroke(); }
+    c.restore();
+  }
+  /* 5) 플레이어 (봉인 해제자) */
+  if (GF.state !== 'idle' && GF.state !== 'cleared') {
+    const blink = GF.invuln > 0 && (Math.floor(tt * 14) % 2 === 0);
+    if (!blink) {
+      const px = (GF.px + 0.5) * sx, py = (GF.py + 0.5) * sy;
+      const pr = sx * (0.72 + 0.08 * Math.sin(tt * 7));
+      c.save(); c.translate(px, py);
+      c.shadowColor = 'rgba(140,236,255,.9)'; c.shadowBlur = 14;
+      c.fillStyle = '#eafcff'; c.strokeStyle = '#69d8ff'; c.lineWidth = sx * 0.16;
+      c.beginPath(); c.moveTo(0, -pr); c.lineTo(pr * 0.82, 0); c.lineTo(0, pr); c.lineTo(-pr * 0.82, 0); c.closePath(); c.fill(); c.stroke();
+      c.restore();
+    }
+  }
+  /* 6) 클리어 축하 반짝임 */
+  if (GF.state === 'clear' || GF.state === 'cleared') {
+    for (let k = 0; k < GF.sparkles.length; k++) {
+      const sp = GF.sparkles[k]; if (sp.life <= 0) continue;
+      c.globalAlpha = Math.max(0, Math.min(1, sp.life / sp.maxLife));
+      c.fillStyle = sp.c; c.beginPath(); c.arc(sp.x * CW, sp.y * CH, sp.r, 0, Math.PI * 2); c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+  /* 7) 피격 붉은 플래시 */
+  if (GF.hitFlash > 0) {
+    const a = Math.min(0.5, GF.hitFlash * 1.2);
+    const vg = c.createRadialGradient(CW / 2, CH / 2, CH * 0.25, CW / 2, CH / 2, CH * 0.72);
+    vg.addColorStop(0, 'rgba(255,40,40,0)'); vg.addColorStop(1, 'rgba(255,40,40,' + a.toFixed(3) + ')');
+    c.fillStyle = vg; c.fillRect(0, 0, CW, CH);
+  }
+  /* 8) 은은한 가장자리 비네트 */
+  if (GF.state !== 'cleared') {
+    const vg2 = c.createRadialGradient(CW / 2, CH / 2, CH * 0.36, CW / 2, CH / 2, CH * 0.78);
+    vg2.addColorStop(0, 'rgba(0,0,0,0)'); vg2.addColorStop(1, 'rgba(0,0,0,.42)');
+    c.fillStyle = vg2; c.fillRect(0, 0, CW, CH);
+  }
+  GF.draws++;
+}
+function gfFrame(ts) {
+  GF.rafId = 0;
+  if (!marketOpen || prSubMode !== 'gf' || !gfIsTest()) return;
+  if (!(GF.state === 'playing' || GF.state === 'clear' || GF.state === 'cleared')) return;
+  const now = (typeof ts === 'number' && ts > 0) ? ts : ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now());
+  let dt = GF.lastTs ? (now - GF.lastTs) / 1000 : 0.016;
+  if (dt < 0) dt = 0; if (dt > 0.08) dt = 0.08;
+  GF.lastTs = now;
+  gfTick(dt);
+  if (GF.state === 'playing' || GF.state === 'clear') {
+    gfDraw();
+    GF.rafId = requestAnimationFrame(gfFrame);
+  } else if (document.getElementById('gfCanvas')) {
+    gfDraw();
+  }
+}
+function gfDragMove(ev) {
+  const d = GF.drag; if (!d || ev.pointerId !== d.id) return;
+  const dx = ev.clientX - d.x, dy = ev.clientY - d.y;
+  if (Math.sqrt(dx * dx + dy * dy) < 14) return;
+  if (Math.abs(dx) >= Math.abs(dy)) gfSetDir(dx > 0 ? 1 : -1, 0, 'drag');
+  else gfSetDir(0, dy > 0 ? 1 : -1, 'drag');
+}
+function gfDragEnd(ev) {
+  const d = GF.drag; if (!d || (ev && ev.pointerId != null && ev.pointerId !== d.id)) return;
+  GF.drag = null;
+  if (GF.inputSrc === 'drag') gfSetDir(0, 0, 'drag');
+}
+function gfKeyToken(ev) {
+  const k = String((ev && ev.key) || '').toLowerCase();
+  if (!GF_KEYMAP[k]) return null;
+  return { tok: k, dx: GF_KEYMAP[k][0], dy: GF_KEYMAP[k][1] };
+}
+function gfKeyDown(ev) {
+  if (!marketOpen || prSubMode !== 'gf' || GF.state !== 'playing') return;
+  const t = gfKeyToken(ev); if (!t) return;
+  if (ev.preventDefault) ev.preventDefault();
+  for (let k = GF.keys.length - 1; k >= 0; k--) if (GF.keys[k].tok === t.tok) GF.keys.splice(k, 1);
+  GF.keys.push({ tok: t.tok, dx: t.dx, dy: t.dy });
+  gfSetDir(t.dx, t.dy, 'key');
+}
+function gfKeyUp(ev) {
+  if (!GF.keys.length) return;
+  const t = gfKeyToken(ev); if (!t) return;
+  for (let k = GF.keys.length - 1; k >= 0; k--) if (GF.keys[k].tok === t.tok) GF.keys.splice(k, 1);
+  if (GF.inputSrc === 'key') {
+    const last = GF.keys[GF.keys.length - 1];
+    if (last) gfSetDir(last.dx, last.dy, 'key'); else gfSetDir(0, 0, 'key');
+  }
+}
+function gfBindInput(cv) {
+  if (!GF.keyBound && typeof window !== 'undefined' && window.addEventListener) {
+    GF.keyBound = true;
+    window.addEventListener('keydown', gfKeyDown);
+    window.addEventListener('keyup', gfKeyUp);
+  }
+  if (cv && !cv._gfBound) {
+    cv._gfBound = true;
+    cv.addEventListener('pointerdown', function (ev) {
+      if (ev.preventDefault) ev.preventDefault();
+      GF.drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+      try { if (cv.setPointerCapture) cv.setPointerCapture(ev.pointerId); } catch (e) {}
+    });
+    cv.addEventListener('pointermove', gfDragMove);
+    cv.addEventListener('pointerup', gfDragEnd);
+    cv.addEventListener('pointercancel', gfDragEnd);
+  }
+  const dp = document.getElementById('gfDpad');
+  if (dp && !dp._gfBound) {
+    dp._gfBound = true;
+    const btns = dp.querySelectorAll('.gf-dbtn');
+    for (let k = 0; k < btns.length; k++) {
+      (function (btn) {
+        const dx = Number(btn.dataset.dx) || 0, dy = Number(btn.dataset.dy) || 0;
+        const down = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); if (GF.state !== 'playing') return; btn.classList.add('on'); gfSetDir(dx, dy, 'dpad'); };
+        const up = function () { btn.classList.remove('on'); if (GF.inputSrc === 'dpad') gfSetDir(0, 0, 'dpad'); };
+        btn.addEventListener('pointerdown', down);
+        btn.addEventListener('pointerup', up);
+        btn.addEventListener('pointercancel', up);
+        btn.addEventListener('pointerleave', up);
+        btn.addEventListener('contextmenu', function (ev) { if (ev.preventDefault) ev.preventDefault(); });
+      })(btns[k]);
+    }
+  }
+}
+function gfAfterRender() {
+  if (!marketOpen || prSubMode !== 'gf') return;
+  if (!gfIsTest()) return;
+  if (!GF.grid) { if (!GF.enemies) GF.enemies = []; gfResetGrid(); }
+  if (GF.imgStage !== GF.stageIdx || !GF.img) gfLoadStageImg(GF.stageIdx);
+  const cv = document.getElementById('gfCanvas');
+  if (!cv) return;
+  gfBindInput(cv);
+  gfUpdateHud();
+  gfDraw();
+  if (GF.state === 'playing' || GF.state === 'clear') gfEnsureLoop();
+}
+function gfTeaserHtml() {
+  return '<div class="gf-wrap locked" id="gfWrap" data-mode="locked" data-state="locked">' +
+    '<div class="gf-teaser" id="gfTeaser">' +
+    '<div class="gf-seal" aria-hidden="true">🔒</div>' +
+    '<div class="gf-teaser-title">봉인 해금 · 땅따먹기</div>' +
+    '<div class="gf-teaser-state" id="gfTeaserState">🔜 곧 오픈 예정</div>' +
+    '<div class="gf-teaser-desc">어둠의 석판 아래 봉인된 원화를 잘라내 해금하는 땅따먹기. 테스트 서버(?test=1)에서 먼저 선보입니다.</div>' +
+    '</div></div>';
+}
+function gfForgeHtml() {
+  if (!gfIsTest()) return gfTeaserHtml();
+  if (!GF.grid) { if (!GF.enemies) GF.enemies = []; gfResetGrid(); }
+  if (GF.stageIdx < 0 || GF.stageIdx >= GF_STAGES.length) GF.stageIdx = 0;
+  const st = GF_STAGES[GF.stageIdx];
+  const state = GF.state;
+  const tgt = GF.targetPct || st.targetPct || 85;
+  let h = '<div class="gf-wrap" id="gfWrap" data-mode="test" data-state="' + state + '">';
+  h += '<div class="gf-top"><span class="gf-name" id="gfStageName">STAGE ' + (GF.stageIdx + 1) + ' · ' + escHtml(st.name) + '</span><span class="gf-hearts" id="gfHearts">' + gfHeartsText() + '</span></div>';
+  h += '<div class="gf-stages" id="gfStages" role="tablist" aria-label="스테이지">';
+  for (let i = 0; i < GF_STAGES.length; i++) {
+    const s = GF_STAGES[i], un = gfUnlocked(i), cl = !!GF.cleared[i], on = i === GF.stageIdx;
+    h += '<button class="gf-stg' + (on ? ' on' : '') + (cl ? ' done' : '') + '" type="button" data-act="prgfstage" data-i="' + i + '"' + (un ? '' : ' disabled') + '>' + (cl ? '✓' : (un ? '◆' : '🔒')) + ' ' + (i + 1) + '. ' + escHtml(s.name) + '</button>';
+  }
+  h += '</div>';
+  h += '<div class="gf-board" id="gfBoard"><canvas id="gfCanvas" class="gf-canvas" width="840" height="1120" aria-label="봉인 해금 판"></canvas>';
+  if (state === 'idle') {
+    h += '<div class="gf-overlay" id="gfOverlay"><div class="gf-ov-title">STAGE ' + (GF.stageIdx + 1) + ' · ' + escHtml(st.name) + '</div><div class="gf-ov-sub">석판을 잘라 봉인을 ' + tgt + '% 이상 해금하라<br>선을 긋거나 본체가 적에게 닿으면 하트가 하나 줄어든다</div><button class="gf-cta" id="gfStartBtn" type="button" data-act="prgfstart">▶ 봉인 해제 시작</button></div>';
+  } else if (state === 'cleared') {
+    const last = GF.stageIdx >= GF_STAGES.length - 1;
+    h += '<div class="gf-overlay win" id="gfOverlay"><div class="gf-ov-title">✨ 봉인 해제!</div><div class="gf-ov-sub">' + escHtml(st.name) + ' — ' + GF.pct.toFixed(1) + '% 해금' + (last ? '<br>모든 스테이지 해금 완료!' : '') + '</div><div class="gf-ov-btns"><button class="gf-cta" id="gfNextBtn" type="button" data-act="prgfnext"' + (last ? ' disabled' : '') + '>다음 스테이지 ▶</button><button class="gf-cta ghost" type="button" data-act="prgfretry">다시 하기</button></div></div>';
+  } else if (state === 'fail') {
+    h += '<div class="gf-overlay lose" id="gfOverlay"><div class="gf-ov-title">💀 봉인 해제 실패</div><div class="gf-ov-sub">' + GF.pct.toFixed(1) + '% 해금 · 하트를 모두 잃었다</div><button class="gf-cta" id="gfRetryBtn" type="button" data-act="prgfretry">다시 도전</button></div>';
+  }
+  h += '</div>';
+  const barW = Math.max(0, Math.min(100, GF.pct / tgt * 100)).toFixed(1);
+  h += '<div class="gf-meter"><div class="gf-bar"><i id="gfBarFill" style="width:' + barW + '%"></i></div><div class="gf-pct" id="gfPct">해금 <b>' + GF.pct.toFixed(1) + '%</b> / ' + tgt + '%</div></div>';
+  h += '<div class="gf-foot"><div class="gf-dpad" id="gfDpad" aria-label="방향패드">' +
+       '<button class="gf-dbtn up" type="button" data-dx="0" data-dy="-1" aria-label="위">▲</button>' +
+       '<button class="gf-dbtn left" type="button" data-dx="-1" data-dy="0" aria-label="왼쪽">◀</button>' +
+       '<button class="gf-dbtn down" type="button" data-dx="0" data-dy="1" aria-label="아래">▼</button>' +
+       '<button class="gf-dbtn right" type="button" data-dx="1" data-dy="0" aria-label="오른쪽">▶</button></div>' +
+       '<div class="gf-side">' + ((state === 'playing' || state === 'clear') ? '<button class="gf-stop" id="gfStopBtn" type="button" data-act="prgfstop">■ 그만하기</button>' : '') +
+       '<div class="gf-hint">방향키 · WASD · 드래그<br>석판을 잘라 적 없는 쪽을 해금</div></div></div>';
   h += '</div>';
   return h;
+}
+function gfOnAction(act, el) {
+  if (act === 'prgfstart' || act === 'prgfretry') { gfStartStage(GF.stageIdx); return true; }
+  if (act === 'prgfnext') { if (GF.stageIdx + 1 < GF_STAGES.length && gfUnlocked(GF.stageIdx + 1)) gfStartStage(GF.stageIdx + 1); return true; }
+  if (act === 'prgfstage') { const i = Number((el && el.dataset ? el.dataset.i : 0)) | 0; if (gfUnlocked(i)) gfStartStage(i); return true; }
+  if (act === 'prgfstop') {
+    gfStop(); GF.state = 'idle'; GF.dirX = 0; GF.dirY = 0; GF.trail = []; GF.drawing = false;
+    gfResetGrid(); GF.enemies = [];
+    if (typeof sfx === 'function') sfx('click');
+    gfSyncDom();
+    return true;
+  }
+  return false;
+}
+function gfGetState() {
+  return {
+    mode: gfIsTest() ? 'test' : 'locked', stageIdx: GF.stageIdx, state: GF.state, pct: +GF.pct.toFixed(2), targetPct: GF.targetPct,
+    lives: GF.lives, drawing: !!GF.drawing, trailLen: GF.trail.length, px: GF.px, py: GF.py, dirX: GF.dirX, dirY: GF.dirY,
+    enemies: GF.enemies.map(function (e) { return { x: +e.x.toFixed(2), y: +e.y.toFixed(2), vx: +e.vx.toFixed(2), vy: +e.vy.toFixed(2) }; }),
+    cleared: Object.keys(GF.cleared).map(Number), draws: GF.draws, hits: GF.hits, captures: GF.captures,
+    imgOk: !!GF.imgOk, imgStage: GF.imgStage, stageCount: GF_STAGES.length
+  };
 }
 function prForgeHtml() {
   const pill = prModePillHtml();
   if (prSubMode === 'bacc') return pill + bnForgeHtml();   // 37차: 🃏 어둠의 바카라 (46차: 실모드 정식 오픈 — 실골드 테이블)
-  if (prSubMode === 'smug') return pill + smugForgeHtml();   // 42차: 📦 밀수 상점 (리니지급 골드 소모처)
+  if (prSubMode === 'gf') return pill + gfForgeHtml();   // PATCH 55: 🗺️ 땅따먹기 《봉인 해금》 — ?test=1 전용 · 실서버는 곧 오픈 예정 티저
   return pill + prRaceForgeHtml();
 }
 function prModePillHtml() {
-  const b = prSubMode === 'bacc', s = prSubMode === 'smug';
-  return '<div class="pr-modepill three" id="prModePill" role="tablist" aria-label="경주장 · 바카라 · 밀수 상점">' +
-    '<button class="pr-modebtn' + ((!b && !s) ? ' on' : '') + '" id="prModeRace" type="button" role="tab" aria-selected="' + ((!b && !s) ? 'true' : 'false') + '" data-act="prmode" data-mode="race">🏇 경주장</button>' +
+  const b = prSubMode === 'bacc', g = prSubMode === 'gf';
+  return '<div class="pr-modepill three" id="prModePill" role="tablist" aria-label="경주장 · 바카라 · 땅따먹기">' +
+    '<button class="pr-modebtn' + ((!b && !g) ? ' on' : '') + '" id="prModeRace" type="button" role="tab" aria-selected="' + ((!b && !g) ? 'true' : 'false') + '" data-act="prmode" data-mode="race">🏇 경주장</button>' +
     '<button class="pr-modebtn' + (b ? ' on' : '') + '" id="prModeBacc" type="button" role="tab" aria-selected="' + (b ? 'true' : 'false') + '" data-act="prmode" data-mode="bacc">🃏 바카라</button>' +
-    '<button class="pr-modebtn' + (s ? ' on' : '') + '" id="prModeSmug" type="button" role="tab" aria-selected="' + (s ? 'true' : 'false') + '" data-act="prmode" data-mode="smug">📦 밀수 상점</button>' +
+    '<button class="pr-modebtn' + (g ? ' on' : '') + '" id="prModeGf" type="button" role="tab" aria-selected="' + (g ? 'true' : 'false') + '" data-act="prmode" data-mode="gf">🗺️ 땅따먹기</button>' +
     '</div>';
 }
 function prRaceForgeHtml() {
@@ -30440,7 +30913,8 @@ function prRaceForgeHtml() {
 }
 
 function prOnAction(act, el) {
-  if (act === 'prmode') { const md42 = (el && el.dataset && el.dataset.mode) || 'race'; prSubMode = md42 === 'bacc' ? 'bacc' : (md42 === 'smug' ? 'smug' : 'race'); if (prSubMode === 'bacc' && BN.phase !== 'squeeze') { BN.vipFace = 'idle'; BN.vipLine = BN_VIP_LINES.idle; } if (prSubMode !== 'bacc') bnStop(); if (typeof sfx === 'function') sfx('click'); renderMarket(); return true; }   // 37차: 경주장↔바카라 모드 필 · 39차: 경주 전환 시 바카라 자동정리 타이머 취소 · 42차: 📦 밀수 상점 탭
+  if (act === 'prmode') { const md55 = (el && el.dataset && el.dataset.mode) || 'race'; prSubMode = md55 === 'bacc' ? 'bacc' : (md55 === 'gf' ? 'gf' : 'race'); if (prSubMode !== 'gf') gfStop(); if (prSubMode === 'bacc' && BN.phase !== 'squeeze') { BN.vipFace = 'idle'; BN.vipLine = BN_VIP_LINES.idle; } if (prSubMode !== 'bacc') bnStop(); if (typeof sfx === 'function') sfx('click'); renderMarket(); return true; }   // 37차: 경주장↔바카라 모드 필 · 39차: 경주 전환 시 바카라 자동정리 타이머 취소 · PATCH 55: 🗺️ 땅따먹기 탭
+  if (act.indexOf('prgf') === 0) { gfOnAction(act, el); return true; }   // PATCH 55: 🗺️ 땅따먹기 전용 액션
   if (act === 'prpick') { prCardTap(Number(el.dataset.i)); return true; }
   if (act === 'prchip') { prSelectChip(el.dataset.amt === 'all' ? 'all' : Number(el.dataset.amt)); return true; }
   if (act === 'prstart') { prStart(); return true; }
@@ -30448,9 +30922,6 @@ function prOnAction(act, el) {
   if (act === 'prsandboxgold') { if (prIsSandbox()) { PR.sandboxGold = PR_SANDBOX_GOLD; if (typeof sfx === 'function') sfx('ding'); renderMarket(); } return true; }
   if (act === 'prcollapse') { PR.fs = false; renderMarket(); return true; }
   if (act === 'prexpand') { if (PR.phase !== 'idle') { PR.fs = true; renderMarket(); } return true; }
-  if (act === 'prsmugscroll') { smugBuy('scroll'); return true; }   // 42차: 📦 밀수 상점 — 💎 축복 주문서
-  if (act === 'prsmugbox') { smugBuy('box'); return true; }         // 42차: 📦 밀수 상점 — 📦 밀수 비밀 상자
-  if (act === 'prsmugsandboxgold') { if (smugIsSandbox()) { SMUG.sandboxGold = SMUG.sandboxStart; if (typeof sfx === 'function') sfx('ding'); renderMarket(); } return true; }
   return false;
 }
 function prOnCanvasTap(ev) {
@@ -30471,7 +30942,7 @@ function prOnCanvasTap(ev) {
 function prAfterRender() {
   if (!marketOpen) return;
   if (prSubMode === 'bacc') { bnAfterRender(); return; }   // 37차: 🃏 바카라 (빅 로드 스크롤 · 스퀴즈 카드 바인딩)
-  if (prSubMode === 'smug') return;   // 42차: 📦 밀수 상점 — 캔버스 없음
+  if (prSubMode === 'gf') { gfAfterRender(); return; }   // PATCH 55: 🗺️ 땅따먹기 — 캔버스 바인딩 · rAF 재개
   if (!prUnlocked()) return;
   const cv = prEnsureCanvas(); if (!cv) return;
   if (!cv._prBound) { cv._prBound = true; cv.addEventListener('pointerdown', prOnCanvasTap); }
@@ -31978,6 +32449,12 @@ Object.assign(API, {
   TOWER_FLOOR_LIGHT_K: TOWER_FLOOR_LIGHT_K,
   isStageRun: isStageRun, isTowerRun: isTowerRun, clearTimeOf: clearTimeOf, mapTimeK: mapTimeK, bossTimeAt: bossTimeAt, swarmTimeAtFor: swarmTimeAtFor,
 });
+/* PATCH 55 API: 🗺️ 암시장 땅따먹기 《봉인 해금》 (?test=1 전용) · 🌀 균열 보스 컷인/배너 칭호 */
+Object.assign(API, {
+  GF: GF, GF_STAGES: GF_STAGES, gfIsTest: gfIsTest, gfUnlocked: gfUnlocked, gfStartStage: gfStartStage, gfStop: gfStop,
+  gfSetDir: gfSetDir, gfStepOnce: gfStepOnce, gfTick: gfTick, gfGetState: gfGetState, gfForgeHtml: gfForgeHtml, gfOnAction: gfOnAction, gfAfterRender: gfAfterRender, gfDraw: gfDraw,
+  gfRiftBossTitle: gfRiftBossTitle,
+});
 /* 35.3차 API: 회피 버튼 전용 아이콘 스킨 */
 Object.assign(API, {
   DODGE_ICON_DEFAULT_URI: DODGE_ICON_DEFAULT_URI, DODGE_ICON_SECRET_URI: DODGE_ICON_SECRET_URI, DODGE_SKIN_KEY: DODGE_SKIN_KEY,
@@ -32024,23 +32501,22 @@ Object.assign(API, {
   /* 39차 API: 칩-퍼스트 멀티 베팅 · 되돌리기 · 자동 정리 · 대형 스퀴즈 오버레이 */
   bnSpotTap: bnSpotTap, bnSelectChip: bnSelectChip, bnUndo: bnUndo, bnRebetDeal: bnRebetDeal, bnNewBet: bnNewBet,
   bnScheduleAutoClear: bnScheduleAutoClear, bnCtaHtml: bnCtaHtml, bnSqModalHtml: bnSqModalHtml, BN_AUTO_CLEAR_MS: BN_AUTO_CLEAR_MS,
-  getPrSubMode: function () { return prSubMode; }, setPrSubMode: function (m) { prSubMode = (m === 'bacc') ? 'bacc' : (m === 'smug' ? 'smug' : 'race'); }
+  getPrSubMode: function () { return prSubMode; }, setPrSubMode: function (m) { prSubMode = (m === 'bacc') ? 'bacc' : (m === 'gf' ? 'gf' : 'race'); }
 });
-/* 42차 API: 🐄 비밀의 젖소 방 · 👻 히든 보스 실바나스 · 📦 밀수 상점 · UI 수정 2건 */
+/* 42차 API: 🐄 비밀의 젖소 방 · 👻 히든 보스 실바나스 · UI 수정 2건 (PATCH 55: 구 상점 탭 제거) */
 Object.assign(API, {
-  COW_ROOM: COW_ROOM, SYL: SYL, SMUG: SMUG,
+  COW_ROOM: COW_ROOM, SYL: SYL,
   cowState: cowState, cowRoomActive: cowRoomActive, cowRoomLeft: cowRoomLeft, cowEligible: cowEligible, cowOnBossKilled: cowOnBossKilled,
   cowEnter: cowEnter, cowExit: cowExit, updateCowRoom: updateCowRoom, spawnHellCow: spawnHellCow, cowKill: cowKill,
   drawCowTint: drawCowTint, drawCowPortal: drawCowPortal, drawHellCow: drawHellCow,
   sylState: sylState, sylEligible: sylEligible, sylOnEvade: sylOnEvade, sylOnBossKilled: sylOnBossKilled, sylOnPlayerHit: sylOnPlayerHit, sylOnPotionUsed: sylOnPotionUsed,
   sylTryTrigger: sylTryTrigger, spawnSylvanas: spawnSylvanas, updateSylvanas: updateSylvanas, sylFireFan: sylFireFan, sylScream: sylScream, sylOnKilled: sylOnKilled, sylRollGrade: sylRollGrade,
   updateSylZones: updateSylZones, liveSylvanasOf: liveSylvanasOf, drawSylvanas: drawSylvanas, drawSylvanasGround: drawSylvanasGround, drawSylvanasMist: drawSylvanasMist,
-  smugIsSandbox: smugIsSandbox, smugDayState: smugDayState, smugGold: smugGold, smugScrollLeft: smugScrollLeft, smugBoxLeft: smugBoxLeft, smugRollGrade: smugRollGrade, smugBuy: smugBuy, smugForgeHtml: smugForgeHtml,
   GENESIS_PROPHECY_TOUCH_GUARD_MS: GENESIS_PROPHECY_TOUCH_GUARD_MS, genesisProphecyDismissible: genesisProphecyDismissible, genesisProphecyTapClose: genesisProphecyTapClose,
   showBanner: showBanner, showToast: showToast,
   addCoin: addCoin
 });
-/* 43차 API: 인라인 WebP 아트(보라 지옥젖소 · 실바나스) · 10연 광클 방지 · 주문서 교환 상향 · 밀수 상점 토스트 위치 */
+/* 43차 API: 인라인 WebP 아트(보라 지옥젖소 · 실바나스) · 10연 광클 방지 · 주문서 교환 상향 · 구 상점 토스트 위치 */
 Object.assign(API, {
   HELLCOW_ART_URI: HELLCOW_ART_URI, SYLVANAS_ART_URI: SYLVANAS_ART_URI,
   HELLCOW_ART_W: HELLCOW_ART_W, HELLCOW_ART_H: HELLCOW_ART_H, SYLVANAS_ART_W: SYLVANAS_ART_W, SYLVANAS_ART_H: SYLVANAS_ART_H,
@@ -32050,7 +32526,7 @@ Object.assign(API, {
   forgeRenderCounts: function () { return { render: forgeRenderCount, body: forgeBodyRenderCount, popupOpen: pet10PopupOpen() }; },
   resetForgeRenderCounts: function () { forgeRenderCount = 0; forgeBodyRenderCount = 0; }
 });
-/* PATCH 44 API: 👹 카본 보스 카운터·상호작용 기믹 8종 (RAID8) · 불지옥 유일 0.004% · 밀수 상자 250만 G */
+/* PATCH 44 API: 👹 카본 보스 카운터·상호작용 기믹 8종 (RAID8) · 불지옥 유일 0.004% · 구 상점 상자 250만 G */
 Object.assign(API, {
   RAID8_META: RAID8_META, RAID8_LIMITS: RAID8_LIMITS, BOSS_RAID8_POOL: BOSS_RAID8_POOL,
   raid8HalfExtents: raid8HalfExtents, raid8ClampX: raid8ClampX, raid8ClampY: raid8ClampY, raid8BudgetNow: raid8BudgetNow,
