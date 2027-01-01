@@ -1,0 +1,69 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "rankings": {
+      ".read": true,
+      "$uid": {
+        ".write": true,
+        ".validate": "newData.hasChildren(['nick','tag','uid','diff','time','enh','emb','dex','updatedAt'])",
+        "nick": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 10" },
+        "tag": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}$/)" },
+        "uid": { ".validate": "newData.isString() && newData.val() === $uid && newData.val().length <= 24" },
+        "diff": { ".validate": "newData.isString() && newData.val().matches(/^(normal|hell|inferno)$/)" },
+        "time": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400" },
+        "enh": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 12" },
+        "emb": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000" },
+        "dex": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 48" },
+        "updatedAt": { ".validate": "newData.isNumber() && newData.val() > 0" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "feed": {
+      ".read": true,
+      "$fid": {
+        ".write": true,
+        ".validate": "newData.hasChildren(['id','type','nick','tag','text','at'])",
+        "id": { ".validate": "newData.isString() && newData.val() === $fid" },
+        "type": { ".validate": "newData.isString() && newData.val().matches(/^(enh|pet|resonance|raid)$/)" },
+        "nick": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 10" },
+        "tag": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}$/)" },
+        "text": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120" },
+        "at": { ".validate": "newData.isNumber() && newData.val() > 0" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "raid": {
+      ".read": true,
+      "current": {
+        ".write": true,
+        ".validate": "newData.hasChildren(['id','season','bossId','name','maxHp','hp','startedAt'])",
+        "id": { ".validate": "newData.isString() && newData.val().length <= 16" },
+        "season": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100" },
+        "bossId": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "name": { ".validate": "newData.isString() && newData.val().length <= 16" },
+        "title": { ".validate": "newData.isString() && newData.val().length <= 24" },
+        "maxHp": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 3000000000" },
+        "hp": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3000000000" },
+        "startedAt": { ".validate": "newData.isNumber() && newData.val() > 0" },
+        "killedAt": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "killedBy": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "$other": { ".validate": false }
+      },
+      "contrib": {
+        ".write": true,
+        "$uid": {
+          ".validate": "newData.hasChildren(['nick','tag','dmg','updatedAt'])",
+          "nick": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 10" },
+          "tag": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}$/)" },
+          "dmg": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 1000000000000" },
+          "updatedAt": { ".validate": "newData.isNumber() && newData.val() > 0" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

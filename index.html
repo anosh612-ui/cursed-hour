@@ -26623,7 +26623,7 @@ function onlineTransact(path, mutate) {
 /* ---------- 내 기록 계산 (랭킹 4종) ---------- */
 function onlineBestEnh(s) {
   let m = 0;
-  const scan = function (it) { if (it && isFiniteNum(it.enh) && it.enh > m) m = Math.floor(it.enh); };
+  const scan = function (it) { if (it && isFiniteNum(it.enh) && it.enh > m) m = Math.min(TRANSCEND_MAX, Math.floor(it.enh)); };  // 51차: 랭킹 최고 강화 +12까지 허용
   if (s.inventory) for (let i = 0; i < s.inventory.length; i++) scan(s.inventory[i]);
   if (s.equipped) for (const k in s.equipped) scan(s.equipped[k]);
   if (s.equippedWeapons) for (const c in s.equippedWeapons) scan(s.equippedWeapons[c]);
@@ -26667,7 +26667,7 @@ function onlineSanitizeRank(e, key) {
     tag: (typeof e.tag === 'string' && /^\d{4}$/.test(e.tag)) ? e.tag : '0000',
     diff: DIFFICULTIES[e.diff] ? e.diff : 'normal',
     time: isFiniteNum(e.time) && e.time >= 0 ? Math.floor(Math.min(e.time, 86400)) : 0,
-    enh: isFiniteNum(e.enh) && e.enh >= 0 ? clamp(Math.floor(e.enh), 0, ENH_MAX) : 0,
+    enh: isFiniteNum(e.enh) && e.enh >= 0 ? clamp(Math.floor(e.enh), 0, TRANSCEND_MAX) : 0,   // 51차: 초월 강화 +12까지 허용 (일반 ENH_MAX=10 불변)
     emb: isFiniteNum(e.emb) && e.emb >= 0 ? Math.floor(Math.min(e.emb, 100000000)) : 0,
     dex: isFiniteNum(e.dex) && e.dex >= 0 ? clamp(Math.floor(e.dex), 0, PET_ALL_ORDER.length) : 0,
     updatedAt: isFiniteNum(e.updatedAt) ? e.updatedAt : 0,
