@@ -2348,6 +2348,34 @@ button{font-family:inherit;color:inherit}
 .gf-stop:active{transform:scale(.97)}
 .gf-hint{flex:1 1 auto;min-width:0;font-size:9.5px;line-height:1.3;color:#8f82b4;word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gf-score{flex:0 0 auto;font:800 11px/1 var(--font-num);color:#e9d5ff;letter-spacing:.04em;white-space:nowrap}
+/* ============ PATCH 67: 🖼️ 땅따먹기 — 클리어 완성 사진 단독 뷰 + 선택 화면 클리어 썸네일 ============ */
+.gf-stg.gf-stgcard{position:relative;flex:1 0 calc((100% - 20px) / 5);min-width:54px;width:auto;height:84px;min-height:84px;padding:0;border-radius:9px;border:1px solid rgba(168,85,247,.36);background:#090614;overflow:hidden;display:block;text-align:left;box-shadow:none}
+.gf-stg.gf-stgcard.on,.gf-stg.gf-stgcard.done,.gf-stg.gf-stgcard.done.on{color:#f5f3ff;background:#090614}
+.gf-stg.gf-stgcard.done{border-color:rgba(110,200,130,.55)}
+.gf-stgcard .gf-stg-thumb{position:absolute;inset:0;display:block;overflow:hidden;background:radial-gradient(85% 70% at 50% 38%,#1a1230,#07050f)}
+.gf-stgcard .gf-stg-thumb img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;opacity:1}
+.gf-stgcard.sealed .gf-stg-thumb img{filter:blur(4px) brightness(.34) saturate(.5);transform:scale(1.12)}
+.gf-stgcard.done .gf-stg-thumb img{filter:none;transform:none;opacity:1}
+.gf-stgcard.sealed::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at 50% 38%,rgba(88,44,140,.20),rgba(5,3,11,.62) 78%)}
+.gf-stgcard .gf-stg-lock{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);z-index:2;font-size:15px;line-height:1;color:#d8b4fe;opacity:.88;text-shadow:0 0 8px rgba(0,0,0,.95);pointer-events:none}
+.gf-stgcard .gf-stg-badge{position:absolute;left:3px;top:3px;z-index:3;display:inline-flex;align-items:center;gap:1px;padding:1px 4px;border-radius:4px;background:linear-gradient(180deg,#bbf7d0,#22c55e);border:1px solid rgba(220,252,231,.85);color:#052e16;font:900 7px/1.45 var(--font-num);letter-spacing:.02em;white-space:nowrap;box-shadow:0 0 6px rgba(34,197,94,.55);pointer-events:none}
+.gf-stgcard .gf-stg-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:11px 3px 3px;background:linear-gradient(180deg,rgba(5,3,12,0),rgba(5,3,12,.92) 58%);font-size:8.5px;font-weight:800;line-height:1.2;letter-spacing:-.01em;color:#f5f3ff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000;pointer-events:none}
+.gf-stgcard .gf-stg-cap b{color:#c084fc;margin-right:1px}
+.gf-stgcard.done .gf-stg-cap b{color:#86efac}
+.gf-stg.gf-stgcard.on{border-color:#e9d5ff;box-shadow:0 0 0 1px rgba(192,132,252,.9),0 0 12px rgba(168,85,247,.65)}
+.gf-stg.gf-stgcard.done.on{border-color:#86efac;box-shadow:0 0 0 1px rgba(74,222,128,.85),0 0 12px rgba(34,197,94,.5)}
+.gf-stg.gf-stgcard:active{transform:scale(.97)}
+@media (max-width:360px){.gf-stg.gf-stgcard{min-width:50px;height:78px;min-height:78px}.gf-stgcard .gf-stg-cap{font-size:8px}}
+/* 클리어 완성 사진 단독 뷰 (화면 전체 · 원본 비율 유지 contain · 하단 안내만) */
+.gf-clearview{position:fixed;inset:0;z-index:85;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;background:radial-gradient(120% 72% at 50% 42%,#120e22 0%,#07050d 58%,#030207 100%);padding:0;cursor:pointer;opacity:0;animation:gfClearIn .22s ease-out forwards;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@keyframes gfClearIn{from{opacity:0}to{opacity:1}}
+.gf-clear-photo{flex:1 1 auto;min-width:0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:calc(var(--safe-t) + 12px) 12px 8px}
+.gf-clear-img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;border-radius:10px;filter:none;opacity:1;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;box-shadow:0 12px 42px rgba(0,0,0,.6),0 0 0 1px rgba(192,132,252,.18)}
+.gf-clear-foot{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0 14px calc(var(--safe-b) + 14px);text-align:center;pointer-events:none}
+.gf-clear-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;border:1px solid rgba(134,239,172,.5);background:rgba(6,30,18,.72);color:#bbf7d0;font-size:10px;font-weight:900;letter-spacing:.03em;white-space:nowrap;box-shadow:0 0 12px rgba(34,197,94,.18)}
+.gf-clear-hint{font-size:11px;font-weight:700;line-height:1.3;letter-spacing:.01em;color:#b9acd8;text-shadow:0 1px 2px rgba(0,0,0,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media (max-width:360px){.gf-clear-hint{font-size:10px}}
+@media (max-height:640px){.gf-clear-badge{font-size:9px;padding:2px 8px}.gf-clear-hint{font-size:10px}.gf-clear-foot{gap:4px;padding-bottom:calc(var(--safe-b) + 10px)}}
 @media (max-height:820px){.gf-board{min-height:190px}.gf-dial{width:104px;height:104px}.gf-dial-knob{width:40px;height:40px;margin:-20px 0 0 -20px}.gf-skill{min-height:54px}.gf-hud{padding:5px 8px 5px}.gf-pct-big{font-size:20px}}
 @media (max-width:360px){.gf-dial{width:108px;height:108px}.gf-skill{min-height:56px}.gf-sk-lb{font-size:10.5px}}
 /* ================= 48차: 인게임 실시간 재화 HUD · 판 종료 정산 팝업 ================= */
@@ -5731,6 +5759,11 @@ function dismantleValues(it) {
 /* =========================================================================
    저장 (원자 저장 + CH2. 압축 코드 · CH1. 하위 호환)
    ========================================================================= */
+function gfClearedNormalize(raw) {   // 67차: 🖼️ 땅따먹기 스테이지 클리어 기록(선택 필드 — 구세이브 호환 · 5칸 false)
+  const out = [false, false, false, false, false];
+  if (Array.isArray(raw)) for (let i = 0; i < out.length && i < raw.length; i++) out[i] = (raw[i] === true || raw[i] === 1);
+  return out;
+}
 function petRaceNormalize(o) {   // 36차: 🏇 지하 펫 경주장 전적(선택 필드 — 구세이브 호환 · 안전 기본값)
   const b = (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
   return {
@@ -5767,6 +5800,7 @@ function defaultSave() {
     prDayKey: '', prDayProfit: 0,   // 39.3차: 🏇 경주장 KST 일일 순이익 상한 추적(선택 필드 — 구세이브 호환 0)
     sylTitle: '', sylKills: 0,   // 42차: 👻 히든 보스 실바나스 전용 칭호('어둠의 추격자') · 격파 횟수(선택 필드)
     smugKey: '', smugBlessed: 0, smugBox: 0,   // 42차(구 상점): KST 일일 구매 한도 세이브 호환 필드(축복 2 · 상자 1 — PATCH 55 UI 제거 · 필드 무변)
+    gfCleared: [false, false, false, false, false],   // 67차: 🖼️ 땅따먹기 스테이지별 클리어 기록(선택 필드 — 구세이브 호환 false 5칸)
   };
 }
 
@@ -5885,6 +5919,11 @@ function validateSave(o) {
   if (o.smugKey != null && typeof o.smugKey !== 'string') return { ok: false, error: 'smugKey 형식 오류' };
   if (o.smugBlessed != null && (!isFiniteNum(o.smugBlessed) || o.smugBlessed < 0)) return { ok: false, error: 'smugBlessed 값 오류' };
   if (o.smugBox != null && (!isFiniteNum(o.smugBox) || o.smugBox < 0)) return { ok: false, error: 'smugBox 값 오류' };
+  /* 67차: 🖼️ 땅따먹기 클리어 기록(선택 필드 — 배열 5칸 권장, 구세이브에는 없음) */
+  if (o.gfCleared != null) {
+    if (!Array.isArray(o.gfCleared) || o.gfCleared.length > 16) return { ok: false, error: 'gfCleared 형식 오류' };
+    for (const gv of o.gfCleared) if (gv !== true && gv !== false && gv !== 0 && gv !== 1) return { ok: false, error: 'gfCleared 값 오류' };
+  }
   return { ok: true };
 }
 
@@ -5978,6 +6017,7 @@ function normalizeSave(o) {
     smugKey: (typeof o.smugKey === 'string') ? o.smugKey : '',   // 42차(구 상점): KST 일일 한도 세이브 호환(선택)
     smugBlessed: (isFiniteNum(o.smugBlessed) && o.smugBlessed > 0) ? Math.floor(o.smugBlessed) : 0,
     smugBox: (isFiniteNum(o.smugBox) && o.smugBox > 0) ? Math.floor(o.smugBox) : 0,
+    gfCleared: gfClearedNormalize(o.gfCleared),   // 67차: 🖼️ 땅따먹기 클리어 기록(선택 필드 — 없으면 5칸 false)
   };
   /* 34.1차: 창세의 신검 히든 예언 — 구세이브 자동 해금(보유·4/4·불지옥 클리어·+9 유일 보유) */
   out.genesisHintUnlocked = (o.genesisHintUnlocked === true) || genesisHintDerived(out);
@@ -6137,6 +6177,12 @@ function compactSave(saveObj) {
     while (c.length < 28) c.push(0);
     c.push([n.smugKey || '', n.smugBlessed | 0, n.smugBox | 0, n.sylTitle || '', n.sylKills | 0]);
   }
+  // 67차: 🖼️ 땅따먹기 스테이지 클리어 기록(칸 29 = [1/0 × 5]) — 하나도 없으면 예전과 바이트 동일
+  const gfc = n.gfCleared || [];
+  if (gfc.some(function (v) { return !!v; })) {
+    while (c.length < 29) c.push(0);
+    c.push(gfc.slice(0, 5).map(function (v) { return v ? 1 : 0; }));
+  }
   return JSON.stringify(c);
 }
 
@@ -6214,12 +6260,14 @@ function expandSave(text) {
     if (typeof s28[3] === 'string') sylTitle = s28[3];
     if (isFiniteNum(s28[4]) && s28[4] > 0) sylKills = Math.floor(s28[4]);
   }
+  // 67차: 칸 29 — 땅따먹기 클리어 기록 (구 코드에는 없어 모두 false)
+  const gfCleared = (c.length > 29 && Array.isArray(c[29])) ? gfClearedNormalize(c[29]) : [false, false, false, false, false];
   return {
     v: c[0], gold: c[1], dust: c[2], scrolls: scrolls, inventory: inventory, equipped: eq, equippedWeapons: ew, pets: pets, petDex: petDex, pity: pity,
     emblems: emblems, emblemPity: emblemPity, online: online, genesis: genesis, genesisHintUnlocked: genesisHintUnlocked,
     nextUid: c[9], bestTime: c[10], runs: c[11], clears: c[12], mapClears: mapClears, diffClears: diffClears, hellClears: hellClears, difficulty: difficulty, settings: settings,
     createdAt: c[15], updatedAt: c[16],
-    smugKey: smugKey, smugBlessed: smugBlessed, smugBox: smugBox, sylTitle: sylTitle, sylKills: sylKills
+    smugKey: smugKey, smugBlessed: smugBlessed, smugBox: smugBox, sylTitle: sylTitle, sylKills: sylKills, gfCleared: gfCleared
   };
 }
 
@@ -30664,7 +30712,8 @@ const GF = {
   edgeCv: null, edgeCtx: null, edgeData: null,
   sealCv: null, sealCtx: null, sealDirty: true, sealBuilt: false,
   stageIdx: 0, state: 'idle',          // 'idle' | 'playing' | 'clear' | 'cleared' | 'fail'
-  cleared: {},                          // { stageIdx: true } — 샌드박스 메모리 전용(세이브 무관)
+  cleared: {},                          // { stageIdx: true } — save.gfCleared 와 동기화(67차: 클리어 즉시 영구 저장)
+  clearT: 0, clearGuardUntil: 0,        // 67차: 클리어 완성 사진 뷰 · 0.35초 오터치 방지 시각(ms)
   img: null, imgStage: -1, imgOk: false,
   px: 1, py: 0, safeX: 1, safeY: 0, faceAng: 0,
   drawing: false, trail: [],
@@ -30685,6 +30734,32 @@ function gfIsTest() { try { return sbGateOn(); } catch (e) { return false; } }
 function gfIsOpen() { return true; }   // 62차 실서버 정식 오픈 · 63차 해금 조건 전면 제거 — Lv.1·hellClears 0 신규 세이브도 즉시 플레이 (🏟️ 콜로세움 티저는 colIsTest 그대로)
 function gfStageOf(i) { return GF_STAGES[Math.max(0, Math.min(GF_STAGES.length - 1, i | 0))]; }
 function gfUnlocked(i) { return true; }   // 63차: 🗺️ 땅따먹기 스테이지 클리어 해금 조건 제거 — 1~N 전 스테이지 즉시 선택·플레이
+const GF_CLEAR_GUARD_MS = 350;   // 67차: 클리어 직후 오터치 방지 0.35초
+function gfIsStageCleared(i) {
+  i = i | 0;
+  if (typeof save !== 'undefined' && save && Array.isArray(save.gfCleared) && save.gfCleared[i]) return true;
+  return !!GF.cleared[i];
+}
+function gfSyncClearedFromSave() {
+  if (typeof save === 'undefined' || !save) return GF.cleared;
+  if (!Array.isArray(save.gfCleared)) save.gfCleared = [false, false, false, false, false];
+  for (let i = 0; i < GF_STAGES.length; i++) {
+    if (save.gfCleared[i]) GF.cleared[i] = true;
+    else if (GF.cleared[i]) save.gfCleared[i] = true;
+  }
+  return GF.cleared;
+}
+function gfMarkStageCleared(i) {
+  i = i | 0;
+  GF.cleared[i] = true;
+  try {
+    if (typeof save !== 'undefined' && save) {
+      if (!Array.isArray(save.gfCleared)) save.gfCleared = [false, false, false, false, false];
+      save.gfCleared[i] = true;
+      if (typeof persistSave === 'function') persistSave();
+    }
+  } catch (e) {}
+}
 function gfRng() { GF.rngSeed = (GF.rngSeed * 1664525 + 1013904223) >>> 0; return GF.rngSeed / 4294967296; }
 function gfFmtSec(sec) { const s = Math.max(0, Math.ceil(sec || 0)); const m = Math.floor(s / 60), r = s % 60; return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; }
 function gfTimeText() { return gfFmtSec(GF.timeLeft); }
@@ -31236,16 +31311,31 @@ function gfMakeSparkles() {
 }
 function gfClearStage() {
   if (GF.state === 'clear' || GF.state === 'cleared') return;
-  GF.state = 'clear'; GF.clearT = 0;
-  GF.cleared[GF.stageIdx] = true;   // 샌드박스 메모리 기록 (세이브 무관)
-  GF.dirX = 0; GF.dirY = 0; GF.inputSrc = ''; GF.fuseOn = false; GF.drawing = false; GF.trail = [];
-  gfMakeSparkles();
-  /* 해금 완료 — 보드 전체에 유리 파편이 쏟아져 내린다 */
-  const all = []; for (let i = 0; i < GF.N; i += 3) all.push(i);
-  gfSpawnGlass(all, 70, true);
+  GF.state = 'cleared'; GF.clearT = 0;
+  GF.clearGuardUntil = Date.now() + GF_CLEAR_GUARD_MS;   // 67차: 클리어 직후 0.35초 오터치 방지
+  gfMarkStageCleared(GF.stageIdx);   // 67차: 클리어 즉시 save.gfCleared 저장 + persistSave
+  GF.dirX = 0; GF.dirY = 0; GF.inputSrc = ''; GF.fuseOn = false; GF.fusePos = 0; GF.drawing = false; GF.trail = []; GF.idleT = 0;
+  /* 67차: 안개·헥사 방화벽·드론·스파크·선·커터를 모두 걷어내고 완성 사진 단독 뷰로 전환 */
+  GF.enemies = []; GF.chasers = []; GF.sparkles = []; GF.shards = []; GF.sparks = []; GF.ghosts = []; GF.shockwaves = []; GF.arc = null;
   GfSfx.play('clear');
-  gfBgmStop();
+  gfStop();   // rAF·BGM 정리 (완성 사진 뷰는 DOM <img> 로 표시)
   gfUpdateHud();
+  gfSyncDom();
+}
+/* 67차: 완성 사진 뷰에서 화면 1회 터치 → 스테이지 선택 화면(idle)으로 복귀 */
+function gfReturnToStageSelect() {
+  if (GF.state !== 'cleared') return false;
+  GF.state = 'idle'; GF.clearT = 0; GF.clearGuardUntil = 0;
+  GF.dirX = 0; GF.dirY = 0; GF.inputSrc = ''; GF.fuseOn = false; GF.fusePos = 0; GF.trail = []; GF.drawing = false; GF.idleT = 0;
+  GF.enemies = []; GF.chasers = []; GF.sparkles = []; GF.shards = []; GF.sparks = []; GF.ghosts = []; GF.shockwaves = []; GF.arc = null;
+  GF.lives = GF_CFG.shields; GF.invuln = 0; GF.hitFlash = 0; GF.combo = 0; GF.comboFlash = 0;
+  GF.boostT = 0; GF.boostCd = 0; GF.empT = 0; GF.empCd = 0; GF.timeLeft = 0; GF.failReason = ''; GF.timeUp = false;
+  const st = gfStageOf(GF.stageIdx);
+  GF.targetPct = (st.targetPct != null) ? st.targetPct : GF_CFG.targetPct;
+  gfResetGrid();
+  if (typeof sfx === 'function') sfx('click');
+  gfSyncDom();
+  return true;
 }
 function gfEnemyBlocked(x, y) {
   const cx = Math.floor(x), cy = Math.floor(y);
@@ -31933,6 +32023,15 @@ function gfBindInput(cv) {
 function gfAfterRender() {
   if (!marketOpen || prSubMode !== 'gf') return;
   if (!gfIsOpen()) return;   // 62차: 땅따먹기 정식 오픈 — 실서버에서도 캔버스·스킬·BGM 노출
+  gfSyncClearedFromSave();
+  if (GF.state === 'cleared') {
+    const cvv = document.getElementById('gfClearView');
+    if (cvv && !cvv._gfKeyBound) {
+      cvv._gfKeyBound = true;
+      cvv.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { if (ev.preventDefault) ev.preventDefault(); gfOnAction('prgfcleartap', cvv); } });
+    }
+    return;
+  }
   if (!GF.grid) { if (!GF.enemies) GF.enemies = []; if (!GF.chasers) GF.chasers = []; gfResetGrid(); }
   if (GF.imgStage !== GF.stageIdx || !GF.img) gfLoadStageImg(GF.stageIdx);
   const cv = document.getElementById('gfCanvas');
@@ -31956,12 +32055,24 @@ function gfTeaserHtml() {
     '<div class="gf-teaser-desc">어둠의 석판 아래 봉인된 원화를 잘라내 해금하는 땅따먹기. 테스트 서버(?test=1)에서 먼저 선보입니다.</div>' +
     '</div></div>';
 }
+function gfClearViewHtml() {
+  const st = gfStageOf(GF.stageIdx);
+  const last = GF.stageIdx >= GF_STAGES.length - 1;
+  const badge = '✓ STAGE ' + (GF.stageIdx + 1) + ' 봉인 해제' + (last ? ' · ALL CLEAR' : '');
+  return '<div class="gf-wrap gf-clear-mode" id="gfWrap" data-mode="' + (gfIsTest() ? 'test' : 'open') + '" data-state="cleared" data-view="clear">' +
+    '<div class="gf-clearview" id="gfClearView" data-act="prgfcleartap" role="button" tabindex="0" aria-label="' + escHtml(st.name) + ' 완성 사진 — 화면을 탭하면 스테이지 선택으로 돌아갑니다">' +
+      '<div class="gf-clear-photo"><img class="gf-clear-img" id="gfClearImg" src="' + st.src + '" alt="' + escHtml(st.name) + ' 완성본" draggable="false"></div>' +
+      '<div class="gf-clear-foot"><span class="gf-clear-badge">' + badge + '</span><span class="gf-clear-hint">화면을 탭하면 스테이지 선택으로 돌아갑니다</span></div>' +
+    '</div></div>';
+}
 function gfForgeHtml() {
   if (!gfIsOpen()) return gfTeaserHtml();
+  gfSyncClearedFromSave();
   if (!GF.grid) { if (!GF.enemies) GF.enemies = []; if (!GF.chasers) GF.chasers = []; gfResetGrid(); }
   if (GF.stageIdx < 0 || GF.stageIdx >= GF_STAGES.length) GF.stageIdx = 0;
   const st = GF_STAGES[GF.stageIdx];
   const state = GF.state;
+  if (state === 'cleared') return gfClearViewHtml();
   const tgt = (state === 'idle' && st.targetPct != null) ? st.targetPct : (GF.targetPct || st.targetPct || GF_CFG.targetPct);   // 66차: 유휴 화면은 스테이지별 목표%
   const shownTime = (state === 'idle') ? gfFmtSec(st.timerSec != null ? st.timerSec : 90) : gfTimeText();
   const barW = Math.max(0, Math.min(100, GF.pct / tgt * 100)).toFixed(1);
@@ -31983,16 +32094,19 @@ function gfForgeHtml() {
   /* 스테이지 선택 칩 */
   h += '<div class="gf-stages" id="gfStages" role="tablist" aria-label="스테이지">';
   for (let i = 0; i < GF_STAGES.length; i++) {
-    const s = GF_STAGES[i], un = gfUnlocked(i), cl = !!GF.cleared[i], on = i === GF.stageIdx;
-    h += '<button class="gf-stg' + (on ? ' on' : '') + (cl ? ' done' : '') + '" type="button" data-act="prgfstage" data-i="' + i + '"' + (un ? '' : ' disabled') + '>' + (cl ? '✓' : (un ? '◆' : '🔒')) + ' ' + (i + 1) + '. ' + escHtml(s.name) + '</button>';
+    const s = GF_STAGES[i], un = gfUnlocked(i), cl = gfIsStageCleared(i), on = i === GF.stageIdx;
+    const cls = 'gf-stg gf-stgcard' + (on ? ' on' : '') + (cl ? ' done' : ' sealed');
+    const aria = '스테이지 ' + (i + 1) + ' ' + s.name + (cl ? ' — 클리어 완료' : ' — 봉인됨 · 도전 가능');
+    h += '<button class="' + cls + '" type="button" data-act="prgfstage" data-i="' + i + '" data-cleared="' + (cl ? '1' : '0') + '" data-sealed="' + (cl ? '0' : '1') + '" aria-label="' + escHtml(aria) + '"' + (un ? '' : ' disabled') + '>' +
+      '<span class="gf-stg-thumb"><img src="' + s.src + '" alt="" draggable="false"></span>' +
+      (cl ? '<span class="gf-stg-badge">✓ CLEAR</span>' : '<span class="gf-stg-lock" aria-hidden="true">🔒</span>') +
+      '<span class="gf-stg-cap"><b>' + (i + 1) + '</b>' + escHtml(s.name) + '</span>' +
+    '</button>';
   }
   h += '</div>';
   h += '<div class="gf-board" id="gfBoard"><canvas id="gfCanvas" class="gf-canvas" width="' + GF.CW + '" height="' + GF.CH + '" aria-label="봉인 해금 판"></canvas>';
   if (state === 'idle') {
     h += '<div class="gf-overlay" id="gfOverlay"><div class="gf-ov-title">STAGE ' + (GF.stageIdx + 1) + ' · ' + escHtml(st.name) + '</div><div class="gf-ov-sub">봉인 장벽을 <b>' + tgt + '%</b> 이상 잘라 해금하라 · 제한시간 <b>' + shownTime + '</b><br>테두리 스파크 · 선 역추적 퓨즈 · EMP 번개 아크를 피하라<br><span class="gf-ov-keys">BOOST Shift·Z / EMP PULSE Space·X</span></div><button class="gf-cta" id="gfStartBtn" type="button" data-act="prgfstart">▶ 봉인 해제 시작</button></div>';
-  } else if (state === 'cleared') {
-    const last = GF.stageIdx >= GF_STAGES.length - 1;
-    h += '<div class="gf-overlay win" id="gfOverlay"><div class="gf-ov-title">✨ 봉인 해제!</div><div class="gf-ov-sub">' + escHtml(st.name) + ' — <b>' + GF.pct.toFixed(1) + '%</b> 해금 · SCORE ' + (GF.score || 0) + ' · 최고 COMBO ×' + (GF.bestCombo || 0) + (last ? '<br>모든 스테이지 해금 완료!' : '') + '</div><div class="gf-ov-btns"><button class="gf-cta" id="gfNextBtn" type="button" data-act="prgfnext"' + (last ? ' disabled' : '') + '>다음 스테이지 ▶</button><button class="gf-cta ghost" type="button" data-act="prgfretry">다시 하기</button></div></div>';
   } else if (state === 'fail') {
     const to = GF.failReason === 'timeout';
     h += '<div class="gf-overlay lose" id="gfOverlay"><div class="gf-ov-title">' + (to ? '⏱ 시간 초과' : '💀 봉인 해제 실패') + '</div><div class="gf-ov-sub">' + GF.pct.toFixed(1) + '% 해금 · ' + (to ? '제한시간 ' + gfFmtSec(GF.timeMax) + ' 안에 해금하지 못했다' : '크리스탈 쉴드를 모두 잃었다') + '</div><button class="gf-cta" id="gfRetryBtn" type="button" data-act="prgfretry">다시 도전</button></div>';
@@ -32011,6 +32125,12 @@ function gfForgeHtml() {
   return h;
 }
 function gfOnAction(act, el) {
+  if (act === 'prgfcleartap') {   // 67차: 완성 사진 뷰 1회 터치 → 스테이지 선택 복귀 (0.35초 보호)
+    if (GF.state !== 'cleared') return true;
+    if (Date.now() < (GF.clearGuardUntil || 0)) return true;
+    gfReturnToStageSelect();
+    return true;
+  }
   if (act === 'prgfstart' || act === 'prgfretry') { gfStartStage(GF.stageIdx); return true; }
   if (act === 'prgfnext') { if (GF.stageIdx + 1 < GF_STAGES.length && gfUnlocked(GF.stageIdx + 1)) gfStartStage(GF.stageIdx + 1); return true; }
   if (act === 'prgfstage') { const i = Number((el && el.dataset ? el.dataset.i : 0)) | 0; if (gfUnlocked(i)) gfStartStage(i); return true; }
@@ -32033,6 +32153,7 @@ function gfGetState() {
   const a = GF.bgmEl || el;
   return {
     mode: gfIsOpen() ? (gfIsTest() ? 'test' : 'open') : 'locked', stageIdx: GF.stageIdx, state: GF.state, pct: +GF.pct.toFixed(2), targetPct: GF.targetPct,
+    clearView: GF.state === 'cleared', clearGuardMs: GF_CLEAR_GUARD_MS, clearGuard: Math.max(0, (GF.clearGuardUntil || 0) - Date.now()), stageCleared: gfIsStageCleared(GF.stageIdx),
     lives: GF.lives, shields: GF.lives, drawing: !!GF.drawing, trailLen: GF.trail.length, px: GF.px, py: GF.py, dirX: GF.dirX, dirY: GF.dirY, faceAng: +(GF.faceAng || 0).toFixed(3),
     enemies: GF.enemies.map(function (e) { return { x: +e.x.toFixed(2), y: +e.y.toFixed(2), vx: +e.vx.toFixed(2), vy: +e.vy.toFixed(2) }; }),
     chasers: GF.chasers.map(function (c) { return { x: +c.x.toFixed(2), y: +c.y.toFixed(2), cx: c.cx, cy: c.cy, tx: c.tx, ty: c.ty, spd: c.spd }; }),
@@ -35549,6 +35670,7 @@ Object.assign(API, {
 /* PATCH 56 API: 💜 땅따먹기 《봉인 해금》 보라빛 EMP 브리치 완성형 (?test=1 전용) · 🌀 균열 보스 컷인/배너 칭호(55차) */
 Object.assign(API, {
   GF: GF, GF_STAGES: GF_STAGES, GF_CFG: GF_CFG, GF_VIS: GF_VIS, GfSfx: GfSfx, gfIsTest: gfIsTest, gfIsOpen: gfIsOpen, gfUnlocked: gfUnlocked, gfStartStage: gfStartStage, gfStop: gfStop,
+  GF_CLEAR_GUARD_MS: GF_CLEAR_GUARD_MS, gfIsStageCleared: gfIsStageCleared, gfSyncClearedFromSave: gfSyncClearedFromSave, gfMarkStageCleared: gfMarkStageCleared, gfReturnToStageSelect: gfReturnToStageSelect, gfClearViewHtml: gfClearViewHtml, gfClearedNormalize: gfClearedNormalize,
   gfIsBorderCell: gfIsBorderCell, gfSnapToBorder: gfSnapToBorder, gfCompleteCut: gfCompleteCut,   // 62차 API: 경계선 레일 잠금 검증용
   gfSetDir: gfSetDir, gfStepOnce: gfStepOnce, gfTick: gfTick, gfGetState: gfGetState, gfForgeHtml: gfForgeHtml, gfOnAction: gfOnAction, gfAfterRender: gfAfterRender, gfDraw: gfDraw,
   gfDragMove: gfDragMove, gfDragEnd: gfDragEnd, gfDialApply: gfDialApply, gfDialEnd: gfDialEnd,   // 58차 API: 컨트롤 검증용
