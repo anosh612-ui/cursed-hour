@@ -4119,6 +4119,12 @@ const SLOT_CORE_OPTS = {
 const SLOT_UNIQUE_EXTRA = { weapon: 'critDmgPct', helmet: 'speedPct', armor: 'speedPct', ring: null };
 const STAT_CAPS = { cdrPct: 50, healOnHit: 6, atkSpeedMul: 2.3, speedMul: 1.45, defCap: 180 };   // 47차 하드코어: 쿨감 상한 45%→50% · 공속 상한 직업 기본×2.3 · 이속 상한 기본×1.45 신설 · 방어 상한 180
 const CDR_FLOOR = 1 - STAT_CAPS.cdrPct / 100;   // 0.50 — 47차: 모든 쿨감 곱연산(패러곤 가속·신화 4세트·태양 성역)이 지켜야 할 최종 하한
+/* 49차 후속: 모든 스킬 시전속도 ×0.70 (-30%) — 사용자 확정 "모든스킬 시전속도 30% 깍아줘"
+   · 초당 시전 횟수 ×0.70 → 쿨타임·발동 간격 ×(1/0.70) ≈ ×1.4286
+   · recalc(run) 마지막 p.cdrMul 한 곳에서만 곱한다(주력기·진화·액티브·P10·융합 모두 이 값을 공유 → 이중 적용 0)
+   · 이동속도(p.speed)·적 속도·바카라/경주장·UI 애니메이션은 무변 */
+const SKILL_CAST_SPEED_MUL = 0.70;
+const SKILL_CAST_CD_MUL = 1 / SKILL_CAST_SPEED_MUL;   // 1.428571… — CDR_FLOOR(0.50) 뒤에 곱해 풀세팅에서도 정확히 ×1.4286
 
 /* =========================================================================
    25차: 리니지식 `수호의 문양` 5종 — 확정 성장 + 매 10레벨 각성 관문 돌파(확률 · 천장) + 수호 공명
@@ -7096,7 +7102,7 @@ function recalc(run) {
   /* PATCH 47: 공속·쿨감·이속 최종 상한 — 장비·깃털·펫·도감·요정 패시브·질풍 스택·패러곤 가속·질주·신화 2세트·태양 성역·각성 프롤로그까지
      모든 곱연산 적용 직후 최종점에서 클램프 (공속 ≤ 직업 기본 공속×2.3 · cdrMul ≥ 0.50 · 이속 ≤ 직업 기본 이속×1.45) */
   p.atkSpeed = Math.min(h.atkSpeed * STAT_CAPS.atkSpeedMul, p.atkSpeed);
-  p.cdrMul = Math.max(CDR_FLOOR, p.cdrMul);
+  p.cdrMul = Math.max(CDR_FLOOR, p.cdrMul) * SKILL_CAST_CD_MUL;   // 49차 후속: 모든 스킬 시전속도 -30% (쿨타임 ×1/0.70 ≈ ×1.4286) — 최종 1곳에서만 적용(이중 적용 0 · 풀세팅에서도 동일 비율)
   p.speed = Math.min(h.speed * STAT_CAPS.speedMul, p.speed);
   return p;
 }
@@ -13953,7 +13959,7 @@ function paragonChoice(run) {
   const asCap = run.hero ? run.hero.atkSpeed * STAT_CAPS.atkSpeedMul : Infinity;
   const spCap = run.hero ? run.hero.speed * STAT_CAPS.speedMul : Infinity;
   const speedCapped = !!(pl && pl.atkSpeed >= asCap - 1e-4);
-  const cdrCapped = !!(pl && pl.cdrMul <= CDR_FLOOR + 1e-4);
+  const cdrCapped = !!(pl && pl.cdrMul <= CDR_FLOOR * SKILL_CAST_CD_MUL + 1e-4);   // 49차 후속: cdrMul이 시전속도 보정(×1/0.70)을 포함하므로 하한도 같이 보정
   const defCapped = !!(pl && pl.def >= STAT_CAPS.defCap - 1e-4);
   const moveCapped = !!(pl && pl.speed >= spCap - 1e-4);
   const pool = PARAGON_CHOICES.filter(function (c) {
@@ -28171,7 +28177,7 @@ function sbRender() {
   const st = root.querySelector('#sbStatLine');
   if (st && run.player) {
     const p = run.player;
-    st.innerHTML = 'HP <b>' + Math.round(p.maxHp) + '</b> · ATK <b>' + p.atk.toFixed(1) + '</b> · DEF <b>' + p.def.toFixed(1) + '</b> · 뎀감 <b>' + Math.round((p.dmgReduce || 0) * 100) + '%</b><br>공속 <b>' + p.atkSpeed.toFixed(2) + '</b> · 치명 <b>' + Math.round(p.critChance * 100) + '%</b> ×' + p.critMult.toFixed(2) + ' · 쿨감 <b>' + Math.round((1 - p.cdrMul) * 100) + '%</b> · 이속 <b>' + Math.round(p.speed) + '</b>' + (p.genesis ? ' · 👑 천상 심판' : '');
+    st.innerHTML = 'HP <b>' + Math.round(p.maxHp) + '</b> · ATK <b>' + p.atk.toFixed(1) + '</b> · DEF <b>' + p.def.toFixed(1) + '</b> · 뎀감 <b>' + Math.round((p.dmgReduce || 0) * 100) + '%</b><br>공속 <b>' + p.atkSpeed.toFixed(2) + '</b> · 치명 <b>' + Math.round(p.critChance * 100) + '%</b> ×' + p.critMult.toFixed(2) + ' · 쿨감 <b>' + Math.round((1 - p.cdrMul / SKILL_CAST_CD_MUL) * 100) + '%</b> · 이속 <b>' + Math.round(p.speed) + '</b>' + (p.genesis ? ' · 👑 천상 심판' : '');
   }
   const enhRow = root.querySelector('#sbEnhRow');
   if (enhRow) enhRow.innerHTML = SB_ENHS.map(function (e) { return '<button class="sb-btn' + (SB.enh === e ? ' sel' : '') + '" type="button" data-sbact="enh" data-enh="' + e + '">+' + e + '</button>'; }).join('');
@@ -31945,7 +31951,7 @@ Object.assign(API, {
   spawnRaid8Event: spawnRaid8Event, updateRaid8: updateRaid8, drawRaid8: drawRaid8,
 });
 /* PATCH 49 API: 🌧️ 요정 진화 은빛 화살비 · 오만의 탑 피통 2배 */
-Object.assign(API, { EVO_RAIN: EVO_RAIN, drawSageRuneGround: drawSageRuneGround, drawSageArrowFall: drawSageArrowFall, drawSageArrow: drawSageArrow });
+Object.assign(API, { EVO_RAIN: EVO_RAIN, drawSageRuneGround: drawSageRuneGround, drawSageArrowFall: drawSageArrowFall, drawSageArrow: drawSageArrow, SKILL_CAST_SPEED_MUL: SKILL_CAST_SPEED_MUL, SKILL_CAST_CD_MUL: SKILL_CAST_CD_MUL });
 if (typeof window !== 'undefined') window.__CH = API;
 
 if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
