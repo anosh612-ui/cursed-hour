@@ -364,7 +364,7 @@ button{font-family:inherit;color:inherit}
 /* 61차: 🏟️ 마법인형 콜로세움 3v3 + 🐾 펫 Lv/EXP·먹이기 */
 .pr-modepill.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 .pr-modepill.four .pr-modebtn{font-size:10.5px;padding:0 2px;letter-spacing:-.03em}
-/* ── 콜로세움 로비 (그림자 라운지 내 🏟️ 콜로세움 탭 · ?test=1 완전 오픈 / 실서버 티저) ── */
+/* ── 콜로세움 로비 (그림자 라운지 내 🏟️ 콜로세움 탭 · 74차 실서버 정식 오픈 · ?test=1 공통) ── */
 .col-wrap{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;min-width:0}
 .col-wrap.locked{justify-content:center}
 .col-teaser{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;flex:1;min-height:220px;padding:22px 18px;border-radius:14px;border:1px solid rgba(222,184,102,.34);background:radial-gradient(90% 60% at 50% 18%,rgba(112,84,40,.30),transparent 62%),linear-gradient(180deg,rgba(20,16,30,.92),rgba(7,5,12,.96));text-align:center}
@@ -410,7 +410,7 @@ button{font-family:inherit;color:inherit}
 .col-start:active{transform:scale(.98)}
 
 /* ── 64차: 자동↔수동 하이브리드 AUTO/MANUAL 미니 배지 · ⚔️ 친구 덱 도전 (비동기 3v3) ── */
-.col-wrap[data-mode="test"]{flex:1 0 auto}
+.col-wrap[data-mode="test"],.col-wrap[data-mode="open"]{flex:1 0 auto}
 .col-modebadge{flex:0 0 auto;padding:0 6px;height:17px;border-radius:6px;border:1px solid rgba(110,231,183,.6);background:rgba(6,30,22,.9);font:900 8.5px/15px var(--font-num),var(--font-body);letter-spacing:.04em;color:#86efac;white-space:nowrap}
 .col-modebadge.manual{border-color:rgba(251,191,36,.85);background:rgba(48,30,6,.92);color:#fde68a;box-shadow:0 0 8px rgba(251,191,36,.3)}
 .col-fr{display:flex;flex-direction:column;gap:5px;padding:7px 8px 8px;border-radius:12px;border:1px solid rgba(168,85,247,.42);background:linear-gradient(180deg,rgba(24,17,40,.94),rgba(8,6,14,.97));min-width:0}
@@ -2718,10 +2718,10 @@ button{font-family:inherit;color:inherit}
     </div>
   </section>
 
-  <!-- PATCH 61: 🏟️ 마법인형 콜로세움 3 vs 3 전용 BGM (assets/colosseum_bgm.mp3 · loop · ?test=1 전투 중에만 · 볼륨 0.42) -->
+  <!-- PATCH 61: 🏟️ 마법인형 콜로세움 3 vs 3 전용 BGM (assets/colosseum_bgm.mp3 · loop · 전투 중에만 · 볼륨 0.42 · 74차 실서버 정식 오픈) -->
   <audio id="colBgm" src="assets/colosseum_bgm.mp3" loop preload="auto" playsinline></audio>
 
-  <!-- PATCH 61: 🏟️ 마법인형 콜로세움 3 vs 3 — 풀스크린 아레나 (?test=1 전용 · 실서버는 그림자 라운지 🏟️ 콜로세움 탭 티저만) -->
+  <!-- PATCH 61: 🏟️ 마법인형 콜로세움 3 vs 3 — 풀스크린 아레나 (74차 실서버 정식 오픈 · ?test=1 공통) -->
   <section id="colScreen" class="screen hidden" aria-label="마법인형 콜로세움">
     <div id="colTop" class="col-top">
       <div class="col-hud-r1">
@@ -31043,7 +31043,7 @@ const GF = {
   drag: null, dial: null, keys: [], keyBound: false, _hud: {}
 };
 function gfIsTest() { try { return sbGateOn(); } catch (e) { return false; } }
-function gfIsOpen() { return true; }   // 62차 실서버 정식 오픈 · 63차 해금 조건 전면 제거 — Lv.1·hellClears 0 신규 세이브도 즉시 플레이 (🏟️ 콜로세움 티저는 colIsTest 그대로)
+function gfIsOpen() { return true; }   // 62차 실서버 정식 오픈 · 63차 해금 조건 전면 제거 — Lv.1·hellClears 0 신규 세이브도 즉시 플레이 (🏟️ 콜로세움도 74차 실서버 정식 오픈 — colIsOpen)
 function gfStageOf(i) { return GF_STAGES[Math.max(0, Math.min(GF_STAGES.length - 1, i | 0))]; }
 function gfUnlocked(i) { return true; }   // 63차: 🗺️ 땅따먹기 스테이지 클리어 해금 조건 제거 — 1~N 전 스테이지 즉시 선택·플레이
 const GF_CLEAR_GUARD_MS = 350;   // 67차: 클리어 직후 오터치 방지 0.35초
@@ -32498,7 +32498,7 @@ function prForgeHtml() {
   const pill = prModePillHtml();
   if (prSubMode === 'bacc') return pill + bnForgeHtml();   // 37차: 🃏 어둠의 바카라 (46차: 실모드 정식 오픈 — 실골드 테이블)
   if (prSubMode === 'gf') return pill + gfForgeHtml();   // PATCH 56: 💜 땅따먹기 《봉인 해금》 — 62차 실서버 정식 오픈 · 63차 해금 조건 전면 제거(전원 즉시 오픈)
-  if (prSubMode === 'col') return pill + colForgeHtml();   // PATCH 61: 🏟️ 마법인형 콜로세움 3 vs 3 — ?test=1 전용 · 실서버는 곧 오픈 예정 티저
+  if (prSubMode === 'col') return pill + colForgeHtml();   // PATCH 61: 🏟️ 마법인형 콜로세움 3 vs 3 — 74차 실서버 정식 오픈 (colIsOpen 항상 true · 티저 해제)
   return pill + prRaceForgeHtml();
 }
 function prModePillHtml() {
@@ -33769,7 +33769,7 @@ function bnGetState() {
    PATCH 61: 🐾 마법인형 레벨(Lv.1~50 · 하드 곡선) + 🏟️ 마법인형 콜로세움 3 vs 3
    · 세이브 하위 호환: 기존 펫에 lv/exp/locked 가 없어도 lv 1 · exp 0 으로 안전 로드
    · Firebase 쓰기 0건 · 기존 시스템 100% 보존
-   · ?test=1 전용 완전 오픈(실서버는 그림자 라운지 🏟️ 콜로세움 탭에 티저만 · 코드/BGM/전투 진입 차단)
+   · 74차 실서버 정식 오픈 — colIsOpen() 항상 true (?test=1·실서버 공통 · 티저 해제 · 코드/BGM/전투 진입 항상 허용)
    ========================================================================= */
 
 /* ─────────── ① 펫 레벨업 시스템 (Lv.1 ~ Lv.50) ─────────── */
@@ -33940,7 +33940,7 @@ const COL_CFG = {
   manualHold: 0.25,                                      // 입력을 떼고 0.25초 뒤 자동교전 복귀
   friendReward: { exp: 600, gold: 2000 },                // 친구 덱 도전 승리 보상 (패배/무승부 위로 20%)
 };
-const COL_RENTALS = ['cockatrice', 'fallen', 'murloc'];   // 보유 3마리 미만 ?test=1 대여 마법인형
+const COL_RENTALS = ['cockatrice', 'fallen', 'murloc'];   // 보유 3마리 미만 대여 마법인형 (74차 실서버 포함)
 const COL_LEAGUES = [
   { n: 1, tag: '견습생', name: '견습생의 투기장', lvMin: 1, lvMax: 3, grades: [0, 1], reward: { exp: 220, gold: 600, dust: 12 } },
   { n: 2, tag: '수호자', name: '수호자의 투기장', lvMin: 5, lvMax: 8, grades: [1, 2], reward: { exp: 900, gold: 1800, dust: 30 } },
@@ -34135,6 +34135,8 @@ function colNormalize(raw, pets) {
   };
 }
 function colIsTest() { try { return sbGateOn(); } catch (e) { return false; } }
+/* PATCH 74: 🏟️ 마법인형 콜로세움 실서버 정식 오픈 — ?test=1 여부와 무관하게 누구나 즉시 입장 (62차 gfIsOpen 패턴) */
+function colIsOpen() { return true; }
 function colEnsureState() {
   if (!save) return null;
   if (!save.colosseum || typeof save.colosseum !== 'object' || Array.isArray(save.colosseum)) save.colosseum = { cleared: [false, false, false, false, false], deck: [], wins: 0, losses: 0, draws: 0, best: 0 };
@@ -34256,7 +34258,7 @@ const ColAudio = (function () {
   };
 })();
 
-/* ─────────── ⑦ BGM (assets/colosseum_bgm.mp3 · loop · 0.42 · ?test=1 전투 중에만) ─────────── */
+/* ─────────── ⑦ BGM (assets/colosseum_bgm.mp3 · loop · 0.42 · 전투 중에만 · 74차 실서버 정식 오픈) ─────────── */
 function colBgmEl() {
   let el = COL.bgmEl;
   if (!el && typeof document !== 'undefined') el = document.getElementById('colBgm');
@@ -34273,7 +34275,7 @@ function colBgmAllowed() {
   return true;
 }
 function colBgmStart() {
-  if (!colIsTest()) return false;
+  if (!colIsOpen()) return false;
   if (!colBgmAllowed()) { COL.bgmStarted = false; return false; }
   const el = colBgmEl(); if (!el) return false;
   if (!COL.bgmSuppressed) {
@@ -34409,7 +34411,7 @@ function colEnemySpecs(lg) {
 
 /* ─────────── ⑨ 전투 시작 / 종료 ─────────── */
 function colStartBattle(stageIdx, friend) {
-  if (!colIsTest() || !save) return false;
+  if (!colIsOpen() || !save) return false;
   const c = colEnsureState();
   const fi = (friend && typeof friend === 'object' && Array.isArray(friend.pets) && friend.pets.length === 3) ? friend : null;   // 64차: 친구 방어 덱 도전
   const si = (stageIdx == null) ? COL.stageIdx : (stageIdx | 0);
@@ -35631,13 +35633,13 @@ function colPickListHtml(deck) {
   return h;
 }
 function colForgeHtml() {
-  if (!colIsTest()) return colTeaserHtml();
+  if (!colIsOpen()) return colTeaserHtml();
   if (!save) return '';
   const c = colEnsureState();
   const deck = colDeckInfo();
   const si = clamp(COL.stageIdx | 0, 0, COL_LEAGUES.length - 1);
   const lg = COL_LEAGUES[si];
-  let h = '<div class="col-wrap" id="colWrap" data-mode="test" data-stage="' + si + '">';
+  let h = '<div class="col-wrap" id="colWrap" data-mode="' + (colIsTest() ? 'test' : 'open') + '" data-stage="' + si + '">';
   h += '<div class="col-leagues" id="colLeagues" role="tablist" aria-label="콜로세움 리그">';
   for (let i = 0; i < COL_LEAGUES.length; i++) {
     const l = COL_LEAGUES[i], un = colStageUnlocked(i), cl = !!c.cleared[i], on = i === si;
@@ -35861,7 +35863,7 @@ function colAfterRender() {
 function colOnAction(act, el) {
   if (!act || act.indexOf('prcol') !== 0) return false;
   if (COL.state === 'battle' || COL.state === 'end') return true;
-  if (!colIsTest()) return true;
+  if (!colIsOpen()) return true;
   if (act === 'prcolstage') {
     const i = Number(el && el.dataset ? el.dataset.i : 0) | 0;
     if (colStageUnlocked(i)) { COL.stageIdx = clamp(i, 0, COL_LEAGUES.length - 1); COL.pickSlot = -1; if (typeof sfx === 'function') sfx('click'); renderMarket(); }
@@ -35902,7 +35904,7 @@ function colGetState() {
   const ov = (typeof document !== 'undefined') ? document.getElementById('colEndOverlay') : null;
   return {
     state: COL.state, stageIdx: COL.stageIdx, active: COL.active, rally: COL.rally, time: +COL.time.toFixed(2), timeMax: COL.timeMax,
-    mode: colIsTest() ? 'test' : 'locked', pickslot: COL.pickSlot, result: COL.result, endReason: COL.endReason,
+    mode: colIsOpen() ? (colIsTest() ? 'test' : 'open') : 'locked', pickslot: COL.pickSlot, result: COL.result, endReason: COL.endReason,
     /* 64차: 자동↔수동 하이브리드 · 친구 덱 도전 상태 */
     controlMode: (COL.clock < COL.manualUntil) ? 'manual' : 'auto', manualUntil: +COL.manualUntil.toFixed(3), manualHold: COL_CFG.manualHold, clockNow: +COL.clock.toFixed(3),
     matchKind: COL.matchKind, friend: COL.friend ? { uid: COL.friend.uid, nick: COL.friend.nick, tag: COL.friend.tag, power: COL.friend.power, pets: COL.friend.pets } : null,
@@ -36456,7 +36458,7 @@ Object.assign(API, {
   COL_TYPE_RANGE: COL_TYPE_RANGE, COL_TYPE_SKILLRANGE: COL_TYPE_SKILLRANGE, COL_ROLE_BAL: COL_ROLE_BAL,
   colSkillDesc: colSkillDesc, colCastSkill: colCastSkill, colAlliesOf: colAlliesOf, colFoesInRange: colFoesInRange, colHexRgba: colHexRgba,
   colUnitSpeed: colUnitSpeed, colAtkIntervalOf: colAtkIntervalOf, colStep: colStep, colUpdateAi: colUpdateAi,
-  colIsTest: colIsTest, colForgeHtml: colForgeHtml, colStartBattle: colStartBattle, colExitToLobby: colExitToLobby, colStop: colStop,
+  colIsTest: colIsTest, colIsOpen: colIsOpen, colForgeHtml: colForgeHtml, colStartBattle: colStartBattle, colExitToLobby: colExitToLobby, colStop: colStop,
   /* PATCH 64 API: 자동↔수동 하이브리드 · ⚔️ 친구 방어 덱 비동기 PvP (colosseumDecks) */
   COL_FR: COL_FR, colFriendPower: colFriendPower, colFriendPayload: colFriendPayload, colFriendParse: colFriendParse, colFriendHtml: colFriendHtml,
   colFriendUpload: colFriendUpload, colFriendRefresh: colFriendRefresh, colFriendChallenge: colFriendChallenge,
