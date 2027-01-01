@@ -397,6 +397,7 @@ button{font-family:inherit;color:inherit}
 .col-slot .col-slot-nm{font-size:9.5px;font-weight:800;color:#e9eddc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .col-slot .col-slot-meta{display:flex;align-items:center;gap:4px;font:800 9px/1.2 var(--font-num),var(--font-body);color:#ffe2a0}
 .col-slot .col-slot-meta em{font-style:normal;color:#ffd166}
+.col-slot .col-slot-skill{max-width:100%;font-size:8.5px;font-weight:800;color:#fde68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .col-slot .col-slot-rent{position:absolute;left:4px;top:4px;padding:0 4px;border-radius:5px;background:rgba(56,30,74,.9);border:1px solid rgba(192,132,252,.6);font-size:7.5px;font-weight:900;color:#e9d5ff;line-height:13px}
 .col-petlist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-height:196px;overflow-y:auto;padding:5px;border-radius:11px;border:1px solid rgba(120,110,150,.4);background:rgba(8,6,14,.85);overscroll-behavior:contain}
 .col-pp{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:3px 2px 3px;border-radius:8px;border:1px solid rgba(120,110,150,.45);background:rgba(20,16,32,.9);color:#e9eddc;font-family:inherit;cursor:pointer}
@@ -33947,20 +33948,167 @@ const COL_LEAGUES = [
   { n: 4, tag: '전설 챔프', name: '전설 챔프의 투기장', lvMin: 20, lvMax: 26, grades: [3, 4], reward: { exp: 9000, gold: 18000, dust: 220 } },
   { n: 5, tag: '유일 신전', name: '유일 신전의 투기장', lvMin: 32, lvMax: 40, grades: [4], reward: { exp: 26000, gold: 50000, dust: 600 } },
 ];
-/* 4개 아키타입 — 펫 ID 해시로 자동 배정(48종 전부 무너짐 없이 고유 느낌) */
+/* =========================================================================
+   PATCH 73: 🐾 마법인형 콜로세움 — 12종 스킬 엔진 + 48종 펫 1:1 고유 스킬 & 등급별 차등
+   ① COL_SKILL_TYPES — 12종 메커니즘(돌진·속박·흡혈·치유·보호막·맹독·연쇄번개·화염·서리·반사·침묵·대폭발)
+   ② COL_PET_SKILLS — 48종 펫 전부 고유 스킬명·아이콘·색·메커니즘 1:1 매핑 (스킬명 48/48 중복 0)
+   ③ baseGrade 0(일반) → 4(유일) 계수·쿨·범위·지속·대상 수 확연한 차등
+      (평균 계수 단조 증가 · 평균 쿨 단조 감소)
+   ④ colArchetypeOf(id) 호환 래퍼 — 기존 호출부(전투 유닛·AI·로비·툴팁)가 그대로 새 고유 스킬을 받는다
+   ========================================================================= */
+const COL_SKILL_TYPES = {
+  charge:    { key: 'charge',    name: '돌진 강타',   ico: '💥', desc: function (a) { return '돌진 강타 · 공격력 ×' + a.mul.toFixed(2) + ' + 기절 ' + a.stunT.toFixed(2) + '초'; } },
+  bind:      { key: 'bind',      name: '속박',       ico: '⛓', desc: function (a) { return '적 ' + a.targets + '체 속박 ' + a.rootT.toFixed(2) + '초 · 공격력 ×' + a.mul.toFixed(2); } },
+  lifesteal: { key: 'lifesteal', name: '흡혈 일격',   ico: '🩸', desc: function (a) { return '공격력 ×' + a.mul.toFixed(2) + ' 피해 · 피해의 ' + Math.round(a.pct * 100) + '% HP 회복'; } },
+  heal:      { key: 'heal',      name: '아군 치유',   ico: '💚', desc: function (a) { return '아군 ' + a.targets + '마리 공격력 ×' + a.mul.toFixed(2) + ' 회복'; } },
+  shield:    { key: 'shield',    name: '수호 보호막', ico: '🛡', desc: function (a) { return '아군 ' + a.targets + '마리 공격력 ×' + a.mul.toFixed(2) + ' 흡수 보호막 (' + a.dur.toFixed(1) + '초)'; } },
+  poison:    { key: 'poison',    name: '맹독 저주',   ico: '☠', desc: function (a) { return '적 ' + a.targets + '체 공격력 ×' + a.mul.toFixed(2) + ' + 맹독 ' + a.dur.toFixed(1) + '초'; } },
+  lightning: { key: 'lightning', name: '연쇄 번개',   ico: '⚡', desc: function (a) { return '적 ' + a.targets + '체 연쇄 번개 · 공격력 ×' + a.mul.toFixed(2); } },
+  fire:      { key: 'fire',      name: '화염 폭발',   ico: '🔥', desc: function (a) { return '반경 ' + a.r + ' 화염 폭발 · 공격력 ×' + a.mul.toFixed(2) + ' + 화상 ' + a.dur.toFixed(1) + '초'; } },
+  frost:     { key: 'frost',     name: '서리 파동',   ico: '❄', desc: function (a) { return '반경 ' + a.r + ' 서리 파동 · 공격력 ×' + a.mul.toFixed(2) + ' + 둔화 ' + a.dur.toFixed(1) + '초'; } },
+  reflect:   { key: 'reflect',   name: '가시 반사',   ico: '🌵', desc: function (a) { return '반경 ' + a.r + ' 가시 폭발 ×' + a.mul.toFixed(2) + ' · ' + a.dur.toFixed(1) + '초 피해 ' + Math.round(a.pct * 100) + '% 반사 · 피해감소 ' + Math.round(a.dr * 100) + '%'; } },
+  silence:   { key: 'silence',   name: '침묵 공포',   ico: '🔇', desc: function (a) { return '적 ' + a.targets + '체 침묵 ' + a.dur.toFixed(1) + '초 · 공격력 ×' + a.mul.toFixed(2); } },
+  nova:      { key: 'nova',      name: '심연 대폭발', ico: '🌟', desc: function (a) { return '반경 ' + a.r + ' 대폭발 · 공격력 ×' + a.mul.toFixed(2) + ' + 넉백'; } },
+};
+function colSkillDesc(a) { const t = a && COL_SKILL_TYPES[a.key]; return t ? (t.desc(a) + ' · 쿨 ' + a.cd.toFixed(1) + '초') : ''; }
+/* 4개 구 아키타입 — 73차부터는 미등록 펫 ID 폴백으로만 유지(하위 호환) */
 const COL_ARCH = [
   { key: 'bash', name: '방패 강타', short: '강타', ico: '🛡️', hp: 1.22, atk: 0.92, def: 1.22, range: 46, skillRange: 66, cd: 7.5, spd: 1.0, color: '#fbbf24' },
   { key: 'breath', name: '화염 브레스', short: '브레스', ico: '🔥', hp: 1.02, atk: 1.12, def: 0.96, range: 50, skillRange: 86, cd: 7.0, spd: 0.96, color: '#fb923c' },
   { key: 'frost', name: '서리 폭발', short: '서리', ico: '❄️', hp: 0.94, atk: 1.08, def: 0.92, range: 84, skillRange: 146, cd: 6.5, spd: 0.94, color: '#7dd3fc' },
   { key: 'slash', name: '어둠 일섬', short: '일섬', ico: '🗡️', hp: 0.96, atk: 1.18, def: 0.88, range: 48, skillRange: 100, cd: 6.0, spd: 1.06, color: '#c084fc' },
 ];
+/* 73차: 스킬 타입별 기본 사거리 — 근접(돌진·흡혈·반사·대폭발) 48 · 원거리(속박·맹독·번개·화염·서리·침묵) 78~84 · 지원(치유·보호막) 60~68 */
+const COL_TYPE_RANGE = { charge: 48, bind: 80, lifesteal: 48, heal: 68, shield: 60, poison: 80, lightning: 82, fire: 80, frost: 84, reflect: 48, silence: 78, nova: 48 };
+const COL_TYPE_SKILLRANGE = { charge: 150, bind: 148, lifesteal: 100, heal: 190, shield: 190, poison: 152, lightning: 172, fire: 150, frost: 164, reflect: 84, silence: 150, nova: 104 };
+/* 역할(주 역할 키)별 기존 균형감 — hp/atk/def/spd */
+const COL_ROLE_BAL = {
+  '방어': { hp: 1.22, atk: 0.94, def: 1.22, spd: 0.98 },
+  '체력': { hp: 1.24, atk: 0.96, def: 1.10, spd: 0.96 },
+  '공격': { hp: 1.04, atk: 1.16, def: 0.98, spd: 1.00 },
+  '보스': { hp: 1.01, atk: 1.14, def: 0.96, spd: 1.00 },
+  '치명': { hp: 0.94, atk: 1.18, def: 0.88, spd: 1.06 },
+  '속도': { hp: 0.96, atk: 1.08, def: 0.92, spd: 1.10 },
+  '원소': { hp: 0.96, atk: 1.12, def: 0.92, spd: 0.98 },
+  '쿨감': { hp: 0.97, atk: 1.10, def: 0.94, spd: 0.99 },
+  '파밍': { hp: 1.04, atk: 1.02, def: 1.02, spd: 1.04 },
+  '자석': { hp: 1.04, atk: 1.02, def: 1.02, spd: 1.04 },
+  '공속': { hp: 0.98, atk: 1.12, def: 0.94, spd: 1.08 },
+  '독':   { hp: 0.99, atk: 1.08, def: 0.97, spd: 1.00 },
+  '냉기': { hp: 0.95, atk: 1.10, def: 0.93, spd: 0.97 },
+  '화상': { hp: 0.97, atk: 1.12, def: 0.92, spd: 0.97 },
+  '취약': { hp: 0.94, atk: 1.14, def: 0.90, spd: 0.99 },
+  '연쇄번개': { hp: 0.95, atk: 1.14, def: 0.90, spd: 0.98 },
+};
+/* 등급(baseGrade 0 일반 → 4 유일)별 메커니즘 수치 — 확연한 차등 */
+const COL_GRADE_TUNE = {
+  stun: [0.40, 0.50, 0.62, 0.75, 0.90],
+  ls: [0.28, 0.34, 0.40, 0.48, 0.55],
+  reflectPct: [0.25, 0.32, 0.40, 0.48, 0.58],
+  reflectDr: [0.10, 0.14, 0.18, 0.22, 0.28],
+  kb: [30, 40, 52, 66, 82],
+  chainRange: [140, 150, 160, 170, 180],
+  radius: { fire: [60, 68, 76, 86, 98], frost: [72, 80, 90, 100, 112], nova: [78, 88, 100, 114, 130], reflect: [56, 64, 72, 80, 90] },
+  targets: { bind: [1, 1, 2, 2, 3], heal: [1, 1, 2, 2, 3], shield: [1, 1, 2, 2, 3], poison: [1, 1, 2, 2, 3], lightning: [1, 1, 2, 3, 4], silence: [1, 1, 1, 2, 2] },
+  dur: { bind: [0.8, 1.0, 1.25, 1.5, 1.8], frost: [1.6, 2.0, 2.5, 3.0, 3.5], silence: [1.8, 2.2, 2.6, 3.0, 3.5], shield: [3.5, 4.0, 4.5, 5.0, 5.5], reflect: [3.0, 3.5, 4.0, 4.5, 5.0], poison: [2.5, 3.0, 3.5, 4.0, 4.5], fire: [1.5, 2.0, 2.5, 3.0, 3.5] },
+  dot: { poison: [0.10, 0.12, 0.15, 0.18, 0.22], fire: [0.10, 0.13, 0.16, 0.20, 0.25] },
+};
+/* 48종 펫 1:1 고유 스킬 매핑 — [펫ID, 고유 스킬명, 버튼 short, ico, color, 메커니즘, 계수, 쿨(초), 추가 보정] */
+const COL_PET_SKILLS = {};
+const COL_PET_SKILL_ROWS = [
+  /* ── 일반 (baseGrade 0) — 계수 1.25~1.40 · 쿨 8.6~9.5초 ── */
+  ['cockatrice', '석화의 시선', '석화', '👁️', '#ffd166', 'bind', 1.28, 9.3],
+  ['fallen', '불꽃 돌진', '돌진', '🗡️', '#ff5a3c', 'charge', 1.36, 8.9],
+  ['mp_goblin', '고블린 화염병', '화염병', '💣', '#9fd67a', 'fire', 1.34, 9.0],
+  ['mp_orc', '오크의 돌격', '돌격', '🪓', '#8fc46a', 'charge', 1.36, 8.9],
+  ['mp_spatoi', '전사의 방패', '방패', '🛡️', '#8fd0ff', 'reflect', 1.30, 9.2],
+  ['mp_lycan', '피의 발톱', '발톱', '🐺', '#cfd6de', 'lifesteal', 1.34, 9.0],
+  ['mp_bugbear', '몽둥이 강타', '강타', '🪵', '#c9955a', 'charge', 1.38, 8.8],
+  ['mp_darkelf', '그림자 찌르기', '암습', '🗡️', '#b892ff', 'lifesteal', 1.38, 8.8],
+  ['mp_fallen', '불꽃 단검', '단검', '🔥', '#ff8f6a', 'fire', 1.36, 8.9],
+  ['mp_skeleton', '뼈 감옥', '속박', '🦴', '#d8d2b8', 'bind', 1.28, 9.4],
+  ['mp_succubus', '흡혼의 키스', '흡혈', '💋', '#d18bff', 'lifesteal', 1.36, 8.9],
+  ['mp_zombie', '부패의 독기', '독기', '☠️', '#b7c98a', 'poison', 1.30, 9.2],
+  ['mp_burningsoul', '영혼의 온기', '온기', '🕯️', '#9fe8ff', 'heal', 1.26, 9.4],
+  ['mp_cowwarrior', '지옥의 돌진', '쇄도', '🐄', '#e0b070', 'charge', 1.38, 8.7],
+  ['mp_murloc', '얼음 물결', '냉기', '❄️', '#6fd0c8', 'frost', 1.30, 9.1],
+  ['mp_kobold', '코볼트의 덫', '덫', '🪤', '#e0b46a', 'bind', 1.26, 9.5],
+  ['mp_ghoul', '시체 포식', '포식', '🍖', '#c9d6b0', 'lifesteal', 1.34, 9.0],
+  ['mp_felhound', '마력 갈취', '갈취', '🐕', '#ff7a5a', 'silence', 1.30, 9.2],
+  ['mp_troll', '트롤의 재생', '재생', '🌿', '#7fa8ff', 'heal', 1.28, 9.3],
+  ['mp_infernal', '지옥불 추락', '추락', '💥', '#9dff5a', 'nova', 1.40, 8.6],
+  /* ── 고급 (baseGrade 1) — 계수 1.45~1.60 · 쿨 7.9~8.5초 ── */
+  ['murloc', '맹독 물총', '맹독', '🐸', '#5fd46a', 'poison', 1.50, 8.2],
+  ['succubus', '매혹의 흡혈', '매혹', '💗', '#d18bff', 'lifesteal', 1.56, 8.0],
+  ['mp_ogre', '오우거의 철갑', '철갑', '🛡️', '#b6c07a', 'shield', 1.46, 8.5],
+  ['mp_bloodraven', '핏빛 화염비', '화염비', '🩸', '#ff5a3c', 'fire', 1.58, 8.0],
+  ['mp_patchwerk', '누더기 수호', '수호', '🧟', '#9fd67a', 'shield', 1.48, 8.4],
+  ['mp_drake', '화룡의 숨결', '화룡', '🐉', '#8fe08a', 'fire', 1.60, 7.9],
+  ['mp_venomlord', '맹독 폭발', '독폭', '🧪', '#ff9a5a', 'poison', 1.56, 8.0],
+  ['mp_pitlord', '심연의 화염', '심연염', '♨️', '#ff7a3c', 'fire', 1.60, 7.9],
+  /* ── 희귀 (baseGrade 2) — 계수 1.65~1.85 · 쿨 7.1~7.7초 ── */
+  ['lichking', '절대 영도의 서리', '영도', '❄️', '#7dd3fc', 'frost', 1.76, 7.4],
+  ['ragnaros', '설퍼라스의 분노', '용암', '🔥', '#ff8a3c', 'fire', 1.84, 7.1],
+  ['mp_baphomet', '피의 저주', '저주', '🩸', '#c07bff', 'poison', 1.72, 7.5],
+  ['mp_butcher', '도살의 갈고리', '도살', '🪝', '#ff5a3c', 'lifesteal', 1.80, 7.2],
+  ['mp_kurtz', '번개의 연격', '뇌격', '⚡', '#ffd257', 'lightning', 1.78, 7.3],
+  ['mp_andariel', '맹독의 여왕', '독니', '🕷️', '#7dff7a', 'poison', 1.74, 7.4],
+  ['mp_illidan', '질풍의 돌격', '질풍', '🌙', '#4dff8a', 'charge', 1.82, 7.2],
+  ['mp_duriel', '고통의 가시 갑옷', '가시', '🛡️', '#ffb347', 'reflect', 1.68, 7.6],
+  ['mp_grimreaper', '사신의 침묵', '사신', '💀', '#8fd8ff', 'silence', 1.70, 7.5],
+  ['mp_izual', '타락한 서리', '타락', '🧊', '#ff5a5a', 'frost', 1.76, 7.4],
+  ['mp_oldgod', '광기의 속삭임', '광기', '🐙', '#b05aff', 'silence', 1.74, 7.3],
+  /* ── 전설 (baseGrade 3) — 계수 1.95~2.25 · 쿨 6.3~6.9초 ── */
+  ['icequeen', '순백의 빙결', '빙결', '❄️', '#a8e8ff', 'frost', 2.10, 6.5, { r: 106 }],
+  ['mephisto', '증오의 연쇄번개', '연쇄뇌', '⚡', '#c084fc', 'lightning', 2.20, 6.3, { targets: 4, chainRange: 190 }],
+  ['mp_radahn', '중력 붕괴', '중력', '🌌', '#ffcf4a', 'nova', 2.24, 6.3],
+  ['mp_diablo', '지옥불 폭발', '지옥불', '🔥', '#ff5a1f', 'fire', 2.18, 6.4],
+  ['mp_baal', '파멸의 번개', '파멸뇌', '🌩️', '#7dff7a', 'lightning', 2.08, 6.6],
+  /* ── 유일 (baseGrade 4) — 계수 2.35~2.75 · 쿨 5.5~6.1초 ── */
+  ['deathknight', '죽음의 일격', '죽음', '⚔️', '#ffb347', 'lifesteal', 2.55, 5.8, { pct: 0.55 }],
+  ['mp_deathwing', '황혼의 심판', '황혼', '💥', '#ff5a1f', 'nova', 2.70, 5.6],
+  ['mp_halpas', '암흑룡의 공포', '암흑', '🐲', '#ff2a4a', 'silence', 2.45, 6.0, { targets: 2 }],
+  ['mp_sargeras', '세계의 종말', '종말', '🌟', '#ff3a1f', 'nova', 2.75, 5.5],
+];
+(function buildColPetSkills() {
+  const T = COL_GRADE_TUNE;
+  for (let i = 0; i < COL_PET_SKILL_ROWS.length; i++) {
+    const row = COL_PET_SKILL_ROWS[i], pid = row[0], d = PETS[pid] || {}, key = row[5];
+    const g = clamp(d.baseGrade | 0, 0, 4);
+    const roleKey = String(d.role || '').split('·')[0];
+    const bal = COL_ROLE_BAL[roleKey] || COL_ROLE_BAL['파밍'];
+    const a = {
+      key: key, type: key, name: row[1], short: row[2], ico: row[3], color: row[4], mul: row[6], cd: row[7],
+      petId: pid, petGrade: g,
+      hp: bal.hp, atk: bal.atk, def: bal.def, spd: bal.spd,
+      range: COL_TYPE_RANGE[key] || 48, skillRange: COL_TYPE_SKILLRANGE[key] || 100,
+      targets: 1, r: 0, dur: 0, stunT: 0, rootT: 0, pct: 0, dr: 0, kb: 0, dot: 0, chainRange: 0,
+    };
+    if (key === 'charge') a.stunT = T.stun[g];
+    else if (key === 'bind') { a.targets = T.targets.bind[g]; a.rootT = T.dur.bind[g]; }
+    else if (key === 'lifesteal') a.pct = T.ls[g];
+    else if (key === 'heal') a.targets = T.targets.heal[g];
+    else if (key === 'shield') { a.targets = T.targets.shield[g]; a.dur = T.dur.shield[g]; }
+    else if (key === 'poison') { a.targets = T.targets.poison[g]; a.dur = T.dur.poison[g]; a.dot = T.dot.poison[g]; }
+    else if (key === 'lightning') { a.targets = T.targets.lightning[g]; a.chainRange = T.chainRange[g]; }
+    else if (key === 'fire') { a.r = T.radius.fire[g]; a.dur = T.dur.fire[g]; a.dot = T.dot.fire[g]; }
+    else if (key === 'frost') { a.r = T.radius.frost[g]; a.dur = T.dur.frost[g]; }
+    else if (key === 'reflect') { a.r = T.radius.reflect[g]; a.dur = T.dur.reflect[g]; a.pct = T.reflectPct[g]; a.dr = T.reflectDr[g]; }
+    else if (key === 'silence') { a.targets = T.targets.silence[g]; a.dur = T.dur.silence[g]; }
+    else if (key === 'nova') { a.r = T.radius.nova[g]; a.kb = T.kb[g]; }
+    const ex = row[8];
+    if (ex) for (const k in ex) if (Object.prototype.hasOwnProperty.call(ex, k)) a[k] = ex[k];
+    COL_PET_SKILLS[pid] = a;
+  }
+})();
 function colArchetypeIdxOf(id) {
   let h = 0x811c9dc5;
   const s = String(id || '');
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return (h >>> 3) % 4;
 }
-function colArchetypeOf(id) { return COL_ARCH[colArchetypeIdxOf(id)]; }
+/* 73차 호환 래퍼: 펫 ID → 1:1 고유 스킬(48종) · 미등록 ID만 구 아키타입 폴백 */
+function colArchetypeOf(id) { const pid = migratePetId(id); return COL_PET_SKILLS[pid] || COL_ARCH[colArchetypeIdxOf(pid)]; }
 
 /* ─────────── ④ 저장 정규화 (하위 호환) ─────────── */
 function colNormalize(raw, pets) {
@@ -34085,6 +34233,13 @@ const ColAudio = (function () {
     win: function () { tone(523, 0.14, 'triangle', 0.09); tone(659, 0.14, 'triangle', 0.09, null, 0.12); tone(784, 0.14, 'triangle', 0.09, null, 0.24); tone(1046, 0.36, 'triangle', 0.11, null, 0.36); },
     lose: function () { tone(330, 0.2, 'triangle', 0.09); tone(262, 0.2, 'triangle', 0.08, null, 0.18); tone(196, 0.42, 'triangle', 0.09, null, 0.36); },
     deny: function () { tone(180, 0.1, 'square', 0.05, 140); },
+    /* 73차: 12종 스킬용 — 연쇄번개·치유·저주·대폭발·보호막·속박 */
+    zap: function () { tone(1400, 0.06, 'square', 0.07, 420); noise(0.14, 0.14, 3600, 900, 'highpass'); },
+    holy: function () { tone(523, 0.16, 'sine', 0.08); tone(784, 0.22, 'sine', 0.07, null, 0.1); tone(1046, 0.26, 'triangle', 0.06, null, 0.2); },
+    curse: function () { tone(180, 0.24, 'sawtooth', 0.07, 90); noise(0.24, 0.1, 520, 180, 'bandpass'); },
+    quake: function () { noise(0.3, 0.22, 380, 70, 'lowpass'); tone(70, 0.28, 'square', 0.1, 42); },
+    ward: function () { tone(660, 0.12, 'triangle', 0.08, 990); tone(990, 0.18, 'sine', 0.06, null, 0.08); },
+    bind: function () { tone(240, 0.14, 'triangle', 0.09, 120); noise(0.16, 0.12, 900, 220, 'lowpass'); },
   };
   return {
     play: function (name) {
@@ -34202,7 +34357,8 @@ function colMakeUnit(slot, team, spec) {
     x: 0, y: 0, ang: team === 0 ? 0 : Math.PI, moving: false, bob: 0, seed: (slot + team * 3) * 1.37,
     cd: 0.4 + slot * 0.18, skillCd: team === 0 ? 0 : (1.2 + slot * 0.5), skillCdMax: st.arch.cd, heavyCd: 0,
     dashT: 0, dashCd: 0, dashVX: 0, dashVY: 0, lastGhost: 0, inv: 0,
-    stun: 0, slowT: 0, burnT: 0, burnDps: 0, burnAcc: 0, shield: 0, shieldT: 0, hurt: 0,
+    stun: 0, stunT: 0, rootT: 0, slowT: 0, burnT: 0, burnDps: 0, burnAcc: 0, poisonT: 0, poisonDps: 0, poisonAcc: 0,
+    shield: 0, shieldT: 0, shieldHp: 0, reflectT: 0, reflectPct: 0, reflectDr: 0, silenceT: 0, hurt: 0,
     alive: true, target: null, think: 0,
   };
 }
@@ -34427,7 +34583,8 @@ function colEndOverlayHide() {
 /* ─────────── ⑩ 전투 로직 ─────────── */
 function colDist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
 function colAtkRange(u) { return u.arch.range; }
-function colUnitSpeed(u) { return u.spd * (u.slowT > 0 ? 0.6 : 1); }   // 서리 폭발 둔화 40%
+function colUnitSpeed(u) { return u.spd * (u.slowT > 0 ? 0.6 : 1); }   // 서리 파동 둔화 40%
+function colAtkIntervalOf(u) { return COL_CFG.atkInterval * (u.slowT > 0 ? 1.25 : 1); }   // 73차: 둔화 = 공격 간격 +25% (공격 둔화)
 function colNearestFoeTo(u) {
   let best = null, bd = 1e18;
   for (let i = 0; i < COL.units.length; i++) {
@@ -34470,7 +34627,10 @@ function colDamage(src, dst, amount, opts) {
   if (!dst || !dst.alive) return 0;
   const o = opts || {};
   if (dst.inv > 0 && !o.dot) return 0;
-  let dmg = Math.max(1, Math.round(amount));
+  const raw = Math.max(1, Math.round(amount));
+  let dmg = raw;
+  /* 73차: 가시 반사 지속 중 — 받는 피해 감소(방어 보너스) + 피격 시 공격자에게 반사 피해 */
+  if (!o.dot && !o.reflect && (dst.reflectT || 0) > 0 && (dst.reflectDr || 0) > 0) dmg = Math.max(1, Math.round(dmg * (1 - dst.reflectDr)));
   if (dst.shield > 0) {
     const ab = Math.min(dst.shield, dmg);
     dst.shield -= ab; dmg -= ab;
@@ -34482,6 +34642,11 @@ function colDamage(src, dst, amount, opts) {
   const col = crit ? '#fbbf24' : (o.color || (dst.team === 1 ? '#fde68a' : '#fca5a5'));
   colFloat(dst.x + (Math.random() * 16 - 8), dst.y - 26, (crit ? 'CRIT! ' : '') + fmtNum(dmg), col, crit ? 15 : 12, crit);
   if (dst.hp <= 0) { dst.hp = 0; colKill(dst, src); }
+  if (dst.alive && !o.dot && !o.reflect && src && src.alive && src !== dst && (dst.reflectT || 0) > 0 && (dst.reflectPct || 0) > 0) {
+    const rf = Math.max(1, Math.round(raw * dst.reflectPct));
+    colFloat(dst.x, dst.y - 44, '가시 반사!', '#e2e8f0', 10, true);
+    colDamage(null, src, rf, { reflect: true, color: '#e2e8f0' });
+  }
   return dmg;
 }
 function colKill(dst, src) {
@@ -34526,15 +34691,15 @@ function colBurst(x, y, color, n) {
   if (COL.fx.length > 40) COL.fx.shift();
 }
 function colAddFx(f) { COL.fx.push(f); if (COL.fx.length > 40) COL.fx.shift(); }
-function colAddGhost(u) {
-  COL.ghosts.push({ x: u.x, y: u.y, id: u.id, team: u.team, sprite: u.sprite, src: u.spriteSrc, arch: u.arch, t: 0, dur: 0.28 });
+function colAddGhost(u, gx, gy) {
+  COL.ghosts.push({ x: (gx == null ? u.x : gx), y: (gy == null ? u.y : gy), id: u.id, team: u.team, sprite: u.sprite, src: u.spriteSrc, arch: u.arch, t: 0, dur: 0.28 });
   if (COL.ghosts.length > 24) COL.ghosts.shift();
 }
 function colBasicAttack(src, dst) {
   const crit = colRng() < COL_CFG.critBase;
   const dmg = colDamage(src, dst, src.atk * (0.92 + colRng() * 0.16) * (crit ? COL_CFG.critMul : 1), { crit: crit });
-  if (src.arch.key === 'frost') {
-    colAddFx({ type: 'bolt', x1: src.x, y1: src.y - 6, x2: dst.x, y2: dst.y - 6, color: '#7dd3fc', t: 0, dur: 0.16 });
+  if (src.arch.range >= 64) {
+    colAddFx({ type: 'bolt', x1: src.x, y1: src.y - 6, x2: dst.x, y2: dst.y - 6, color: src.arch.color || '#7dd3fc', t: 0, dur: 0.16 });
   } else {
     colAddFx({ type: 'slash', x: (src.x + dst.x) / 2, y: (src.y + dst.y) / 2 - 4, ang: Math.atan2(dst.y - src.y, dst.x - src.x), color: src.team === 0 ? '#fde68a' : '#f87171', t: 0, dur: 0.16, len: 24 });
   }
@@ -34542,70 +34707,219 @@ function colBasicAttack(src, dst) {
   else ColAudio.play('hit');
   return dmg;
 }
+function colAlliesOf(u) {
+  const out = [];
+  for (let i = 0; i < COL.units.length; i++) { const v = COL.units[i]; if (v.alive && v.team === u.team) out.push(v); }
+  return out;
+}
+function colFoesInRange(u, range, maxN) {
+  const out = [];
+  for (let i = 0; i < COL.units.length; i++) {
+    const v = COL.units[i]; if (!v.alive || v.team === u.team) continue;
+    const d = Math.hypot(v.x - u.x, v.y - u.y);
+    if (d <= range + v.r) out.push({ v: v, d: d });
+  }
+  out.sort(function (p, q) { return p.d - q.d; });
+  const res = [], lim = Math.max(1, maxN | 0);
+  for (let i = 0; i < out.length && res.length < lim; i++) res.push(out[i].v);
+  return res;
+}
+function colHexRgba(hex, a) {
+  const s = String(hex || '#ffffff');
+  let r = 255, g = 255, b = 255;
+  if (s.length === 7 && s.charAt(0) === '#') { r = parseInt(s.slice(1, 3), 16); g = parseInt(s.slice(3, 5), 16); b = parseInt(s.slice(5, 7), 16); }
+  else if (s.length === 4 && s.charAt(0) === '#') { r = parseInt(s.charAt(1) + s.charAt(1), 16); g = parseInt(s.charAt(2) + s.charAt(2), 16); b = parseInt(s.charAt(3) + s.charAt(3), 16); }
+  if (!isFinite(r)) r = 255; if (!isFinite(g)) g = 255; if (!isFinite(b)) b = 255;
+  return 'rgba(' + r + ',' + g + ',' + b + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')';
+}
+/* 73차: 12종 스킬 메커니즘 단일 디스패치 — a.key 별로 완전히 다른 동작·이펙트 */
 function colCastSkill(u) {
-  if (!u || !u.alive || u.skillCd > 0 || u.stun > 0) return false;
+  if (!u || !u.alive || u.skillCd > 0 || u.stun > 0 || (u.silenceT || 0) > 0) return false;
   const a = u.arch;
+  if (a.key === 'heal') {
+    const al0 = colAlliesOf(u); let hurt = false;
+    for (let i = 0; i < al0.length; i++) if (al0[i].hp < al0[i].maxHp - 0.5) hurt = true;
+    if (!hurt) { u.skillCd = 0.6; return false; }
+  }
   u.skillCdMax = a.cd; u.skillCd = a.cd;
   COL.skillCasts = (COL.skillCasts || 0) + 1;
   const foes = colFoesOf(u);
-  if (a.key === 'bash') {
-    colAddFx({ type: 'ring', x: u.x, y: u.y, r0: 12, r1: 80, color: '#fbbf24', t: 0, dur: 0.34 });
-    for (let i = 0; i < foes.length; i++) {
-      const v = foes[i]; if (Math.hypot(v.x - u.x, v.y - u.y) <= 82 + v.r) {
-        colDamage(u, v, u.atk * 1.35, {});
-        if (v.alive) { v.stun = Math.max(v.stun, 1.1); colFloat(v.x, v.y - 36, '기절!', '#fde68a', 11); }
-      }
-    }
-    u.shield = Math.max(u.shield, Math.round(u.maxHp * 0.22)); u.shieldT = 4;
-    ColAudio.play('bash');
-  } else if (a.key === 'breath') {
-    const ang = u.ang;
-    colAddFx({ type: 'cone', x: u.x, y: u.y, ang: ang, spread: 0.62, len: 126, color: '#fb923c', t: 0, dur: 0.42 });
-    for (let i = 0; i < foes.length; i++) {
-      const v = foes[i], d = Math.hypot(v.x - u.x, v.y - u.y);
-      if (d > 128 + v.r) continue;
-      let da = Math.atan2(v.y - u.y, v.x - u.x) - ang;
-      while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
-      if (Math.abs(da) <= 0.66) {
-        colDamage(u, v, u.atk * 1.75, {});
-        if (v.alive) { v.burnT = 4; v.burnDps = u.atk * 0.18; }
-      }
-    }
-    ColAudio.play('breath');
-  } else if (a.key === 'frost') {
-    const t = colNearestFoeTo(u);
-    const tx = t ? t.x : u.x + Math.cos(u.ang) * 60, ty = t ? t.y : u.y + Math.sin(u.ang) * 60;
-    colAddFx({ type: 'nova', x: tx, y: ty, r: 86, color: '#7dd3fc', t: 0, dur: 0.46 });
-    for (let i = 0; i < foes.length; i++) {
-      const v = foes[i];
-      if (Math.hypot(v.x - tx, v.y - ty) <= 86 + v.r) {
-        colDamage(u, v, u.atk * 1.35, {});
-        if (v.alive) { v.slowT = 2.5; colFloat(v.x, v.y - 36, '둔화 40%', '#93c5fd', 10); }
-      }
-    }
-    ColAudio.play('frost');
-  } else {
+  const col = a.color || '#fbbf24';
+  colFloat(u.x, u.y - 56, a.ico + ' ' + a.name, col, 11, true);   // 73차: 고유 스킬명 팝업
+  if (a.key === 'charge') {
+    /* ① 돌진 강타 + 기절 */
     const t = colNearestFoeTo(u);
     if (!t) { u.skillCd = 1.0; return true; }
     const dx = t.x - u.x, dy = t.y - u.y, d = Math.hypot(dx, dy) || 1;
-    colAddFx({ type: 'slash', x: (u.x + t.x) / 2, y: (u.y + t.y) / 2 - 4, ang: Math.atan2(dy, dx), color: '#c084fc', t: 0, dur: 0.28, len: Math.min(72, Math.max(20, d * 0.5)) });
-    colAddGhost(u);
+    const steps = Math.max(2, Math.min(5, Math.round(d / 30)));
+    for (let i = 1; i <= steps; i++) { const k = i / (steps + 1); colAddGhost(u, u.x + dx * k, u.y + dy * k); }
+    colAddFx({ type: 'slash', x: (u.x + t.x) / 2, y: (u.y + t.y) / 2 - 4, ang: Math.atan2(dy, dx), color: col, t: 0, dur: 0.26, len: Math.min(72, Math.max(22, d * 0.5)) });
     u.x = t.x - dx / d * (u.r + t.r + 6); u.y = t.y - dy / d * (u.r + t.r + 6);
     u.ang = Math.atan2(dy, dx);
-    const dealt = colDamage(u, t, u.atk * 1.9 * COL_CFG.critMul, { crit: true });
-    const heal = Math.min(u.maxHp - u.hp, Math.round(dealt * 0.25));
-    if (heal > 0) { u.hp += heal; colFloat(u.x, u.y - 38, '+' + fmtNum(heal), '#86efac', 12); }
+    colAddGhost(u);
+    colAddFx({ type: 'ring', x: t.x, y: t.y, r0: 8, r1: 48, color: col, t: 0, dur: 0.26 });
+    colDamage(u, t, u.atk * a.mul, { color: col });
+    if (t.alive) { t.stun = Math.max(t.stun || 0, a.stunT); t.stunT = t.stun; colFloat(t.x, t.y - 36, '기절 ' + a.stunT.toFixed(2) + '초', '#fde68a', 11, true); }
     COL.hitstop = Math.max(COL.hitstop, COL_CFG.hitstopSkill);
     COL.shake = Math.max(COL.shake, 7);
+    ColAudio.play('bash');
+  } else if (a.key === 'bind') {
+    /* ② 속박/뿌리 — 이동 정지 */
+    const cands = colFoesInRange(u, a.skillRange, a.targets);
+    if (!cands.length) { u.skillCd = 1.0; return true; }
+    for (let i = 0; i < cands.length; i++) {
+      const v = cands[i];
+      colAddFx({ type: 'ring', x: v.x, y: v.y, r0: 6, r1: 44, color: col, t: 0, dur: 0.36 });
+      colAddFx({ type: 'bolt', x1: u.x, y1: u.y - 8, x2: v.x, y2: v.y - 8, color: col, t: 0, dur: 0.18 });
+      colDamage(u, v, u.atk * a.mul, { color: col });
+      if (v.alive) { v.rootT = Math.max(v.rootT || 0, a.rootT); colFloat(v.x, v.y - 36, '속박 ' + a.rootT.toFixed(2) + '초', col, 10, true); }
+    }
+    ColAudio.play('bind');
+  } else if (a.key === 'lifesteal') {
+    /* ③ 흡혈 일격 — 피해의 일정 비율 HP 회복 */
+    const t = colNearestFoeTo(u);
+    if (!t) { u.skillCd = 1.0; return true; }
+    const dx = t.x - u.x, dy = t.y - u.y, d = Math.hypot(dx, dy) || 1;
+    colAddFx({ type: 'slash', x: (u.x + t.x) / 2, y: (u.y + t.y) / 2 - 4, ang: Math.atan2(dy, dx), color: col, t: 0, dur: 0.28, len: Math.min(66, Math.max(22, d * 0.45)) });
+    colAddGhost(u);
+    u.x = t.x - dx / d * (u.r + t.r + 5); u.y = t.y - dy / d * (u.r + t.r + 5);
+    u.ang = Math.atan2(dy, dx);
+    const crit = colRng() < COL_CFG.critBase;
+    const dealt = colDamage(u, t, u.atk * a.mul * (crit ? COL_CFG.critMul : 1), { crit: crit, color: col });
+    const heal = Math.min(Math.max(0, u.maxHp - u.hp), Math.round(dealt * a.pct));
+    if (heal > 0) {
+      u.hp += heal; colFloat(u.x, u.y - 38, '+' + fmtNum(heal), '#86efac', 12, true);
+      colAddFx({ type: 'ring', x: u.x, y: u.y, r0: 6, r1: 40, color: '#86efac', t: 0, dur: 0.3 });
+    }
+    COL.hitstop = Math.max(COL.hitstop, COL_CFG.hitstopSkill);
+    COL.shake = Math.max(COL.shake, 5);
     ColAudio.play('slash');
+  } else if (a.key === 'heal') {
+    /* ④ 아군 치유 — 최저 HP 아군부터 N마리 */
+    const al = colAlliesOf(u);
+    al.sort(function (p, q) { return (p.hp / Math.max(1, p.maxHp)) - (q.hp / Math.max(1, q.maxHp)); });
+    const n = Math.min(a.targets, al.length), amt = Math.round(u.atk * a.mul);
+    for (let i = 0; i < n; i++) {
+      const v = al[i], miss = v.maxHp - v.hp; if (miss <= 0) continue;
+      const got = Math.min(miss, amt);
+      v.hp += got; colFloat(v.x, v.y - 38, '+' + fmtNum(got), '#86efac', 12, true);
+      colAddFx({ type: 'ring', x: v.x, y: v.y, r0: 6, r1: 54, color: col, t: 0, dur: 0.42 });
+    }
+    ColAudio.play('holy');
+  } else if (a.key === 'shield') {
+    /* ⑤ 수호 보호막 — 아군 흡수 실드 */
+    const al = colAlliesOf(u);
+    al.sort(function (p, q) { return (p.hp / Math.max(1, p.maxHp)) - (q.hp / Math.max(1, q.maxHp)); });
+    const n = Math.min(a.targets, al.length), amt = Math.round(u.atk * a.mul);
+    for (let i = 0; i < n; i++) {
+      const v = al[i];
+      v.shield = Math.max(v.shield || 0, amt); v.shieldT = Math.max(v.shieldT || 0, a.dur); v.shieldHp = v.shield;
+      colFloat(v.x, v.y - 36, '보호막 +' + fmtNum(amt), col, 11, true);
+      colAddFx({ type: 'ring', x: v.x, y: v.y, r0: 8, r1: 50, color: col, t: 0, dur: 0.42 });
+    }
+    ColAudio.play('ward');
+  } else if (a.key === 'poison') {
+    /* ⑥ 맹독/저주 — 지속 DoT */
+    const cands = colFoesInRange(u, a.skillRange, a.targets);
+    if (!cands.length) { u.skillCd = 1.0; return true; }
+    for (let i = 0; i < cands.length; i++) {
+      const v = cands[i];
+      colAddFx({ type: 'ring', x: v.x, y: v.y, r0: 6, r1: 40, color: col, t: 0, dur: 0.38 });
+      colAddFx({ type: 'bolt', x1: u.x, y1: u.y - 8, x2: v.x, y2: v.y - 8, color: col, t: 0, dur: 0.2 });
+      colDamage(u, v, u.atk * a.mul, { color: col });
+      if (v.alive) { v.poisonT = Math.max(v.poisonT || 0, a.dur); v.poisonDps = Math.max(v.poisonDps || 0, u.atk * a.dot); colFloat(v.x, v.y - 36, '맹독 ' + a.dur.toFixed(1) + '초', col, 10, true); }
+    }
+    ColAudio.play('curse');
+  } else if (a.key === 'lightning') {
+    /* ⑦ 연쇄 번개 — 1~4체 체인 */
+    const first = colFoesInRange(u, a.skillRange, 1)[0] || colNearestFoeTo(u);
+    if (!first) { u.skillCd = 1.0; return true; }
+    const hit = [];
+    let cur = { x: u.x, y: u.y }, next = first;
+    while (next && hit.length < Math.max(1, a.targets)) {
+      hit.push(next);
+      colAddFx({ type: 'bolt', x1: cur.x, y1: cur.y - 8, x2: next.x, y2: next.y - 8, color: col, t: 0, dur: 0.22 });
+      colAddFx({ type: 'ring', x: next.x, y: next.y, r0: 4, r1: 30, color: col, t: 0, dur: 0.24 });
+      colDamage(u, next, u.atk * a.mul, { color: col });
+      if (next.alive) colFloat(next.x, next.y - 36, '감전!', col, 10, true);
+      cur = next; next = null;
+      let bd = 1e9;
+      for (let i = 0; i < foes.length; i++) {
+        const v = foes[i]; if (!v.alive || hit.indexOf(v) >= 0) continue;
+        const d = Math.hypot(v.x - cur.x, v.y - cur.y);
+        if (d <= a.chainRange + v.r && d < bd) { bd = d; next = v; }
+      }
+    }
+    COL.shake = Math.max(COL.shake, 4);
+    ColAudio.play('zap');
+  } else if (a.key === 'fire') {
+    /* ⑧ 화염 폭발/장판 — 원형 광역 + 화상 */
+    const t = colNearestFoeTo(u);
+    const tx = t ? t.x : u.x + Math.cos(u.ang) * 80, ty = t ? t.y : u.y + Math.sin(u.ang) * 80;
+    colAddFx({ type: 'nova', x: tx, y: ty, r: a.r, color: col, t: 0, dur: 0.46 });
+    colAddFx({ type: 'ring', x: tx, y: ty, r0: 10, r1: a.r, color: col, t: 0, dur: 0.36 });
+    for (let i = 0; i < foes.length; i++) {
+      const v = foes[i]; if (Math.hypot(v.x - tx, v.y - ty) > a.r + v.r) continue;
+      colDamage(u, v, u.atk * a.mul, { color: col });
+      if (v.alive) { v.burnT = Math.max(v.burnT || 0, a.dur); v.burnDps = Math.max(v.burnDps || 0, u.atk * a.dot); colFloat(v.x, v.y - 36, '화상 ' + a.dur.toFixed(1) + '초', '#fb923c', 10); }
+    }
+    ColAudio.play('breath');
+  } else if (a.key === 'frost') {
+    /* ⑨ 서리 파동 — 광역 피해 + 이동/공격 둔화 */
+    const t = colNearestFoeTo(u);
+    const tx = t ? t.x : u.x + Math.cos(u.ang) * 60, ty = t ? t.y : u.y + Math.sin(u.ang) * 60;
+    colAddFx({ type: 'nova', x: tx, y: ty, r: a.r, color: col, t: 0, dur: 0.46 });
+    for (let i = 0; i < foes.length; i++) {
+      const v = foes[i]; if (Math.hypot(v.x - tx, v.y - ty) > a.r + v.r) continue;
+      colDamage(u, v, u.atk * a.mul, { color: col });
+      if (v.alive) { v.slowT = Math.max(v.slowT || 0, a.dur); colFloat(v.x, v.y - 36, '둔화 ' + a.dur.toFixed(1) + '초', '#93c5fd', 10); }
+    }
+    ColAudio.play('frost');
+  } else if (a.key === 'reflect') {
+    /* ⑩ 가시/빙하 반사 — 주변 가시 폭발 + 반사·피해 감소 버프 */
+    u.reflectT = Math.max(u.reflectT || 0, a.dur); u.reflectPct = a.pct; u.reflectDr = a.dr;
+    colAddFx({ type: 'ring', x: u.x, y: u.y, r0: 12, r1: a.r, color: col, t: 0, dur: 0.42 });
+    colFloat(u.x, u.y - 40, '가시 갑옷 ' + a.dur.toFixed(1) + '초', col, 11, true);
+    for (let i = 0; i < foes.length; i++) {
+      const v = foes[i]; if (Math.hypot(v.x - u.x, v.y - u.y) > a.r + v.r) continue;
+      colDamage(u, v, u.atk * a.mul, { color: col });
+    }
+    ColAudio.play('ward');
+  } else if (a.key === 'silence') {
+    /* ⑪ 침묵/공포 — 적 스킬 쿨 정지 + 피해 */
+    const cands = colFoesInRange(u, a.skillRange, a.targets);
+    if (!cands.length) { u.skillCd = 1.0; return true; }
+    for (let i = 0; i < cands.length; i++) {
+      const v = cands[i];
+      colAddFx({ type: 'ring', x: v.x, y: v.y, r0: 6, r1: 38, color: col, t: 0, dur: 0.36 });
+      colAddFx({ type: 'bolt', x1: u.x, y1: u.y - 8, x2: v.x, y2: v.y - 8, color: col, t: 0, dur: 0.18 });
+      colDamage(u, v, u.atk * a.mul, { color: col });
+      if (v.alive) { v.silenceT = Math.max(v.silenceT || 0, a.dur); colFloat(v.x, v.y - 36, '침묵 ' + a.dur.toFixed(1) + '초', col, 10, true); }
+    }
+    ColAudio.play('curse');
+  } else if (a.key === 'nova') {
+    /* ⑫ 심연/광역 대폭발 — 큰 원형 광역 + 넉백 */
+    colAddFx({ type: 'ring', x: u.x, y: u.y, r0: 16, r1: a.r, color: col, t: 0, dur: 0.44 });
+    colAddFx({ type: 'nova', x: u.x, y: u.y, r: a.r, color: col, t: 0, dur: 0.5 });
+    for (let i = 0; i < foes.length; i++) {
+      const v = foes[i]; if (Math.hypot(v.x - u.x, v.y - u.y) > a.r + v.r) continue;
+      colDamage(u, v, u.atk * a.mul, { color: col });
+      if (v.alive) {
+        const ang = Math.atan2(v.y - u.y, v.x - u.x);
+        v.x += Math.cos(ang) * a.kb; v.y += Math.sin(ang) * a.kb; colClampArena(v);
+        colFloat(v.x, v.y - 36, '넉백!', col, 10, true);
+      }
+    }
+    COL.shake = Math.max(COL.shake, 10); COL.flash = Math.min(1, COL.flash + 0.18);
+    ColAudio.play('quake');
   }
-  COL.hitstop = Math.max(COL.hitstop, a.key === 'slash' ? COL_CFG.hitstopSkill : 0.032);
+  COL.hitstop = Math.max(COL.hitstop, (a.key === 'charge' || a.key === 'lifesteal' || a.key === 'nova') ? COL_CFG.hitstopSkill : 0.032);
   return true;
 }
 function colPlayerSkill() {
   if (COL.state !== 'battle') return false;
   const u = COL.units[COL.active]; if (!u || !u.alive) return false;
-  if (u.skillCd > 0 || u.stun > 0) { ColAudio.play('deny'); return false; }
+  if (u.skillCd > 0 || u.stun > 0 || (u.silenceT || 0) > 0) { ColAudio.play('deny'); return false; }
   const t = colNearestFoeTo(u);
   if (t) u.ang = Math.atan2(t.y - u.y, t.x - u.x);
   return colCastSkill(u);
@@ -34691,14 +35005,15 @@ function colUpdateControlled(u, dt) {
     const mm = Math.hypot(mx, my); if (mm > 1) { mx /= mm; my /= mm; }
   }
   const mag = Math.hypot(mx, my);
-  if (mag > 0.001) {
+  if (u.rootT > 0) u.moving = false;   // 73차: 속박 = 이동 정지
+  else if (mag > 0.001) {
     const sp = colUnitSpeed(u) * Math.min(1, mag);
     u.x += mx * sp * dt; u.y += my * sp * dt;
     u.ang = Math.atan2(my, mx); u.moving = true;
   } else u.moving = false;
   if (u.cd <= 0) {
     const t = colNearestFoeTo(u);
-    if (t && colDist(u, t) <= colAtkRange(u) + t.r) { u.target = t.idx; colBasicAttack(u, t); u.cd = COL_CFG.atkInterval; }
+    if (t && colDist(u, t) <= colAtkRange(u) + t.r) { u.target = t.idx; colBasicAttack(u, t); u.cd = colAtkIntervalOf(u); }
   }
 }
 function colUpdateAi(u, dt) {
@@ -34712,23 +35027,29 @@ function colUpdateAi(u, dt) {
   u.ang = Math.atan2(dy, dx);
   if (u.skillCd <= 0 && d <= u.arch.skillRange + t.r) { if (colCastSkill(u)) return; }
   const want = colAtkRange(u) * 0.78;
-  if (d > want) {
+  if (u.rootT > 0) u.moving = false;   // 73차: 속박 = 이동 정지 (공격·시전은 가능)
+  else if (d > want) {
     const sp = colUnitSpeed(u);
     u.x += dx / d * sp * dt; u.y += dy / d * sp * dt; u.moving = true;
   } else u.moving = false;
-  if (u.cd <= 0 && d <= colAtkRange(u) + t.r) { colBasicAttack(u, t); u.cd = COL_CFG.atkInterval; }
+  if (u.cd <= 0 && d <= colAtkRange(u) + t.r) { colBasicAttack(u, t); u.cd = colAtkIntervalOf(u); }
 }
 function colStep(dt) {
   const U = COL.units;
   for (let i = 0; i < U.length; i++) {
     const u = U[i]; if (!u.alive) continue;
     if (u.cd > 0) u.cd = Math.max(0, u.cd - dt);
-    if (u.skillCd > 0) u.skillCd = Math.max(0, u.skillCd - dt);
     if (u.dashCd > 0) u.dashCd = Math.max(0, u.dashCd - dt);
     if (u.heavyCd > 0) u.heavyCd = Math.max(0, u.heavyCd - dt);
     if (u.stun > 0) u.stun = Math.max(0, u.stun - dt);
+    u.stunT = u.stun;
+    if (u.rootT > 0) u.rootT = Math.max(0, u.rootT - dt);
     if (u.slowT > 0) u.slowT = Math.max(0, u.slowT - dt);
+    if (u.silenceT > 0) u.silenceT = Math.max(0, u.silenceT - dt);
+    if (u.skillCd > 0 && !(u.silenceT > 0)) u.skillCd = Math.max(0, u.skillCd - dt);   // 73차: 침묵 = 스킬 쿨 정지
+    if (u.reflectT > 0) { u.reflectT = Math.max(0, u.reflectT - dt); if (u.reflectT <= 0) { u.reflectPct = 0; u.reflectDr = 0; } }
     if (u.shieldT > 0) { u.shieldT = Math.max(0, u.shieldT - dt); if (u.shieldT <= 0) u.shield = 0; }
+    u.shieldHp = u.shield;
     if (u.inv > 0) u.inv = Math.max(0, u.inv - dt);
     if (u.hurt > 0) u.hurt = Math.max(0, u.hurt - dt * 3.5);
     if (u.burnT > 0) {
@@ -34736,6 +35057,14 @@ function colStep(dt) {
       let g = 0;
       while (u.burnAcc >= 0.5 && u.alive && g++ < 4) { u.burnAcc -= 0.5; colDamage(null, u, Math.max(1, Math.round(u.burnDps * 0.5)), { dot: true, color: '#fb923c' }); }
       if (!u.alive) continue;
+      if (u.burnT <= 0) { u.burnT = 0; u.burnDps = 0; u.burnAcc = 0; }
+    }
+    if (u.poisonT > 0) {
+      u.poisonT -= dt; u.poisonAcc = (u.poisonAcc || 0) + dt;
+      let pg = 0;
+      while (u.poisonAcc >= 0.5 && u.alive && pg++ < 4) { u.poisonAcc -= 0.5; colDamage(null, u, Math.max(1, Math.round((u.poisonDps || 0) * 0.5)), { dot: true, color: '#84cc16' }); }
+      if (!u.alive) continue;
+      if (u.poisonT <= 0) { u.poisonT = 0; u.poisonDps = 0; u.poisonAcc = 0; }
     }
     u.bob = Math.sin((COL.clock + u.seed) * 3.1) * 1.4;
   }
@@ -34758,10 +35087,14 @@ function colStep(dt) {
   if (COL.state !== 'battle') return;
   COL.time -= dt;
   if (COL.time <= 0) { COL.time = 0; colTimeUp(); return; }
+  colUpdateFx(dt);
+  colCheckEnd();
+}
+/* 73차: 이펙트·팝업·잔상 갱신 (기존 colStep 인라인 루프를 함수로 분리) */
+function colUpdateFx(dt) {
   for (let i = COL.texts.length - 1; i >= 0; i--) { const t = COL.texts[i]; t.t += dt; if (t.t >= t.dur) COL.texts.splice(i, 1); }
   for (let i = COL.fx.length - 1; i >= 0; i--) { const f = COL.fx[i]; f.t += dt; if (f.t >= f.dur) COL.fx.splice(i, 1); }
   for (let i = COL.ghosts.length - 1; i >= 0; i--) { const g = COL.ghosts[i]; g.t += dt; if (g.t >= g.dur) COL.ghosts.splice(i, 1); }
-  colCheckEnd();
 }
 function colLoop(ts) {
   COL.rafId = 0;
@@ -34977,8 +35310,22 @@ function colDrawUnit(ctx, u, cu) {
   ctx.textAlign = 'center';
   ctx.fillStyle = isControlled ? '#fde68a' : (isAlly ? '#d1fae5' : '#fecaca');
   ctx.fillText('Lv.' + u.lv + ' ' + u.shortName, u.x, byy - 4);
-  if (u.stun > 0) { ctx.fillStyle = '#fde68a'; ctx.font = '900 11px Pretendard, sans-serif'; ctx.fillText('💫', u.x + bw / 2 + 6, byy + 4); }
-  if (u.burnT > 0) { ctx.fillStyle = '#fb923c'; ctx.font = '900 10px Pretendard, sans-serif'; ctx.fillText('🔥', u.x - bw / 2 - 6, byy + 4); }
+  /* 73차: 상태이상 아이콘 한 줄(기절·속박·둔화·화상·맹독·침묵·반사) */
+  const stI = [];
+  if (u.stun > 0) stI.push('💫');
+  if (u.rootT > 0) stI.push('⛓');
+  if (u.slowT > 0) stI.push('❄');
+  if (u.burnT > 0) stI.push('🔥');
+  if (u.poisonT > 0) stI.push('☠');
+  if (u.silenceT > 0) stI.push('🔇');
+  if (u.reflectT > 0) stI.push('🛡');
+  if (stI.length) { ctx.fillStyle = '#fde68a'; ctx.font = '900 9.5px Pretendard, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(stI.join(' '), u.x, byy - 15); }
+  if ((u.reflectT || 0) > 0) {
+    ctx.save(); ctx.globalAlpha = 0.55 + 0.25 * Math.sin(COL.clock * 9 + (u.seed || 0));
+    ctx.strokeStyle = (u.arch && u.arch.color) || '#e2e8f0'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.ellipse(u.x, u.y + u.r * 0.62, u.r * 1.28, u.r * 0.52, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]); ctx.restore();
+  }
 }
 function colDrawFx(ctx, f) {
   const k = Math.max(0, Math.min(1, f.t / f.dur));
@@ -34988,13 +35335,15 @@ function colDrawFx(ctx, f) {
     ctx.globalAlpha = (1 - k) * 0.9; ctx.strokeStyle = f.color; ctx.lineWidth = 3.2; ctx.shadowColor = f.color; ctx.shadowBlur = 10;
     ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, Math.PI * 2); ctx.stroke();
   } else if (f.type === 'nova') {
+    /* 73차: nova 색상을 스킬 색으로 파라미터화 (화염 주황 · 서리 하늘 · 대폭발 심연색 등) */
     const r = f.r * (0.25 + 0.75 * (1 - Math.pow(1 - k, 2)));
+    const nc = f.color || '#7dd3fc';
     const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
-    g.addColorStop(0, 'rgba(224,242,254,' + (0.55 * (1 - k)).toFixed(3) + ')');
-    g.addColorStop(0.55, 'rgba(125,211,252,' + (0.30 * (1 - k)).toFixed(3) + ')');
-    g.addColorStop(1, 'rgba(125,211,252,0)');
+    g.addColorStop(0, colHexRgba('#ffffff', 0.55 * (1 - k)));
+    g.addColorStop(0.55, colHexRgba(nc, 0.32 * (1 - k)));
+    g.addColorStop(1, colHexRgba(nc, 0));
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = (1 - k); ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = (1 - k); ctx.strokeStyle = nc; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, Math.PI * 2); ctx.stroke();
   } else if (f.type === 'cone') {
     const r = f.len * (0.5 + 0.5 * k);
     ctx.globalAlpha = (1 - k) * 0.85;
@@ -35116,6 +35465,7 @@ function colSyncHud(force) {
   const skB = document.getElementById('colSkillBtn');
   if (skB && cu) {
     const skIco = document.getElementById('colSkillIco'); if (skIco && skIco.textContent !== cu.arch.ico) skIco.textContent = cu.arch.ico;
+    if (skB.dataset.skill !== cu.arch.name) { skB.dataset.skill = cu.arch.name; skB.title = cu.arch.name + ' — ' + colSkillDesc(cu.arch); skB.setAttribute('aria-label', cu.arch.name + ' — ' + colSkillDesc(cu.arch)); }
     const skCd = document.getElementById('colSkillCd'), skFill = document.getElementById('colSkillCdFill');
     if (cu.skillCd > 0.05) {
       skB.classList.add('cooling'); skB.classList.remove('ready');
@@ -35272,7 +35622,8 @@ function colPickListHtml(deck) {
   let n = 0;
   for (let i = 0; i < list.length; i++) {
     const p = list[i], d = PETS[migratePetId(p.id)]; if (!d) continue; n++;
-    h += '<button class="col-pp' + (inDeck[p.uid] ? ' on' : '') + '" type="button" data-act="prcolpick" data-uid="' + p.uid + '" aria-label="' + escHtml(d.name + ' 선택') + '">' +
+    const psk = colArchetypeOf(p.id);
+    h += '<button class="col-pp' + (inDeck[p.uid] ? ' on' : '') + '" type="button" data-act="prcolpick" data-uid="' + p.uid + '" data-skill="' + escHtml(psk ? psk.name : '') + '" title="' + escHtml(psk ? (psk.name + ' — ' + colSkillDesc(psk)) : '') + '" aria-label="' + escHtml(d.name + (psk ? ' · 고유 스킬 ' + psk.name : '') + ' 선택') + '">' +
       '<img src="' + d.sprite + '" alt="" draggable="false"><b>' + escHtml(d.name) + '</b><span>★' + petStars(p) + ' Lv.' + petLvOf(p) + '</span></button>';
   }
   if (!n) h += '<div class="pfd-empty">보유 마법인형이 없습니다 — 3마리 미만이면 대여 마법인형으로 출전합니다.</div>';
@@ -35303,10 +35654,14 @@ function colForgeHtml() {
   h += '<div class="col-deck">';
   for (let i = 0; i < 3; i++) {
     const d = deck[i], dd = PETS[migratePetId(d.id)] || {};
-    h += '<button class="col-slot' + (COL.pickSlot === i ? ' on' : '') + '" type="button" id="colSlot' + i + '" data-act="prcolslot" data-i="' + i + '" aria-label="출전 칸 ' + (i + 1) + '">' +
+    const sk = colArchetypeOf(d.id);   // 73차: 1:1 고유 스킬 표시 + 툴팁
+    const skTxt = sk ? (sk.ico + ' ' + sk.name) : '';
+    const skTip = sk ? (sk.name + ' — ' + colSkillDesc(sk)) : '';
+    h += '<button class="col-slot' + (COL.pickSlot === i ? ' on' : '') + '" type="button" id="colSlot' + i + '" data-act="prcolslot" data-i="' + i + '" data-skill="' + escHtml(sk ? sk.name : '') + '" title="' + escHtml(skTip) + '" aria-label="출전 칸 ' + (i + 1) + (sk ? ' · 고유 스킬 ' + sk.name : '') + '">' +
       (d.rental ? '<span class="col-slot-rent">대여</span>' : '') +
       '<span class="col-slot-img">' + (dd.sprite ? '<img src="' + dd.sprite + '" alt="" draggable="false">' : '<span class="col-slot-none">＋</span>') + '</span>' +
       '<span class="col-slot-nm">' + escHtml(dd.name || d.id) + '</span>' +
+      '<span class="col-slot-skill" style="color:' + (sk ? sk.color : '#fde68a') + '">' + escHtml(skTxt) + '</span>' +
       '<span class="col-slot-meta"><em>★' + (d.pet ? petStars(d.pet) : 1) + '</em> Lv.' + d.lv + '</span>' +
       '</button>';
   }
@@ -35557,8 +35912,10 @@ function colGetState() {
     badge: (function () { const e = (typeof document !== 'undefined') ? document.getElementById('colModeBadge') : null; return e ? e.textContent : ''; })(),
     units: COL.units.map(function (u) {
       return { idx: u.idx, team: u.team, slot: u.slot, id: u.id, name: u.name, uid: u.uid, rental: !!u.rental, lv: u.lv, grade: u.grade, baseGrade: u.baseGrade, arch: u.arch.key,
-        x: +u.x.toFixed(1), y: +u.y.toFixed(1), hp: +u.hp.toFixed(1), maxHp: u.maxHp, atk: u.atk, def: u.def, alive: u.alive, stun: +u.stun.toFixed(2), slowT: +u.slowT.toFixed(2), burnT: +u.burnT.toFixed(2),
-        shield: u.shield, skillCd: +u.skillCd.toFixed(2), skillCdMax: u.skillCdMax, dashCd: +u.dashCd.toFixed(2), dashT: +u.dashT.toFixed(2), inv: +u.inv.toFixed(2), cd: +u.cd.toFixed(2),
+        skill: u.arch.name, skillIco: u.arch.ico, skillType: u.arch.key, skillMul: u.arch.mul, skillCdBase: u.arch.cd,
+        x: +u.x.toFixed(1), y: +u.y.toFixed(1), hp: +u.hp.toFixed(1), maxHp: u.maxHp, atk: u.atk, def: u.def, alive: u.alive, stun: +u.stun.toFixed(2), stunT: +(u.stun || 0).toFixed(2), slowT: +u.slowT.toFixed(2), burnT: +u.burnT.toFixed(2),
+        rootT: +(u.rootT || 0).toFixed(2), poisonT: +(u.poisonT || 0).toFixed(2), reflectT: +(u.reflectT || 0).toFixed(2), silenceT: +(u.silenceT || 0).toFixed(2),
+        shield: u.shield, shieldHp: u.shield, skillCd: +u.skillCd.toFixed(2), skillCdMax: u.skillCdMax, dashCd: +u.dashCd.toFixed(2), dashT: +u.dashT.toFixed(2), inv: +u.inv.toFixed(2), cd: +u.cd.toFixed(2),
         moving: !!u.moving, target: (u.target == null ? -1 : u.target) };
     }),
     aliveAlly: COL.units.filter(function (u) { return u.team === 0 && u.alive; }).length,
@@ -36094,6 +36451,11 @@ Object.assign(API, { EVO_RAIN: EVO_RAIN, drawSageRuneGround: drawSageRuneGround,
 /* PATCH 61 API: 🐾 펫 Lv/EXP·먹이기 + 🏟️ 마법인형 콜로세움 3 vs 3 */
 Object.assign(API, {
   COL: COL, COL_CFG: COL_CFG, COL_LEAGUES: COL_LEAGUES, COL_ARCH: COL_ARCH, COL_RENTALS: COL_RENTALS, COL_FEED_EXP: COL_FEED_EXP,
+  /* PATCH 73 API: 12종 스킬 엔진 · 48종 펫 고유 스킬 */
+  COL_SKILL_TYPES: COL_SKILL_TYPES, COL_PET_SKILLS: COL_PET_SKILLS, COL_PET_SKILL_ROWS: COL_PET_SKILL_ROWS, COL_GRADE_TUNE: COL_GRADE_TUNE,
+  COL_TYPE_RANGE: COL_TYPE_RANGE, COL_TYPE_SKILLRANGE: COL_TYPE_SKILLRANGE, COL_ROLE_BAL: COL_ROLE_BAL,
+  colSkillDesc: colSkillDesc, colCastSkill: colCastSkill, colAlliesOf: colAlliesOf, colFoesInRange: colFoesInRange, colHexRgba: colHexRgba,
+  colUnitSpeed: colUnitSpeed, colAtkIntervalOf: colAtkIntervalOf, colStep: colStep, colUpdateAi: colUpdateAi,
   colIsTest: colIsTest, colForgeHtml: colForgeHtml, colStartBattle: colStartBattle, colExitToLobby: colExitToLobby, colStop: colStop,
   /* PATCH 64 API: 자동↔수동 하이브리드 · ⚔️ 친구 방어 덱 비동기 PvP (colosseumDecks) */
   COL_FR: COL_FR, colFriendPower: colFriendPower, colFriendPayload: colFriendPayload, colFriendParse: colFriendParse, colFriendHtml: colFriendHtml,
