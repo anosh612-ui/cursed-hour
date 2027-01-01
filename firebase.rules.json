@@ -3,6 +3,21 @@
     ".read": false,
     ".write": false,
 
+    "colosseumDecks": {
+      ".read": true,
+      "$uid": {
+        ".write": true,
+        ".validate": "newData.hasChildren(['uid','nick','tag','power','pets','updatedAt'])",
+        "uid": { ".validate": "newData.isString() && newData.val() === $uid && newData.val().length <= 24" },
+        "nick": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 10" },
+        "tag": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}$/)" },
+        "power": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000" },
+        "pets": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 600" },
+        "updatedAt": { ".validate": "newData.isNumber() && newData.val() > 0" },
+        "$other": { ".validate": false }
+      }
+    },
+
     "rankings": {
       ".read": true,
       "$uid": {

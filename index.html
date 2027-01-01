@@ -408,6 +408,38 @@ button{font-family:inherit;color:inherit}
 .col-start{width:100%;min-height:46px;border-radius:12px;border:1.5px solid #c79a3e;background:linear-gradient(180deg,#f0d08a,#a8823f);color:#1b1206;font-family:var(--font-display);font-weight:900;font-size:15px;letter-spacing:.02em;cursor:pointer}
 .col-start:active{transform:scale(.98)}
 
+/* ── 64차: 자동↔수동 하이브리드 AUTO/MANUAL 미니 배지 · ⚔️ 친구 덱 도전 (비동기 3v3) ── */
+.col-wrap[data-mode="test"]{flex:1 0 auto}
+.col-modebadge{flex:0 0 auto;padding:0 6px;height:17px;border-radius:6px;border:1px solid rgba(110,231,183,.6);background:rgba(6,30,22,.9);font:900 8.5px/15px var(--font-num),var(--font-body);letter-spacing:.04em;color:#86efac;white-space:nowrap}
+.col-modebadge.manual{border-color:rgba(251,191,36,.85);background:rgba(48,30,6,.92);color:#fde68a;box-shadow:0 0 8px rgba(251,191,36,.3)}
+.col-fr{display:flex;flex-direction:column;gap:5px;padding:7px 8px 8px;border-radius:12px;border:1px solid rgba(168,85,247,.42);background:linear-gradient(180deg,rgba(24,17,40,.94),rgba(8,6,14,.97));min-width:0}
+.col-fr-head{display:flex;align-items:center;gap:5px;min-width:0;font-size:11px;font-weight:900;color:#e9d5ff;letter-spacing:.02em}
+.col-fr-head em{font-style:normal;font-size:8.5px;font-weight:800;padding:1px 5px;border-radius:999px;border:1px solid rgba(192,132,252,.45);background:rgba(46,20,74,.8);color:#d8b4fe;white-space:nowrap}
+.col-fr-me{margin-left:auto;min-width:0;font:800 9px/1.3 var(--font-num),var(--font-body);color:#b9a6e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.col-fr-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;min-width:0}
+.col-fr-btn{min-height:32px;padding:0 4px;border-radius:9px;border:1px solid rgba(222,184,102,.5);background:linear-gradient(180deg,rgba(54,38,14,.95),rgba(20,14,6,.96));color:#ffe2a0;font:800 10.5px/1.1 var(--font-body);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.col-fr-btn:active{transform:scale(.97)}
+.col-fr-btn:disabled{opacity:.5;cursor:default}
+.col-fr-msg{font-size:9.5px;line-height:1.35;font-weight:700;color:#b9ad93;word-break:keep-all;min-width:0}
+.col-fr-msg.err{color:#fca5a5}
+.col-fr-msg.ok{color:#86efac}
+.col-fr-list{display:flex;flex-direction:column;gap:4px;max-height:190px;overflow-y:auto;overscroll-behavior:contain;padding-right:1px;min-width:0}
+.col-fr-card{display:flex;align-items:center;gap:5px;min-width:0;padding:4px 6px;border-radius:9px;border:1px solid rgba(120,110,150,.45);background:rgba(14,10,26,.9)}
+.col-fr-card.me{border-color:rgba(251,191,36,.55);background:rgba(40,28,10,.6)}
+.col-fr-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.col-fr-nm{display:flex;align-items:center;gap:4px;min-width:0;font:800 10px/1.2 var(--font-body);color:#e9eddc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.col-fr-nm b{font-weight:900;overflow:hidden;text-overflow:ellipsis}
+.col-fr-pw{flex:0 0 auto;font:900 9px/1.2 var(--font-num),var(--font-body);color:#ffe2a0}
+.col-fr-tag{flex:0 0 auto;padding:0 4px;border-radius:5px;border:1px solid rgba(251,191,36,.6);background:rgba(60,42,12,.9);font:900 7.5px/13px var(--font-body);color:#fde68a;white-space:nowrap}
+.col-fr-pets{display:flex;flex-wrap:wrap;align-items:center;gap:1px 6px;min-width:0;font:700 8.5px/1.25 var(--font-num),var(--font-body);color:#cbbf9e}
+.col-fr-pets span{display:inline-flex;align-items:center;gap:2px;min-width:0;max-width:100%;white-space:nowrap}
+.col-fr-pets img{width:18px;height:18px;object-fit:contain;flex:0 0 auto}
+.col-fr-pets b{font-weight:900;color:#ffe2a0}
+.col-fr-go{flex:0 0 auto;min-height:32px;padding:0 9px;border-radius:9px;border:1.5px solid #c79a3e;background:linear-gradient(180deg,#f0d08a,#a8823f);color:#1b1206;font:900 10.5px/1 var(--font-display);cursor:pointer;white-space:nowrap}
+.col-fr-go:active{transform:scale(.96)}
+.col-fr-go[disabled]{opacity:.45;cursor:default}
+@media (max-width:370px){.col-fr-btn{font-size:9.5px;letter-spacing:-.03em}.col-fr-go{padding:0 7px;font-size:10px}}
+
 /* ── 콜로세움 전투 풀스크린 (3 vs 3) ── */
 #colScreen{position:absolute;inset:0;z-index:34;display:flex;flex-direction:column;gap:4px;overflow:hidden;
   padding:calc(var(--safe-t) + 4px) calc(var(--safe-r) + 6px) calc(var(--safe-b) + 4px) calc(var(--safe-l) + 6px);
@@ -2674,6 +2706,7 @@ button{font-family:inherit;color:inherit}
       </div>
       <div class="col-hud-r2">
         <span class="col-stage" id="colStageName">1단계 · 견습생의 투기장</span>
+        <span class="col-modebadge auto" id="colModeBadge" aria-live="off">AUTO</span>
         <button class="col-ibtn" id="colMuteBtn" type="button" aria-label="음소거" aria-pressed="false">🔊</button>
         <button class="col-ibtn" id="colExitBtn" type="button" aria-label="나가기">✕</button>
       </div>
@@ -33454,6 +33487,9 @@ const COL_CFG = {
   petExpMob: 2, petExpMid: 30, petExpBoss: 120, infernoPetExpMul: 1.5,
   bgmSrc: 'assets/colosseum_bgm.mp3', bgmVol: 0.42,
   maxStep: 1 / 60,
+  /* 64차: 자동↔수동 하이브리드 · ⚔️ 친구 방어 덱 비동기 PvP */
+  manualHold: 0.25,                                      // 입력을 떼고 0.25초 뒤 자동교전 복귀
+  friendReward: { exp: 600, gold: 2000 },                // 친구 덱 도전 승리 보상 (패배/무승부 위로 20%)
 };
 const COL_RENTALS = ['cockatrice', 'fallen', 'murloc'];   // 보유 3마리 미만 ?test=1 대여 마법인형
 const COL_LEAGUES = [
@@ -33531,6 +33567,9 @@ const COL = {
   rngSeed: 1, result: null, rewardLog: null, endReason: '', switchPulse: -9,
   sfxCounts: {}, imgCache: {}, imgOk: {},
   lastFinish: null,
+  /* 64차: 자동↔수동 · 친구 방어 덱 PvP */
+  manualUntil: 0, matchKind: 'league', friend: null, friendStats: { wins: 0, losses: 0, draws: 0 },
+  friendDecks: [], friendLoaded: false, friendLoading: false, friendErr: false, friendStatus: '', friendFetchedAt: 0,
 };
 function colRng() { COL.rngSeed = (Math.imul(COL.rngSeed, 1664525) + 1013904223) >>> 0; return COL.rngSeed / 4294967296; }
 function colRngInt(n) { return Math.floor(colRng() * Math.max(1, n | 0)); }
@@ -33765,23 +33804,26 @@ function colEnemySpecs(lg) {
 }
 
 /* ─────────── ⑨ 전투 시작 / 종료 ─────────── */
-function colStartBattle(stageIdx) {
+function colStartBattle(stageIdx, friend) {
   if (!colIsTest() || !save) return false;
   const c = colEnsureState();
+  const fi = (friend && typeof friend === 'object' && Array.isArray(friend.pets) && friend.pets.length === 3) ? friend : null;   // 64차: 친구 방어 덱 도전
   const si = (stageIdx == null) ? COL.stageIdx : (stageIdx | 0);
   if (!colStageUnlocked(si)) COL.stageIdx = 0; else COL.stageIdx = clamp(si, 0, COL_LEAGUES.length - 1);
   const lg = COL_LEAGUES[COL.stageIdx];
+  COL.matchKind = fi ? 'friend' : 'league';
+  COL.friend = fi ? { uid: fi.uid || '', nick: fi.nick || '친구', tag: fi.tag || '0000', power: fi.power || 0, pets: fi.pets.map(function (p) { return { id: p.id, grade: p.grade | 0, lv: p.lv | 0 }; }) } : null;
   COL.battleCount = (COL.battleCount || 0) + 1;
   COL.rngSeed = (((Date.now() & 0x7fffffff) ^ Math.imul(COL.battleCount, 0x9e3779b1)) >>> 0) || 12345;
-  // 아군 3 (덱) + 적 3
+  // 아군 3 (덱) + 적 3 (64차: 친구 방어 덱이 있으면 서버 3마리 {id,grade,lv} 그대로 스폰)
   const deck = colDeckInfo();
   const units = [];
   for (let i = 0; i < 3; i++) units.push(colMakeUnit(i, 0, deck[i]));
-  const foes = colEnemySpecs(lg);
+  const foes = fi ? fi.pets.map(function (p) { return { id: p.id, grade: clamp(p.grade | 0, 0, 4), lv: clamp(p.lv | 0, 1, 50) }; }) : colEnemySpecs(lg);
   for (let i = 0; i < 3; i++) units.push(colMakeUnit(i, 1, foes[i]));
   COL.units = units;
   colCommitDeck();
-  COL.active = 0; COL.rally = 'free'; COL.focusTarget = -1;
+  COL.active = 0; COL.rally = 'free'; COL.focusTarget = -1; COL.manualUntil = 0;   // 64차: 전투 시작은 항상 자동교전(AUTO)부터
   COL.time = COL_CFG.timeMax; COL.timeMax = COL_CFG.timeMax;
   COL.hitstop = 0; COL.shake = 0; COL.flash = 0; COL.acc = 0;
   COL.texts = []; COL.fx = []; COL.ghosts = [];
@@ -33793,7 +33835,8 @@ function colStartBattle(stageIdx) {
   colMeasure();
   colUpdatePositions(true);
   const mb = document.getElementById('colMuteBtn'); if (mb) mb.textContent = COL.mute ? '🔇' : '🔊';
-  const sn = document.getElementById('colStageName'); if (sn) sn.textContent = lg.n + '단계 · ' + lg.name + ' (적 Lv.' + lg.lvMin + '~' + lg.lvMax + ')';
+  const sn = document.getElementById('colStageName');
+  if (sn) sn.textContent = fi ? ('⚔️ ' + fi.nick + '#' + fi.tag + ' 도전 — 방어 덱 3v3') : (lg.n + '단계 · ' + lg.name + ' (적 Lv.' + lg.lvMin + '~' + lg.lvMax + ')');
   // 카드 초상화 src
   for (let i = 0; i < 3; i++) {
     const card = document.getElementById('colCard' + i); if (!card) continue;
@@ -33856,17 +33899,23 @@ function colFinish(result) {
   COL.state = 'end'; COL.result = result;
   const lg = COL_LEAGUES[COL.stageIdx];
   const c = colEnsureState();
-  const rw = lg.reward;
+  /* 64차: 친구 덱 도전 — 승리 EXP +600 · 골드 +2,000 (패배/무승부 위로 20%) · 5리그 cleared/best·전적 무변 */
+  const isFriend = COL.matchKind === 'friend' && !!COL.friend;
+  const rw = isFriend ? { exp: COL_CFG.friendReward.exp, gold: COL_CFG.friendReward.gold, dust: 0 } : lg.reward;
   let gainExp = 0, goldGain = 0, dustGain = 0;
   if (result === 'win') {
     gainExp = rw.exp; goldGain = rw.gold; dustGain = rw.dust;
-    c.wins = (c.wins || 0) + 1;
-    c.cleared[COL.stageIdx] = true;
-    let best = 0; for (let i = 0; i < 5; i++) if (c.cleared[i]) best = Math.min(5, i + 1);
-    c.best = best;
+    if (isFriend) { COL.friendStats.wins = (COL.friendStats.wins || 0) + 1; }
+    else {
+      c.wins = (c.wins || 0) + 1;
+      c.cleared[COL.stageIdx] = true;
+      let best = 0; for (let i = 0; i < 5; i++) if (c.cleared[i]) best = Math.min(5, i + 1);
+      c.best = best;
+    }
   } else {
     gainExp = Math.max(1, Math.round(rw.exp * 0.2));
-    if (result === 'draw') c.draws = (c.draws || 0) + 1; else c.losses = (c.losses || 0) + 1;
+    if (isFriend) { if (result === 'draw') COL.friendStats.draws = (COL.friendStats.draws || 0) + 1; else COL.friendStats.losses = (COL.friendStats.losses || 0) + 1; }
+    else if (result === 'draw') c.draws = (c.draws || 0) + 1; else c.losses = (c.losses || 0) + 1;
   }
   if (save) { if (goldGain) save.gold += goldGain; if (dustGain) save.dust += dustGain; }
   const lines = [];
@@ -33878,7 +33927,7 @@ function colFinish(result) {
     const r = petAddExp(p, gainExp);
     lines.push({ type: 'pet', uid: p.uid, name: u.name, star: petStars(p), fromLv: before, toLv: r.lv, exp: gainExp, lvUps: r.levels });
   }
-  COL.rewardLog = { result: result, stageIdx: COL.stageIdx, gainExp: gainExp, gold: goldGain, dust: dustGain, lines: lines, unlockedNext: result === 'win' && COL.stageIdx < COL_LEAGUES.length - 1 };
+  COL.rewardLog = { result: result, stageIdx: COL.stageIdx, gainExp: gainExp, gold: goldGain, dust: dustGain, lines: lines, unlockedNext: !isFriend && result === 'win' && COL.stageIdx < COL_LEAGUES.length - 1, friend: isFriend ? { uid: COL.friend.uid, nick: COL.friend.nick, tag: COL.friend.tag, power: COL.friend.power } : null };
   COL.lastFinish = COL.rewardLog;
   try { persistSave(); } catch (e) {}
   colBgmStop();
@@ -33897,12 +33946,12 @@ function colShowEndOverlay() {
   const sub = document.getElementById('colEndSub');
   if (sub) {
     const how = res === 'win' ? '적 3마리 전멸' : (res === 'draw' ? '제한시간 종료 · 막상막하' : (COL.endReason === 'time' ? '제한시간 종료' : (COL.endReason === 'wipe' ? '아군 전멸' : '패배')));
-    sub.textContent = lg.n + '단계 · ' + lg.name + ' — ' + how;
+    sub.textContent = rl.friend ? ('⚔️ ' + rl.friend.nick + '#' + rl.friend.tag + ' 친구 덱 도전 — ' + how) : (lg.n + '단계 · ' + lg.name + ' — ' + how);
   }
   let h = '';
   if (res === 'win') {
     h += '<div class="col-rw"><span>💰 골드</span><b>+' + fmtNum(rl.gold || 0) + ' G</b></div>';
-    h += '<div class="col-rw"><span>✨ 마력 가루</span><b>+' + fmtNum(rl.dust || 0) + '</b></div>';
+    if ((rl.dust || 0) > 0) h += '<div class="col-rw"><span>✨ 마력 가루</span><b>+' + fmtNum(rl.dust || 0) + '</b></div>';
   } else {
     h += '<div class="col-rw"><span>🕯️ 위로 보상</span><b>참전 3마리 각 +' + fmtNum(rl.gainExp || 0) + ' EXP</b></div>';
   }
@@ -33916,7 +33965,7 @@ function colShowEndOverlay() {
   if (rl.unlockedNext) h += '<div class="col-rw"><span>🔓 다음 리그 해금</span><b>' + (COL.stageIdx + 2) + '단계 ' + escHtml(COL_LEAGUES[COL.stageIdx + 1].tag) + '</b></div>';
   const rEl = document.getElementById('colEndRewards'); if (rEl) rEl.innerHTML = h;
   const nextBtn = document.getElementById('colNextBtn');
-  if (nextBtn) { if (res === 'win' && COL.stageIdx < COL_LEAGUES.length - 1) nextBtn.classList.remove('hidden'); else nextBtn.classList.add('hidden'); }
+  if (nextBtn) { if (!rl.friend && res === 'win' && COL.stageIdx < COL_LEAGUES.length - 1) nextBtn.classList.remove('hidden'); else nextBtn.classList.add('hidden'); }
   ov.classList.remove('hidden');
 }
 function colEndOverlayHide() {
@@ -34244,7 +34293,15 @@ function colStep(dt) {
   }
   if (COL.state !== 'battle') return;
   const cu = U[COL.active];
-  if (cu && cu.alive) colUpdateControlled(cu, dt);
+  if (cu && cu.alive) {
+    /* 64차: 자동↔수동 하이브리드 — 조이스틱/방향키 입력이 있으면 0.25초 수동 유지, 없으면 자동교전(colUpdateAi) */
+    let holding = false;
+    if (COL.joy.on && COL.joy.mag > 0.001) holding = true;
+    else { const kd = COL.keys || {}; if (kd.left || kd.right || kd.up || kd.down) holding = true; }
+    if (holding) COL.manualUntil = COL.clock + COL_CFG.manualHold;
+    if (COL.clock < COL.manualUntil) colUpdateControlled(cu, dt);
+    else colUpdateAi(cu, dt);
+  }
   for (let i = 0; i < U.length; i++) {
     const u = U[i]; if (!u.alive || u === cu) continue;
     colUpdateAi(u, dt);
@@ -34555,6 +34612,13 @@ function colRender() {
 function colSyncHud(force) {
   if (typeof document === 'undefined') return;
   const U = COL.units;
+  /* 64차: AUTO ↔ MANUAL 미니 배지 (입력 없으면 AUTO · 입력 순간 MANUAL) */
+  const modeB = document.getElementById('colModeBadge');
+  if (modeB) {
+    const isManual = COL.clock < COL.manualUntil;
+    const mTxt = isManual ? 'MANUAL' : 'AUTO';
+    if (modeB.textContent !== mTxt) { modeB.textContent = mTxt; modeB.classList.toggle('manual', isManual); modeB.classList.toggle('auto', !isManual); }
+  }
   const timer = document.getElementById('colTimer');
   if (timer) {
     const s = Math.max(0, Math.ceil(COL.time));
@@ -34648,6 +34712,7 @@ function colJoyApply(joy, ev) {
     COL.joy.dx = nx * k; COL.joy.dy = ny * k; COL.joy.mag = k;
   }
   COL.joy.rawX = dx; COL.joy.rawY = dy; COL.joy.ang = Math.atan2(dy, dx);
+  if (COL.joy.mag > 0.001) COL.manualUntil = COL.clock + COL_CFG.manualHold;   // 64차: 조이스틱 입력 즉시 수동 전환
   const knob = document.getElementById('colJoyKnob');
   if (knob) knob.style.transform = 'translate(' + (COL.joy.dx * maxR).toFixed(1) + 'px,' + (COL.joy.dy * maxR).toFixed(1) + 'px)';
 }
@@ -34656,10 +34721,10 @@ function colOnKeyDown(ev) {
   const cs = document.getElementById('colScreen'); if (!cs || cs.classList.contains('hidden')) return;
   const k = String((ev && ev.key) || '').toLowerCase();
   const K = COL.keys;
-  if (k === 'w' || k === 'arrowup') { K.up = true; if (ev.preventDefault) ev.preventDefault(); return; }
-  if (k === 's' || k === 'arrowdown') { K.down = true; if (ev.preventDefault) ev.preventDefault(); return; }
-  if (k === 'a' || k === 'arrowleft') { K.left = true; if (ev.preventDefault) ev.preventDefault(); return; }
-  if (k === 'd' || k === 'arrowright') { K.right = true; if (ev.preventDefault) ev.preventDefault(); return; }
+  if (k === 'w' || k === 'arrowup') { K.up = true; COL.manualUntil = COL.clock + COL_CFG.manualHold; if (ev.preventDefault) ev.preventDefault(); return; }
+  if (k === 's' || k === 'arrowdown') { K.down = true; COL.manualUntil = COL.clock + COL_CFG.manualHold; if (ev.preventDefault) ev.preventDefault(); return; }
+  if (k === 'a' || k === 'arrowleft') { K.left = true; COL.manualUntil = COL.clock + COL_CFG.manualHold; if (ev.preventDefault) ev.preventDefault(); return; }
+  if (k === 'd' || k === 'arrowright') { K.right = true; COL.manualUntil = COL.clock + COL_CFG.manualHold; if (ev.preventDefault) ev.preventDefault(); return; }
   if (k === '1' || k === '2' || k === '3') { colSwitchActive(parseInt(k, 10) - 1); if (ev.preventDefault) ev.preventDefault(); return; }
   if (k === ' ' || k === 'spacebar') { colPlayerSkill(); if (ev.preventDefault) ev.preventDefault(); return; }
   if (k === 'shift') { if (!ev.repeat) colDash(); if (ev.preventDefault) ev.preventDefault(); return; }
@@ -34721,8 +34786,8 @@ function colInitUI() {
   bind('colSkillBtn', function () { colPlayerSkill(); });
   bind('colDashBtn', function () { colDash(); });
   bind('colRallyBtn', function () { colToggleRally(); });
-  bind('colRetryBtn', function () { if (COL.state !== 'end') return; COL.state = 'idle'; colStartBattle(COL.stageIdx); });
-  bind('colNextBtn', function () { if (COL.state !== 'end') return; const nx = COL.stageIdx + 1; if (nx >= COL_LEAGUES.length || !colStageUnlocked(nx)) return; COL.state = 'idle'; COL.stageIdx = nx; colStartBattle(nx); });
+  bind('colRetryBtn', function () { if (COL.state !== 'end') return; COL.state = 'idle'; const fr = (COL.matchKind === 'friend') ? COL.friend : null; colStartBattle(COL.stageIdx, fr); });
+  bind('colNextBtn', function () { if (COL.state !== 'end' || COL.matchKind === 'friend') return; const nx = COL.stageIdx + 1; if (nx >= COL_LEAGUES.length || !colStageUnlocked(nx)) return; COL.state = 'idle'; COL.stageIdx = nx; colStartBattle(nx); });
   bind('colLeaveBtn', function () { colExitToLobby(); });
   for (let i = 0; i < 3; i++) (function (slot) { bind('colCard' + slot, function () { colSwitchActive(slot); }); })(i);
   const cs = document.getElementById('colScreen');
@@ -34791,7 +34856,188 @@ function colForgeHtml() {
   if (COL.pickSlot >= 0) h += colPickListHtml(deck);
   h += '<div class="col-note">조종 중인 마법인형이 쓰러지면 생존한 다음 마법인형으로 자동 인계됩니다. 포트레이트·아레나의 내 펫을 탭하거나 키보드 1·2·3으로 즉시 전환하세요. (WASD 이동 · Space 스킬 · Shift 대시 · R RALLY)</div>';
   h += '<button class="col-start" id="colStartBtn" type="button" data-act="prcolstart">⚔️ 콜로세움 입장 — ' + (si + 1) + '단계 ' + escHtml(lg.tag) + '</button>';
+  h += colFriendHtml();   // 64차: ⚔️ 친구 덱 도전 (비동기 3v3 · Firebase colosseumDecks)
   h += '</div></div>';
+  return h;
+}
+/* ─────────── ⑬-1 (64차) ⚔️ 친구 방어 덱 비동기 PvP (Firebase RTDB colosseumDecks) ───────────
+   · 스키마(firebase.rules.json): colosseumDecks/$uid = { uid, nick, tag, power, pets(JSON 3마리 문자열), updatedAt } 6필드 고정 · $other:false
+   · 업로드 PUT /colosseumDecks/{uid}.json · 목록 GET /colosseumDecks.json — 실패해도 로컬 저장·전투에는 영향 0 (graceful fallback) */
+const COL_FR = { PATH: 'colosseumDecks' };
+function colFriendPower(deck) {
+  let sum = 0;
+  for (let i = 0; i < deck.length && i < 3; i++) {
+    const d = deck[i]; if (!d) continue;
+    const st = colPetStats(d.id, d.grade | 0, d.lv | 0);
+    sum += st.maxHp + st.atk * 10 + st.def * 10;   // 총 전투력 = 3마리 (HP + ATK×10 + DEF×10) 합
+  }
+  return clamp(Math.round(sum), 0, 100000000);
+}
+function colFriendPayload() {
+  if (!save) return { ok: false, error: '저장 데이터 없음', msg: '저장 데이터가 없습니다' };
+  const o = onlineEnsureProfile(save);
+  if (!o || !o.nick || !o.uid || !o.tag || String(o.nick).length < ONLINE.NICK_MIN || String(o.nick).length > ONLINE.NICK_MAX) {
+    return { ok: false, error: '닉네임 미설정', msg: '닉네임 미설정 — 🌐 서버에서 닉네임을 먼저 정해 주세요' };
+  }
+  const deck = colDeckInfo();
+  const pets = [];
+  for (let i = 0; i < 3; i++) {
+    const d = deck[i]; if (!d) return { ok: false, error: '덱 없음', msg: '출전 덱 3마리를 먼저 채워 주세요' };
+    pets.push({ id: migratePetId(d.id), grade: clamp(d.grade | 0, 0, 4), lv: clamp(d.lv | 0, 1, 50) });
+  }
+  const petsJson = JSON.stringify(pets);
+  if (petsJson.length < 2 || petsJson.length > 600) return { ok: false, error: '덱 데이터 오류', msg: '덱 데이터를 직렬화할 수 없습니다' };
+  return { ok: true, payload: { uid: String(o.uid).slice(0, 24), nick: String(o.nick).slice(0, 10), tag: String(o.tag), power: colFriendPower(deck), pets: petsJson, updatedAt: Date.now() } };
+}
+function colFriendParse(key, raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  if (typeof raw.uid !== 'string' || raw.uid !== key || raw.uid.length > 24) return null;
+  if (typeof raw.nick !== 'string' || raw.nick.length < 2 || raw.nick.length > 10) return null;
+  if (typeof raw.tag !== 'string' || !/^[0-9]{4}$/.test(raw.tag)) return null;
+  if (!isFiniteNum(raw.power) || raw.power < 0 || raw.power > 100000000) return null;
+  if (typeof raw.pets !== 'string' || raw.pets.length < 2 || raw.pets.length > 600) return null;
+  let arr = null; try { arr = JSON.parse(raw.pets); } catch (e) { arr = null; }
+  if (!Array.isArray(arr) || arr.length !== 3) return null;
+  const pets = [];
+  for (let i = 0; i < 3; i++) {
+    const p = arr[i]; if (!p || typeof p !== 'object') return null;
+    const id = migratePetId(typeof p.id === 'string' ? p.id : '');
+    if (!PETS[id]) return null;
+    const grade = clamp(Math.floor(isFiniteNum(p.grade) ? p.grade : 0), 0, 4);
+    const lv = clamp(Math.floor(isFiniteNum(p.lv) ? p.lv : 1), 1, 50);
+    pets.push({ id: id, grade: grade, lv: lv });
+  }
+  return { uid: raw.uid, nick: raw.nick, tag: raw.tag, power: Math.floor(raw.power), pets: pets, updatedAt: isFiniteNum(raw.updatedAt) ? raw.updatedAt : 0 };
+}
+function colFriendSortList(list) {
+  list.sort(function (a, b) { return (b.power - a.power) || (b.updatedAt - a.updatedAt); });
+  return list;
+}
+function colFriendMyUid() { return (save && save.online && save.online.uid) ? String(save.online.uid) : ''; }
+function colFriendUpsertLocal(p) {
+  if (!COL.friendLoaded) return;
+  const list = COL.friendDecks || (COL.friendDecks = []);
+  const ent = colFriendParse(p.uid, p); if (!ent) return;
+  let hit = -1;
+  for (let i = 0; i < list.length; i++) if (list[i].uid === ent.uid) { hit = i; break; }
+  if (hit >= 0) list[hit] = ent; else list.push(ent);
+  colFriendSortList(list);
+}
+function colFriendRerender() {
+  if (marketOpen && prSubMode === 'col' && COL.state === 'idle' && typeof renderMarket === 'function') renderMarket();
+}
+function colFriendFailText(res, what) {
+  const st = res ? (res.status | 0) : 0;
+  if (st === 401 || st === 403) return '⚠️ 서버 규칙 미게시(' + st + ') — ' + what + ' 요청이 거부됐습니다. 로컬 저장·전투는 정상입니다';
+  if (res && res.offline) return '⚠️ 서버에 연결할 수 없습니다 — 오프라인 (' + what + ' 실패 · 로컬 저장·전투는 정상)';
+  return '⚠️ ' + what + ' 실패 (' + ((res && (res.error || ('HTTP ' + st))) || '응답 없음') + ') — 로컬 저장·전투는 정상';
+}
+function colFriendUpload() {
+  if (COL.friendLoading) return Promise.resolve({ ok: false, error: 'busy' });
+  const built = colFriendPayload();
+  if (!built.ok) {
+    COL.friendErr = true; COL.friendStatus = '⚠️ ' + built.msg;
+    try { showToast('⚔️ ' + built.msg, 2.2); } catch (e) {}
+    colFriendRerender();
+    return Promise.resolve({ ok: false, error: built.error });
+  }
+  const p = built.payload;
+  COL.friendLoading = true; COL.friendErr = false; COL.friendStatus = '📤 내 방어 덱 업로드 중…';
+  colFriendRerender();
+  const done = function (res) {
+    COL.friendLoading = false;
+    if (res && res.ok) {
+      COL.friendErr = false; COL.friendUploadedAt = Date.now();
+      COL.friendStatus = '✅ 내 방어 덱 등록 완료 — ' + p.nick + '#' + p.tag + ' · 전투력 ' + fmtNum(p.power);
+      colFriendUpsertLocal(p);
+      try { showToast('📤 방어 덱 등록 완료 — ' + p.nick + '#' + p.tag, 1.8); } catch (e) {}
+    } else {
+      COL.friendErr = true;
+      COL.friendStatus = colFriendFailText(res, '방어 덱 업로드');
+      try { showToast('⚠️ 방어 덱 업로드 실패 — ' + ((res && res.status) ? ('HTTP ' + res.status) : '오프라인'), 2.2); } catch (e2) {}
+    }
+    colFriendRerender();
+    return res;
+  };
+  try {
+    return onlinePut(COL_FR.PATH + '/' + p.uid, p).then(done, function (e) { return done({ ok: false, status: 0, offline: true, error: String((e && e.message) || e) }); });
+  } catch (e) {
+    return Promise.resolve(done({ ok: false, status: 0, offline: true, error: String((e && e.message) || e) }));
+  }
+}
+function colFriendRefresh() {
+  if (COL.friendLoading) return Promise.resolve({ ok: false, error: 'busy' });
+  COL.friendLoading = true; COL.friendErr = false; COL.friendStatus = '🔄 친구 덱 목록 불러오는 중…';
+  colFriendRerender();
+  const done = function (res) {
+    COL.friendLoading = false;
+    if (res && res.ok) {
+      const data = (res.data && typeof res.data === 'object' && !Array.isArray(res.data)) ? res.data : {};
+      const list = [];
+      const keys = Object.keys(data);
+      for (let i = 0; i < keys.length; i++) { const ent = colFriendParse(keys[i], data[keys[i]]); if (ent) list.push(ent); }
+      colFriendSortList(list);
+      COL.friendDecks = list; COL.friendLoaded = true; COL.friendFetchedAt = Date.now(); COL.friendErr = false;
+      const myUid = colFriendMyUid();
+      let others = 0, mine = 0;
+      for (let i = 0; i < list.length; i++) { if (myUid && list[i].uid === myUid) mine++; else others++; }
+      COL.friendStatus = list.length ? ('친구 덱 ' + others + '개' + (mine ? ' · 내 덱 ' + mine + '개' : '') + ' — [⚔️ 도전]을 눌러 3vs3 대결') : '아직 등록된 방어 덱이 없습니다 — 첫 방어 덱을 등록해 보세요';
+    } else {
+      COL.friendErr = true;
+      COL.friendStatus = colFriendFailText(res, '목록 조회');
+      try { showToast('⚠️ 친구 덱 목록 실패 — ' + ((res && res.status) ? ('HTTP ' + res.status) : '오프라인'), 2.2); } catch (e) {}
+    }
+    colFriendRerender();
+    return res;
+  };
+  try {
+    return onlineGet(COL_FR.PATH).then(done, function (e) { return done({ ok: false, status: 0, offline: true, error: String((e && e.message) || e) }); });
+  } catch (e) {
+    return Promise.resolve(done({ ok: false, status: 0, offline: true, error: String((e && e.message) || e) }));
+  }
+}
+function colFriendChallenge(uid) {
+  if (COL.state !== 'idle') return false;
+  const list = COL.friendDecks || [];
+  let ent = null;
+  for (let i = 0; i < list.length; i++) if (list[i].uid === uid) { ent = list[i]; break; }
+  if (!ent) return false;
+  if (uid === colFriendMyUid()) { try { showToast('내 방어 덱에는 도전할 수 없습니다', 1.5); } catch (e) {} return false; }
+  return colStartBattle(COL.stageIdx, { uid: ent.uid, nick: ent.nick, tag: ent.tag, power: ent.power, pets: ent.pets });
+}
+function colFriendHtml() {
+  const o = (save && save.online) || {};
+  const myUid = o.uid ? String(o.uid) : '';
+  const meTxt = o.nick ? (o.nick + (o.tag ? '#' + o.tag : '')) : '닉네임 미설정';
+  const list = COL.friendDecks || [];
+  let h = '<div class="col-fr" id="colFriends" data-loaded="' + (COL.friendLoaded ? '1' : '0') + '">';
+  h += '<div class="col-fr-head"><span>⚔️ 친구 덱 도전</span><em>비동기 3v3</em><span class="col-fr-me" id="colFrMe">' + escHtml(meTxt) + '</span></div>';
+  h += '<div class="col-fr-btns">' +
+    '<button class="col-fr-btn" id="colFrPutBtn" type="button" data-act="prcolfrput"' + (COL.friendLoading ? ' disabled' : '') + '>📤 내 방어 덱 등록/갱신</button>' +
+    '<button class="col-fr-btn" id="colFrGetBtn" type="button" data-act="prcolfrget"' + (COL.friendLoading ? ' disabled' : '') + '>🔄 목록 새로고침</button>' +
+    '</div>';
+  h += '<div class="col-fr-msg' + (COL.friendErr ? ' err' : (COL.friendStatus && COL.friendStatus.indexOf('✅') === 0 ? ' ok' : '')) + '" id="colFrMsg">' +
+    escHtml(COL.friendStatus || '승리 EXP +600 · 골드 +2,000 · 패배·무승부 위로 EXP +120 · 5리그 진행도 무관') + '</div>';
+  if (list.length) {
+    h += '<div class="col-fr-list" id="colFrList">';
+    for (let i = 0; i < list.length; i++) {
+      const e = list[i]; const isMe = !!myUid && e.uid === myUid;
+      h += '<div class="col-fr-card' + (isMe ? ' me' : '') + '" data-uid="' + escHtml(e.uid) + '"><div class="col-fr-info">';
+      h += '<div class="col-fr-nm"><b>' + escHtml(e.nick) + '#' + escHtml(e.tag) + '</b>' + (isMe ? '<span class="col-fr-tag">내 덱</span>' : '') +
+        '<span class="col-fr-pw">⚔️ ' + fmtNum(e.power) + '</span></div>';
+      h += '<div class="col-fr-pets">';
+      for (let k = 0; k < 3; k++) {
+        const pk = e.pets[k], pd = PETS[migratePetId(pk.id)] || { name: pk.id, sprite: '' };
+        h += '<span><img src="' + (pd.sprite || '') + '" alt="" draggable="false">' + escHtml(pd.name) + ' <b>★' + (pk.grade | 0) + ' Lv.' + (pk.lv | 0) + '</b></span>';
+      }
+      h += '</div></div>';
+      if (isMe) h += '<span class="col-fr-tag">등록됨</span>';
+      else h += '<button class="col-fr-go" type="button" data-act="prcolfrgo" data-uid="' + escHtml(e.uid) + '">⚔️ 도전</button>';
+      h += '</div>';
+    }
+    h += '</div>';
+  }
+  h += '</div>';
   return h;
 }
 function colAfterRender() {
@@ -34831,6 +35077,10 @@ function colOnAction(act, el) {
     return true;
   }
   if (act === 'prcolstart') { colStartBattle(); return true; }
+  /* 64차: ⚔️ 친구 방어 덱 비동기 PvP 액션 */
+  if (act === 'prcolfrput') { colFriendUpload(); return true; }
+  if (act === 'prcolfrget') { colFriendRefresh(); return true; }
+  if (act === 'prcolfrgo') { colFriendChallenge(String((el && el.dataset && el.dataset.uid) || '')); return true; }
   return true;
 }
 function colGetState() {
@@ -34840,10 +35090,18 @@ function colGetState() {
   return {
     state: COL.state, stageIdx: COL.stageIdx, active: COL.active, rally: COL.rally, time: +COL.time.toFixed(2), timeMax: COL.timeMax,
     mode: colIsTest() ? 'test' : 'locked', pickslot: COL.pickSlot, result: COL.result, endReason: COL.endReason,
+    /* 64차: 자동↔수동 하이브리드 · 친구 덱 도전 상태 */
+    controlMode: (COL.clock < COL.manualUntil) ? 'manual' : 'auto', manualUntil: +COL.manualUntil.toFixed(3), manualHold: COL_CFG.manualHold, clockNow: +COL.clock.toFixed(3),
+    matchKind: COL.matchKind, friend: COL.friend ? { uid: COL.friend.uid, nick: COL.friend.nick, tag: COL.friend.tag, power: COL.friend.power, pets: COL.friend.pets } : null,
+    friendStats: { wins: COL.friendStats.wins | 0, losses: COL.friendStats.losses | 0, draws: COL.friendStats.draws | 0 },
+    friendList: (COL.friendDecks || []).map(function (e) { return { uid: e.uid, nick: e.nick, tag: e.tag, power: e.power, pets: e.pets }; }),
+    friendLoading: !!COL.friendLoading, friendErr: !!COL.friendErr, friendStatus: COL.friendStatus || '', friendLoaded: !!COL.friendLoaded,
+    badge: (function () { const e = (typeof document !== 'undefined') ? document.getElementById('colModeBadge') : null; return e ? e.textContent : ''; })(),
     units: COL.units.map(function (u) {
       return { idx: u.idx, team: u.team, slot: u.slot, id: u.id, name: u.name, uid: u.uid, rental: !!u.rental, lv: u.lv, grade: u.grade, baseGrade: u.baseGrade, arch: u.arch.key,
         x: +u.x.toFixed(1), y: +u.y.toFixed(1), hp: +u.hp.toFixed(1), maxHp: u.maxHp, atk: u.atk, def: u.def, alive: u.alive, stun: +u.stun.toFixed(2), slowT: +u.slowT.toFixed(2), burnT: +u.burnT.toFixed(2),
-        shield: u.shield, skillCd: +u.skillCd.toFixed(2), skillCdMax: u.skillCdMax, dashCd: +u.dashCd.toFixed(2), dashT: +u.dashT.toFixed(2), inv: +u.inv.toFixed(2), cd: +u.cd.toFixed(2) };
+        shield: u.shield, skillCd: +u.skillCd.toFixed(2), skillCdMax: u.skillCdMax, dashCd: +u.dashCd.toFixed(2), dashT: +u.dashT.toFixed(2), inv: +u.inv.toFixed(2), cd: +u.cd.toFixed(2),
+        moving: !!u.moving, target: (u.target == null ? -1 : u.target) };
     }),
     aliveAlly: COL.units.filter(function (u) { return u.team === 0 && u.alive; }).length,
     aliveFoe: COL.units.filter(function (u) { return u.team === 1 && u.alive; }).length,
@@ -35378,6 +35636,9 @@ Object.assign(API, { EVO_RAIN: EVO_RAIN, drawSageRuneGround: drawSageRuneGround,
 Object.assign(API, {
   COL: COL, COL_CFG: COL_CFG, COL_LEAGUES: COL_LEAGUES, COL_ARCH: COL_ARCH, COL_RENTALS: COL_RENTALS, COL_FEED_EXP: COL_FEED_EXP,
   colIsTest: colIsTest, colForgeHtml: colForgeHtml, colStartBattle: colStartBattle, colExitToLobby: colExitToLobby, colStop: colStop,
+  /* PATCH 64 API: 자동↔수동 하이브리드 · ⚔️ 친구 방어 덱 비동기 PvP (colosseumDecks) */
+  COL_FR: COL_FR, colFriendPower: colFriendPower, colFriendPayload: colFriendPayload, colFriendParse: colFriendParse, colFriendHtml: colFriendHtml,
+  colFriendUpload: colFriendUpload, colFriendRefresh: colFriendRefresh, colFriendChallenge: colFriendChallenge,
   colGetState: colGetState, colDamage: colDamage, colFinish: colFinish, colArchetypeOf: colArchetypeOf, colPetStats: colPetStats,
   colDeckInfo: colDeckInfo, colDeckUidList: colDeckUidList, colStageUnlocked: colStageUnlocked, colFeedExpOf: colFeedExpOf, ColAudio: ColAudio,
   colFeedCandidates: colFeedCandidates, colFeedTargetOfSpecies: colFeedTargetOfSpecies, colFeedGoldCost: colFeedGoldCost,
