@@ -1066,7 +1066,7 @@ button{font-family:inherit;color:inherit}
 .stab{min-height:38px;padding:0 1px;border-radius:10px;border:1px solid var(--line);background:rgba(12,24,18,.84);color:#b8cbbd;font-size:10.5px;font-weight:800;letter-spacing:-.03em;cursor:pointer;white-space:nowrap;overflow:hidden}
 .stab.on{background:linear-gradient(180deg,#3c3218,#241b0b);border-color:#a4823f;color:#ffe2a0}
 .sbody{display:flex;flex-direction:column;gap:6px;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0;flex:1;padding-right:2px;overscroll-behavior:contain}
-.srtsort{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+.srtsort{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}   /* 57차: 정렬 탭 5열(균열 추가) */
 .srt{min-height:34px;padding:0 1px;border-radius:9px;border:1px solid rgba(85,120,102,.55);background:rgba(8,16,12,.72);color:#b8cbbd;font-size:10px;font-weight:800;letter-spacing:-.03em;cursor:pointer;white-space:nowrap;overflow:hidden}
 .srt.on{border-color:#e6c27a;color:#ffe6ae;background:linear-gradient(180deg,rgba(60,46,16,.9),rgba(20,15,6,.9))}
 .srt:active{transform:scale(.96)}
@@ -26615,6 +26615,7 @@ const ONLINE_RANK_SORTS = {
   enh: { label: '최고 강화' },
   emb: { label: '문양 총합' },
   dex: { label: '도감' },
+  rift: { label: '균열' },   // 57차: 심연의 균열 클리어 최고 단수
 };
 const ONLINE_BOSSES = [
   { id: 'sargeras', name: '살게라스', title: '저주의 군주' },
@@ -26808,6 +26809,10 @@ function onlineResTier(s) {
   for (let i = 0; i < EMBLEM_KEYS.length; i++) mn = Math.min(mn, Math.max(0, e[EMBLEM_KEYS[i]] | 0));
   return isFinite(mn) ? Math.floor(mn / 10) : 0;
 }
+/* 57차: 심연의 균열 클리어 최고 단수 — save.riftTier=1(미클리어)→0, 5(4단까지 클리어)→4 */
+function onlineRiftCleared(s) {
+  return Math.max(0, (typeof currentRiftTier === 'function' ? currentRiftTier(s) : ((s && s.riftTier) | 0 || 1)) - 1);
+}
 function onlineRankEntry(s) {
   const o = s.online || onlineDefault();
   return {
@@ -26817,6 +26822,7 @@ function onlineRankEntry(s) {
     enh: onlineBestEnh(s),
     emb: onlineEmblemSum(s),
     dex: onlineDexCount(s),
+    rift: onlineRiftCleared(s),   // 57차: 균열 클리어 최고 단수 (0~99)
     updatedAt: Date.now(),
   };
 }
@@ -26833,9 +26839,10 @@ function onlineSanitizeRank(e, key) {
     enh: isFiniteNum(e.enh) && e.enh >= 0 ? clamp(Math.floor(e.enh), 0, TRANSCEND_MAX) : 0,   // 51차: 초월 강화 +12까지 허용 (일반 ENH_MAX=10 불변)
     emb: isFiniteNum(e.emb) && e.emb >= 0 ? Math.floor(Math.min(e.emb, 100000000)) : 0,
     dex: isFiniteNum(e.dex) && e.dex >= 0 ? clamp(Math.floor(e.dex), 0, PET_ALL_ORDER.length) : 0,
+    rift: isFiniteNum(e.rift) && e.rift >= 0 ? clamp(Math.floor(e.rift), 0, 1000) : 0,   // 57차: 균열 클리어 최고 단수 (구버전 엔트리 누락 → 0)
     updatedAt: isFiniteNum(e.updatedAt) ? e.updatedAt : 0,
   };
-  /* 29차: [태초] 마크용 선택 읽기 전용(전송하지 않음 — 페이로드는 9키 고정) */
+  /* 29차: [태초] 마크용 선택 읽기 전용(전송하지 않음 — 페이로드는 onlineRankEntry 10키 고정 · 57차 rift 포함) */
   if (e.genesis === true) out.genesis = true;
   return out;
 }
@@ -26843,6 +26850,7 @@ function onlineRankCompare(a, b, sort) {
   if (sort === 'enh') return (b.enh - a.enh) || (b.time - a.time) || (b.updatedAt - a.updatedAt);
   if (sort === 'emb') return (b.emb - a.emb) || (b.enh - a.enh) || (b.updatedAt - a.updatedAt);
   if (sort === 'dex') return (b.dex - a.dex) || (b.emb - a.emb) || (b.updatedAt - a.updatedAt);
+  if (sort === 'rift') return (b.rift - a.rift) || (b.enh - a.enh) || (b.emb - a.emb) || (b.updatedAt - a.updatedAt);   // 57차: 균열 단수 → 강화 → 문양 → 최신
   return ((ONLINE_DIFF_RANK[b.diff] || 0) - (ONLINE_DIFF_RANK[a.diff] || 0)) || (b.time - a.time) || (b.enh - a.enh) || (b.updatedAt - a.updatedAt);
 }
 function onlineRankSort(list, sort) {
@@ -26855,6 +26863,7 @@ function onlineRankValueText(e, sort) {
   if (sort === 'enh') return '+' + (e.enh | 0);
   if (sort === 'emb') return 'Lv.' + fmtNum(e.emb | 0);
   if (sort === 'dex') return (e.dex | 0) + '/' + PET_ALL_ORDER.length;
+  if (sort === 'rift') return (e.rift | 0) > 0 ? ((e.rift | 0) + '단') : '미도전';   // 57차: 균열 클리어 최고 단수
   const D = DIFFICULTIES[e.diff] || DIFFICULTIES.normal;
   return D.name + ' · ' + fmtTime(e.time | 0);
 }
@@ -27440,10 +27449,10 @@ function srvMyRankHtml() {
   const rank = onlineMyRank(merged, serverSort, o.uid);
   return '<div class="srvcard me"><div class="srvtop"><span class="srvname">' + onlineGenesisBadgeHtml({ uid: o.uid, genesis: genesisActive(save) ? true : undefined }) + escHtml(o.nick) + '#' + escHtml(o.tag) + '</span>' +
     '<span class="srvtag">내 순위 ' + (rank ? rank + '위' : '—') + '</span><span class="srvval">' + escHtml(onlineRankValueText(mine, serverSort)) + '</span></div>' +
-    '<div class="srvsub">최고 강화 +' + (me.enh | 0) + ' · 문양 합 Lv.' + fmtNum(me.emb | 0) + ' · 도감 ' + (me.dex | 0) + '/' + PET_ALL_ORDER.length + '</div></div>';
+    '<div class="srvsub">최고 강화 +' + (me.enh | 0) + ' · 문양 합 Lv.' + fmtNum(me.emb | 0) + ' · 도감 ' + (me.dex | 0) + '/' + PET_ALL_ORDER.length + ' · 균열 ' + ((me.rift | 0) > 0 ? ((me.rift | 0) + '단') : '미도전') + '</div></div>';   // 57차: 균열 N단
 }
 /* 29차: 랭킹 [태초] 황금 왕관 마크 — 창세의 신검 해금/착용 기록. Firebase 스키마·보안 규칙($other 금지)을 깨지 않도록
-   랭킹 페이로드에는 새 필드를 보내지 않고(onlineRankEntry 9키 고정), 내 기록은 로컬 세이브의 창세의 신검 상태로, 원격 항목은
+   랭킹 페이로드에는 genesis 필드를 보내지 않고(onlineRankEntry 고정 키 · 57차 rift 추가로 10키), 내 기록은 로컬 세이브의 창세의 신검 상태로, 원격 항목은
    선택 필드 genesis===true(있을 때만)로 판정한다. */
 function onlineGenesisMark(e) {
   if (!e) return false;
@@ -27463,7 +27472,7 @@ function srvRankHtml() {
   const o = save ? onlineEnsureProfile(save) : onlineDefault();
   let h = '';
   h += '<div class="srtsort">';
-  const order = ['record', 'enh', 'emb', 'dex'];
+  const order = ['record', 'enh', 'emb', 'dex', 'rift'];   // 57차: 5번째 탭 균열
   for (let i = 0; i < order.length; i++) {
     const k = order[i];
     h += '<button class="srt' + (serverSort === k ? ' on' : '') + '" type="button" data-ssort="' + k + '">' + ONLINE_RANK_SORTS[k].label + '</button>';
@@ -33138,7 +33147,7 @@ const API = {
   emblemEffectLine: emblemEffectLine, emblemNextLine: emblemNextLine, emblemCardHtml: emblemCardHtml, forgeEmblemHtml: forgeEmblemHtml, showEmblemDrama: showEmblemDrama,
   /* 27차: Firebase 실시간 리니지 서버 API */
   ONLINE: ONLINE, onlineState: onlineState, onlineDefault: onlineDefault, onlineNormalize: onlineNormalize, onlineValidateNick: onlineValidateNick, onlineCleanNick: onlineCleanNick,
-  onlineEnsureProfile: onlineEnsureProfile, onlineSetNick: onlineSetNick, onlineRankEntry: onlineRankEntry, onlineSanitizeRank: onlineSanitizeRank,
+  onlineEnsureProfile: onlineEnsureProfile, onlineSetNick: onlineSetNick, onlineRiftCleared: onlineRiftCleared, onlineRankEntry: onlineRankEntry, onlineSanitizeRank: onlineSanitizeRank,
   onlineRankSort: onlineRankSort, onlineRankValueText: onlineRankValueText, onlineMyRank: onlineMyRank, onlineBestEnh: onlineBestEnh, onlineEmblemSum: onlineEmblemSum, onlineDexCount: onlineDexCount, onlineResTier: onlineResTier,
   onlineGenesisMark: onlineGenesisMark, onlineGenesisBadgeHtml: onlineGenesisBadgeHtml, onlineRankRowHtml: onlineRankRowHtml, srvMyRankHtml: srvMyRankHtml,
   /* 29차: 난이도별 드랍 잠금 · 👑 태초 창세의 신검 · 3대 맵 압축 API */

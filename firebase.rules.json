@@ -13,9 +13,10 @@
         "uid": { ".validate": "newData.isString() && newData.val() === $uid && newData.val().length <= 24" },
         "diff": { ".validate": "newData.isString() && newData.val().matches(/^(normal|hell|inferno)$/)" },
         "time": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400" },
-        "enh": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 12" },
+        "enh": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 15" },
         "emb": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000" },
-        "dex": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 48" },
+        "dex": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500" },
+        "rift": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000" },
         "updatedAt": { ".validate": "newData.isNumber() && newData.val() > 0" },
         "$other": { ".validate": false }
       }
