@@ -9520,8 +9520,27 @@ function spawnRaidPools(run, owner, pts, radius, dur, pct, slow, color, color2, 
   }
 }
 
+/* =========================================================================
+   PATCH 71: 🌿 엘프의 정원(normal) 한정 — 적/보스 자힐 기믹 blood_orbs(피의 구슬) 완전 비활성화
+   · 대상: 엘프의 정원(mapId === 'normal') 일반 런만. 저주받은 성터(island)·최후의 성채(tower)·
+     심연의 균열(isRift)·수련장(isSandbox)은 기존 그대로 동작한다.
+   · 차단: ① 보스 패턴 풀에서 blood_orbs 제외(헛턴 방지) ② makeRaidHazard healPct 0
+          ③ spawnBloodOrbs 즉시 반환(직접 호출 포함) ④ orb 흡수 회복량 0 · rageStacks 미적용
+   · 플레이어 HP 회복 드랍(과일모찌 · 내부 키 meringue)과 물약·스킬 회복은 절대 건드리지 않는다.
+   ========================================================================= */
+function isElfGardenBossHealBlocked(run) {
+  return !!(run && run.mapId === 'normal' && !run.isRift && !run.isSandbox);
+}
+function raidPatternPool(run, def) {
+  if (!def || !def.patterns) return [];
+  if (!isElfGardenBossHealBlocked(run) || def.patterns.indexOf('blood_orbs') < 0) return def.patterns;
+  const pool = def.patterns.filter(function (q) { return q !== 'blood_orbs'; });
+  return pool.length ? pool : def.patterns;   // 안전장치: blood_orbs 단독 보스가 생겨도 내부 가드에서 회복 0
+}
+
 /* ---------- 🔴 피의 구슬 (blood_orbs) ---------- */
 function spawnBloodOrbs(run, owner, pos, speed, healPct, orbR, color, color2) {
+  if (isElfGardenBossHealBlocked(run)) return;   // 71차: 엘프의 정원은 피의 구슬 소환 자체를 차단
   if (!run.raid) run.raid = [];
   for (let i = 0; i < pos.length; i++) {
     run.raid.push({ type: 'orb', owner: owner, x: pos[i].x, y: pos[i].y, tx: owner.x, ty: owner.y, r: orbR || 17, speed: speed || 92,
@@ -9840,7 +9859,8 @@ function makeRaidHazard(run, b, pat) {
     hz.clonePos = cp;
     hz.color = '#8a4dff'; hz.color2 = '#e0c8ff';
   } else if (pat === 'blood_orbs') {
-    hz.count = id === 'duriel' ? 4 : 5; hz.orbSpeed = 92; hz.healPct = 0.04; hz.orbR = 17;
+    const healBlocked71 = isElfGardenBossHealBlocked(run);   // 71차: 엘프의 정원은 자힐 0
+    hz.count = id === 'duriel' ? 4 : 5; hz.orbSpeed = 92; hz.healPct = healBlocked71 ? 0 : 0.04; hz.orbR = 17;
     const op = []; const baseA = run.rng() * TAU;
     for (let k = 0; k < hz.count; k++) { const a = baseA + k * TAU / hz.count + (run.rng() - 0.5) * 0.4; const rr = 360 + run.rng() * 80; op.push({ x: b.x + Math.cos(a) * rr, y: b.y + Math.sin(a) * rr }); }
     hz.orbPos = op;
@@ -9991,7 +10011,8 @@ function makeRaidHazard(run, b, pat) {
 /* 보스·중간 보스 공통 공격 개시 — 예고(hazard)를 만들고 쿨타임 설정 (광폭화: ×0.72 · 21차: 템포 상향 + 2연속 콤보 예약) */
 function startBossAttack(run, b) {
   const def = b.isMidBoss ? MIDBOSSES[b.id] : BOSSES[b.id];
-  const pat = def.patterns[b.patternIdx % def.patterns.length]; b.patternIdx++;
+  const patPool = raidPatternPool(run, def);   // 71차: 엘프의 정원은 blood_orbs(자힐)를 패턴 풀에서 제외
+  const pat = patPool[b.patternIdx % patPool.length]; b.patternIdx++;
   const hz = makeRaidHazard(run, b, pat);
   const windup = hz.windup;
   const baseGap = b.isMidBoss ? 2.85 : 3.15;   // 21차: 예고 0.55~0.9초 단축 + 콤보 2연속을 합친 템포 (기존 2.15/2.55)
@@ -10242,10 +10263,12 @@ function updateRaid(run, dt) {
         sfx('kill');
       } else if (bd < (r.owner ? r.owner.r : 20) + 14) {
         if (r.owner && !r.owner.dead) {
-          const heal = r.owner.maxHp * r.healPct;
-          r.owner.hp = Math.min(r.owner.maxHp, r.owner.hp + heal);
-          r.owner.rageStacks = Math.min(3, (r.owner.rageStacks || 0) + 1);
-          if (!sleepState.active) { addText(run, r.owner.x, r.owner.y - r.owner.r - 22, '+' + Math.round(heal) + ' 회복', '#ff5a6a', 14, true); addParticlesBurst(run, r.x, r.y, 8, r.color, 140); }
+          const heal = isElfGardenBossHealBlocked(run) ? 0 : r.owner.maxHp * r.healPct;   // 71차: 엘프의 정원은 회복 0
+          if (heal > 0) {
+            r.owner.hp = Math.min(r.owner.maxHp, r.owner.hp + heal);
+            r.owner.rageStacks = Math.min(3, (r.owner.rageStacks || 0) + 1);
+            if (!sleepState.active) { addText(run, r.owner.x, r.owner.y - r.owner.r - 22, '+' + Math.round(heal) + ' 회복', '#ff5a6a', 14, true); addParticlesBurst(run, r.x, r.y, 8, r.color, 140); }
+          }
         }
         done = true;
       }
@@ -36088,6 +36111,8 @@ Object.assign(API, {
   HERO_WALK4_ART: HERO_WALK4_ART, heroWalk4Ok: heroWalk4Ok, heroWalk4Of: heroWalk4Of, heroWalk4State: heroWalk4State,
   heroWalk4Motion: heroWalk4Motion, heroWalk4Pose: heroWalk4Pose,
 });
+/* PATCH 71 API: 🌿 엘프의 정원 한정 보스 자힐(blood_orbs) 비활성 판정 */
+Object.assign(API, { isElfGardenBossHealBlocked: isElfGardenBossHealBlocked, raidPatternPool: raidPatternPool });
 if (typeof window !== 'undefined') window.__CH = API;
 
 if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
