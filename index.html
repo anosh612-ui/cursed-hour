@@ -28694,7 +28694,7 @@ function sbOnClick(ev) {
 /* =========================================================================
    36차: 🏇 지하 펫 경주장 — 48종 랜덤 출전 · 300m 가로 스크롤 · 전 출연진 2층 응원단 · ?d=2 비밀 VIP 엘프
    · 입구: ⚒️ 장비·강화 허브 6번째 탭 [경주장] (타이틀 화면 무변경 · 추가 파일 0개)
-   · 해금: 지옥 난이도 클리어(hellClears>0 / diffClears.hell>0) · ?test=1 수련장은 항상 개방
+   · 해금(63차): 없음 — Lv.1 · hellClears 0 신규 세이브도 즉시 개방 (?test=1 수련장과 동일)
    · 아레나 배경: pet_race_track_bg.png 를 가로 심리스 스트립(1024×576 WebP)으로 인라인 data URI
    · 응원단: 영웅 4 + 출전하지 않은 펫 44 + 몹 18 + 중간보스 6 + 보스 18 = 90명 (무기·아이템·아이콘 0)
    · 비밀: ?d=2(ch_dodge_skin === '2') 일 때만 VIP 발코니에 미소 짓는 엘프 1명 (별도 인라인 WebP · 기본 0)
@@ -28908,14 +28908,8 @@ const PR = {
     crowdHeatDraws: 0, crowdHopMax: 0, heatMax: 0, tickerChanges: 0 }
 };
 
-function prUnlocked(s) {
-  if (sbGateOn()) return true;
-  const sv = s || (typeof save !== 'undefined' ? save : null);
-  if (!sv) return false;
-  const h = isFiniteNum(sv.hellClears) ? sv.hellClears : 0;
-  const dh = (sv.diffClears && isFiniteNum(sv.diffClears.hell)) ? sv.diffClears.hell : 0;
-  return h > 0 || dh > 0;
-}
+/* 63차: 🏇 경주장 해금 조건 전면 제거 — Lv.1 · hellClears 0 신규 캐릭터도 즉시 플레이 (?test=1 여부 무관) */
+function prUnlocked(s) { return true; }
 function prVipActive() {
   try { return dodgeSkinStored() === '2'; } catch (e) { return false; }
 }
@@ -30599,7 +30593,7 @@ function prResultHtml() {
 }
 /* =========================================================================
    PATCH 56: 💜 암시장 — 땅따먹기 《봉인 해금》 보라빛 EMP 브리치 완성형
-   · ?test=1 (테스트 서버) 전용 — 실서버(비-?test=1)는 🔜 곧 오픈 예정 티저만 표시
+   · 62차 실서버 정식 오픈 · 63차 해금 조건 전면 제거 (스테이지 클리어 해금 없음 · Lv.1·hellClears 0 신규 세이브도 전 스테이지 즉시 플레이)
    · 하드코어: 목표 90% · 제한시간 · 테두리 추적 스파크(borderChaser) · 선 역추적 퓨즈(fuse)
      · EMP 번개 아크(드론 2마리 링크) · COMBO ×N(15%+ 절단) · BOOST(1.4초 ×1.9 무적) · EMP PULSE(2.8초 동결)
    · 전용 BGM assets/gf_emp_bgm.mp3 (loop · 볼륨 0.42) + Web Audio 프로시저럴 SFX
@@ -30655,9 +30649,9 @@ const GF = {
   drag: null, dial: null, keys: [], keyBound: false, _hud: {}
 };
 function gfIsTest() { try { return sbGateOn(); } catch (e) { return false; } }
-function gfIsOpen() { return true; }   // 62차: 💜 땅따먹기 《봉인 해금》 실서버 정식 오픈 — 실서버·?test=1 모두 플레이 가능 (🏟️ 콜로세움 티저는 colIsTest 그대로)
+function gfIsOpen() { return true; }   // 62차 실서버 정식 오픈 · 63차 해금 조건 전면 제거 — Lv.1·hellClears 0 신규 세이브도 즉시 플레이 (🏟️ 콜로세움 티저는 colIsTest 그대로)
 function gfStageOf(i) { return GF_STAGES[Math.max(0, Math.min(GF_STAGES.length - 1, i | 0))]; }
-function gfUnlocked(i) { i = i | 0; return i === 0 || !!GF.cleared[i - 1]; }
+function gfUnlocked(i) { return true; }   // 63차: 🗺️ 땅따먹기 스테이지 클리어 해금 조건 제거 — 1~N 전 스테이지 즉시 선택·플레이
 function gfRng() { GF.rngSeed = (GF.rngSeed * 1664525 + 1013904223) >>> 0; return GF.rngSeed / 4294967296; }
 function gfFmtSec(sec) { const s = Math.max(0, Math.ceil(sec || 0)); const m = Math.floor(s / 60), r = s % 60; return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; }
 function gfTimeText() { return gfFmtSec(GF.timeLeft); }
@@ -32021,7 +32015,7 @@ function gfGetState() {
 function prForgeHtml() {
   const pill = prModePillHtml();
   if (prSubMode === 'bacc') return pill + bnForgeHtml();   // 37차: 🃏 어둠의 바카라 (46차: 실모드 정식 오픈 — 실골드 테이블)
-  if (prSubMode === 'gf') return pill + gfForgeHtml();   // PATCH 56: 💜 땅따먹기 《봉인 해금》 — ?test=1 전용 · 실서버는 곧 오픈 예정 티저
+  if (prSubMode === 'gf') return pill + gfForgeHtml();   // PATCH 56: 💜 땅따먹기 《봉인 해금》 — 62차 실서버 정식 오픈 · 63차 해금 조건 전면 제거(전원 즉시 오픈)
   if (prSubMode === 'col') return pill + colForgeHtml();   // PATCH 61: 🏟️ 마법인형 콜로세움 3 vs 3 — ?test=1 전용 · 실서버는 곧 오픈 예정 티저
   return pill + prRaceForgeHtml();
 }
@@ -32035,9 +32029,6 @@ function prModePillHtml() {
     '</div>';
 }
 function prRaceForgeHtml() {
-  if (!prUnlocked()) {
-    return '<div class="pr-lock" id="prLock">🔥 지옥 난이도 클리어 시 개방됩니다</div>';
-  }
   if (!PR.racers || !PR.racers.length) prNewRace();
   const sbx = prIsSandbox();
   const G = prGold();
