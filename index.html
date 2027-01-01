@@ -354,6 +354,12 @@ button{font-family:inherit;color:inherit}
 .codemsg.err{color:#ff9d8f}
 .coderow{display:flex;gap:8px}
 .coderow .pbtn{flex:1;min-height:46px;font-size:14px}
+/* 60차: 저장 코드 모달 — 🗑️ 데이터 초기화 (2단계 인라인 확인) */
+.ch-reset-sep{height:1px;background:linear-gradient(90deg,transparent,rgba(160,72,60,.55),transparent);margin:1px 0 -3px}
+.ch-reset-btn{min-height:42px;font-size:13px;letter-spacing:.02em;background:linear-gradient(180deg,rgba(70,24,20,.9),rgba(28,11,9,.94));border-color:rgba(150,70,58,.62);color:#f0b1a4}
+.ch-reset-warn{display:flex;flex-direction:column;gap:8px;padding:9px 10px 10px;border-radius:11px;border:1px solid rgba(176,72,60,.65);background:linear-gradient(180deg,rgba(74,22,18,.72),rgba(30,10,8,.82))}
+.ch-reset-msg{margin:0;text-align:center;font-size:11.5px;line-height:1.45;font-weight:700;color:#ffc9bd;word-break:keep-all}
+.ch-reset-warn .pbtn{flex:1;min-height:42px;font-size:13px}
 
 /* ============ 장비 · 강화 · 합성 허브 ============ */
 .forge-link{display:inline-flex;align-items:center;gap:4px;color:#ffe6ae;text-decoration:none;white-space:nowrap;font-size:12.5px;font-weight:800;padding:0 10px;border-radius:999px;border:1px solid rgba(230,194,122,.55);background:linear-gradient(180deg,rgba(60,44,14,.92),rgba(24,17,6,.92));letter-spacing:-.01em}
@@ -2582,6 +2588,16 @@ button{font-family:inherit;color:inherit}
       <button class="pbtn" id="codeImportBtn" type="button">이 코드 불러오기</button>
       <div class="codemsg" id="codeMsg"></div>
       <button class="pbtn" id="codeCloseBtn" type="button">닫기</button>
+      <!-- 60차: 🗑️ 데이터 초기화 (2단계 인라인 확인 — 네이티브 confirm 미사용 · Firebase 무관) -->
+      <div class="ch-reset-sep" aria-hidden="true"></div>
+      <button class="pbtn ch-reset-btn" id="codeResetBtn" type="button">🗑️ 데이터 초기화</button>
+      <div class="ch-reset-warn hidden" id="codeResetWarn">
+        <p class="ch-reset-msg">⚠️ 모든 골드·장비·펫·문양·균열 기록이 삭제되며 되돌릴 수 없습니다.</p>
+        <div class="pbrow">
+          <button class="pbtn" id="codeResetCancelBtn" type="button">취소</button>
+          <button class="pbtn confirm" id="codeResetOkBtn" type="button">정말 초기화</button>
+        </div>
+      </div>
     </div>
   </section>
 </div>
@@ -23094,6 +23110,7 @@ function safeStorage() {
 
 let saveFailNoticeAt = 0;   // 42차: 저장 실패 경고 최소 3초 쿨다운 (중복 도배 방지)
 function persistSave() {
+  if (typeof window !== 'undefined' && window._chResetting) return false;   // 60차: 🗑️ 데이터 초기화 직후 — 리로드 전 자동 저장이 옛 세이브를 다시 쓰지 못하게 차단
   if (sbActive()) return false;   // 32차: 수련장(run.isSandbox) 중에는 실제 세이브 절대 쓰기 0건
   if (!save) return false;
   const res = atomicSave(safeStorage(), save, Date.now());
@@ -23108,6 +23125,32 @@ function persistSave() {
     }
   } catch (eN) {}
   return false;
+}
+
+/* 60차: 🗑️ 데이터 초기화 — 세이브 본체·백업 2키 제거(_bgm_mode 유지) + 자동 저장 차단 + 기본 세이브로 교체 후 리로드
+   · 모달 안 인라인 2단계 확인(취소 / 정말 초기화)에서만 호출된다 · 네이티브 confirm() 미사용
+   · window._chResetting = true 로 persistSave() 를 잠가 pagehide·visibilitychange·타이머 저장이 옛 세이브를 다시 쓰지 못하게 한다
+   · Firebase RTDB 는 건드리지 않는다(다른 유저 데이터 보호 · 쓰기 0건) */
+function resetGameSaveAndReload() {
+  try { window._chResetting = true; } catch (e0) {}
+  try {
+    const st = safeStorage();
+    if (st) {
+      st.removeItem(CFG.SAVE_KEY);
+      st.removeItem(CFG.SAVE_BAK);
+      try { st.removeItem(CFG.SAVE_TMP); } catch (eTmp) {}
+    }
+  } catch (e1) {}
+  try { save = defaultSave(); settings = save.settings; } catch (e2) {}
+  try { hideEl('codeResetWarn'); } catch (e3) {}
+  try { showToast('🗑️ 데이터가 초기화되었습니다', 1.3); } catch (e4) {}
+  /* 완료 토스트를 잠깐 보여 준 뒤 리로드 — 테스트에서는 이 헬퍼를 직접 불러 검증할 수 있다 */
+  if (typeof setTimeout === 'function') {
+    setTimeout(function () { try { if (typeof location !== 'undefined' && location.reload) location.reload(); } catch (e5) {} }, 650);
+  } else {
+    try { if (typeof location !== 'undefined' && location.reload) location.reload(); } catch (e5) {}
+  }
+  return true;
 }
 
 /* 33차: ⚒️ 장비·강화 시인성 — 강화 가능(장착 장비 중 비용·주문서 충족 또는 +11/+12 초월 가능) 또는 더 높은 주스탯 미착용 장비 보유 시 빨간 점 ● + 황금 펄스 */
@@ -26080,6 +26123,7 @@ function openCodeScreen() {
   $('codeOut').value = exportCode(save);
   $('codeIn').value = '';
   setCodeMsg('', '');
+  hideEl('codeResetWarn');   // 60차: 초기화 경고 박스는 모달을 열 때마다 접힌 상태로
   showEl('codeScreen'); sfx('click');
 }
 
@@ -26241,6 +26285,10 @@ function wireScreens() {
     sfx('levelup');
   });
   $('codeCloseBtn').addEventListener('click', function () { hideEl('codeScreen'); refreshTitle(); sfx('click'); });
+  /* 60차: 🗑️ 데이터 초기화 — 1차 탭 = 인라인 경고 박스 · 취소 = 닫기(데이터 무변) · 정말 초기화 = 세이브 2키 삭제 후 리로드 */
+  const codeResetBtn60 = $('codeResetBtn'); if (codeResetBtn60) codeResetBtn60.addEventListener('click', function () { showEl('codeResetWarn'); sfx('click'); });
+  const codeResetCancelBtn60 = $('codeResetCancelBtn'); if (codeResetCancelBtn60) codeResetCancelBtn60.addEventListener('click', function () { hideEl('codeResetWarn'); sfx('click'); });
+  const codeResetOkBtn60 = $('codeResetOkBtn'); if (codeResetOkBtn60) codeResetOkBtn60.addEventListener('click', function () { sfx('click'); resetGameSaveAndReload(); });
   $('forgeCloseBtn').addEventListener('click', closeForge);
   const mktx = $('marketCloseBtn'); if (mktx) mktx.addEventListener('click', closeMarket);   // 38.1차: 🪙 암시장 닫기
   const mktfs = $('marketFsBtn'); if (mktfs) mktfs.addEventListener('click', toggleImmersive);   // 39차: 몰입 전체화면 토글
@@ -33228,7 +33276,7 @@ const API = {
   genesisHintCount: genesisHintCount, genesisHintDerived: genesisHintDerived, genesisHintCondition: genesisHintCondition, genesisUnlockHint: genesisUnlockHint, genesisCheckHintUnlock: genesisCheckHintUnlock,
   showGenesisProphecy: showGenesisProphecy, hideGenesisProphecy: hideGenesisProphecy, genesisProphecyState: genesisProphecyState, GENESIS_CLASS_SHORT: GENESIS_CLASS_SHORT,
   MAP_LEGACY_ORDER: MAP_LEGACY_ORDER, MAP_LEGACY_TO_NEW: MAP_LEGACY_TO_NEW, legacyMapClearsMerge: legacyMapClearsMerge, isLegacyMapClears: isLegacyMapClears, mapOf: mapOf,
-  persistSave: persistSave, atomicSave: atomicSave, getSaveFailNoticeAt: function () { return saveFailNoticeAt; },
+  persistSave: persistSave, atomicSave: atomicSave, getSaveFailNoticeAt: function () { return saveFailNoticeAt; }, resetGameSaveAndReload: resetGameSaveAndReload,
   onlineUrl: onlineUrl, onlineRequest: onlineRequest, onlineGet: onlineGet, onlinePut: onlinePut, onlineTransact: onlineTransact,
   onlineSyncRanking: onlineSyncRanking, onlineFetchRankings: onlineFetchRankings, onlinePublishFeed: onlinePublishFeed, onlineSanitizeFeed: onlineSanitizeFeed,
   onlineIngestFeed: onlineIngestFeed, onlinePollFeed: onlinePollFeed, onlineFeedRowHtml: onlineFeedRowHtml, onlineTickerPush: onlineTickerPush, onlineTickerBlocked: onlineTickerBlocked, onlineHideTicker: onlineHideTicker,
