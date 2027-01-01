@@ -30636,22 +30636,22 @@ function prResultHtml() {
 /* 🖼️ 그림 변경 방법 — 3줄이면 끝!
    ① 바꿀 그림을 cursed-hour/assets/ 폴더에 넣고 아래 src 경로만 고치면 자동 적용됩니다 (권장 비율 3:4 세로 · 정사각형도 OK).
    ② 스테이지 추가는 아래 { id:'...', name:'...', src:'assets/...png', targetPct:90, foes:2, timerSec:90, droneSpeed:8.6 } 한 줄을 그대로 복사해 붙이고 값만 바꾸면 됩니다. */
-const GF_STAGES = [
-  { id: 'ragnaros',  name: '불의 군주',      src: 'assets/boss_ragnaros.png',  targetPct: 92, foes: 1, timerSec: 75, droneSpeed: 11.6 },
-  { id: 'radahn',    name: '별의 재앙 장군', src: 'assets/gf_stage2.jpg',      targetPct: 92, foes: 2, timerSec: 70, droneSpeed: 13.0 },
-  { id: 'deathwing', name: '세계의 파괴자',  src: 'assets/boss_deathwing.png', targetPct: 92, foes: 2, timerSec: 65, droneSpeed: 14.6 },
-  { id: 'lichking',  name: '망자의 왕좌',    src: 'assets/boss_lichking.png',  targetPct: 92, foes: 2, timerSec: 60, droneSpeed: 16.2 },
-  { id: 'sargeras',  name: '최종 보스',      src: 'assets/boss_sargeras.png',  targetPct: 92, foes: 2, timerSec: 55, droneSpeed: 18.1 }
+const GF_STAGES = [   /* 66차: 단계별 난이도 곡선 — 목표 75→92% · 시간 110→65초 · 드론 7.4→15.0칸/초 · 적 1→2기 */
+  { id: 'ragnaros',  name: '불의 군주',      src: 'assets/boss_ragnaros.png',  targetPct: 75, foes: 1, timerSec: 110, droneSpeed: 7.4 },
+  { id: 'radahn',    name: '별의 재앙 장군', src: 'assets/gf_stage2.jpg',      targetPct: 80, foes: 1, timerSec: 100, droneSpeed: 8.8 },
+  { id: 'deathwing', name: '세계의 파괴자',  src: 'assets/boss_deathwing.png', targetPct: 85, foes: 2, timerSec: 90,  droneSpeed: 10.6 },
+  { id: 'lichking',  name: '망자의 왕좌',    src: 'assets/boss_lichking.png',  targetPct: 88, foes: 2, timerSec: 78,  droneSpeed: 12.6 },
+  { id: 'sargeras',  name: '최종 보스',      src: 'assets/boss_sargeras.png',  targetPct: 92, foes: 2, timerSec: 65,  droneSpeed: 15.0 }
 ];
 const GF_CFG = {
   targetPct: 92, shields: 3, invulnSec: 1.5, hitDist: 1.05,
   comboPct: 15, comboRewardMul: 0.5,                         // 한 번에 15% 이상 절단 → COMBO +1 · 보상 배수 ×(1 + 0.5 × COMBO)
   boostDur: 1.4, boostMul: 1.9, boostCd: 5.0,                // BOOST: 1.4초 이동 ×1.9 + 무적 잔상 · 쿨 5.0초
   empFreeze: 2.8, empCd: 10.0,                               // EMP PULSE: 2.8초 드론·스파크·퓨즈 전체 동결 · 쿨 10.0초
-  fuseIdle: 0.6, fuseSpeed: 13.0, fuseTickSec: 0.22,         // 59차: 선 위 0.6초 정지 → 출발점부터 불꽃 퓨즈가 13칸/초 추격 (기존 1.2초)
+  fuseIdle: 1.2, fuseSpeed: 13.0, fuseTickSec: 0.22,         // 66차: 선 위 1.2초 정지 → 출발점부터 불꽃 퓨즈가 13칸/초 추격 (59차 0.6초 완화)
   arcRange: 30, arcCycle: 1.6, arcOn: 1.0, arcHitDist: 0.95, arcTrailDist: 0.62,   // 드론 2마리 ≤30칸 → 1.6초 주기 중 1.0초 보라 번개 아크
   chaserSpd: 6.2, chaserSpdPerStage: 0.9, chaserHitDist: 0.85,                      // 테두리 추적 스파크: 6.2칸/초 + 스테이지당 +0.9
-  homingTurn: 1.35,                                                                 // 59차: 그리는 중 가장 가까운 드론이 커터 방향으로 초당 1.35rad 완만 조향(속력 유지)
+  homingTurn: 1.35, homingTurnByStage: [0.35, 0.55, 0.85, 1.1, 1.35],                // 66차: 스테이지별 드론 유도 조향(rad/s) — 1~2단계 약하게 · homingTurn은 기본/5단계 값
   droneRampPerSec: 0.004, droneRampMax: 0.35,
   bgmSrc: 'assets/gf_emp_bgm.mp3', bgmVol: 0.42,
   colors: { obs: '#0a0814', vio: '#a855f7', vio2: '#c084fc', ice: '#f5f3ff', pink: '#fb7185', hot: '#ff2a85' }
@@ -30670,7 +30670,7 @@ const GF = {
   drawing: false, trail: [],
   dirX: 0, dirY: 0, inputSrc: '', moveAcc: 0, stepMs: 74,
   lives: 3, invuln: 0, hitFlash: 0,
-  pct: 0, targetPct: 92,
+  pct: 0, targetPct: 75,             // 66차: 기본 표시값 = 1단계 목표 75%
   enemies: [], chasers: [], sparkles: [], shards: [], sparks: [], ghosts: [], shockwaves: [],
   timeLeft: 0, timeMax: 90, elapsed: 0, clock: 0, failReason: '', timeUp: false,
   combo: 0, bestCombo: 0, lastCutPct: 0, comboFlash: 0, score: 0, rewardMult: 1,
@@ -30869,12 +30869,12 @@ function gfSpawnFoes(i) {
   return out;
 }
 function gfSpawnChasers(i) {
-  const n = i >= 1 ? 3 : 2;                          // 59차: 스테이지 1 = 2마리 · 스테이지 2+ = 3마리
+  const n = i <= 1 ? 1 : (i <= 3 ? 2 : 3);           // 66차: 1~2단계 1마리 · 3~4단계 2마리 · 5단계 3마리 (59차는 1단계 2마리·2단계+ 3마리)
   const spd = GF_CFG.chaserSpd + i * GF_CFG.chaserSpdPerStage;
-  /* 59차: 바닥 테두리를 n등분한 등간격 위치(x = W-3 … 3)에서 스폰 — 서로 겹침 0 (2마리 78칸 · 3마리 39칸 간격) */
+  /* 66차: 바닥 테두리를 n등분한 등간격 위치에서 스폰 — 1마리는 중앙(W/2) · 2마리 78칸 · 3마리 39칸 간격 */
   const out = [];
   for (let k = 0; k < n; k++) {
-    const cx = Math.round(GF.W - 3 - k * (GF.W - 6) / (n - 1)), cy = GF.H - 1;
+    const cx = n === 1 ? Math.round(GF.W / 2) : Math.round(GF.W - 3 - k * (GF.W - 6) / (n - 1)), cy = GF.H - 1;
     out.push({ cx: cx, cy: cy, tx: cx, ty: cy, prog: 0, pcx: -1, pcy: -1, spd: spd, x: cx + 0.5, y: cy + 0.5, k: k });
   }
   return out;
@@ -31252,7 +31252,7 @@ function gfEnemyBlocked(x, y) {
   if (cx < 0 || cx >= GF.W || cy < 0 || cy >= GF.H) return true;
   return GF.grid[cy * GF.W + cx] === 1;
 }
-/* 59차: 그리는 중 드론 유도 추격 — 속력 크기는 그대로, 커터(GF.px+0.5, GF.py+0.5) 방향으로 초당 homingTurn(1.35rad)만큼만 완만 조향 */
+/* 59차: 그리는 중 드론 유도 추격 — 속력 크기는 그대로, 커터(GF.px+0.5, GF.py+0.5) 방향으로 조향 (66차: 스테이지별 homingTurnByStage 0.35→1.35rad/s) */
 function gfEnemyHome(en, dt) {
   const spd = Math.hypot(en.vx, en.vy); if (!(spd > 0)) return;
   const dx = (GF.px + 0.5) - en.x, dy = (GF.py + 0.5) - en.y; if (dx === 0 && dy === 0) return;
@@ -31260,7 +31260,9 @@ function gfEnemyHome(en, dt) {
   let diff = want - cur;
   while (diff > Math.PI) diff -= Math.PI * 2;
   while (diff < -Math.PI) diff += Math.PI * 2;
-  const mx = GF_CFG.homingTurn * dt;
+  const hts = GF_CFG.homingTurnByStage;
+  const ht = (hts && hts[GF.stageIdx] != null) ? hts[GF.stageIdx] : GF_CFG.homingTurn;
+  const mx = ht * dt;
   const na = cur + Math.max(-mx, Math.min(mx, diff));
   en.vx = Math.cos(na) * spd; en.vy = Math.sin(na) * spd;
 }
@@ -31465,7 +31467,8 @@ function gfUpdateHud(force) {
   if (typeof document === 'undefined') return;
   if (force) GF._hud = {};
   const hc = GF._hud || (GF._hud = {});
-  const tgt = GF.targetPct || GF_CFG.targetPct;
+  const idleTgt = (GF.state === 'idle') ? gfStageOf(GF.stageIdx).targetPct : null;   // 66차: 유휴 화면은 선택 스테이지 목표% 표시
+  const tgt = (idleTgt != null ? idleTgt : GF.targetPct) || GF_CFG.targetPct;
   const pctTxt = GF.pct.toFixed(1);
   if (force || hc.pct !== pctTxt) {
     hc.pct = pctTxt;
@@ -31959,7 +31962,7 @@ function gfForgeHtml() {
   if (GF.stageIdx < 0 || GF.stageIdx >= GF_STAGES.length) GF.stageIdx = 0;
   const st = GF_STAGES[GF.stageIdx];
   const state = GF.state;
-  const tgt = GF.targetPct || st.targetPct || GF_CFG.targetPct;
+  const tgt = (state === 'idle' && st.targetPct != null) ? st.targetPct : (GF.targetPct || st.targetPct || GF_CFG.targetPct);   // 66차: 유휴 화면은 스테이지별 목표%
   const shownTime = (state === 'idle') ? gfFmtSec(st.timerSec != null ? st.timerSec : 90) : gfTimeText();
   const barW = Math.max(0, Math.min(100, GF.pct / tgt * 100)).toFixed(1);
   let h = '<div class="gf-wrap" id="gfWrap" data-mode="' + (gfIsTest() ? 'test' : 'open') + '" data-state="' + state + '">';
