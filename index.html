@@ -77,7 +77,8 @@ button{font-family:inherit;color:inherit}
 #xpFill{background:linear-gradient(90deg,#1f8f6c,#7fe6b6);width:0}
 .hud-center{min-width:0}
 #timer{height:var(--btn);display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--line);background:rgba(6,13,10,.8);font:700 22px/1 var(--font-num);letter-spacing:.06em;color:#f2ead2;text-shadow:0 1px 3px #000;white-space:nowrap}
-.hud-right{display:flex;gap:var(--hud-gap);justify-content:flex-end;pointer-events:auto}
+.hud-right{display:flex;gap:var(--hud-gap);justify-content:flex-end;pointer-events:none}   /* 77차: 빈 래퍼 영역은 터치 통과(버튼만 auto) */
+.hud-right .hbtn{pointer-events:auto}
 .hbtn{width:var(--btn);height:var(--btn);border-radius:12px;border:1px solid var(--line);background:rgba(6,13,10,.82);color:var(--txt);font:700 19px/1 var(--font-num);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;letter-spacing:.02em}
 .hbtn:active{transform:scale(.93);background:rgba(36,66,52,.92)}
 #speedBtn.sp2{color:#ffd76a;border-color:#7a652c}
@@ -7706,7 +7707,10 @@ function updatePlayer(run, dt) {
   const hcCap = p.maxHp * healOnHitCapPct(run);
   run.healCapPool = Math.min(hcCap, (run.healCapPool || 0) + hcCap * dt);
   let ix = run.input.x, iy = run.input.y;
-  if (p.freezeT > 0) { p.freezeT = Math.max(0, p.freezeT - dt); ix = 0; iy = 0; }   // 17차: 시선 빙결 — 짧은 이동 정지(최대 1.4초)
+  if (p.freezeT > 0) {
+    p.freezeT = Math.max(0, p.freezeT - dt); ix = 0; iy = 0;
+    if (p.freezeT <= 0) { p.freezeT = 0; spawnFreezeBreakBurst(run, p); }   // 77차: 빙결 해제 순간 서리 파편 버스트 1회
+  }   // 17차: 시선 빙결(이동 정지) · 77차: 0.5초 고정
   if (p.raidSlowT > 0) { p.raidSlowT = Math.max(0, p.raidSlowT - dt); if (p.raidSlowT <= 0) p.raidSlowF = 0; }   // 17차: 지속 장판 둔화
   const mag = Math.hypot(ix, iy);
   if (mag > 1) { ix /= mag; iy /= mag; }
@@ -9929,7 +9933,7 @@ function makeRaidHazard(run, b, pat) {
     hz.orbPos = op;
     if (id === 'andariel') { hz.color = '#7dff6a'; hz.color2 = '#d6ffb0'; } else { hz.color = '#ff4a5a'; hz.color2 = '#ffc0c8'; }
   } else if (pat === 'gaze_freeze') {
-    hz.lookT = 0; hz.freezeDur = 1.15 + run.rng() * 0.25; hz.windup = PATTERN_WINDUP.gaze_freeze;
+    hz.lookT = 0; hz.freezeDur = 0.5; hz.windup = PATTERN_WINDUP.gaze_freeze;   // 77차: 1.15~1.4초 → 0.5초 고정(빙결 체감 단축)
     if (id === 'duriel') { hz.color = '#9fe8ff'; hz.color2 = '#e0f8ff'; } else { hz.color = '#b8f0ff'; hz.color2 = '#eaf8ff'; }
   } else if (pat === 'shield_totems') {
     hz.count = 2; hz.totemHpPct = 0.11; hz.totemDur = 12;
@@ -11379,8 +11383,9 @@ function resolveHazard(run, hz) {
   } else if (hz.type === 'gaze_freeze') {
     const p = run.player;
     if ((hz.lookT || 0) >= hz.windup * 0.45) {
-      p.freezeT = Math.max(p.freezeT || 0, hz.freezeDur || 1.2);
-      if (!sleepState.active) addText(run, p.x, p.y - 46, '❄ 빙결!', hz.color || '#b8f0ff', 16, true);
+      p.freezeT = Math.max(p.freezeT || 0, hz.freezeDur || 0.5);   // 77차: 폴백도 0.5초로 통일
+      p.freezeDurMax = 0.5;   // 77차: 카운트다운 게이지 비율 기준(빙결 0.5초 고정)
+      // 77차: 떠오르던 '❄ 빙결!' 팝업 텍스트 → 머리 위 벡터 눈꽃 + '빙결 0.5s' + 게이지 라벨(drawFreezeBody)로 대체
       if (!run.raid) run.raid = [];
       run.raid.push({ type: 'gaze', x: hz.owner ? hz.owner.x : hz.x, y: hz.owner ? hz.owner.y : hz.y, tx: p.x, ty: p.y, t: 0, dur: 0.4, color: hz.color });
       sfx('ice');
@@ -21334,6 +21339,182 @@ function drawBeamCastCircle(c, run) {
   return true;
 }
 
+/* ===========================================================================
+   77차: 시선 빙결(gaze_freeze) 시각 연출 — 전 직업 공통 · 외부 자산 0B
+   · 발밑 서리 링 + vfx_atlas `frost`/`frostNova` 합성 + 반투명 빙결 결정(아이스 샤드) + 미세 반짝임
+   · 캐릭터 얼음 림 글로우 + 반투명 푸른 틴트
+   · 머리 위 캔버스 벡터 눈꽃 + `빙결 0.5s` + 0.5초 카운트다운 게이지
+   · 화면 가장자리 옅은 파란 서리 비네트(renderGame) · 해제 순간 서리 파편 버스트 1회
+   · sleepState.active(절전 자동사냥)에서는 전부 생략 · 모든 캔버스 상태는 save/restore 로 복원
+   =========================================================================== */
+function freezeVisualActive(run) {
+  const p = run && run.player;
+  if (!p || !(p.freezeT > 0)) return false;
+  if (typeof sleepState !== 'undefined' && sleepState && sleepState.active) return false;
+  return true;
+}
+function freezeRatioOf(p) {
+  const mx = (p && p.freezeDurMax) || 0.5;
+  return clamp(((p && p.freezeT) || 0) / mx, 0, 1);
+}
+/* 캔버스 벡터 눈꽃 아이콘 — 이모지 폰트 깨짐 방지(6각 가지 + 곁가지 + 중심점) */
+function drawFreezeSnowflake(c, x, y, r, alpha, rot) {
+  if (!(r > 0) || !(alpha > 0.004)) return;
+  c.save(); c.translate(x, y); c.rotate(rot || 0);
+  c.strokeStyle = hexA('#eaf9ff', clamp(alpha, 0, 1)); c.lineWidth = Math.max(1.0, r * 0.2); c.lineCap = 'round';
+  for (let k = 0; k < 6; k++) {
+    c.save(); c.rotate(k * Math.PI / 3);
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -r); c.stroke();
+    c.beginPath(); c.moveTo(0, -r * 0.6); c.lineTo(r * 0.26, -r * 0.84); c.moveTo(0, -r * 0.6); c.lineTo(-r * 0.26, -r * 0.84); c.stroke();
+    c.restore();
+  }
+  c.fillStyle = hexA('#ffffff', clamp(alpha, 0, 1)); c.beginPath(); c.arc(0, 0, Math.max(1.0, r * 0.17), 0, TAU); c.fill();
+  c.restore();
+}
+/* 발밑 빙결 결정(아이스 샤드) 1개 — 반투명 푸른 결정 + 흰 하이라이트 */
+function drawFreezeShard(c, x, y, h, w, alpha, tilt) {
+  if (!(h > 0.5) || !(alpha > 0.004)) return;
+  c.save(); c.translate(x, y); c.rotate(tilt || 0);
+  const g = c.createLinearGradient(0, -h, 0, 2);
+  g.addColorStop(0, hexA('#f2fcff', 0.86 * alpha)); g.addColorStop(0.45, hexA('#a8e4ff', 0.62 * alpha)); g.addColorStop(1, hexA('#4f9fd0', 0.34 * alpha));
+  c.fillStyle = g;
+  c.beginPath(); c.moveTo(0, -h); c.lineTo(w * 0.56, -h * 0.28); c.lineTo(w * 0.42, 1.2); c.lineTo(-w * 0.42, 1.2); c.lineTo(-w * 0.56, -h * 0.28); c.closePath(); c.fill();
+  c.strokeStyle = hexA('#e8faff', 0.72 * alpha); c.lineWidth = 0.9; c.stroke();
+  c.strokeStyle = hexA('#ffffff', 0.55 * alpha); c.lineWidth = 0.8; c.beginPath(); c.moveTo(-w * 0.16, -h * 0.78); c.lineTo(-w * 0.1, -h * 0.12); c.stroke();
+  c.restore();
+}
+/* 발밑 레이어 — 서리 링(frost/frostNova 아틀라스 합성) + 빙결 결정 + 반짝임 (캐릭터 뒤) */
+function drawFreezeGround(c, run, p) {
+  if (typeof sleepState !== 'undefined' && sleepState && sleepState.active) return;   // 77차: 절전 자동사냥이면 연출 생략
+  const k = freezeRatioOf(p);
+  if (!(k > 0.001)) return;
+  const t = run.time || 0;
+  const fx = p.x, fy = p.y + 10;
+  c.save();
+  // 아틀라스 서리 스프라이트(가산 합성) — frost 바닥 균열 + frostNova 서리 링
+  c.save(); c.globalCompositeOperation = 'lighter';
+  drawVfxSprite(c, 'frost', fx, fy, 70, 31, 0, 0.40 * k);
+  drawVfxSprite(c, 'frostNova', fx, fy, 84, 37, t * 0.35, 0.46 * k);
+  c.restore();
+  // 서리 링 테두리(은은한 시안) — 발밑 타원 2겹
+  c.save();
+  const pulse = 0.82 + 0.18 * Math.sin(t * 9.5);
+  c.strokeStyle = hexA('#9fe0ff', 0.66 * k * pulse); c.lineWidth = 1.8;
+  c.beginPath(); c.ellipse(fx, fy, 30 + 1.6 * Math.sin(t * 6.2), 11.6 + 0.7 * Math.sin(t * 6.2), 0, 0, TAU); c.stroke();
+  c.strokeStyle = hexA('#e6f8ff', 0.34 * k); c.lineWidth = 1.0;
+  c.beginPath(); c.ellipse(fx, fy, 23, 8.8, 0, 0, TAU); c.stroke();
+  c.restore();
+  // 뒤쪽 빙결 결정 4개 (발밑 뒤 반원) — 반투명 푸른 아이스 샤드
+  const back = [[-17, -1, 13, 5.4, -0.16, 1.7], [-6, -5, 17, 6.2, -0.06, 2.9], [8, -4, 15, 5.8, 0.08, 4.1], [18, 0, 11, 4.8, 0.2, 5.6]];
+  for (let i = 0; i < back.length; i++) {
+    const s = back[i];
+    drawFreezeShard(c, fx + s[0], fy + s[1], s[2] * (0.9 + 0.1 * k), s[3], 0.9 * k, s[4] + 0.04 * Math.sin(t * 5 + s[5]));
+  }
+  // 미세 반짝임 4점
+  c.save(); c.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 4; i++) {
+    const a = i * 1.7 + 0.4, rr = 16 + i * 4;
+    const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 7.5 + i * 2.1));
+    c.fillStyle = hexA(i % 2 ? '#ffffff' : '#bfefff', 0.8 * k * tw);
+    const sx = fx + Math.cos(a) * rr, sy = fy - 3 + Math.sin(a) * rr * 0.36;
+    c.beginPath(); c.arc(sx, sy, 1.5 + 0.7 * tw, 0, TAU); c.fill();
+  }
+  c.restore();
+  c.restore();
+}
+/* 캐릭터 위 레이어 — 얼음 림 글로우 + 반투명 푸른 틴트 + 앞쪽 결정 + 머리 위 눈꽃/라벨/게이지 */
+function drawFreezeBody(c, run, p) {
+  if (typeof sleepState !== 'undefined' && sleepState && sleepState.active) return;   // 77차: 절전 자동사냥이면 연출 생략
+  const k = freezeRatioOf(p);
+  if (!(k > 0.001)) return;
+  const t = run.time || 0;
+  const cx = p.x, cy = p.y - 5;
+  const zs = 1 / ((typeof CFG !== 'undefined' && CFG.WORLD_ZOOM) ? CFG.WORLD_ZOOM : 0.78);   // 화면 기준 크기를 월드 좌표로 환산
+  c.save();
+  // 반투명 푸른 틴트(캐릭터 몸체를 차갑게 물들임)
+  const tg = c.createRadialGradient(cx, cy, 2, cx, cy, 27);
+  tg.addColorStop(0, hexA('#d6f4ff', 0.20 * k)); tg.addColorStop(0.55, hexA('#9fdcff', 0.16 * k)); tg.addColorStop(1, hexA('#8fd4ff', 0));
+  c.fillStyle = tg; c.beginPath(); c.ellipse(cx, cy, 23, 27, 0, 0, TAU); c.fill();
+  // 얼음 림 글로우(가산 합성 — 캐릭터 실루엣 가장자리에 푸른 빛 테)
+  c.save(); c.globalCompositeOperation = 'lighter';
+  const rim = c.createRadialGradient(cx, cy, 12, cx, cy, 31);
+  rim.addColorStop(0, hexA('#8fdcff', 0)); rim.addColorStop(0.62, hexA('#8fdcff', 0)); rim.addColorStop(0.82, hexA('#bfefff', 0.42 * k)); rim.addColorStop(1, hexA('#7fd8ff', 0));
+  c.fillStyle = rim; c.beginPath(); c.arc(cx, cy, 31, 0, TAU); c.fill();
+  // 몸 주변 반짝이는 글린트 4개(4각 별)
+  for (let i = 0; i < 4; i++) {
+    const a = i * 1.57 + 0.7 + t * 0.6;
+    const tw = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * 8.2 + i * 1.9));
+    const gx = cx + Math.cos(a) * (22 + (i % 2) * 5), gy = cy - 2 + Math.sin(a) * (26 + (i % 2) * 4);
+    c.fillStyle = hexA(i % 2 ? '#ffffff' : '#d8f5ff', 0.85 * k * tw);
+    const r = 2.2 + 1.4 * tw;
+    c.beginPath(); c.moveTo(gx, gy - r); c.lineTo(gx + r * 0.32, gy - r * 0.32); c.lineTo(gx + r, gy); c.lineTo(gx + r * 0.32, gy + r * 0.32); c.lineTo(gx, gy + r); c.lineTo(gx - r * 0.32, gy + r * 0.32); c.lineTo(gx - r, gy); c.lineTo(gx - r * 0.32, gy - r * 0.32); c.closePath(); c.fill();
+  }
+  c.restore();
+  // 앞쪽 빙결 결정 3개(발밑 앞 — 캐릭터 다리 앞을 살짝 가림)
+  const front = [[-11, 0, 12, 5.0, -0.1], [1, 2, 14, 5.4, 0.03], [12, 0, 10, 4.6, 0.12]];
+  for (let i = 0; i < front.length; i++) {
+    const s = front[i];
+    drawFreezeShard(c, p.x + s[0], p.y + 13 + s[1], s[2] * (0.9 + 0.1 * k), s[3], 0.88 * k, s[4]);
+  }
+  c.restore();
+  // ── 머리 위 라벨: 벡터 눈꽃 + `빙결 0.5s` + 0.5초 카운트다운 게이지 ──
+  c.save();
+  const headY = p.y - 54 - 14 * zs;   // 캐릭터 머리 위
+  const fs = 11 * zs;
+  c.font = '800 ' + fs.toFixed(1) + 'px "Barlow Condensed", "Pretendard", sans-serif';
+  c.textAlign = 'left'; c.textBaseline = 'middle';
+  const label = '빙결 0.5s';
+  const tw = c.measureText(label).width;
+  const icoR = 5.6 * zs;
+  const gap = 3.4 * zs;
+  const totalW = icoR * 2 + gap + tw;
+  const lx = p.x - totalW / 2;
+  drawFreezeSnowflake(c, lx + icoR, headY, icoR, 0.95, t * 0.9);
+  c.lineWidth = Math.max(2.2, 2.6 * zs); c.strokeStyle = 'rgba(6,16,26,0.86)'; c.lineJoin = 'round';
+  c.strokeText(label, lx + icoR * 2 + gap, headY + 0.4);
+  c.fillStyle = hexA('#e8f8ff', 0.98); c.fillText(label, lx + icoR * 2 + gap, headY + 0.4);
+  // 0.5초 카운트다운 게이지 바 (freezeT / freezeDurMax)
+  const barW = 58 * zs, barH = 4.6 * zs;
+  const bx = p.x - barW / 2, by = headY + 8.5 * zs;
+  const ratio = clamp(p.freezeT / ((p.freezeDurMax || 0.5)), 0, 1);
+  c.fillStyle = 'rgba(5,14,22,0.72)';
+  c.beginPath(); if (c.roundRect) c.roundRect(bx, by, barW, barH, barH / 2); else c.rect(bx, by, barW, barH); c.fill();
+  c.strokeStyle = hexA('#8fd8ff', 0.72); c.lineWidth = 1.0; c.stroke();
+  if (ratio > 0.004) {
+    c.fillStyle = hexA('#bfefff', 0.95);
+    c.beginPath(); if (c.roundRect) c.roundRect(bx + 1, by + 1, Math.max(barH - 2, (barW - 2) * ratio), barH - 2, (barH - 2) / 2); else c.rect(bx + 1, by + 1, Math.max(1, (barW - 2) * ratio), barH - 2); c.fill();
+  }
+  c.restore();
+}
+/* 화면 가장자리 옅은 파란 서리 비네트 — freezeT 비율에 따라 자연 페이드 아웃 (스크린 좌표) */
+function drawFreezeVignette(c, run) {
+  if (typeof sleepState !== 'undefined' && sleepState && sleepState.active) return;   // 77차: 절전 자동사냥이면 연출 생략
+  const p = run && run.player; if (!p || !(p.freezeT > 0)) return;
+  const k = freezeRatioOf(p);
+  if (!(k > 0.001)) return;
+  c.save();
+  const g = c.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.36, VW / 2, VH / 2, Math.max(VW, VH) * 0.68);
+  g.addColorStop(0, 'rgba(140,210,255,0)');
+  g.addColorStop(0.62, hexA('#7fd0ff', 0.10 * k));
+  g.addColorStop(0.86, hexA('#9fdcff', 0.24 * k));
+  g.addColorStop(1, hexA('#c8ecff', 0.42 * k));
+  c.fillStyle = g; c.fillRect(0, 0, VW, VH);
+  c.strokeStyle = hexA('#cfeeff', 0.42 * k); c.lineWidth = 4; c.strokeRect(2, 2, VW - 4, VH - 4);
+  c.restore();
+}
+/* 해제 순간 서리 파편 파티클 버스트 1회 — run.rng 소비 없음(hash01 결정적) */
+function spawnFreezeBreakBurst(run, p) {
+  if (!run || !p) return;
+  if (typeof sleepState !== 'undefined' && sleepState && sleepState.active) return;
+  if (!run.fx) run.fx = [];
+  run.fx.push({ type: 'freezebreak', x: p.x, y: p.y + 2, r: 30, t: 0, dur: 0.34 });
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * TAU + hash01(i * 3.7 + p.x * 0.13) * 0.6;
+    const sp = 70 + hash01(i * 5.3 + p.y * 0.07) * 84;
+    addParticle(run, p.x + Math.cos(a) * 7, p.y + 2 + Math.sin(a) * 4, Math.cos(a) * sp, Math.sin(a) * sp * 0.7 - 26, 0.26 + hash01(i * 1.9) * 0.16, 2.6 + hash01(i * 2.7) * 2.8, i % 2 ? '#cfeeff' : '#ffffff');
+  }
+}
+
 function drawPlayer(c, run, q) {
   const p = run.player, hero = run.hero;
   /* 68차: 4직업 공통 걷기 물리 업그레이드 — walkPose 헬퍼로
@@ -21353,6 +21534,7 @@ function drawPlayer(c, run, q) {
     : walkPose(heroMoving ? walkPhase : (walkT * 2.8), heroMoving, 1);
   const shK = heroWp.shadowX;
   if (q.shadows) { c.fillStyle = 'rgba(0,0,0,' + (0.42 * heroWp.shadowA).toFixed(3) + ')'; c.beginPath(); c.ellipse(p.x, p.y + 11, 17 * shK, 6.8 * shK, 0, 0, TAU); c.fill(); }
+  if (freezeVisualActive(run)) drawFreezeGround(c, run, p);   // 77차: 발밑 서리 링·아틀라스 frost/frostNova·빙결 결정·반짝임
   // 착지 순간(contact > 0.74 ≡ |sin| < 0.14 · 2박자라 약 0.27초 간격) — 작은 반투명 흙먼지 1개(알파 0.25~0.35)
   if (heroMoving && heroWp.contact > 0.74) {
     const dk = heroWp.contact;
@@ -21423,6 +21605,7 @@ function drawPlayer(c, run, q) {
     drawSprite(c, IMG[hero.sprite], p.x, p.y - heroWp.lift, hero.size, heroFlip, blink ? 0.5 : 1, 0.8);
   }
   c.restore();
+  if (freezeVisualActive(run)) drawFreezeBody(c, run, p);   // 77차: 얼음 림 글로우·푸른 틴트·머리 위 눈꽃/빙결 0.5s/게이지
   drawEquipAura(c, run, q, 'front');
   drawWeaponEnhAura(c, run, q, 'front');
   drawGenesisHalo(c, run, q, 'front');
@@ -22841,6 +23024,21 @@ function drawFxLayer(c, run, q) {
       c.strokeStyle = hexA('#7fe8ff', 0.8 * e); c.lineWidth = 2; c.beginPath(); c.arc(f.x, f.y, f.r * (0.25 + 0.55 * prog), 0, TAU); c.stroke();
       for (let k = 0; k < 8; k++) { const a = k * TAU / 8 + 0.3; c.fillStyle = hexA(k % 2 ? '#fff6c8' : '#8fe6ff', 0.9 * e); c.beginPath(); c.arc(f.x + Math.cos(a) * f.r * (0.5 + 0.7 * prog), f.y + Math.sin(a) * f.r * (0.5 + 0.7 * prog), 2.6 * e + 0.5, 0, TAU); c.fill(); }
       c.restore();
+    } else if (f.type === 'freezebreak') {
+      // 77차: 빙결 해제 순간 — 짧은 서리 파편(아이스 샤드) 버스트 1회 (반투명 푸른 결정 12점)
+      c.save(); c.translate(f.x, f.y);
+      const rr0 = f.r || 30;
+      for (let k = 0; k < 12; k++) {
+        const a = k * TAU / 12 + hash01(k * 4.7 + 1.3) * 0.5;
+        const d0 = rr0 * (0.18 + 0.72 * prog) * (0.75 + 0.4 * hash01(k * 2.3));
+        const px = Math.cos(a) * d0, py = Math.sin(a) * d0 * 0.72 - 16 * prog * prog;
+        c.save(); c.translate(px, py); c.rotate(a + prog * 2.2 + k);
+        c.fillStyle = hexA(k % 3 === 0 ? '#ffffff' : (k % 3 === 1 ? '#bfefff' : '#8fdcff'), clamp(e * 1.2, 0, 0.95));
+        const L = (4.2 + 2.6 * hash01(k * 5.1)) * (0.6 + 0.6 * e);
+        c.beginPath(); c.moveTo(0, -L); c.lineTo(L * 0.42, 0); c.lineTo(0, L); c.lineTo(-L * 0.42, 0); c.closePath(); c.fill();
+        c.restore();
+      }
+      c.restore();
     } else if (f.type === 'knightspark') {
       // 18차: 기사 참격 임팩트 — 흰-황금 날카로운 슬래시 라인 2줄 + 중심 섬광 + 파편
       const L = (f.len || 44) * (0.55 + 0.45 * prog);
@@ -23757,6 +23955,8 @@ function renderGame() {
     c.fillStyle = fg2; c.fillRect(0, 0, VW, VH);
     c.strokeStyle = hexA('#ffe27a', Math.min(1, aF * 1.4)); c.lineWidth = 6; c.strokeRect(3, 3, VW - 6, VH - 6);
   }
+  // 77차: 빙결 화면 가장자리 옅은 파란 서리 비네트 — freezeT 비율에 따라 자연 페이드 아웃
+  if (freezeVisualActive(run)) drawFreezeVignette(c, run);
   /* PATCH 44: ⚔️ 영혼 일섬 패링 — 흑백 반전(difference) 섬광 + 은빛 잔광 (0.20초) */
   if ((run._parryFlashT || 0) > 0) {
     const kP44 = clamp(run._parryFlashT / 0.20, 0, 1);
@@ -27069,10 +27269,19 @@ function setJoyInput(ev) {
   joy.kx = joy.ox + dx; joy.ky = joy.oy + dy;
   if (run) { run.input.x = dx / CFG.JOY_RADIUS; run.input.y = dy / CFG.JOY_RADIUS; }
 }
+/* 77차: 조이스틱 터치 대상 판별 — 실제 인터랙티브 컨트롤(버튼·링크·입력·모달/오버레이 화면) 위 터치만 제외.
+   투명 비-인터랙티브 HUD·배너·래퍼(예: .hud-right 빈 영역) 위에서 시작한 드래그도 조이스틱으로 정상 인정. */
+const JOY_BLOCK_SELECTOR = 'button, a, input, select, textarea, label, [role="button"], [role="slider"], [role="tab"], .screen, .modal, .overlay, #enhFx, #sbPanel, #sbToggleBtn, .gp-card, .gf-clear-retry';
+function joyTargetIsInteractive(ev, cv) {
+  const t = ev && ev.target;
+  if (!t || t === cv) return false;
+  if (t.nodeType === 1 && typeof t.closest === 'function' && t.closest(JOY_BLOCK_SELECTOR)) return true;
+  return false;
+}
 function joyPointerDown(ev, cvRef) {
   const cv = cvRef || canvas;
   if (mode !== 'game' || !run || run.phase || run.paused || run.levelUpPending) return false;
-  if (cv && ev.target !== cv) return false;   // 18차: 버튼·UI 터치는 조이스틱에서 제외 (게임 캔버스 위 터치만)
+  if (joyTargetIsInteractive(ev, cv)) return false;   // 77차: 실제 인터랙티브 버튼/화면 터치만 제외 (투명 HUD·배너·래퍼는 통과)
   if (ev.preventDefault) ev.preventDefault();
   if (joy.id !== null && joy.id !== ev.pointerId) {
     // 18차: 오른손↔왼손 교대 — 이전 손가락을 잡고 있더라도 새 손가락이 즉시 제어권을 인계받는다
@@ -27104,6 +27313,10 @@ function joyPointerEnd(ev) {
 function wireInput() {
   const cv = canvas;
   cv.addEventListener('pointerdown', function (ev) { joyPointerDown(ev, cv); }, { passive: false });
+  /* 77차: 캔버스를 덮는 투명 비-인터랙티브 레이어(래퍼·HUD·배너) 위에서 시작한 터치도 조이스틱으로 전달.
+     인터랙티브 버튼/화면 터치는 joyTargetIsInteractive 가 걸러내 그대로 버튼이 처리한다. */
+  const appEl = $('app');
+  if (appEl) appEl.addEventListener('pointerdown', function (ev) { if (ev.target !== cv) joyPointerDown(ev, cv); }, { passive: false });
   cv.addEventListener('pointermove', function (ev) { joyPointerMove(ev); }, { passive: false });
   cv.addEventListener('pointerup', joyPointerEnd);
   cv.addEventListener('pointercancel', joyPointerEnd);
@@ -36861,6 +37074,10 @@ const API = {
   /* 18차 API: 기사 타격감 · 양손 조이스틱 관성 · 스킬/보스 SFX */
   knightHitFeel: knightHitFeel, JOY_INERTIA_SEC: JOY_INERTIA_SEC, getJoy: function () { return joy; }, decayJoyInertia: decayJoyInertia,
   joyPointerDown: joyPointerDown, joyPointerMove: joyPointerMove, joyPointerEnd: joyPointerEnd,
+  /* 77차 API: 빙결 시각 연출 · 조이스틱 인터랙티브 판별 */
+  freezeVisualActive: freezeVisualActive, freezeRatioOf: freezeRatioOf, drawFreezeSnowflake: drawFreezeSnowflake, drawFreezeShard: drawFreezeShard,
+  drawFreezeGround: drawFreezeGround, drawFreezeBody: drawFreezeBody, drawFreezeVignette: drawFreezeVignette, spawnFreezeBreakBurst: spawnFreezeBreakBurst,
+  joyTargetIsInteractive: joyTargetIsInteractive, JOY_BLOCK_SELECTOR: JOY_BLOCK_SELECTOR,
   updatePet: updatePet, updateSubSkills: updateSubSkills, updateScheduled: updateScheduled, updateSanctuary: updateSanctuary, quakeBlast: quakeBlast, chainZap: chainZap, subZone: subZone, pickBlizzardTarget: pickBlizzardTarget,
   drawPet: drawPet, drawMapAmbient: drawMapAmbient, drawGroundPetEgg: drawGroundPetEgg,
   refreshTitle: refreshTitle, refreshMapPills: refreshMapPills, switchForgeTab: switchForgeTab,
