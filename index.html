@@ -3333,7 +3333,8 @@ function poisonArrowCount(lv) { return lv >= 5 ? 2 : 1; }                       
 function earthBindCd(lv) { return Math.max(3.72, 5.0 - 0.32 * (lv - 1)); }
 function earthBindDur(lv) { return 1.2 + 0.25 * (lv - 1); }
 function earthBindMul(lv) { return 1.05 + 0.20 * (lv - 1); }
-function earthBindCount(lv) { return [1, 2, 2, 3, 4][Math.max(0, Math.min(4, lv - 1))]; }   // 1·2·2·3·4명
+function earthBindCount(lv) { return [3, 5, 7, 9, 12][Math.max(0, Math.min(4, lv - 1))]; }   // 78차: 3·5·7·9·12명 (다수 속박 생존기)
+function earthBindBossDur(dur) { return Math.max(0.45, dur * 0.4); }   // 78차: 보스·중보 속박 안전장치 — 0.4배, 최소 0.45초 (영구 고정 방지)
 function stormShotCd(lv) { return Math.max(2.0, 2.8 - 0.2 * (lv - 1)); }
 function stormShotMul(lv) { return 1.25 + 0.22 * (lv - 1); }
 function stormShotGust(lv) { return 0.12 + 0.02 * (lv - 1); }                         // 질풍 스택당 12 → 20%
@@ -3492,7 +3493,7 @@ const UPGRADES = {
   },
   earthBind: {
     id: 'earthBind', name: '어스 바인드', kind: 'sub', cls: 'elf', maxLv: 5, glyph: '🌿', color: '#6fdc8c',
-    desc(lv) { return '적 ' + earthBindCount(lv) + '명을 초록 덩굴로 속박(이동 정지 ' + earthBindDur(lv).toFixed(1) + '초 + 지속 피해 ' + Math.round(earthBindMul(lv) * 100) + '%) · 재사용 ' + earthBindCd(lv).toFixed(1) + '초'; },
+    desc(lv) { return '가까운 적 ' + earthBindCount(lv) + '명을 초록 덩굴로 속박(이동 정지 ' + earthBindDur(lv).toFixed(1) + '초 + 지속 피해 ' + Math.round(earthBindMul(lv) * 100) + '%) · 보스·중보는 ' + earthBindBossDur(earthBindDur(lv)).toFixed(2) + '초 · 재사용 ' + earthBindCd(lv).toFixed(1) + '초'; },
   },
   stormShot: {
     id: 'stormShot', name: '스톰 샷', kind: 'sub', cls: 'elf', maxLv: 5, glyph: '🌪', color: '#9fffe6',
@@ -10041,7 +10042,7 @@ function makeRaidHazard(run, b, pat) {
     // 23차 ⑥: 파판14식 흑/백 체스판 폭발 + 강풍 넉백 — 강풍에 밀려난 뒤 위험한 색 칸이 폭발
     hz.fixed = true; hz.x = p.x; hz.y = p.y; hz.cols = 9; hz.rows = 18; hz.cell = 66; hz.par = run.rng() < 0.5 ? 1 : 0;
     hz.halfW = hz.cols * hz.cell / 2; hz.halfH = hz.rows * hz.cell / 2;
-    hz.knock = 330; hz.knockT = 0.32; hz.explodeAt = 0.52; hz.pctMul = 0.9;
+    hz.knock = 330; hz.knockT = 0.32; hz.explodeAt = 0.87; hz.pctMul = 0.9;   // 78차: 강풍 종료(0.32) 후 폭발까지 0.55초 회피 여유 (기존 0.20초)
     hz.color = '#d8dcff'; hz.color2 = '#ffffff';
     if (id === 'halpas') { hz.color = '#ff2a4a'; hz.color2 = '#ffd0a0'; }
   } else if (pat === 'spiral_blade') {
@@ -10543,7 +10544,7 @@ function updateRaid(run, dt) {
       }
       if (r.t >= r.dur) done = true;
     } else if (r.type === 'chess') {
-      // 23차 ⑥: 체스판 폭발 + 강풍 넉백 — 0.32초 강풍으로 밀려난 뒤(0.52초) 위험 색 칸이 폭발
+      // 23차 ⑥ → 78차: 체스판 폭발 + 강풍 넉백 — 0.32초 강풍으로 밀려난 뒤 0.55초 여유(0.87초) 후 위험 색 칸이 폭발
       if (r.t < r.knockT) {
         let gx = p.x - r.x, gy = p.y - r.y;
         if (r.owner && !r.owner.dead) { gx = p.x - r.owner.x; gy = p.y - r.owner.y; }
@@ -11508,7 +11509,7 @@ function resolveHazard(run, hz) {
   } else if (hz.type === 'chess_gust') {
     if (!run.raid) run.raid = [];
     run.raid.push({ type: 'chess', owner: b, x: hz.x, y: hz.y, cols: hz.cols, rows: hz.rows, cell: hz.cell, par: hz.par, knock: hz.knock, knockT: hz.knockT, explodeAt: hz.explodeAt,
-      exploded: false, t: 0, dur: 1.1, pctMul: hz.pctMul || 0.9, color: hz.color, color2: hz.color2 });
+      exploded: false, t: 0, dur: 1.45, pctMul: hz.pctMul || 0.9, color: hz.color, color2: hz.color2 });   // 78차: 0.87 + 0.58 — 폭발 후 연출(0.28초 페이드)이 중간에 잘리지 않게
     sfx('wave');
   } else if (hz.type === 'spiral_blade') {
     if (!b) return;
@@ -12166,6 +12167,7 @@ function subZone(run, x, y, opt) {
     dps: opt.dps || 0, kind: opt.kind || 'fire', color: opt.color || '#ff8a3c',
     slowF: opt.slowF || 0, slowT: opt.slowT || 0, stun: opt.stun || 0, stunEvery: opt.stunEvery || 0, stunCd: opt.stunCd || 0, heal: opt.heal || 0,
     elem: !!opt.elem,
+    bleedDps: opt.bleedDps || 0, bleedT: opt.bleedT || 0, rootT: opt.rootT || 0, bossSlowF: opt.bossSlowF || 0, bossSlowT: opt.bossSlowT || 0,   // 78차: 가시밭 장판(thorn) 전용 필드
   };
   run.burnZones.push(z);
   if (z.kind === 'ice' || z.kind === 'glacier') z.flakes = makeSnowFlakes(run, z.kind === 'glacier');
@@ -12871,7 +12873,7 @@ function updateClassSkills(run, dt) {
       } else sc.poisonArrow = 0.15;
     }
   }
-  // 5. 어스 바인드 — 초록 덩굴 속박
+  // 5. 어스 바인드 — 초록 덩굴 속박 (78차: 가까운 적 3~12명 다수 속박 · 보스·중보는 0.4배 짧은 속박)
   lv = L.earthBind || 0;
   if (lv > 0) {
     sc.earthBind -= dt;
@@ -12884,7 +12886,7 @@ function updateClassSkills(run, dt) {
         for (let i = 0; i < tg.length; i++) {
           const e = tg[i];
           hurtEnemy(run, e, dmg, Math.atan2(e.y - p.y, e.x - p.x), 20);
-          if (!e.dead) { e.rootT = Math.max(e.rootT || 0, e.isBoss || e.isMidBoss ? dur * 0.4 : dur); e.rootDps = dmg / Math.max(0.5, dur) * 0.9; }
+          if (!e.dead) { e.rootT = Math.max(e.rootT || 0, e.isBoss || e.isMidBoss ? earthBindBossDur(dur) : dur); e.rootDps = dmg / Math.max(0.5, dur) * 0.9; }   // 78차: 보스·중보는 0.4배(최소 0.45초)만 속박
           run.fx.push({ type: 'vines', x: e.x, y: e.y, r: e.r + 12, t: 0, dur: 0.5, color: '#6fdc8c' });
         }
         sfx('ice');
@@ -14064,6 +14066,14 @@ function updateGround(run, dt) {
         const e = list[j]; if (e.dead) continue;
         if (Math.hypot(e.x - z.x, e.y - z.y) > z.r + e.r) continue;
         if (z.dps > 0) hurtEnemy(run, e, z.dps * tick, 0, 0, z.elem ? 'elem' : null);
+        if (z.kind === 'thorn') {   // 78차: 가시밭 장판 — 출혈 갱신 + 일반 적 속박 / 보스·중보는 짧은 둔화로 보호
+          if (e.dead) continue;
+          e.bleedT = Math.max(e.bleedT || 0, z.bleedT || 1.1);
+          e.bleedDps = Math.max(e.bleedDps || 0, z.bleedDps || 0);
+          if (e.isBoss || e.isMidBoss) { e.slowT = Math.max(e.slowT || 0, z.bossSlowT || 0.65); e.slowF = Math.max(e.slowF || 0, z.bossSlowF || 0.45); }
+          else { e.rootT = Math.max(e.rootT || 0, z.rootT || 0.55); }
+          continue;
+        }
         if (z.slowF > 0) { e.slowT = Math.max(e.slowT || 0, z.slowT || tick); e.slowF = Math.max(e.slowF || 0, z.slowF); }
       }
       if (z.healRate > 0 && run.player.hp > 0 && run.player.hp < run.player.maxHp) run.player.hp = Math.min(run.player.maxHp, run.player.hp + run.player.maxHp * z.healRate * tick);   // 10차: 피의 안개 흡혈
@@ -14500,14 +14510,14 @@ function skillGain(id, lv) {
     case 'strafe': d('연사', strafeShots, idf); d('배율', strafeMul, pc); d('쿨', strafeCd, f1); break;
     case 'guidedArrow': d('화살', guidedArrowCount, idf); d('배율', guidedArrowMul, pc); d('쿨', guidedArrowCd, f1); break;
     case 'poisonArrow': unlock(poisonArrowCount(lv) > poisonArrowCount(lv - 1), '2연발 독화살 해금!'); d('배율', poisonArrowMul, pc); d('독', poisonCloudDps, pc); d('쿨', poisonArrowCd, f1); break;
-    case 'earthBind': d('속박 대상', earthBindCount, idf); d('지속', earthBindDur, f1); d('배율', earthBindMul, pc); d('쿨', earthBindCd, f1); break;
+    case 'earthBind': d('속박 대상', earthBindCount, idf); d('지속', earthBindDur, f1); unlock(lv >= 5, '최대 12명 속박!'); d('배율', earthBindMul, pc); d('쿨', earthBindCd, f1); break;
     case 'stormShot': pp('질풍 스택당', stormShotGust); d('배율', stormShotMul, pc); d('쿨', stormShotCd, f1); break;
     case 'naturesBlessing': d('회복/초', naturesBlessingHeal, function (v) { return (v * 100).toFixed(1) + '%'; }); pp('이속', naturesBlessingMove); pp('치명', naturesBlessingCrit); d('지속', naturesBlessingDur, f1); d('쿨', naturesBlessingCd, f1); break;
     case 'arrowRain': d('틱', arrowRainTicks, idf); d('배율', arrowRainMul, pc); d('반경', arrowRainRad, idf); d('쿨', arrowRainCd, f1); break;
     case 'frostArrow': unlock(frostArrowCount(lv) > frostArrowCount(lv - 1), '2연발 해금!'); d('폭발 반경', frostArrowAoe, idf); pp('둔화', frostArrowSlow); d('배율', frostArrowMul, pc); d('쿨', frostArrowCd, f1); break;
     case 'pierceLaser': d('줄기', pierceLaserBeams, idf); d('배율', pierceLaserMul, pc); d('쿨', pierceLaserCd, f1); break;
     case 'windBlades': d('칼날', windBladesCount, idf); d('적중 간격', windBladesHitCd, f2); d('반경', windBladesDist, idf); d('배율', windBladesMul, pc); d('쿨', windBladesCd, f1); break;
-    case 'entangleRoot': d('대상', entangleRootCount, idf); d('지속', entangleRootDur, f1); d('배율', entangleRootMul, pc); d('쿨', entangleRootCd, f1); break;
+    case 'entangleRoot': d('반경', entangleRootRad, idf); d('지속', entangleRootDur, f1); d('틱 배율', entangleRootMul, pc); d('쿨', entangleRootCd, f1); break;
     case 'phoenixShot': unlock(phoenixShotCount(lv) > phoenixShotCount(lv - 1), '쌍불새 해금!'); d('배율', phoenixShotMul, pc); d('쿨', phoenixShotCd, f1); break;
     /* 🔥 마법사 */
     case 'blizzard': d('지속', blizzardDur, f1); d('초당 배율', blizzardTickMul, pc); d('반경', blizzardRadius, idf); d('쿨', blizzardCd, f1); break;
@@ -14870,10 +14880,18 @@ function windBladesMul(lv) { return 0.60 + 0.13 * (lv - 1); }
 function windBladesCount(lv) { return Math.max(1, Math.min(5, lv)); }   // 1 → 5개
 function windBladesDist(lv) { return 90 + 6 * lv; }                     // 96 → 120
 function windBladesHitCd(lv) { return lv >= 5 ? 0.30 : (lv >= 3 ? 0.36 : 0.45); }
-function entangleRootCd(lv) { return Math.max(3.6, 5.4 - 0.34 * (lv - 1)); }
-function entangleRootMul(lv) { return 0.90 + 0.18 * (lv - 1); }
-function entangleRootDur(lv) { return 1.5 + 0.25 * (lv - 1); }
-function entangleRootCount(lv) { return [1, 2, 2, 3, 4][Math.max(0, Math.min(4, lv - 1))]; }   // 1·2·2·3·4명
+/* 78차: 대지의 가시뿌리 — 연쇄 속박 → 광역 가시밭 장판(AoE 필드) 리워크 */
+const ENTANGLE_ROOT_RANGE = 380;         // 시전 사거리 — 가장 가까운 적 발밑
+const ENTANGLE_ROOT_TICK = 0.45;         // 틱 피해·출혈·속박 갱신 간격
+const ENTANGLE_ROOT_MAX = 2;             // 동시 유지 장판 수(초과 시 가장 오래된 장판 교체)
+const ENTANGLE_ROOT_ROOT_T = 0.55;       // 일반 적 속박 갱신 시간(틱 간격보다 길어 장판 안에서 계속 속박)
+const ENTANGLE_ROOT_BOSS_SLOW_F = 0.45;  // 보스·중보 둔화 45%
+const ENTANGLE_ROOT_BOSS_SLOW_T = 0.65;  // 보스·중보 둔화 지속
+const ENTANGLE_ROOT_BLEED_T = 1.1;       // 출혈 갱신 지속
+function entangleRootCd(lv) { return Math.max(3.6, 5.4 - 0.45 * (lv - 1)); }   // 78차: 5.4 → 3.6초 (Lv.5 지속 4.6초와 겹쳐 2장판 유지)
+function entangleRootMul(lv) { return 0.34 + 0.06 * (lv - 1); }               // 78차: 틱당 배율 34 → 58% (0.45초마다)
+function entangleRootDur(lv) { return 3.0 + 0.4 * (lv - 1); }                 // 78차: 3.0 → 4.6초
+function entangleRootRad(lv) { return [110, 126, 142, 158, 175][Math.max(0, Math.min(4, lv - 1))]; }   // 78차: 110 → 175px
 function phoenixShotCd(lv) { return Math.max(2.2, 3.0 - 0.2 * (lv - 1)); }
 function phoenixShotMul(lv) { return 1.35 + 0.25 * (lv - 1); }
 function phoenixShotCount(lv) { return lv >= 5 ? 2 : 1; }               // Lv.5 쌍불새 (2번째 60%)
@@ -15105,7 +15123,7 @@ const P10_ACTIVES = [
   { id: 'windBlades', name: '바람의 칼날', kind: 'sub', cls: 'elf', maxLv: 5, glyph: '🌪', color: '#6ff0d0',
     desc(lv) { return '주변을 회전하며 베고 지나가는 청록 윈드 커터 ' + windBladesCount(lv) + '개(반경 ' + windBladesDist(lv) + ' · 적중 간격 ' + windBladesHitCd(lv).toFixed(2) + '초) · 공격력 ' + Math.round(windBladesMul(lv) * 100) + '% + ' + (2 * lv) + ' · 재사용 ' + windBladesCd(lv).toFixed(1) + '초'; } },
   { id: 'entangleRoot', name: '대지의 가시뿌리', kind: 'sub', cls: 'elf', maxLv: 5, glyph: '🌿', color: '#7dff8a',
-    desc(lv) { return '적 ' + entangleRootCount(lv) + '명을 덩굴·가시로 연쇄 속박(' + entangleRootDur(lv).toFixed(1) + '초) + 출혈 · 공격력 ' + Math.round(entangleRootMul(lv) * 100) + '% · 재사용 ' + entangleRootCd(lv).toFixed(1) + '초'; } },
+    desc(lv) { return '가장 가까운 적 발밑에 반경 ' + entangleRootRad(lv) + ' 가시밭 장판(' + entangleRootDur(lv).toFixed(1) + '초) · 0.45초마다 공격력 ' + Math.round(entangleRootMul(lv) * 100) + '% + 출혈 · 안의 적 속박(보스·중보는 둔화) · 재사용 ' + entangleRootCd(lv).toFixed(1) + '초'; } },
   { id: 'phoenixShot', name: '불새 화살', kind: 'sub', cls: 'elf', maxLv: 5, glyph: '🦅', color: '#ff8a3c',
     desc(lv) { return (phoenixShotCount(lv) > 1 ? '쌍불새 ' : '') + '불꽃 꼬리를 남기며 적을 뚫고 폭발하는 붉은 화살 · 공격력 ' + Math.round(phoenixShotMul(lv) * 100) + '% + ' + (5 * lv) + ' + 폭발 + 화상 · 재사용 ' + phoenixShotCd(lv).toFixed(1) + '초'; } },
   /* 🔥 마법사 6 */
@@ -16170,30 +16188,30 @@ function updatePatch10Skills(run, dt) {
       } else sc.windBlades = 0.15;
     }
   }
-  /* 🏹 5. 대지의 가시뿌리 */
+  /* 🏹 5. 대지의 가시뿌리 — 78차: 광역 가시밭 장판(AoE 필드) 리워크 */
   lv = L.entangleRoot || 0;
   if (lv > 0) {
     if (p10Cd(run, 'entangleRoot', 1.2, dt)) {
-      const tg = pickNearestN(run, p, 360, entangleRootCount(lv));
-      if (tg.length) {
-        const dur = entangleRootDur(lv), dmg = (p.atk * entangleRootMul(lv) + 2 * lv) * gm('entangleRoot');
-        const rooted = new Set(); const targets = tg.slice();
-        for (let i = 0; i < targets.length; i++) {
-          const e = targets[i]; if (rooted.has(e)) continue;
-          rooted.add(e);
-          hurtEnemy(run, e, dmg, Math.atan2(e.y - p.y, e.x - p.x), 20);
-          if (!e.dead) { e.rootT = Math.max(e.rootT || 0, e.isBoss || e.isMidBoss ? dur * 0.4 : dur); e.rootDps = dmg / Math.max(0.5, dur) * 0.9; e.bleedT = Math.max(e.bleedT || 0, dur); e.bleedDps = dmg * 0.25; }
-          run.fx.push({ type: 'vines', x: e.x, y: e.y, r: e.r + 12, t: 0, dur: 0.5, color: '#7dff8a' });
-          // 연쇄: 속박된 적 주변 150 안의 다른 적까지 뿌리로 잇는다
-          const near = pickNearestN(run, e, 150, 2, rooted);
-          for (let j = 0; j < near.length; j++) {
-            const o = near[j]; if (rooted.has(o)) continue; rooted.add(o);
-            hurtEnemy(run, o, dmg * 0.7, Math.atan2(o.y - e.y, o.x - e.x), 20);
-            if (!o.dead) { o.rootT = Math.max(o.rootT || 0, o.isBoss || o.isMidBoss ? dur * 0.35 : dur * 0.85); o.rootDps = dmg / Math.max(0.5, dur) * 0.6; o.bleedT = Math.max(o.bleedT || 0, dur); o.bleedDps = dmg * 0.18; }
-            run.fx.push({ type: 'vines', x: o.x, y: o.y, r: o.r + 12, t: 0, dur: 0.5, color: '#7dff8a' });
-            run.fx.push({ type: 'rootchain', p10: 1, x1: e.x, y1: e.y + e.r * 0.5, x2: o.x, y2: o.y + o.r * 0.5, t: 0, dur: 0.5, color: '#5fd47a', seed: hash01(o.uid * 1.9) * 5 });
-          }
+      const near = nearestEnemy(run, p.x, p.y, ENTANGLE_ROOT_RANGE);
+      if (near) {
+        const dur = entangleRootDur(lv), rad = entangleRootRad(lv);
+        const dmg = (p.atk * entangleRootMul(lv) + 2 * lv) * gm('entangleRoot');   // 78차: 틱당 피해(0.45초마다) — subZone dps 는 초당 환산값으로 전달
+        // 동시 유지 장판 최대 2개 — 초과 시 가장 오래된 가시밭 제거
+        if (!run.burnZones) run.burnZones = [];
+        const old = [];
+        for (let i = 0; i < run.burnZones.length; i++) { const bz = run.burnZones[i]; if (bz && bz.kind === 'thorn') old.push(i); }
+        while (old.length >= ENTANGLE_ROOT_MAX) {
+          const ri = old.shift(); run.burnZones.splice(ri, 1);
+          for (let k = 0; k < old.length; k++) if (old[k] > ri) old[k]--;
         }
+        subZone(run, near.x, near.y, {
+          r: rad, dur: dur, tick: ENTANGLE_ROOT_TICK, tickCd: 0.05, dps: dmg / ENTANGLE_ROOT_TICK, kind: 'thorn', color: '#6fdc8c', elem: false,
+          bleedDps: dmg * 0.30, bleedT: ENTANGLE_ROOT_BLEED_T, rootT: ENTANGLE_ROOT_ROOT_T,
+          bossSlowF: ENTANGLE_ROOT_BOSS_SLOW_F, bossSlowT: ENTANGLE_ROOT_BOSS_SLOW_T
+        });
+        // 출현 연출 — 발밑에서 뻗는 덩굴 잔상 + 가시 파편
+        run.fx.push({ type: 'vines', x: near.x, y: near.y, r: 26, t: 0, dur: 0.45, color: '#7dff8a' });
+        addParticlesBurst(run, near.x, near.y, 10, '#7dff8a', 150);
         sfx('skNature');   // 18차: 뿌리 묶기 — 자연 발동
         sc.entangleRoot = entangleRootCd(lv) * p.cdrMul;
       } else sc.entangleRoot = 0.15;
@@ -19369,6 +19387,25 @@ function drawVfxSprite(c, name, x, y, w, h, rot, alpha, flipX) {
   return true;
 }
 
+/* 78차: vfx_atlas 셀을 지정 색으로 틴트한 캔버스를 1회 생성·캐시 (가시밭 장판의 thornsSilver 초록 틴트용) */
+const VFX_TINT_CACHE = {};
+function vfxTintedCanvas(name, rgba) {
+  const key = name + '|' + rgba;
+  if (VFX_TINT_CACHE[key]) return VFX_TINT_CACHE[key];
+  const fr = vfxFrame(name), im = vfxAtlasImg();
+  if (!fr || !im) return null;
+  const iw = im.naturalWidth || im.width || 0; if (!iw) return null;
+  try {
+    const cv = document.createElement('canvas'); cv.width = fr.w; cv.height = fr.h;
+    const g = cv.getContext('2d');
+    g.drawImage(im, fr.x, fr.y, fr.w, fr.h, 0, 0, fr.w, fr.h);
+    g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = rgba; g.fillRect(0, 0, fr.w, fr.h);
+    g.globalCompositeOperation = 'source-over';
+    VFX_TINT_CACHE[key] = cv; return cv;
+  } catch (e) { return null; }
+}
+
 /* ================= 33.6차: 진짜 붓터치 PNG VFX 공용 헬퍼 (vfx_atlas 3~4행 신규 8종) =================
    counter·holy·immune·glacier·petfrostnova·petblizzardwave·shock·bolt·petshock·quake·golemSmash·
    petlavahammer·pethellboom·petsand·goldBurst·petkingburst 16종 분기가 이 헬퍼만 쓴다.
@@ -19509,6 +19546,117 @@ function drawIceGround(c, z, big) {
     c.beginPath(); c.moveTo(0, -ss); c.lineTo(ss * 0.55, 0); c.lineTo(0, ss); c.lineTo(-ss * 0.55, 0); c.closePath(); c.fill();
     c.restore();
   }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   78차: 대지의 가시뿌리(entangleRoot) — 광역 가시밭 장판 지면 연출
+   · 팔레트: 덩굴·풀 계열(#6fdc8c · #7dff8a · #2f6e3e) + 부드러운 바닥 글로우(원 테두리선 없음)
+   · vfx_atlas thornsSilver 를 초록으로 틴트한 가시 소용돌이를 낮은 알파로 합성
+   · 나선형 베지어 덩굴 줄기 + 굽은 잎 + 솟은 가시(곡선 잎 모양) + 떠오르는 포자 — 조악한 삼각형 도형 루프 없음
+   · 모든 상태는 save/restore 로 복원(합성 'lighter'·globalAlpha 포함)
+   ══════════════════════════════════════════════════════════════════════════ */
+function drawThornField(c, z, t) {
+  const R = z.r || 110;
+  const age = z.t || 0, dur = z.dur || 1;
+  const fade = clamp(age / 0.24, 0, 1) * clamp((dur - age) / 0.5, 0, 1);
+  if (!(fade > 0.002)) return;
+  const grow = 0.70 + 0.30 * clamp(age / 0.30, 0, 1);   // 출현 직후 빠르게 반경만큼 확장
+  const seed = z.x * 0.017 + z.y * 0.013;
+  const tt = t || 0;
+  const breathe = 0.85 + 0.15 * Math.sin(tt * 2.4 + seed * 7.0);
+  c.save();
+  // 1) 바닥 글로우 — 중심은 짙은 이끼 그린, 가장자리로 투명하게 스며든다(테두리선 없음)
+  const glowR = R * 1.04 * grow;
+  const gg = c.createRadialGradient(0, 0, 0, 0, 0, glowR);
+  gg.addColorStop(0, hexA('#2f6e3e', 0.40 * fade));
+  gg.addColorStop(0.48, hexA('#2f6e3e', 0.30 * fade));
+  gg.addColorStop(0.76, hexA('#6fdc8c', 0.16 * fade * breathe));
+  gg.addColorStop(1, hexA('#6fdc8c', 0));
+  c.fillStyle = gg; c.beginPath(); c.arc(0, 0, glowR, 0, TAU); c.fill();
+  // 2) vfx_atlas thornsSilver 그린 틴트 — 가시 소용돌이를 낮은 알파로 은은하게 합성
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  const tint = vfxTintedCanvas('thornsSilver', 'rgba(111,220,140,0.60)');
+  if (tint) {
+    const sz = R * 2.16 * grow;
+    c.globalAlpha = 0.26 * fade * breathe;
+    c.rotate(tt * 0.16 + seed * 3.1);
+    c.drawImage(tint, -sz / 2, -sz / 2, sz, sz);
+  }
+  c.restore();
+  // 3) 굽은 덩굴 9가닥 — 중심에서 빙글빙글 감기며 뻗는 나선형 베지어 커브(밑줄기 → 중간 → 하이라이트) + 굽은 잎 2~3장
+  c.save();
+  c.lineCap = 'round';
+  const nV = 9;
+  for (let k = 0; k < nV; k++) {
+    const a0 = k * TAU / nV + seed * 5.0 + (hash01(k * 3.17 + seed) - 0.5) * 0.6;
+    const dir = (k % 2) ? 1 : -1;
+    const sweep = dir * (0.42 + 0.55 * hash01(k * 7.13 + seed + 0.7));
+    const r0 = R * 0.05, r1 = R * (0.56 + 0.34 * hash01(k * 5.31 + seed + 1.2)) * grow;
+    const pt = function (u) {
+      const rr = r0 + (r1 - r0) * u;
+      const aa = a0 + sweep * u + Math.sin(u * 5.2 + k * 1.7 + seed * 3.0) * 0.10 * u;
+      return [Math.cos(aa) * rr, Math.sin(aa) * rr * 0.82];
+    };
+    const p0 = pt(0), p1 = pt(0.34), p2 = pt(0.68), p3 = pt(1);
+    c.strokeStyle = hexA('#2f6e3e', 0.74 * fade); c.lineWidth = 5.4;
+    c.beginPath(); c.moveTo(p0[0], p0[1]); c.bezierCurveTo(p1[0], p1[1], p2[0], p2[1], p3[0], p3[1]); c.stroke();
+    c.strokeStyle = hexA('#6fdc8c', 0.52 * fade); c.lineWidth = 2.4;
+    c.beginPath(); c.moveTo(p0[0], p0[1]); c.bezierCurveTo(p1[0], p1[1], p2[0], p2[1], p3[0], p3[1]); c.stroke();
+    c.strokeStyle = hexA('#7dff8a', 0.34 * fade); c.lineWidth = 0.9;
+    c.beginPath(); c.moveTo(p0[0], p0[1]); c.bezierCurveTo(p1[0], p1[1], p2[0], p2[1], p3[0], p3[1]); c.stroke();
+    // 굽은 잎 2~3장 — 곡선 잎 모양(부채꼴·삼각형 없음)
+    const nL = 2 + (k % 2);
+    for (let lf = 0; lf < nL; lf++) {
+      const u = Math.min(0.96, 0.40 + lf * 0.24 + hash01(k * 2.3 + lf * 1.7 + seed) * 0.06);
+      const q = pt(u), q2 = pt(Math.min(1, u + 0.06));
+      const la = Math.atan2(q2[1] - q[1], q2[0] - q[0]) + (lf % 2 ? 0.95 : -0.95);
+      const ll = 9 + 4.5 * hash01(k * 2.7 + lf * 1.7 + seed);
+      c.save(); c.translate(q[0], q[1]); c.rotate(la);
+      c.fillStyle = hexA(lf % 2 ? '#7dff8a' : '#6fdc8c', 0.56 * fade);
+      c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(ll * 0.5, -ll * 0.42, ll, 0); c.quadraticCurveTo(ll * 0.5, ll * 0.42, 0, 0); c.closePath(); c.fill();
+      c.restore();
+    }
+  }
+  c.restore();
+  // 4) 솟아난 가시 14개 — 위로 뻗는 곡선 가시(잎 모양), 숨쉬듯 높이가 미세하게 오르내림
+  c.save();
+  const nT = 14;
+  for (let k = 0; k < nT; k++) {
+    const a = k * TAU / nT + (hash01(k * 4.13 + seed) - 0.5) * 0.55 + seed * 2.0;
+    const d = R * (0.16 + 0.74 * Math.sqrt(hash01(k * 6.7 + seed + 2.2))) * grow;
+    const bx = Math.cos(a) * d, by = Math.sin(a) * d * 0.80;
+    const rise = 0.78 + 0.22 * Math.sin(tt * 2.8 + k * 1.7 + seed * 3.0);
+    const h = (12 + 9 * hash01(k * 3.31 + seed + 4.4)) * rise * (0.72 + 0.28 * fade);
+    const wd = 3.6 + 2.2 * hash01(k * 8.1 + seed);
+    const lean = (hash01(k * 2.23 + seed + 7.7) - 0.5) * 0.9 + Math.sin(tt * 1.6 + k * 2.3) * 0.12;
+    c.save(); c.translate(bx, by); c.rotate(lean);
+    c.fillStyle = hexA('#173a22', 0.72 * fade);
+    c.beginPath(); c.moveTo(-wd, 1.8); c.quadraticCurveTo(-wd * 0.35, -h * 0.62, 0, -h); c.quadraticCurveTo(wd * 0.35, -h * 0.62, wd, 1.8); c.closePath(); c.fill();
+    c.fillStyle = hexA('#2f6e3e', 0.95 * fade);
+    c.beginPath(); c.moveTo(-wd * 0.72, 0.6); c.quadraticCurveTo(-wd * 0.28, -h * 0.58, 0, -h * 0.94); c.quadraticCurveTo(wd * 0.28, -h * 0.58, wd * 0.72, 0.6); c.closePath(); c.fill();
+    c.strokeStyle = hexA('#7dff8a', 0.68 * fade); c.lineWidth = 1.0;
+    c.beginPath(); c.moveTo(0, -h * 0.08); c.quadraticCurveTo(-wd * 0.1, -h * 0.5, 0, -h * 0.9); c.stroke();
+    c.restore();
+  }
+  c.restore();
+  // 5) 떠오르는 포자·가시 가루 10점 — 위로 천천히 상승하며 사라짐
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  const nS = 10;
+  for (let k = 0; k < nS; k++) {
+    const cyc = ((tt * 0.34 + k * 0.137 + hash01(k * 1.9 + seed)) % 1);
+    const a = hash01(k * 3.7 + seed + 5.1) * TAU;
+    const d = Math.sqrt(hash01(k * 2.9 + seed + 0.6)) * R * 0.82 * grow;
+    const sx = Math.cos(a) * d + Math.sin(tt * 1.2 + k) * 4;
+    const sy = Math.sin(a) * d * 0.78 - cyc * (26 + R * 0.12);
+    const sa = Math.sin(Math.PI * cyc) * (0.55 + 0.35 * Math.sin(tt * 3.0 + k * 1.3)) * fade;
+    if (!(sa > 0.01)) continue;
+    c.fillStyle = hexA(k % 2 ? '#b6ffb0' : '#7dff8a', sa);
+    c.beginPath(); c.arc(sx, sy, 1.5 + 1.1 * hash01(k * 4.3 + 0.2), 0, TAU); c.fill();
+  }
+  c.restore();
+  c.restore();
 }
 
 /* 블리자드·빙하 종말의 쏟아지는 하얀 눈 — 엔티티 위 레이어(drawBlizzardSnow)에서 호출
@@ -20121,6 +20269,7 @@ function drawGroundFx(c, run, q) {
   for (let i = 0; i < bz.length; i++) {
     const z = bz[i]; const k = clamp(1 - z.t / z.dur, 0, 1);
     if (z.kind === 'bloodmist' || z.kind === 'lava' || z.kind === 'venom') continue;   // 10차 장판은 drawPatch10Ground 가 그린다
+    if (z.kind === 'thorn') { c.save(); c.translate(z.x, z.y); drawThornField(c, z, run.time || 0); c.restore(); continue; }   // 78차: 대지의 가시뿌리 광역 가시밭 장판
     c.save(); c.translate(z.x, z.y);
     if (z.kind === 'frosttrail' || z.kind === 'firetrail') {
       // 31차: 요정 유도 화살 궤적 장판 — 얼음 궤적(초강력 슬로우) / 화염 궤적(화상)
@@ -36991,7 +37140,7 @@ const API = {
     chargeWaveCd: chargeWaveCd, chargeWaveMul: chargeWaveMul, blessingCd: blessingCd, blessingDur: blessingDur, blessingPulseMul: blessingPulseMul,
     strafeCd: strafeCd, strafeMul: strafeMul, strafeShots: strafeShots,
     guidedArrowCd: guidedArrowCd, guidedArrowMul: guidedArrowMul, poisonArrowCd: poisonArrowCd, poisonArrowMul: poisonArrowMul, poisonCloudDps: poisonCloudDps,
-    earthBindCd: earthBindCd, earthBindDur: earthBindDur, earthBindMul: earthBindMul, stormShotCd: stormShotCd, stormShotMul: stormShotMul,
+    earthBindCd: earthBindCd, earthBindDur: earthBindDur, earthBindMul: earthBindMul, earthBindBossDur: earthBindBossDur, stormShotCd: stormShotCd, stormShotMul: stormShotMul,
     naturesBlessingCd: naturesBlessingCd, naturesBlessingDur: naturesBlessingDur, naturesBlessingHeal: naturesBlessingHeal,
     frozenOrbCd: frozenOrbCd, frozenOrbMul: frozenOrbMul, frozenOrbShardMul: frozenOrbShardMul, frozenOrbShards: frozenOrbShards,
     disintegrateCd: disintegrateCd, disintegrateMul: disintegrateMul, disintegrateBeams: disintegrateBeams, DISINTEGRATE_DUR: DISINTEGRATE_DUR, hellfireNovaCd: hellfireNovaCd, hellfireNovaMul: hellfireNovaMul, hellfireNovaCount: hellfireNovaCount,
@@ -37009,7 +37158,7 @@ const API = {
     arrowRainCd: arrowRainCd, arrowRainMul: arrowRainMul, arrowRainRad: arrowRainRad, arrowRainCount: arrowRainCount,
     frostArrowCd: frostArrowCd, frostArrowMul: frostArrowMul, pierceLaserCd: pierceLaserCd, pierceLaserMul: pierceLaserMul,
     windBladesCd: windBladesCd, windBladesMul: windBladesMul, windBladesCount: windBladesCount, windBladesDist: windBladesDist,
-    entangleRootCd: entangleRootCd, entangleRootMul: entangleRootMul, entangleRootDur: entangleRootDur, entangleRootCount: entangleRootCount,
+    entangleRootCd: entangleRootCd, entangleRootMul: entangleRootMul, entangleRootDur: entangleRootDur, entangleRootRad: entangleRootRad,
     phoenixShotCd: phoenixShotCd, phoenixShotMul: phoenixShotMul,
     hydraCd: hydraCd, hydraCount: hydraCount, hydraDur: hydraDur, hydraMul: hydraMul,
     arcaneMissileCd: arcaneMissileCd, arcaneMissileCount: arcaneMissileCount, arcaneMissileMul: arcaneMissileMul,
@@ -37253,6 +37402,10 @@ Object.assign(API, {
   VFX_ATLAS: VFX_ATLAS, VFX_ATLAS_VER: VFX_ATLAS_VER, VFX_FRAMES: VFX_FRAMES, VFX_FRAME_LIST: VFX_FRAME_LIST,
   HERO_SPRITE_VER: HERO_SPRITE_VER,
   VFX_COLS: VFX_COLS, VFX_ROWS: VFX_ROWS, VFX_CELL: VFX_CELL, vfxFrame: vfxFrame, drawVfxSprite: drawVfxSprite, vfxAtlasImg: vfxAtlasImg,
+  /* 78차 API: 가시밭 장판 연출 · 속박 개편 상수/공식 */
+  drawThornField: drawThornField, vfxTintedCanvas: vfxTintedCanvas, earthBindBossDur: earthBindBossDur,
+  ENTANGLE_ROOT_RANGE: ENTANGLE_ROOT_RANGE, ENTANGLE_ROOT_TICK: ENTANGLE_ROOT_TICK, ENTANGLE_ROOT_MAX: ENTANGLE_ROOT_MAX, ENTANGLE_ROOT_ROOT_T: ENTANGLE_ROOT_ROOT_T,
+  ENTANGLE_ROOT_BOSS_SLOW_F: ENTANGLE_ROOT_BOSS_SLOW_F, ENTANGLE_ROOT_BOSS_SLOW_T: ENTANGLE_ROOT_BOSS_SLOW_T, ENTANGLE_ROOT_BLEED_T: ENTANGLE_ROOT_BLEED_T,
   METEOR_TIERS: METEOR_TIERS, METEOR_FALL: METEOR_FALL, meteorPlan: meteorPlan, meteorRadius: meteorRadius,
   DISINT_VIS_SLIM: DISINT_VIS_SLIM, DISINT_VIS_ALPHA: DISINT_VIS_ALPHA, DISINT_CIRCLE_SCALE: DISINT_CIRCLE_SCALE, CRATER_VIS_SCALE: CRATER_VIS_SCALE, drawBeamCastCircle: drawBeamCastCircle,
   ENH_AURA_BASE: ENH_AURA_BASE, enhAuraSize: enhAuraSize, auraGradeScale: auraGradeScale, enhAuraOverScale: enhAuraOverScale, AURA_GRADE_SCALE: AURA_GRADE_SCALE, UNIQUE_AURA_TONE: UNIQUE_AURA_TONE, addElfTrailZone: addElfTrailZone,
