@@ -10206,12 +10206,22 @@ function updateRaid(run, dt) {
     const r = rd[i]; r.t += dt;
     let done = false;
     if (r.type === 'pull') {
-      if (r.owner && !r.owner.dead) { r.tx = r.owner.x + Math.cos(r.ang) * (r.owner.r + 26); r.ty = r.owner.y + Math.sin(r.ang) * (r.owner.r + 26); }
-      const dx = r.tx - p.x, dy = r.ty - p.y, d = Math.hypot(dx, dy) || 1;
-      if (d > 4) { const step = Math.min(d, r.speed * dt); p.x += dx / d * step; p.y += dy / d * step; }
-      if (r.t >= r.dur || d <= 6) {
+      // 79차: 도살자 갈고리 — ① 도살자가 죽으면 즉시 해제(slam 없음) ② 대시(회피) 중이면 갈고리를 즉시 끊고 후속 slam 연계 취소
+      if (!r.owner || r.owner.dead) {
         done = true;
-        if (r.owner && !r.owner.dead) {
+        r.cancelled = true;
+      } else if (run.dodge && run.dodge.t > 0) {
+        done = true;
+        r.cancelled = true;
+        spawnHookBreakBurst(run, p);
+        if (!sleepState.active) addText(run, p.x, p.y - 40, '⛓️ 갈고리 탈출!', '#cfc3b8', 13, false);
+        sfx('hookBreak');
+      } else {
+        r.tx = r.owner.x + Math.cos(r.ang) * (r.owner.r + 26); r.ty = r.owner.y + Math.sin(r.ang) * (r.owner.r + 26);
+        const dx = r.tx - p.x, dy = r.ty - p.y, d = Math.hypot(dx, dy) || 1;
+        if (d > 4) { const step = Math.min(d, r.speed * dt); p.x += dx / d * step; p.y += dy / d * step; }
+        if (r.t >= r.dur || d <= 6) {
+          done = true;
           run.hazards.push({ type: 'slam', owner: r.owner, t: 0, windup: PATTERN_WINDUP.slam, resolved: false, x: r.owner.x, y: r.owner.y,
             angle: r.ang, color: '#ff7a3a', color2: '#ffe0a0', radius: r.slamR || 112, pctMul: r.pctMul || 1.0,
             pool: r.pool, poolColor: r.poolColor, poolColor2: r.poolColor2, tier: r.owner.tier || 1 });
@@ -11317,7 +11327,8 @@ function resolveHazard(run, hz) {
     const perp = Math.abs(-rx * uy + ry * ux);
     if (proj > -12 && proj < hz.len && perp < hz.width * 0.5 + p.r * 0.7) {
       if (!run.raid) run.raid = [];
-      run.raid.push({ type: 'pull', owner: b, ang: hz.angle, t: 0, dur: 0.32, speed: 1100, tx: b.x, ty: b.y, slamR: hz.slamRadius || 112, pool: hz.pool, poolColor: hz.poolColor, poolColor2: hz.poolColor2, pctMul: hz.pctMul || 1.0 });
+      // 79차: 도살자 갈고리 완화 — 끌기 속도 1100→780(-29.1%) · 최대 지속 0.32→0.22초(-31.3%) · 최대 끌림 352→171.6px(도살자 slam 연계는 유지)
+      run.raid.push({ type: 'pull', owner: b, ang: hz.angle, t: 0, dur: 0.22, speed: 780, tx: b.x, ty: b.y, slamR: hz.slamRadius || 112, pool: hz.pool, poolColor: hz.poolColor, poolColor2: hz.poolColor2, pctMul: hz.pctMul || 1.0 });
       run.camShake = Math.max(run.camShake || 0, 5);
       sfx('dash');
     } else if (!sleepState.active) {
@@ -18603,6 +18614,8 @@ const Sfx = (function () {
     // 22차: 회피(구르기) 바람 가르는 소리 · 저스트 회피 맑은 '딩'
     dodge: function () { noise(0.2, 0.15, 700, 2600, 'bandpass'); tone(520, 0.14, 'sine', 0.06, 880); },
     justDodge: function () { tone(1318, 0.12, 'sine', 0.14, 1318); tone(1976, 0.2, 'sine', 0.12, 1976, 0.05); tone(2637, 0.32, 'triangle', 0.07, 2637, 0.11); noise(0.18, 0.05, 5200, 9000, 'bandpass', 0.02); },
+    // 79차: 도살자 갈고리 탈출 — 대시로 사슬을 끊는 짧고 가벼운 금속 스파크음 (소리 OFF·자장가·절전은 Sfx 가 자동 무음)
+    hookBreak: function () { noise(0.09, 0.09, 3000, 1500, 'bandpass'); tone(1180, 0.06, 'triangle', 0.045, 620); tone(212, 0.08, 'sine', 0.035, 128, 0.01); },
     bossKill: function () { noise(0.72, 0.32, 680, 48, 'lowpass'); tone(68, 0.62, 'sine', 0.25, 26); tone(132, 0.3, 'sawtooth', 0.13, 46, 0.04); tone(392, 0.16, 'triangle', 0.12, null, 0.16); tone(523, 0.16, 'triangle', 0.13, null, 0.28); tone(659, 0.18, 'triangle', 0.13, null, 0.4); tone(784, 0.5, 'triangle', 0.15, null, 0.52); tone(1046, 0.55, 'sine', 0.08, null, 0.6); noise(0.42, 0.06, 5000, 9000, 'bandpass', 0.5); },
     // 36.1차: 🏇 지하 펫 경주장 — 카운트다운 비프(3·2·1 상승음) · 출발 신호 · 스퍼트/삐끗 · 결승 팡파레(승/패) — 기존 sfx() 가 소리 OFF·자장가·절전에서 자동 무음
     raceBeep1: function () { tone(587, 0.075, 'square', 0.085); },
@@ -21664,6 +21677,19 @@ function spawnFreezeBreakBurst(run, p) {
   }
 }
 
+function spawnHookBreakBurst(run, p) {
+  // 79차: 대시로 도살자 갈고리를 끊는 순간 — 은은한 금속 스파크 잔상 몇 점(과한 발광 없음 · 절전 모드 생략)
+  if (!run || !p) return;
+  if (typeof sleepState !== 'undefined' && sleepState && sleepState.active) return;
+  if (!run.fx) run.fx = [];
+  run.fx.push({ type: 'hookbreak', x: p.x, y: p.y - 2, t: 0, dur: 0.26, seed: hash01(p.x * 0.11 + p.y * 0.07 + (run.time || 0) * 0.9) });
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * TAU + hash01(i * 3.3 + p.x * 0.07) * 0.7;
+    const sp = 46 + hash01(i * 4.9 + p.y * 0.05) * 54;
+    addParticle(run, p.x + Math.cos(a) * 6, p.y - 2 + Math.sin(a) * 4, Math.cos(a) * sp, Math.sin(a) * sp * 0.6 - 14, 0.2 + hash01(i * 2.1) * 0.12, 1.8 + hash01(i * 2.7) * 1.6, i % 2 ? '#b39c8d' : '#8a776d');
+  }
+}
+
 function drawPlayer(c, run, q) {
   const p = run.player, hero = run.hero;
   /* 68차: 4직업 공통 걷기 물리 업그레이드 — walkPose 헬퍼로
@@ -22909,12 +22935,69 @@ function drawRaidTop(c, run, q) {
       c.restore();
       c.restore();
     } else if (r.type === 'pull') {
+      // 79차: 도살자 갈고리 사슬 — 은은한 다크판타지 톤(쇠사슬 #7c6a62·#9e8c82 · 옅은 피빛 #a84a42 · alpha 0.45~0.72 · 형광/흰 글로우 없음)
+      //       도살자 손 → 플레이어 몸 앞쪽 철사슬 링크 · 작은 쇠갈고리 헤드 1개 · 발밑 옅은 흙먼지/스파크 잔상 · 수면(절전) 모드 생략
       const o = r.owner;
-      if (!o || o.dead) continue;
+      if (!o || o.dead || sleepState.active) continue;
+      const pl = run.player;
+      const ca = Math.atan2(pl.y - o.y, pl.x - o.x), cax = Math.cos(ca), cay = Math.sin(ca);
+      const pr = pl.r || 13;
+      const hx0 = o.x + cax * (o.r + 3), hy0 = o.y + cay * (o.r + 3) - 4;                         // 도살자 손
+      const hx1 = pl.x - cax * (pr * 0.55 + 5), hy1 = pl.y - cay * (pr * 0.55 + 5) - 2;          // 플레이어 몸 앞쪽(갈고리 물린 자리)
+      const span = Math.max(1, Math.hypot(hx1 - hx0, hy1 - hy0));
+      const sag = Math.min(15, 4 + span * 0.045);                                                  // 아래로 살짝 처지는 사슬 무게감
+      const mx = (hx0 + hx1) * 0.5, my = (hy0 + hy1) * 0.5 + sag;
+      const linkN = Math.max(3, Math.min(36, Math.round(span / 9)));
       c.save();
-      c.strokeStyle = 'rgba(40,24,12,0.9)'; c.lineWidth = 7; c.beginPath(); c.moveTo(o.x, o.y); c.lineTo(run.player.x, run.player.y); c.stroke();
-      c.strokeStyle = '#ffcf6b'; c.lineWidth = 3; c.setLineDash([10, 7]); c.beginPath(); c.moveTo(o.x, o.y); c.lineTo(run.player.x, run.player.y); c.stroke(); c.setLineDash([]);
-      c.fillStyle = '#ffe6b0'; c.beginPath(); c.arc(run.player.x, run.player.y, 9, 0, TAU); c.fill();
+      c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.shadowBlur = 0; c.setLineDash([]); c.lineCap = 'round';
+      // ① 철사슬 링크 — 가는 쇠고리(타원)를 90°씩 번갈아 엮음 · 어두운 밑그림만으로 배경과 분리(글로우 없음)
+      for (let pass = 0; pass < 2; pass++) {
+        for (let k = 0; k < linkN; k++) {
+          const u = (k + 0.5) / linkN, iu = 1 - u;
+          const lx = iu * iu * hx0 + 2 * iu * u * mx + u * u * hx1;
+          const ly = iu * iu * hy0 + 2 * iu * u * my + u * u * hy1;
+          const tx = 2 * iu * (mx - hx0) + 2 * u * (hx1 - mx), ty = 2 * iu * (my - hy0) + 2 * u * (hy1 - my);
+          const ta = Math.atan2(ty, tx), alt = (k & 1) === 1;
+          c.save(); c.translate(lx, ly); c.rotate(ta + (alt ? Math.PI * 0.5 : 0));
+          if (pass === 0) {
+            c.strokeStyle = 'rgba(10,7,6,0.58)'; c.lineWidth = 2.6;
+            c.beginPath(); c.ellipse(0.7, 1.0, alt ? 2.5 : 4.3, alt ? 4.1 : 2.5, 0, 0, TAU); c.stroke();
+          } else {
+            c.strokeStyle = hexA((k % 4 === 3) ? '#a84a42' : (alt ? '#9e8c82' : '#7c6a62'), 0.48 + 0.16 * hash01(k * 2.3 + 0.7));
+            c.lineWidth = 1.7;
+            c.beginPath(); c.ellipse(0, 0, alt ? 2.4 : 4.2, alt ? 4.0 : 2.4, 0, 0, TAU); c.stroke();
+          }
+          c.restore();
+        }
+      }
+      // ② 쇠갈고리 헤드 — 플레이어 몸 앞쪽에 물린 작고 단단한 갈고리 1개 (+ 옅은 피빛 포인트)
+      c.save(); c.translate(hx1, hy1); c.rotate(ca);
+      c.strokeStyle = 'rgba(10,7,6,0.6)'; c.lineWidth = 4.6;
+      c.beginPath(); c.moveTo(-1.5, 1.2); c.lineTo(5.4, 1.2); c.quadraticCurveTo(12.4, 1.2, 12.4, -5.2); c.quadraticCurveTo(12.4, -9.4, 8.3, -10.1); c.stroke();
+      c.strokeStyle = hexA('#7c6a62', 0.72); c.lineWidth = 2.8; c.beginPath(); c.moveTo(-1.5, 0); c.lineTo(5.2, 0); c.stroke();
+      c.strokeStyle = hexA('#8d7b71', 0.72); c.lineWidth = 2.3;
+      c.beginPath(); c.moveTo(5.2, 0); c.quadraticCurveTo(11.6, 0, 11.6, -5.4); c.quadraticCurveTo(11.6, -9.0, 7.9, -9.6); c.stroke();
+      c.fillStyle = hexA('#9e8c82', 0.68);
+      c.beginPath(); c.moveTo(7.9, -9.6); c.lineTo(4.6, -10.9); c.lineTo(7.4, -7.2); c.closePath(); c.fill();
+      c.fillStyle = hexA('#a84a42', 0.56);
+      c.beginPath(); c.arc(8.6, -3.4, 1.5 + 0.35 * Math.sin(t * 9), 0, TAU); c.fill();
+      c.restore();
+      // ③ 발밑 끌림 흙먼지·스파크 잔상 — 끌려온 뒤쪽으로 옅게 5점
+      const footY = pl.y + pr * 0.62;
+      for (let k = 0; k < 5; k++) {
+        const u = (t * 1.6 + k * 0.21) % 1;
+        const back = 5 + u * 24;
+        const dx = pl.x + cax * back + (hash01(k * 3.7 + 1.1) - 0.5) * 9;
+        const dy = footY - u * 4 + (hash01(k * 5.1 + 2.3) - 0.5) * 3;
+        if ((k & 1) === 0) {
+          c.fillStyle = hexA('#8a7767', 0.5 * (1 - u));
+          c.beginPath(); c.arc(dx, dy, 2.2 + u * 2.4, 0, TAU); c.fill();
+        } else {
+          c.strokeStyle = hexA('#a84a42', 0.52 * (1 - u)); c.lineWidth = 1.3;
+          c.beginPath(); c.moveTo(dx, dy); c.lineTo(dx + cax * 5.5, dy - 1.4 - u * 1.5); c.stroke();
+        }
+      }
+      c.shadowBlur = 0; c.setLineDash([]); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
       c.restore();
     } else if (r.type === 'orb') {
       const pulse = 0.5 + 0.5 * Math.sin(t * 9 + (r.seed || 0));
@@ -23186,6 +23269,18 @@ function drawFxLayer(c, run, q) {
         const L = (4.2 + 2.6 * hash01(k * 5.1)) * (0.6 + 0.6 * e);
         c.beginPath(); c.moveTo(0, -L); c.lineTo(L * 0.42, 0); c.lineTo(0, L); c.lineTo(-L * 0.42, 0); c.closePath(); c.fill();
         c.restore();
+      }
+      c.restore();
+    } else if (f.type === 'hookbreak') {
+      // 79차: 갈고리 탈출 순간 — 은은한 금속 스파크 잔상 6줄(절제된 쇠빛·피빛, 과한 글로우 없음)
+      c.save(); c.translate(f.x, f.y); c.lineCap = 'round';
+      for (let k = 0; k < 6; k++) {
+        const a = k * TAU / 6 + (f.seed || 0) * 0.6;
+        const d0 = 5 + 15 * prog + hash01(k * 3.1 + (f.seed || 0)) * 4;
+        const d1 = d0 + (7 - 4 * prog);
+        c.strokeStyle = hexA(k % 2 ? '#a84a42' : '#9e8c82', clamp(0.62 * e, 0, 0.62));
+        c.lineWidth = 1.5 * e + 0.5;
+        c.beginPath(); c.moveTo(Math.cos(a) * d0, Math.sin(a) * d0 * 0.75 - 6 * prog); c.lineTo(Math.cos(a) * d1, Math.sin(a) * d1 * 0.75 - 6 * prog); c.stroke();
       }
       c.restore();
     } else if (f.type === 'knightspark') {
